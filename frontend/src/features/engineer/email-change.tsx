@@ -18,6 +18,7 @@ function message(ar: boolean, code: EmailChangeState["code"]): string | null {
     case "invalid": return ar ? "أدخل بريدًا صحيحًا وكلمة المرور الحالية." : "Enter a valid email and your current password.";
     case "same": return ar ? "هذا هو بريدك الحالي بالفعل." : "That's already your email.";
     case "password": return ar ? "كلمة المرور غير صحيحة." : "That password isn't right.";
+    case "no_password": return ar ? "حسابك ليس له كلمة مرور (الدخول عبر Google أو Facebook)، ولا يمكن تغيير البريد من هنا حاليًا." : "Your account has no password (you sign in with Google or Facebook), so its email can't be changed here yet.";
     case "unavailable": return ar ? "لا يمكن استخدام هذا البريد." : "That email can't be used.";
     case "throttled": return ar ? "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا." : "Too many attempts. Wait a moment and try again.";
     case "phone_account": return ar ? "حسابك مسجّل برقم الهاتف، ولا يوجد بريد لتغييره." : "Your account is registered with a phone number, so there is no email to change.";
@@ -26,7 +27,7 @@ function message(ar: boolean, code: EmailChangeState["code"]): string | null {
   }
 }
 
-/** Two steps: password + new email, then two 6-digit codes: one mailed to the current address, one to the new. */
+/** Two steps: new email + password, then the 6-digit code mailed to the new address. */
 export function EmailChange({ ar }: { ar: boolean }) {
   const [start, startAction] = useActionState(startEmailChangeAction, INITIAL);
   const [confirm, confirmAction] = useActionState(confirmEmailChangeAction, INITIAL);
@@ -40,23 +41,9 @@ export function EmailChange({ ar }: { ar: boolean }) {
     return (
       <form action={confirmAction} className="engineer-contact-form">
         <input type="hidden" name="email" value={start.email} />
-        <p className="engineer-contact-empty">{ar ? `لتأكيد التغيير أرسلنا رمزًا من 6 أرقام إلى بريدك الحالي، ورمزًا آخر إلى ${start.email}.` : `To confirm the change we sent a 6-digit code to your current email and another to ${start.email}.`}</p>
-        {confirm.confirmed?.current ? (
-          <InlineSuccess>{ar ? "تم تأكيد رمز البريد الحالي." : "The current email's code is confirmed."}</InlineSuccess>
-        ) : (
-          <>
-            <label htmlFor="current-email-code">{ar ? "رمز البريد الحالي" : "Code from your current email"}</label>
-            <OtpInput id="current-email-code" name="currentToken" autoFocus error={Boolean(error)} />
-          </>
-        )}
-        {confirm.confirmed?.next ? (
-          <InlineSuccess>{ar ? "تم تأكيد رمز البريد الجديد." : "The new email's code is confirmed."}</InlineSuccess>
-        ) : (
-          <>
-            <label htmlFor="new-email-code">{ar ? "رمز البريد الجديد" : "Code from your new email"}</label>
-            <OtpInput id="new-email-code" name="token" error={Boolean(error)} />
-          </>
-        )}
+        <p className="engineer-contact-empty">{ar ? `أرسلنا رمزًا من 6 أرقام إلى ${start.email}. يظل بريدك الحالي هو المستخدم حتى تؤكد الرمز.` : `We sent a 6-digit code to ${start.email}. Your current email stays active until you confirm it.`}</p>
+        <label htmlFor="new-email-code">{ar ? "رمز البريد الجديد" : "Code from your new email"}</label>
+        <OtpInput id="new-email-code" name="token" autoFocus error={Boolean(error)} />
         <SubmitButton size="sm" pendingLabel={ar ? "جارٍ التأكيد…" : "Confirming…"}>{ar ? "تأكيد التغيير" : "Confirm change"}</SubmitButton>
         {error ? <InlineError>{error}</InlineError> : null}
       </form>

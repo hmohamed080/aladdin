@@ -1,3 +1,10 @@
+## Email change: one code to the new address, behind a database guard (PR #296; nothing hosted changed) - 2026-11-28
+
+- Supersedes the two-code flow. Migration `20261128160008` (+ permission contract): `email.change` password receipts and the `email_change_password_guard` trigger on `auth.users.email_change`. The app confirms the password with `account_password_confirm` (the earlier `signInWithPassword` re-check had no CAPTCHA token and would have failed on both hosted projects). `config.toml` now has `double_confirm_changes = false`.
+- **Hosted secure email change is still ON on both projects** and must stay on until the migration is applied and the app is promoted.
+- **Release order:** (1) apply the migrations and check the trigger is enabled; (2) promote the app; (3) check "Confirm email" is on; (4) update the "Change email address" template from `supabase/templates/email_change.html` (the hosted text still says two codes); (5) turn secure email change off (needs the owner's approval then); (6) send one real change and check the notice reaches the old address. Between (2) and (5) the screen cannot complete a change. **Rollback:** turn secure email change back on first.
+- Known limits (seen locally): when the guard refuses, Auth answers HTTP 500 and has already mailed a dead code to the requested address; sending limits for that were not tested.
+
 ## Hosted Auth email-change template switched to codes (Acceptance and Production) - 2026-11-28
 
 - **Changed in the Supabase dashboard on the owner's GO, on Acceptance (`nxossqhdfltcqdwvbewi`) and Production (`kkpkgjrweysgvhvkhzun`):** the "Change email address" subject and body now match `subject` in `supabase/config.toml` and `supabase/templates/email_change.html` on PR #296 (`{{ .Token }}`, no link). After a reload, each stored body matched the repository file by SHA-256 and the subject matched.

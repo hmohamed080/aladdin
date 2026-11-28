@@ -8335,3 +8335,8 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 
 ## 2026-11-28 - Engineer PR #296: main (#298) merged, Engineer migrations renumbered
 - `main` added `20261128150001`, later than the Engineer migrations. They are now `20261128160001`-`20261128160007` (earlier entries use the old `13000N` numbers). Contracts `160001`-`160006` are rebuilt on `main`'s `150001` contract; no function is defined by both sides.
+
+## 2026-11-28 - Engineer PR #296: email change rebuilt (owner-approved flow)
+- Found in an audit: the password re-check used `signInWithPassword` without a CAPTCHA token (reproduced locally with CAPTCHA on: `captcha_failed`). Earlier review passes missed it.
+- Built the owner's flow: `account_password_confirm` (`email.change`), a guard trigger on `auth.users.email_change` (`20261128160008`, pgTAP 434), one code to the new address. Local GoTrue with secure email change off had moved an account with a session token alone before the guard.
+- Open: the release order in `RUNTIME_STATE.md` (hosted template and secure email change); no self-service reversal; Google/Facebook-only accounts cannot change email.

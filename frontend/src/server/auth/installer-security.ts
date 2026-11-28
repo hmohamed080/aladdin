@@ -84,7 +84,7 @@ export type ConfirmOutcome =
   | { ok: false; reason: "wrong_password" | "locked" | "no_password" | "unavailable"; retryAfterSeconds?: number };
 
 /** The operations this module confirms (the database accepts exactly these targets for them). */
-export type ConfirmOperation = "primary_phone.change" | "password.change";
+export type ConfirmOperation = "primary_phone.change" | "password.change" | "email.change";
 
 export type SecurityDeps = {
   /** Service-role client for the M3/M4 RPCs. */
