@@ -6,6 +6,14 @@
 - **"Email address changed" notification, turned on later the same day on both (owner request):** subject and body now match `[auth.email.notification.email_changed]` in `supabase/config.toml` and `supabase/templates/email_changed.html`; after a reload the toggle was on, the body matched by SHA-256 and the subject matched. Before: off, with Supabase's default content (subject "Your email address was changed"). To undo, turn the toggle off. This is a notice after an email change, whichever client made it; it does not confirm or block the change.
 - **No test email was sent.** The code screen is not deployed anywhere; delivery is unverified until PR #296 is released.
 
+## Marketplace retest fixes in a branch (F07, F09, F27-F29) - 2026-11-28
+
+Nothing hosted changed; the Acceptance versions in the entry below stay current.
+
+- Migration `20261128150001` (functions only: invoice seller address fallback, money text in notifications, waybill payment status; permission contract `20261128150001`) is **not applied**. Acceptance plan `marketplace-retest` (266 -> 267) is prepared and not run: [runbook](MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md).
+- F28 and F29 are frontend only. F30 (no reason on an admin return decision) waits for an owner decision.
+- A Production plan prepared for 246 -> 266 must add this migration if it merges first.
+
 ## Acceptance at 266: marketplace-clarity applied, frontend c905580f - 2026-11-28
 
 Supersedes, for Acceptance only, the migration count and frontend version in the entries below.
@@ -31,9 +39,9 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261128130001`-`20261128130007`; permission contracts `20261128130001`-`20261128130006`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261128160001`-`20261128160007`; permission contracts `20261128160001`-`20261128160006`. `main` through #298 is merged in; the Engineer migrations run after `20261128150001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
-- When released: apply the migrations, then promote the app immediately (see the review marker in `20261128130005`).
+- When released: apply the migrations, then promote the app immediately (see the review marker in `20261128160005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
 

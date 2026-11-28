@@ -8299,6 +8299,17 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Browser check: home actions (F25) and waybill (F26) confirmed. New: F27, waybill wording on a refunded order.
 - Open: retest the items in the test log, timers Worker secrets and deploy, WhatsApp secrets, Production plan.
 
+## 2026-11-28 - Marketplace retest on Acceptance, then fixes for F07, F09, F27, F28, F29 (nothing hosted changed)
+- Retest with `MP-000014` / `INV-000002` / `RT-000002`; results in the test log. The admin rejection of `RT-000002` ran on the first press (F29), by the testing agent.
+- F07: new invoices fall back to the showroom branch address. F09: notifications and two pages write "EGP 150". F27: waybill says why nothing is collected. F28: thank-you page labels the address. F29: admin decisions ask for confirmation.
+- Validation: local `supabase test db` Files=202 Tests=10212 PASS; `node --test scripts/*.test.mjs scripts/hosted-db/*.test.mjs` 493 pass; vitest 5548 pass, 1 timeout under load that passed when run alone; tsc only the existing `edge/media-worker` `postgres` error. No browser check of these changes.
+- Open: owner merge, gated Acceptance plan for `20261128150001`, apply, frontend deploy, retest F18-F21 with an approved return, F30 decision.
+
+## 2026-11-28 - Gated Acceptance plan marketplace-retest prepared (nothing hosted changed)
+- Plan 266 -> 267 for `20261128150001` on PR 298: gate entry, apply/preflight wiring, read-only smoke, pinned forward-fix, scratch proof, [runbook](MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md).
+- Scratch proof OK (7 functions); `node --test scripts/*.test.mjs scripts/hosted-db/*.test.mjs` 511 pass, 2 skipped. Read-only on Acceptance: pre-state matches.
+- Open: owner merge, owner apply, frontend deploy, retest.
+
 ## 2026-11-28 - Engineer account ported onto main and registration opened (local commit; not pushed or deployed)
 - Owner asked to port the whole account. Branch `feat/engineer-account-port-20261128` merges `main` (through #294, `98f60d52`) into `feature/engineer-account` `da4367de` (the original branch is unchanged). Migrations are `20261128130001`-`20261128130007`: #293 took `20261128090001` and #294 added `20261128120001` while the port was in progress.
 - Owner decisions: no date of birth anywhere (the date picker and birth-date storage were not ported; gender stays); uploads go to R2 only with Admin-controlled size limits (the request composer now uses the shared upload grant path); Engineer registration open (also opens the Engineering Office application).
@@ -8321,3 +8332,6 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Owner asked for it. This closes the "confirm on the hosted project" item above: secure email change was already on; both templates were link-only and now carry the code. Details in `RUNTIME_STATE.md`.
 - Later, on the owner's request: the "Email address changed" notification was turned on for both projects with the repository subject and body.
 - Open: send a real two-address email change after the release (also checks the notice reaches the old address). The owner asked for an easier flow (code to the new address only); secure email change stays on, and nothing was built for that.
+
+## 2026-11-28 - Engineer PR #296: main (#298) merged, Engineer migrations renumbered
+- `main` added `20261128150001`, later than the Engineer migrations. They are now `20261128160001`-`20261128160007` (earlier entries use the old `13000N` numbers). Contracts `160001`-`160006` are rebuilt on `main`'s `150001` contract; no function is defined by both sides.
