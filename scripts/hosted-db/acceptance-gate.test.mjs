@@ -372,7 +372,7 @@ test("prod-catchup: the Acceptance gate refuses it and the Production gate refus
   const P = PC();
   has(checkAcceptance({ plan: "prod-catchup", list: list("prod-catchup"), dry: dry(P.pending), localVersions: [...P.pending] }), /targets production, but this gate was run for acceptance/);
   has(checkAcceptancePost({ plan: "prod-catchup", list: { migrations: [...appliedFor(P), ...P.pending.map((v) => ({ local: v, remote: v }))] } }), /targets production/);
-  for (const name of Object.keys(PLANS).filter((n) => n !== "prod-catchup")) {
+  for (const name of Object.keys(PLANS).filter((n) => PLANS[n].target !== "production")) {
     const A = PLANS[name];
     has(checkAcceptance({ target: "production", plan: name, list: list(name), dry: dry(A.pending), localVersions: [...A.pending] }), /targets acceptance, but this gate was run for production/);
   }
@@ -384,7 +384,7 @@ test("prod-catchup: a push of only part of the pending list or one with an extra
 });
 test("prod-catchup: needs a restore-verified PRODUCTION snapshot; only the pinned one counts (fail closed) and an Acceptance snapshot never counts", () => {
   assert.equal(PC().freshBackup, true);
-  assert.deepEqual(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS, { "aladdin-production-20261123T142725Z": { backupRun: "45194259216", restoreRun: "45199513364", tables: 172, rows: 32355, migrations: 210 } });
+  assert.deepEqual(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS, { "aladdin-production-20261123T142725Z": { backupRun: "45194259216", restoreRun: "45199513364", tables: 172, rows: 32355, migrations: 210 }, "aladdin-production-20261124T133628Z": { backupRun: "45405013111", restoreRun: "45406400001", tables: 207, rows: 33001, migrations: 237 } });
   assert.ok(Object.keys(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS).every((k) => k.startsWith("aladdin-production-")));
   assert.deepEqual(checkRecovery({ plan: "prod-catchup", label: "aladdin-production-20261123T142725Z", forwardFixSha256: allShas() }), []);
   const shas = allShas();
@@ -457,11 +457,264 @@ test("production scripts: Production only, plan prod-catchup only, hidden passwo
     assert.ok(sh.includes('REFUSED: linked to Acceptance'), f);
     assert.ok(sh.includes("read -r -s -p"), f);
     assert.ok(sh.includes('acceptance-gate.mjs" drift "$PLAN"'), `${f} refuses a plan that does not match main`);
-    assert.ok(sh.includes("(prod-catchup)") && !sh.includes("prod-batch1"), f);
+    assert.ok(sh.includes("(prod-catchup|prod-marketplace-v2|prod-marketplace-orders)") && !sh.includes("prod-batch1"), f);
     assert.ok(!/(sb|supabase)[^\n"]*--include-all|migration repair|db reset/.test(sh.replace(/^#.*$/gm, "")), f);
   }
   const apply = readFileSync(here("./production-apply.sh"), "utf8");
   assert.ok(apply.includes("APPLY $PLAN TO PRODUCTION") && apply.includes("aladdin-production-"));
   assert.ok(apply.includes('[ -e .git ]'), "works from a git worktree too");
-  for (const f of ["acceptance-apply.sh", "acceptance-preflight.sh"]) assert.ok(!/prod-(batch1|catchup)/.test(readFileSync(here(`./${f}`), "utf8")), `${f} must not accept the Production plan`);
+  for (const f of ["acceptance-apply.sh", "acceptance-preflight.sh"]) assert.ok(!/prod-(batch1|catchup|marketplace)/.test(readFileSync(here(`./${f}`), "utf8")), `${f} must not accept the Production plan`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// plan "marketplace-v2": 20261123090001, 100001, 120001, 130001, 150001, 160001, 160002 on top of Acceptance at 237 / 20261122090002
+// ---------------------------------------------------------------------------------------------------------------------
+const SLUG_VERSION = "20261124090001";
+const STOCK_VERSION = "20261124120001";
+const MV2 = () => PLANS["marketplace-v2"];
+const MV2_VERSIONS = ["20261123090001", "20261123100001", "20261123120001", "20261123130001", "20261123150001", "20261123160001", "20261123160002"];
+const mv2Files = () => readdirSync(here("../../supabase/migrations")).filter((f) => f.endsWith(".sql")).map((f) => f.slice(0, 14)).sort();
+test("marketplace-v2: 7 pending in order, all newer than the latest applied, 237 -> 244, chained after registration-gate", () => {
+  const P = MV2();
+  assert.deepEqual(P.pending, MV2_VERSIONS);
+  assert.equal(P.applied, 237); assert.equal(P.latest, PLANS["registration-gate"].postContract);
+  assert.equal(P.applied + P.pending.length, 244);
+  assert.equal(P.postContract, "20261123160002"); assert.equal(P.preContract, "20261122090002");
+  assert.deepEqual(checkAcceptance({ plan: "marketplace-v2", list: list("marketplace-v2"), dry: dry(P.pending), localVersions: mv2Files() }), []);
+  assert.deepEqual(checkAcceptancePost({ plan: "marketplace-v2", list: { migrations: [...appliedFor(P), ...P.pending.map((v) => ({ local: v, remote: v }))] } }), []);
+});
+test("marketplace-v2: refuses the 244 state (already applied), a partial push and an extra migration", () => {
+  const P = MV2();
+  has(checkAcceptance({ plan: "marketplace-v2", list: { migrations: [...appliedFor(P), ...P.pending.map((v) => ({ local: v, remote: v }))] }, dry: dry([]), localVersions: mv2Files() }), /applied migrations, expected 237/);
+  has(checkAcceptance({ plan: "marketplace-v2", list: list("marketplace-v2"), dry: dry(P.pending.slice(0, 5)), localVersions: mv2Files() }), /dry run would push/);
+  has(checkAcceptance({ plan: "marketplace-v2", list: list("marketplace-v2", [{ local: "20261124090001", remote: null }]), dry: dry([...P.pending, "20261124090001"]), localVersions: mv2Files() }), /pending is/);
+});
+test("marketplace-v2: the pending set is exactly the migration files after 20261122090002 in this checkout, until a later plan exists; both permission contracts exist", () => {
+  assert.deepEqual(mv2Files().filter((v) => v > MV2().latest && v <= MV2().postContract), MV2().pending);
+  assert.deepEqual(pendingDrift({ plan: "marketplace-v2", localVersions: mv2Files().filter((v) => v <= MV2().postContract) }), { unplanned: [], missing: [] });
+  for (const v of [MV2().preContract, MV2().postContract]) assert.ok(readFileSync(here(`../../supabase/permissions/${v}.json`), "utf8").length > 100);
+});
+test("marketplace-v2: every function the 7 migrations create is covered by the expected-change list (derived from the SQL, not written by hand)", () => {
+  const P = MV2(), dir = here("../../supabase/migrations");
+  const hit = (k) => P.changed.some((e) => (e.endsWith("*") ? k.startsWith(e.slice(0, -1)) : k === e || k.startsWith(e + "(")));
+  const miss = [];
+  for (const f of readdirSync(dir).filter((f) => P.pending.includes(f.slice(0, 14)))) {
+    const sql = readFileSync(`${dir}/${f}`, "utf8").replace(/--.*$/gm, "");
+    for (const m of sql.matchAll(/create\s+(?:or\s+replace\s+)?function\s+((?:public|app)\.[a-z_0-9]+)\s*\(/gi)) if (!hit(m[1].toLowerCase())) miss.push(`${f}: ${m[1]}`);
+  }
+  assert.deepEqual(miss, []);
+  for (const e of ["public.media_video_scope", "public.notifications.ck_notifications_event_type_known", "public.marketplace_*", "app.marketplace_publication_blockers", "app.notify_from_template"]) assert.ok(P.changed.includes(e), e);
+  assert.equal(new Set(P.changed).size, P.changed.length, "no duplicate entries");
+});
+test("marketplace-v2: a fresh restore-verified snapshot (>= 237 migrations) is mandatory; the 232 one is refused, and the pinned 237 snapshot (20261124T092536Z) passes", () => {
+  const P = MV2(), shas = allShas();
+  assert.equal(P.freshBackup, true);
+  has(checkRecovery({ plan: "marketplace-v2", label: "", forwardFixSha256: shas }), /needs --backup-label of a fresh restore-verified snapshot \(migrations >= 237\)/);
+  has(checkRecovery({ plan: "marketplace-v2", label: "aladdin-acceptance-20261122T100424Z", forwardFixSha256: shas }), /has 232 migrations; plan marketplace-v2 needs one taken at 237 or later/);
+  has(checkRecovery({ plan: "marketplace-v2", label: "aladdin-acceptance-20261123T000000Z", forwardFixSha256: shas }), /not a pinned restore-verified snapshot/);
+  // 2026-11-24: the owner took and restore-tested the fresh snapshot (237) and it is pinned; the gate accepts exactly that label for this plan.
+  assert.deepEqual(checkRecovery({ plan: "marketplace-v2", label: "aladdin-acceptance-20261124T092536Z", forwardFixSha256: shas }), []);
+  RESTORE_VERIFIED_SNAPSHOTS["aladdin-acceptance-20261123T000000Z"] = { backupRun: "x", restoreRun: "y", tables: 1, rows: 1, migrations: 237 };
+  try { assert.deepEqual(checkRecovery({ plan: "marketplace-v2", label: "aladdin-acceptance-20261123T000000Z", forwardFixSha256: shas }), []); }
+  finally { delete RESTORE_VERIFIED_SNAPSHOTS["aladdin-acceptance-20261123T000000Z"]; }
+  has(checkRecovery({ plan: "marketplace-v2", label: "aladdin-acceptance-20261122T100424Z", forwardFixSha256: { ...shas, "marketplace-v2": "0".repeat(64) } }), /sha256/);
+});
+test("marketplace-v2 forward-fix: one transaction, every guard before the first change, only the seeded rows are deleted, enum value and prior flag documented", () => {
+  const sql = readFileSync(here(FORWARD_FIX["marketplace-v2"].file), "utf8");
+  const code = sql.split("\n").filter((l) => !l.startsWith("--")).join("\n");
+  assert.match(code, /^begin;/m); assert.match(code, /commit;\s*$/);
+  const low = code.toLowerCase();
+  const firstChange = Math.min(...["drop trigger", "drop table", "delete from", "drop column"].map((s) => low.indexOf(s)).filter((i) => i > -1));
+  const lastGuard = code.lastIndexOf("select pg_temp.mv2_guard(");
+  assert.ok(lastGuard > -1 && lastGuard < firstChange, "all guards precede the first change");
+  for (const t of ["marketplace_seller_preset_events", "marketplace_seller_message_presets", "marketplace_seller_delivery_settings", "marketplace_free_shipping_products", "marketplace_seller_settings_events", "marketplace_video_events"]) {
+    assert.ok(code.includes(`public.${t}`), `guards ${t}`); assert.match(code, new RegExp(`drop table if exists public\\.${t} cascade`));
+  }
+  assert.equal((code.match(/^delete from/gim) ?? []).length, 3, "top-level deletes only: the 2 stock templates, the Super Admin grant and the permission (function bodies may delete)");
+  assert.doesNotMatch(code.replace(/$function$[sS]*?$function$/g, ""), /btruncateb|deletes+froms+public.marketplace_/i);
+  assert.ok(low.indexOf("disable trigger trg_admin_role_permissions_guard") < low.indexOf("delete from public.admin_role_permissions") && low.indexOf("enable trigger trg_admin_role_permissions_guard") > low.indexOf("delete from public.admin_role_permissions"));
+  assert.ok(low.indexOf("create or replace function app.marketplace_publication_blockers") < low.indexOf("drop function if exists app.marketplace_is_open"), "old definitions are restored before new functions are dropped");
+  assert.doesNotMatch(code, /drop function(?! if exists)/i, "every function drop is IF EXISTS");
+  assert.match(sql, /enum value public\.media_video_scope 'marketplace'"?/); assert.match(sql, /media_verification_ready was set to true/);
+  assert.ok(!/cascade/i.test(code.replace(/drop table if exists [a-z_.]+ cascade/gi, "")), "CASCADE only on the six new tables");
+});
+test("marketplace-v2: the apply script knows the plan and runs the smoke before the push and after it; the preflight accepts the plan", () => {
+  const apply = readFileSync(here("./acceptance-apply.sh"), "utf8"), pre = readFileSync(here("./acceptance-preflight.sh"), "utf8");
+  assert.match(apply, /marketplace-v2\|marketplace-slug\)\$ \]\]/); assert.match(pre, /marketplace-v2\|marketplace-slug\)\$ \]\]/);
+  const push = apply.indexOf('STEP="push"');
+  assert.ok(apply.indexOf("marketplace-v2-smoke.mjs facts pre") > -1 && apply.indexOf("marketplace-v2-smoke.mjs facts pre") < push);
+  assert.ok(apply.indexOf("marketplace-v2-smoke.mjs facts post") > push);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// plan "prod-marketplace-v2": PRODUCTION twin of marketplace-v2, 237 -> 244 on top of Production at 237 / 20261122090002 (prod-catchup applied 2026-11-23)
+// ---------------------------------------------------------------------------------------------------------------------
+const PMV2 = () => PLANS["prod-marketplace-v2"];
+test("prod-marketplace-v2 (COMBINED, owner decision 2026-11-24): targets production, the seven marketplace-v2 versions plus the slug and stock-notify migrations, 237 / 20261122090002 -> 246 / 20261124120001", () => {
+  const P = PMV2(), A = MV2();
+  assert.equal(P.target, "production");
+  assert.deepEqual(P.pending, [...MV2_VERSIONS, SLUG_VERSION, STOCK_VERSION]);
+  assert.equal(P.applied, 237); assert.equal(P.latest, "20261122090002"); assert.equal(P.preContract, "20261122090002");
+  assert.equal(P.applied + P.pending.length, 246); assert.equal(P.postContract, STOCK_VERSION);
+  assert.deepEqual([...P.changed].sort(), [...new Set([...A.changed, ...PLANS["marketplace-slug"].changed])].sort(), "the measured expected diffs are shared, never re-typed (app.marketplace_stock_notify is in both)");
+  assert.deepEqual(P.fixes, ["marketplace-stock-notify", "marketplace-slug", "marketplace-v2"], "recovery order: stock-notify first, then slug, then marketplace-v2"); assert.equal(P.recovery, "forward-fix"); assert.equal(P.freshBackup, true);
+  assert.equal(PLANS["prod-catchup"].postContract, P.preContract, "chained: prod-catchup ends where this plan starts");
+});
+test("prod-marketplace-v2: the Acceptance gate refuses it, the Production gate refuses marketplace-v2, and a push of anything but the seven is refused", () => {
+  const P = PMV2();
+  has(checkAcceptance({ plan: "prod-marketplace-v2", list: list("prod-marketplace-v2"), dry: dry(P.pending), localVersions: mv2Files() }), /targets production, but this gate was run for acceptance/);
+  has(checkAcceptance({ target: "production", plan: "marketplace-v2", list: list("marketplace-v2"), dry: dry(P.pending), localVersions: mv2Files() }), /targets acceptance, but this gate was run for production/);
+  has(checkAcceptance({ target: "production", plan: "prod-marketplace-v2", list: list("prod-marketplace-v2"), dry: dry(P.pending.slice(0, 5)), localVersions: mv2Files() }), /dry run would push/);
+  // Production still at 210 (prod-catchup not applied): refused, the plan never bridges the gap
+  const at210 = { migrations: [...hist(209), { local: "20261112090001", remote: "20261112090001" }, ...PLANS["prod-catchup"].pending.map((v) => ({ local: v, remote: null })), ...P.pending.map((v) => ({ local: v, remote: null }))] };
+  has(checkAcceptance({ target: "production", plan: "prod-marketplace-v2", list: at210, dry: dry([...PLANS["prod-catchup"].pending, ...P.pending]), localVersions: mv2Files() }), /applied migrations, expected 237/);
+});
+test("prod-marketplace-v2: needs a restore-verified PRODUCTION snapshot at >= 237 migrations; the pinned 210 one and every Acceptance label are refused; the pinned 237 snapshot (20261124T133628Z) passes", () => {
+  const shas = allShas();
+  has(checkRecovery({ plan: "prod-marketplace-v2", label: "", forwardFixSha256: shas }), /needs --backup-label of a fresh restore-verified snapshot \(migrations >= 237\)/);
+  has(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-production-20261123T142725Z", forwardFixSha256: shas }), /has 210 migrations; plan prod-marketplace-v2 needs one taken at 237 or later/);
+  has(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-acceptance-20261122T100424Z", forwardFixSha256: shas }), /not a pinned restore-verified PRODUCTION snapshot/);
+  has(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-production-20261123T162323Z", forwardFixSha256: shas }), /not a pinned restore-verified PRODUCTION snapshot/);
+  // 2026-11-24: the owner took and restore-tested the fresh Production snapshot (237, RESULT PASS) and it is pinned; the gate accepts exactly that label for this plan.
+  assert.deepEqual(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-production-20261124T133628Z", forwardFixSha256: shas }), []);
+  PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS["aladdin-production-20261124T000000Z"] = { backupRun: "x", restoreRun: "y", tables: 1, rows: 1, migrations: 237 };
+  try { assert.deepEqual(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-production-20261124T000000Z", forwardFixSha256: shas }), []); }
+  finally { delete PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS["aladdin-production-20261124T000000Z"]; }
+  has(checkRecovery({ plan: "prod-marketplace-v2", label: "aladdin-production-20261123T142725Z", forwardFixSha256: { ...shas, "marketplace-v2": "0".repeat(64) } }), /sha256/);
+});
+test("prod-marketplace-v2: pending set equals the migration files after 20261122090002 on this checkout (drift check passes today); both permission contracts exist", () => {
+  assert.deepEqual(pendingDrift({ plan: "prod-marketplace-v2", localVersions: mv2Files().filter((v) => v <= PMV2().postContract) }), { unplanned: [], missing: [] });
+  assert.deepEqual(pendingDrift({ plan: "prod-marketplace-v2", localVersions: [...mv2Files().filter((v) => v <= PMV2().postContract), "20261125090001"] }).unplanned, ["20261125090001"]);
+  for (const c of [PMV2().preContract, PMV2().postContract]) assert.ok(readdirSync(here("../../supabase/permissions")).includes(`${c}.json`), c);
+});
+test("production scripts: prod-marketplace-v2 runs the marketplace-v2 smoke before the push and after it; the Acceptance scripts do not know the plan", () => {
+  const apply = readFileSync(here("./production-apply.sh"), "utf8");
+  const push = apply.indexOf('STEP="push"');
+  const pre = apply.indexOf("marketplace-v2-smoke.mjs facts pre"), post = apply.indexOf("marketplace-v2-smoke.mjs facts post");
+  assert.ok(pre > -1 && pre < push && post > push);
+  assert.ok(apply.includes('"$PLAN" = "prod-marketplace-v2"'));
+  assert.ok(!/(sb|supabase)[^\n"]*--include-all|migration repair|db reset/.test(apply.replace(/^#.*$/gm, "")));
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// plan "marketplace-slug": 20261124090001 (PR #252, seller public slug) on top of Acceptance at 244 / 20261123160002; also the 8th migration of prod-marketplace-v2
+// ---------------------------------------------------------------------------------------------------------------------
+const SLUGP = () => PLANS["marketplace-slug"];
+const migDir = () => here("../../supabase/migrations");
+const slugSql = () => readFileSync(`${migDir()}/${readdirSync(migDir()).find((f) => f.startsWith(SLUG_VERSION))}`, "utf8").replace(/--.*$/gm, "");
+test("marketplace-slug: two pending (slug + stock-notify), 244 -> 246, chained after marketplace-v2, function/trigger-only so no fresh backup is required", () => {
+  const P = SLUGP();
+  assert.deepEqual(P.pending, [SLUG_VERSION, STOCK_VERSION]);
+  assert.equal(P.applied, 244); assert.equal(P.latest, MV2().postContract); assert.equal(P.preContract, MV2().postContract);
+  assert.equal(P.applied + P.pending.length, 246); assert.equal(P.postContract, STOCK_VERSION);
+  assert.equal(P.applied, MV2().applied + MV2().pending.length, "Acceptance is at the marketplace-v2 end state");
+  assert.equal(P.target, undefined, "an Acceptance plan"); assert.notEqual(P.freshBackup, true);
+  assert.deepEqual(P.fixes, ["marketplace-stock-notify", "marketplace-slug"]); assert.equal(P.recovery, "forward-fix");
+  assert.deepEqual(checkAcceptance({ plan: "marketplace-slug", list: list("marketplace-slug"), dry: dry(P.pending), localVersions: mv2Files() }), []);
+  assert.deepEqual(checkAcceptancePost({ plan: "marketplace-slug", list: { migrations: [...appliedFor(P), ...P.pending.map((v) => ({ local: v, remote: v }))] } }), []);
+  for (const v of [P.preContract, P.postContract]) assert.ok(readdirSync(here("../../supabase/permissions")).includes(`${v}.json`), v);
+});
+test("marketplace-slug: refuses the 237 state (marketplace-v2 not applied), the 245 state (already applied), the Production gate and any other pending set", () => {
+  const P = SLUGP();
+  const at237 = { migrations: [...hist(236), { local: "20261122090002", remote: "20261122090002" }, ...[...MV2().pending, SLUG_VERSION, STOCK_VERSION].map((v) => ({ local: v, remote: null }))] };
+  has(checkAcceptance({ plan: "marketplace-slug", list: at237, dry: dry([...MV2().pending, SLUG_VERSION, STOCK_VERSION]), localVersions: mv2Files() }), /applied migrations, expected 244/);
+  has(checkAcceptance({ plan: "marketplace-slug", list: { migrations: [...appliedFor(P), { local: SLUG_VERSION, remote: SLUG_VERSION }, { local: STOCK_VERSION, remote: STOCK_VERSION }] }, dry: dry([]), localVersions: mv2Files() }), /applied migrations, expected 244/);
+  has(checkAcceptance({ target: "production", plan: "marketplace-slug", list: list("marketplace-slug"), dry: dry(P.pending), localVersions: mv2Files() }), /targets acceptance, but this gate was run for production/);
+  has(checkAcceptance({ plan: "marketplace-slug", list: list("marketplace-slug", [{ local: "20261125090001", remote: null }]), dry: dry([...P.pending, "20261125090001"]), localVersions: mv2Files() }), /pending is/);
+});
+test("marketplace-slug: the expected-change list is exactly what the migration creates (2 functions, 1 trigger), derived from the SQL; the Production list is marketplace-v2 + slug", () => {
+  const P = SLUGP(), sql = slugSql();
+  const fns = [...sql.matchAll(/create\s+(?:or\s+replace\s+)?function\s+((?:public|app)\.[a-z_0-9]+)\s*\(/gi)].map((m) => m[1].toLowerCase()).sort();
+  const trg = [...sql.matchAll(/create\s+(?:or\s+replace\s+)?trigger\s+([a-z_0-9]+)\s+[\s\S]*?\son\s+(public\.[a-z_0-9]+)/gi)].map((m) => `${m[2]}.${m[1]}`.toLowerCase());
+  assert.deepEqual([...P.changed].filter((e) => e !== "app.marketplace_stock_notify").sort(), [...fns, ...trg].sort());
+  assert.deepEqual([...P.changed].sort(), [...fns, ...trg, "app.marketplace_stock_notify"].sort(), "the stock-notify migration adds exactly one changed function (replaced, same signature)");
+  assert.equal(fns.length, 2); assert.equal(trg.length, 1);
+  assert.doesNotMatch(sql, /\b(create|alter|drop)\s+(table|index|type|policy)\b|\bdrop\s+function\b/i, "no table, index, policy or enum; nothing is dropped");
+  assert.equal(new Set(PMV2().changed).size, PMV2().changed.length, "no duplicate entries in the combined list");
+  for (const e of P.changed) assert.ok(PMV2().changed.includes(e), e);
+});
+test("marketplace-slug forward-fix: pinned, one transaction, every guard RAISEs before the first drop, only IF EXISTS drops, never touches rows, documents that slugs stay and the combined order", () => {
+  const sql = readFileSync(here(FORWARD_FIX["marketplace-slug"].file), "utf8");
+  const code = sql.split("\n").filter((l) => !l.startsWith("--")).join("\n"), low = code.toLowerCase();
+  assert.match(code, /^begin;/m); assert.match(code, /commit;\s*$/);
+  assert.ok(low.lastIndexOf("raise exception") > -1 && low.lastIndexOf("raise exception") < low.indexOf("drop trigger"), "all guards precede the first drop");
+  assert.equal((code.match(/raise exception/gi) ?? []).length, 5);
+  assert.doesNotMatch(code, /drop (trigger|function)(?! if exists)/i);
+  assert.doesNotMatch(code, /\b(delete|update|insert|truncate)\b|cascade/i, "no row is touched and nothing cascades");
+  assert.deepEqual([...code.matchAll(/^drop (?:trigger|function) if exists ([a-z_.]+)/gim)].map((m) => m[1]), ["marketplace_seller_slug_assign", "app.marketplace_seller_slug_trigger", "app.marketplace_assign_org_slug"]);
+  assert.match(sql, /NOT undone, because it is data: the slugs/); assert.match(sql, /FIRST \(marketplace-slug\), THEN marketplace-v2-remove\.sql/);
+  assert.equal(createHash("sha256").update(readFileSync(here(FORWARD_FIX["marketplace-slug"].file))).digest("hex"), FORWARD_FIX["marketplace-slug"].sha256);
+});
+const stockSql = () => readFileSync(`${migDir()}/${readdirSync(migDir()).find((f) => f.startsWith(STOCK_VERSION))}`, "utf8").replace(/--.*$/gm, "");
+test("marketplace-stock-notify migration: EXPAND-only (same-signature CREATE OR REPLACE of one function, default texts only, admin columns untouched), no new permission", () => {
+  const sql = stockSql();
+  assert.deepEqual([...sql.matchAll(/create\s+or\s+replace\s+function\s+((?:public|app)\.[a-z_0-9]+)\s*\(/gi)].map((m) => m[1]), ["app.marketplace_stock_notify"]);
+  assert.doesNotMatch(sql, /\b(drop|create)\s+(table|index|type|policy|trigger)\b|\bdrop\s+function\b|\balter\s+table\b|\bgrant\b|\binsert\b|\bdelete\b/i);
+  const sets = [...sql.matchAll(/update public\.notification_templates set([\s\S]*?)\bwhere\b/gi)].map((m) => m[1]);
+  assert.equal(sets.length, 2);
+  for (const set of sets) assert.doesNotMatch(set, /\b(title_ar|title_en|body_ar|body_en|version|updated_by|updated_at)\b\s*=/, "admin override columns, version and updated_by are never written");
+  const pj = (v) => JSON.parse(readFileSync(here(`../../supabase/permissions/${v}.json`), "utf8"));
+  const a = pj(SLUG_VERSION), b = pj(STOCK_VERSION);
+  assert.deepEqual({ ...b, version: 0, source: "" }, { ...a, version: 0, source: "" }, "no new permission: the contract equals the previous one except version and note");
+  assert.equal(b.version, STOCK_VERSION);
+});
+test("marketplace-stock-notify forward-fix: pinned, one transaction, guard RAISEs before any change, restores the pre-plan function and default texts, never touches admin columns or version", () => {
+  const sql = readFileSync(here(FORWARD_FIX["marketplace-stock-notify"].file), "utf8");
+  const code = sql.split("\n").filter((l) => !l.startsWith("--")).join("\n"), low = code.toLowerCase();
+  assert.match(code, /^begin;/m); assert.match(code, /commit;\s*$/);
+  assert.ok(low.indexOf("raise exception") > -1 && low.indexOf("raise exception") < low.indexOf("create or replace function"), "the guard precedes the first change");
+  assert.deepEqual([...code.matchAll(/^CREATE OR REPLACE FUNCTION ([a-z_.]+)\(/gm)].map((m) => m[1]), ["app.marketplace_stock_notify"]);
+  assert.doesNotMatch(code, /\b(delete|insert|truncate|drop)\b|cascade/i);
+  for (const set of [...code.matchAll(/update public\.notification_templates set([\s\S]*?)\bwhere\b/gi)].map((m) => m[1])) assert.doesNotMatch(set, /\b(title_ar|title_en|body_ar|body_en|version|updated_by)\b\s*=/);
+  assert.match(code, /jsonb_build_object\('product_name', coalesce\(v_name_ar, v_name_en\), 'quantity', v_new,/, "the previous one-variable call is restored");
+  assert.doesNotMatch(code.slice(code.lastIndexOf("$guard$")), /product_name_(ar|en)/, "after the guard, nothing refers to the new variables");
+  assert.equal(createHash("sha256").update(readFileSync(here(FORWARD_FIX["marketplace-stock-notify"].file))).digest("hex"), FORWARD_FIX["marketplace-stock-notify"].sha256);
+});
+test("marketplace-slug: recovery needs no backup label; a pinned label is only a historical reference; a wrong forward-fix sha is refused", () => {
+  const shas = allShas();
+  assert.deepEqual(checkRecovery({ plan: "marketplace-slug", label: "", forwardFixSha256: shas }), []);
+  assert.deepEqual(checkRecovery({ plan: "marketplace-slug", label: "aladdin-acceptance-20261124T092536Z", forwardFixSha256: shas }), []);
+  has(checkRecovery({ plan: "marketplace-slug", label: "aladdin-acceptance-20261123T000000Z", forwardFixSha256: shas }), /not a pinned restore-verified snapshot/);
+  has(checkRecovery({ plan: "marketplace-slug", label: "", forwardFixSha256: { ...shas, "marketplace-slug": "0".repeat(64) } }), /sha256/);
+  has(checkRecovery({ plan: "marketplace-slug", label: "", forwardFixSha256: { ...shas, "marketplace-stock-notify": "0".repeat(64) } }), /marketplace-stock-notify-restore-previous\.sql/);
+});
+test("prod-marketplace-v2 recovery needs BOTH forward-fixes (slug and marketplace-v2): a wrong sha of either is refused", () => {
+  const shas = allShas(), label = "aladdin-production-20261124T000000Z";
+  PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS[label] = { backupRun: "x", restoreRun: "y", tables: 1, rows: 1, migrations: 237 };
+  try {
+    assert.deepEqual(checkRecovery({ plan: "prod-marketplace-v2", label, forwardFixSha256: shas }), []);
+    has(checkRecovery({ plan: "prod-marketplace-v2", label, forwardFixSha256: { ...shas, "marketplace-slug": "0".repeat(64) } }), /marketplace-slug-remove\.sql/);
+    has(checkRecovery({ plan: "prod-marketplace-v2", label, forwardFixSha256: { ...shas, "marketplace-v2": "0".repeat(64) } }), /marketplace-v2-remove\.sql/);
+    has(checkRecovery({ plan: "prod-marketplace-v2", label, forwardFixSha256: { ...shas, "marketplace-stock-notify": "0".repeat(64) } }), /marketplace-stock-notify-restore-previous\.sql/);
+  } finally { delete PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS[label]; }
+});
+test("drift guard: passes today on this checkout for BOTH the Acceptance plan (marketplace-slug) and the Production plan (prod-marketplace-v2), and names an unplanned later migration", () => {
+  const all = mv2Files().filter((v) => v <= STOCK_VERSION);
+  assert.ok(all.includes(SLUG_VERSION) && all.includes(STOCK_VERSION));
+  for (const name of ["marketplace-slug", "prod-marketplace-v2"]) {
+    assert.deepEqual(pendingDrift({ plan: name, localVersions: all }), { unplanned: [], missing: [] }, name);
+    assert.deepEqual(pendingDrift({ plan: name, localVersions: [...all, "20261125090001"] }).unplanned, ["20261125090001"], name);
+  }
+  assert.equal(pendingDrift({ plan: "prod-marketplace-v2", localVersions: all.filter((v) => v !== SLUG_VERSION) }).missing[0], SLUG_VERSION, "dropping the slug migration is a gap, not a pass");
+  assert.deepEqual(pendingDrift({ plan: "marketplace-v2", localVersions: all }).unplanned, [SLUG_VERSION, STOCK_VERSION], "marketplace-v2 is historical (already applied on Acceptance): the slug migration is outside it, which is why Acceptance uses marketplace-slug");
+});
+test("scripts: acceptance scripts accept marketplace-slug and run its smoke before and after the push; production scripts run both smokes and pass the 245 history; Production refuses the Acceptance plan", () => {
+  const apply = readFileSync(here("./acceptance-apply.sh"), "utf8"), pre = readFileSync(here("./acceptance-preflight.sh"), "utf8"), prod = readFileSync(here("./production-apply.sh"), "utf8");
+  assert.match(apply, /marketplace-v2\|marketplace-slug\)\$ \]\]/); assert.match(pre, /marketplace-v2\|marketplace-slug\)\$ \]\]/);
+  const push = apply.indexOf('STEP="push"');
+  assert.ok(apply.indexOf("marketplace-slug-smoke.mjs facts pre") > -1 && apply.indexOf("marketplace-slug-smoke.mjs facts pre") < push);
+  assert.ok(apply.indexOf("marketplace-slug-smoke.mjs facts post") > push);
+  const pp = prod.indexOf('STEP="push"');
+  assert.ok(prod.indexOf("marketplace-slug-smoke.mjs facts pre") > -1 && prod.indexOf("marketplace-slug-smoke.mjs facts pre") < pp && prod.indexOf("marketplace-slug-smoke.mjs facts post") > pp);
+  assert.match(prod, /marketplace-v2-smoke\.mjs facts post "\$OUT\/mv2-post\.json" --applied "\$POST_APPLIED" --latest "\$LATEST"/);
+  assert.ok(!/marketplace-slug\)\$/.test(prod), "production-apply.sh does not whitelist the Acceptance plan");
+  has(checkAcceptance({ target: "production", plan: "marketplace-slug", list: list("marketplace-slug"), dry: dry([SLUG_VERSION]), localVersions: mv2Files() }), /targets acceptance/);
+});
+test("marketplace-v2 smoke: the post judgement takes the combined Production history (246 / 20261124120001) and still defaults to 244 / 20261123160002", async () => {
+  const { judgeFacts, NEW_TABLES, MUST_EXIST, SEED } = await import("./marketplace-v2-smoke.mjs");
+  const f = { applied_migrations: 246, latest_migration: STOCK_VERSION, new_tables: [...NEW_TABLES], templates: 8, stock_templates: 2, presets: 15, preset_actions: SEED.presetActions, marketplace_open: true, marketplace_open_default: "true",
+    media_verification_ready: true, enum_has_marketplace: true, permission: 1, permission_super_admin_locked: 1, permission_other_roles: 0, marketplace_videos: 0, sellers: 1, products: 1, published_products: 0,
+    functions_present: [...MUST_EXIST], public_status: { open: true }, public_catalog_page: "object", public_facets: "object", publication_blockers_unknown_product: "array" };
+  assert.equal(judgeFacts("post", f).ok, false, "default expects 244");
+  assert.equal(judgeFacts("post", f, { applied: 246, latest: STOCK_VERSION }).ok, true);
 });

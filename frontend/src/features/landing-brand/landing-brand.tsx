@@ -1,4 +1,5 @@
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./landing-brand-links";
+import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import Image from "next/image";
 import { brandContent, PARTNER_NAMES } from "./landing-brand-content";
 import { bukra, hurme, HERO_SIZES } from "./landing-brand-fonts";
@@ -18,8 +19,10 @@ import styles from "./landing-brand.module.css";
 /** `market.open` shows the cart in the header; `market.live` (newest real products) replaces the sample cards in the product section. */
 export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap };
 
-export function LandingBrand({ stats, market = { open: false, live: [], images: {} } }: { stats: LandingStats; market?: LandingMarket }) {
+export function LandingBrand({ stats, market = { open: false, live: [], images: {} }, signedIn = false }: { stats: LandingStats; market?: LandingMarket; signedIn?: boolean }) {
   const c = brandContent;
+  // A signed-in visitor already has an account: every "create account" action leads to it instead.
+  const joinHref = signedIn ? "/home" : "/auth/sign-up";
   const pills = (
     [
       ["users", stats.users, c.hero.stats.users],
@@ -37,14 +40,14 @@ export function LandingBrand({ stats, market = { open: false, live: [], images: 
             <Image src="/landing-brand/hero.jpg" alt="" fill priority fetchPriority="high" quality={65} sizes={HERO_SIZES} className={styles.heroImg} />
             <div className={styles.heroShade} />
           </div>
-          <LandingBrandHeader showCart={market.open} />
+          <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} />
           <div className={styles.heroBody}>
             <div className={styles.heroCopy}>
               <h1>{c.hero.title} <span>{c.hero.accent}</span> {c.hero.titleTail}</h1>
               <p>{c.hero.body}</p>
               <div className={styles.heroButtons}>
                 <a className={styles.btnLight} href="#market"><BrandIcon name="grid" size={25} />{c.hero.discover}</a>
-                <a className={styles.btnOutline} href="/auth/sign-up"><BrandIcon name="user-plus" size={25} />{c.hero.create}</a>
+                <a className={styles.btnOutline} href={joinHref}><BrandIcon name="user-plus" size={25} />{signedIn ? c.nav.account : c.hero.create}</a>
               </div>
             </div>
             <div className={styles.videoSlot}><LandingBrandVideo /></div>
@@ -62,7 +65,7 @@ export function LandingBrand({ stats, market = { open: false, live: [], images: 
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileHero stats={stats} showCart={market.open} /></div>
+      <div className={styles.onlyMobile}><MobileHero stats={stats} showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="roles" className={styles.section}>
@@ -78,14 +81,14 @@ export function LandingBrand({ stats, market = { open: false, live: [], images: 
               <div className={styles.roleBody}>
                 <h3>{r.title}</h3>
                 <p>{r.body}</p>
-                <a href="/auth/sign-up" className={styles.more}>{c.roles.more}<BrandIcon name="arrow" size={16} className={styles.flip} /></a>
+                <a href={joinHref} className={styles.more}>{c.roles.more}<BrandIcon name="arrow" size={16} className={styles.flip} /></a>
               </div>
             </article>
           ))}
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileRoles /></div>
+      <div className={styles.onlyMobile}><MobileRoles signedIn={signedIn} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="services" className={styles.servicesWrap}>
@@ -188,14 +191,14 @@ export function LandingBrand({ stats, market = { open: false, live: [], images: 
             <p>{c.cta.body}</p>
             <div className={styles.heroButtons}>
               <a className={styles.btnLight} href="#market"><BrandIcon name="grid" size={20} />{c.cta.discover}</a>
-              <a className={styles.btnOutline} href="/auth/sign-up"><BrandIcon name="user-plus" size={18} />{c.cta.create}</a>
+              <a className={styles.btnOutline} href={joinHref}><BrandIcon name="user-plus" size={18} />{signedIn ? c.nav.account : c.cta.create}</a>
             </div>
           </div>
           <div className={styles.ctaImg}><Image src="/landing-brand/cta.jpg" alt="" fill sizes="(max-width: 900px) 100vw, 520px" /></div>
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileCta /></div>
+      <div className={styles.onlyMobile}><MobileCta signedIn={signedIn} /></div>
 
       <div className={styles.onlyDesktop}>
       <footer id="footer" className={styles.footer}>
