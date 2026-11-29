@@ -8132,3 +8132,27 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Owner then ran the historical purge on Production (323 rows, `unconfirmed` empty); verified read-only afterwards.
 - Owner also deleted the 4 file-less certificate rows (guarded SQL, owner-run); verified 0 rows.
 - Unfinished: the 3 certificate owners re-upload (first R2 certificate upload on Production still unproven).
+
+## 2026-11-29 - Product page names what delivery setup is missing
+
+- Production: a seller with priced areas and pickup saw "Set a priced delivery area, or enable pickup"; the database reported `preparation_days_missing` and `delivery_area_duration_missing`.
+- The product page now lists the codes from `marketplace_seller_commerce_readiness`, with a general fallback line. Frontend only; not deployed.
+
+## 2026-11-29 - Log why a media verification fails
+
+- Production: a 3.8 MB PDF commercial register failed three times on `/showroom/verification`; the documents stayed `pending` with no receipt. A PNG on the same page was verified. The action swallows the error, so the cause is not established.
+- This change logs `media.verify_failed` (namespace, step, error name, message without URLs, HTTP status). It changes no upload behaviour.
+- Next: deploy to Acceptance, upload the same file, read the log line, fix the cause.
+
+## 2026-11-29 - Business verification page: failed uploads, stuck delete, raw error text
+
+- Review of `/showroom/verification` found: a failed confirmation left an invisible pending draft that counted against the ten-document limit; a delete that lost the connection left the buttons disabled; a transport error could print English text.
+- Fixed in the action and the owner panel. No migration, limit or copy change.
+- Not fixed here: large files failing to confirm (cause not established, see the `media.verify_failed` logging change) and the product questions raised with the owner (progress bar, delete confirmation, HEIC, size limit).
+
+## 2026-11-29 - Production Marketplace released at 100%
+
+- Owner ran the promotion of `09d37006` (0% -> 100%) at 12:26:51Z after the seller and buyer checks on the 0% version; this session verified read-only (pages, anonymous API smoke, logs, database counts) and deployed nothing.
+- Test errors seen while using the version override came from requests that reached the old version `1babd2c0` (POSTs to the delivery and address pages); why the header was missing on them is not established.
+- Earlier the same day, on the owner's command: post-apply backup and restore test succeeded (runs 46254615776, 46255281480); one Production account and its business were deleted by the owner with guarded SQL, including that account's audit rows.
+- Unfinished: first real order (create, seller view, cancel), seller branch address, signed-in smoke after release, anonymous `/settings/addresses` error, checkout free-delivery label and return link, large verification uploads, D5, D9.
