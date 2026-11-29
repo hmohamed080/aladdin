@@ -228,7 +228,9 @@ describe("live cart with a saved address", () => {
     quoteAction.mockImplementation(answer([ok("A", 1, 100, 5)], [showroom(1, "Show A", { cairo: 40 })]));
     const saved = { id: "s1", kind: "home", nickname: "Home", governorate_key: "cairo", area_key: "nasr-city", street: "Test Street", is_default: true };
     render(wrap(<LiveCartPage suggestions={[]} addresses={[saved as unknown as SavedAddress]} />));
-    await waitFor(() => expect(quoteAction).toHaveBeenCalledWith(expect.anything(), "cairo", expect.any(String)));
+    // asking for the quote is not enough: the delivery block renders only once the quote is back
+    await screen.findByText("Product A");
+    expect(quoteAction).toHaveBeenCalledWith(expect.anything(), "cairo", expect.any(String));
     expect(document.getElementById("mp-gov")).toBeNull();
     expect(document.querySelector("textarea")).toBeNull();
     // pricing another area brings the place selects back
