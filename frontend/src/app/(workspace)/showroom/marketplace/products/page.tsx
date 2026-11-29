@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPageContext } from "@/server/queries/page-context";
 import { getMessages } from "@/lib/i18n/translate";
-import { loadMarketplaceSellerStatus } from "@/server/queries/marketplace-seller";
+import { loadMarketplaceSellerStanding } from "@/server/queries/marketplace-seller";
+import { SellerStandingPanel } from "@/features/marketplace-seller/standing-panel";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { StatePanel } from "@/components/ui/primitives";
 import { StatTiles } from "@/components/ui/stat-tiles";
@@ -26,7 +27,7 @@ import {
   ChevronRightIcon,
 } from "@/components/ui/icons";
 import { formatCount } from "@/lib/ui/format";
-import { formatEgp } from "@/lib/ui/egp-format";
+import { fmtEgp } from "@/features/marketplace/live/live-copy";
 import { cn } from "@/lib/ui/cn";
 import { sellerPageAccess } from "@/features/marketplace-seller/access";
 import {
@@ -39,10 +40,18 @@ import {
   parseFilters,
   type DisplayState,
   type PagedProducts,
+  type ReviewState,
 } from "@/features/marketplace-seller/products-model";
 
 export const dynamic = "force-dynamic";
 
+/** The review record shown beside the price: approved / pending review / not approved / no image yet. */
+const REVIEW_CHIP: Record<ReviewState, string> = {
+  approved: "bg-success/15 text-success",
+  pending_review: "bg-warning/15 text-warning",
+  rejected: "bg-danger/15 text-danger",
+  no_image: "bg-surface-2 text-fg-secondary",
+};
 
 const PILL: Record<DisplayState, { dot: string; chip: string }> = {
   published: { dot: "bg-success", chip: "bg-success/15 text-success" },
@@ -86,8 +95,8 @@ export default async function MarketplaceProductsPage({
   const t = m.marketplaceSeller;
   const ar = locale === "ar";
 
-  const status = await loadMarketplaceSellerStatus(supabase, org.organizationId);
-  const access = sellerPageAccess(status);
+  const standing = await loadMarketplaceSellerStanding(supabase, org.organizationId);
+  const access = sellerPageAccess(standing?.status ?? null);
   // Never enabled (or the preview is closed), or permanently removed: no such page.
   if (access === "not-found") notFound();
 
@@ -95,11 +104,12 @@ export default async function MarketplaceProductsPage({
     return (
       <div className="flex flex-col gap-lg">
         <PageHeader locale={locale} Icon={StorefrontIcon} title={t.title} subtitle={t.subtitle} />
-        <StatePanel
-          icon={<StorefrontIcon size={20} />}
-          tone={status === "suspended" ? "warning" : "neutral"}
-          title={status === "suspended" ? t.suspendedTitle : t.pendingTitle}
-          body={status === "suspended" ? t.suspendedBody : t.pendingBody}
+        <SellerStandingPanel
+          standing={standing}
+          copy={m.marketplaceSeller.approval}
+          locale={locale}
+          organizationId={org.organizationId}
+          canRequest={org.capabilities.includes("org.manage")}
         />
       </div>
     );
@@ -298,7 +308,15 @@ export default async function MarketplaceProductsPage({
                           ) : null}
                         </td>
                         <td className="whitespace-nowrap px-md py-sm text-fg">
-                          {p.fromPrice === null ? "—" : t.price.replace("{amount}", formatEgp(p.fromPrice, locale))}
+                          <div className="flex flex-col items-start gap-1">
+                            <span>{p.fromPrice === null ? "—" : fmtEgp(p.fromPrice, locale)}</span>
+                            <span
+                              data-testid="review-record"
+                              className={cn("inline-flex rounded-pill px-2.5 py-0.5 text-label font-medium", REVIEW_CHIP[p.reviewState])}
+                            >
+                              {t.review[p.reviewState]}
+                            </span>
+                          </div>
                         </td>
                         <td className="px-md py-sm text-center">
                           {p.inlineStock && p.inlineStock.locationId ? (
@@ -363,7 +381,7 @@ export default async function MarketplaceProductsPage({
                                 <EyeIcon size={16} />
                               </IconSlot>
                             )}
-                            <RowPublishToggle productId={p.id} status={p.status} />
+                            <RowPublishToggle productId={p.id} status={p.status} reviewState={p.reviewState} />
                           </div>
                         </td>
                       </tr>

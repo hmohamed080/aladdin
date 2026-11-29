@@ -19,6 +19,24 @@
  *   registration-gate  20261122090001..002 (Admin registration-state column, the Pending-tab rule, and the central registration gate in the Data API
  *             pre-request hook, ADR-0031) on top of Acceptance at 235 / 20261121090003. 235 -> 237. FUNCTION-ONLY (3 functions replaced, 2 added;
  *             no table, row, policy or grant), so like media+m1 no backup is required: the recovery is the pinned "registration-gate" forward-fix.
+ *   marketplace-v2  20261123090001, 100001, 120001, 130001, 150001, 160001, 160002 (PRs #238-#241, #246, #249) on top of Acceptance at 237 / 20261122090002. 237 -> 244. NOT function-only
+ *             (6 tables, 24 columns on existing tables, 7 re-created constraints, seeded rows, one enum value): pinned "marketplace-v2" forward-fix and a fresh restore-verified
+ *             backup taken at >= 237 migrations is MANDATORY (none is pinned yet: the newest, 232, is refused). See docs/operations/MARKETPLACE_V2_ACCEPTANCE_PLAN_20261123.md.
+ *   marketplace-clarity  20261128090001 + 20261128120001 on top of Acceptance at 264 / 20261126120002. 264 -> 266. Functions, 3 CHECK constraints and 3 template rows:
+ *             pinned "marketplace-clarity" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_CLARITY_ACCEPTANCE_PLAN_20261128.md.
+ *   marketplace-retest  20261128150001 on top of Acceptance at 266 / 20261128120001. 266 -> 267. FUNCTION-ONLY (6 replaced, 1 internal helper added; no table, row or
+ *             client grant): pinned "marketplace-retest" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md.
+ *   marketplace-slug  20261124090001 (seller public slug, PR #252: 2 functions, 1 trigger, backfill of organizations.slug for approved sellers) on top of Acceptance at 244 / 20261123160002.
+ *             + 20261124120001 (localized stock notifications, this stack): 2 migrations, 244 -> 246. No table DDL: no fresh backup required; pinned "marketplace-stock-notify" and
+ *             "marketplace-slug" forward-fixes (slugs written are data and stay; undo order stock-notify, then slug). Applied to Acceptance BEFORE Production.
+ *             See docs/operations/MARKETPLACE_SLUG_ACCEPTANCE_PLAN_20261124.md. marketplace-v2 above stays as the historical, already applied Acceptance plan: its drift check
+ *             reports 20261124090001 and 20261124120001 as unplanned by design.
+ *   prod-marketplace-v2  PRODUCTION, COMBINED plan (owner decision 2026-11-24): the seven marketplace-v2 migrations + 20261124090001 + 20261124120001, 237 -> 246, on top of Production at 237 / 20261122090002
+ *             (prod-catchup applied by the owner 2026-11-23, RUNTIME_STATE). Same measured catalog diff + the 3 slug objects; three pinned forward-fixes, undo order marketplace-stock-notify, marketplace-slug then
+ *             marketplace-v2; needs a restore-verified PRODUCTION snapshot taken at >= 237 migrations (the pinned 210 one is refused). See docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md.
+ *   prod-marketplace-orders  PRODUCTION: the 18 marketplace-orders migrations, the 2 marketplace-clarity ones and the marketplace-retest one, 246 -> 267, ONE plain push, on top of Production at 246 / 20261124120001.
+ *             Same measured catalog diffs as the three Acceptance plans (derived in code); undo order marketplace-retest, marketplace-clarity, marketplace-orders; needs a restore-verified PRODUCTION
+ *             snapshot taken at >= 246 migrations (none pinned yet). See docs/operations/MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md.
  *   prod-catchup  PRODUCTION: the single plan 210 -> 237 (27 migrations, 20261114090001 .. 20261122090002, plus PC_LATER). Needs a restore-verified PRODUCTION snapshot (none pinned).
  *   m3a       after `m1` is applied (Acceptance and Production are both at 209 today): only 20261112090001 (P1 M3a) is pending. 209 -> 210.
  *
@@ -38,7 +56,15 @@ const MEDIA = "20261110090001", M1 = "20261110090002", M3A = "20261112090001", B
 const ACC_218 = "20261116090001"; // latest on Acceptance: #192/#200 (20261115090001..006) and the organization approval state (20261116090001)
 const ACC_232 = "20261116100014"; // latest on Acceptance after the Marketplace plan (read 2026-11-22: 232 migrations)
 const ACC_235 = "20261121090003"; // latest on Acceptance after the media-notify plan (read 2026-11-22: 235 migrations)
+const ACC_237 = "20261122090002"; // latest on Acceptance after the registration-gate plan (read 2026-11-23: 237 migrations)
 const RG_PENDING = ["20261122090001", "20261122090002"];
+// marketplace-v2: the seven Marketplace migrations merged to main on 2026-11-23 (PRs #238-#241, #246, #249), on top of Acceptance at 237.
+const MV2_PENDING = ["20261123090001", "20261123100001", "20261123120001", "20261123130001", "20261123150001", "20261123160001", "20261123160002"];
+const ACC_244 = "20261123160002"; // latest on Acceptance after the marketplace-v2 plan (read 2026-11-24: 244 migrations)
+// marketplace-slug (PR #252): ONE migration merged after the seven above. Acceptance (244) gets it as its own small plan; Production gets it inside prod-marketplace-v2 (237 -> 246 with the stock-notify migration after it).
+const SLUG_PENDING = ["20261124090001"];
+// marketplace-stock-notify: ONE more migration stacked after the slug one (localized stock notifications: the English text carried the Arabic product name). EXPAND-only, same signature.
+const STOCK_PENDING = ["20261124120001"];
 const PROD_210 = "20261112090001"; // latest on PRODUCTION (read-only, 2026-11-23: 210 migrations)
 /**
  * prod-catchup: ONE Production plan from 210 / 20261112090001 to current main. PC_PENDING is the single list to edit at execution time: when Marketplace PR 5 / PR 6 (or any
@@ -57,9 +83,21 @@ const PC_BASE = [
 export const PC_LATER = []; // versions newer than 20261122090002 that this plan must also push (empty today)
 export const PC_LATER_CHANGED = []; // objects those later migrations add or change (function schema.name, or a key prefix ending in *)
 export const PC_PENDING = [...PC_BASE, ...PC_LATER];
+/** objects the slug migration adds (measured on a scratch replay: 2 functions, 1 trigger; the data effect is organizations.slug rows, which are not catalog objects) */
+/** the stock notification migration CREATE OR REPLACEs one trigger function (same signature) and updates the DEFAULT texts of 2 template rows (data, not catalog objects) */
+export const STOCK_CHANGED = ["app.marketplace_stock_notify"];
+export const SLUG_CHANGED = ["app.marketplace_assign_org_slug", "app.marketplace_seller_slug_trigger", "public.marketplace_seller_accounts.marketplace_seller_slug_assign"];
 const MN_PENDING = ["20261121090001", "20261121090002", "20261121090003"];
 const MKT_PENDING = Array.from({ length: 14 }, (_, i) => `202611161000${String(i + 1).padStart(2, "0")}`);
 /** changed = function names (schema.name, every overload) the plan is allowed to touch; nothing else may change in the catalog. */
+// marketplace-orders (PRs #261-#270, #273, #279-#287): everything on main after the stock-notify migration.
+export const ORD_PENDING = ["20261125090001", "20261125090002", "20261125100001", "20261125110001", "20261125110002", "20261125110003", "20261125120001",
+  "20261125120002", "20261125120003", "20261125130001", "20261125130002", "20261125130003", "20261125140001", "20261126090001", "20261126100001",
+  "20261126110001", "20261126120001", "20261126120002"];
+// marketplace-clarity (PR 293 and the waybill fix): the two migrations merged after Acceptance reached 264.
+export const CLARITY_PENDING = ["20261128090001", "20261128120001"];
+// marketplace-retest (PR 298): the notes the Acceptance retest left.
+export const RETEST_PENDING = ["20261128150001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -427,10 +465,517 @@ export const PLANS = {
       "public.notifications.content*",
       ...PC_LATER_CHANGED
     ] },
+  // marketplace-v2: 237 -> 244. Adds 6 tables (seller message presets and their events, seller delivery settings, per-product free shipping, seller settings
+  // events, product video events), columns, constraints and indexes, seeds rows (owner-message presets, 2 stock notification templates, 1 permission) and one enum
+  // value, and adds or re-creates functions (EXPAND only: changed signatures are added next to the old ones). Needs a fresh restore-verified backup (>= 237 migrations)
+  // and the pinned "marketplace-v2" forward-fix. "changed" was MEASURED by scripts/hosted-db/marketplace-v2-scratch-proof.mjs (scratch container, ROLLBACK), not written by hand.
+  "marketplace-v2": { fixes: ["marketplace-v2"], recovery: "forward-fix", freshBackup: true, applied: 237, latest: ACC_237, pending: MV2_PENDING, preContract: ACC_237, postContract: "20261123160002",
+    changed: [
+      "app.marketplace_delivery_terms",
+      "app.marketplace_free_shipping",
+      "app.marketplace_is_open",
+      "app.marketplace_media_verification_ready",
+      "app.marketplace_product_guard",
+      "app.marketplace_product_is_listed",
+      "app.marketplace_product_review_state",
+      "app.marketplace_product_ships_free",
+      "app.marketplace_public_image_key",
+      "app.marketplace_public_stock_left",
+      "app.marketplace_publication_blockers",
+      "app.marketplace_review_approve_image",
+      "app.marketplace_review_products",
+      "app.marketplace_seller_commerce_missing",
+      "app.marketplace_seller_delivery_ready",
+      "app.marketplace_seller_is_public",
+      "app.marketplace_seller_payment_ready",
+      "app.marketplace_seller_transition",
+      "app.marketplace_seller_unpublish_all",
+      "app.marketplace_settings_event",
+      "app.marketplace_settings_events_append_only",
+      "app.marketplace_stock_notify",
+      "app.marketplace_video_event",
+      "app.marketplace_video_free_slot",
+      "app.marketplace_video_manager",
+      "app.media_videos_enforce_cap",
+      "app.notify_from_template",
+      "app.video_writable",
+      "public.admin_marketplace_media_approve",
+      "public.admin_marketplace_pending_videos",
+      "public.admin_marketplace_platform_status",
+      "public.admin_marketplace_product_review_approve",
+      "public.admin_marketplace_product_review_queue",
+      "public.admin_marketplace_product_review_reject",
+      "public.admin_marketplace_product_review_summary",
+      "public.admin_marketplace_product_videos",
+      "public.admin_marketplace_seller_approve",
+      "public.admin_marketplace_seller_history_v2",
+      "public.admin_marketplace_seller_overview_v2",
+      "public.admin_marketplace_seller_preset_save",
+      "public.admin_marketplace_seller_presets",
+      "public.admin_marketplace_seller_reinstate",
+      "public.admin_marketplace_seller_reject",
+      "public.admin_marketplace_seller_revoke",
+      "public.admin_marketplace_seller_suspend",
+      "public.admin_marketplace_set_media_verification_ready",
+      "public.admin_marketplace_set_open",
+      "public.admin_marketplace_video_review",
+      "public.marketplace_checkout_place",
+      "public.marketplace_product_video_list",
+      "public.marketplace_public_browse",
+      "public.marketplace_public_cart",
+      "public.marketplace_public_catalog",
+      "public.marketplace_public_catalog_page",
+      "public.marketplace_public_delivery",
+      "public.marketplace_public_facets",
+      "public.marketplace_public_product",
+      "public.marketplace_public_seller",
+      "public.marketplace_public_status",
+      "public.marketplace_seller_commerce_readiness",
+      "public.marketplace_seller_delivery_areas_save",
+      "public.marketplace_seller_delivery_get",
+      "public.marketplace_seller_delivery_prices_save",
+      "public.marketplace_seller_delivery_terms_save",
+      "public.marketplace_seller_free_shipping_products_get",
+      "public.marketplace_seller_image_replace_request_upload",
+      "public.marketplace_seller_image_request_upload",
+      "public.marketplace_seller_images_update",
+      "public.marketplace_seller_payment_settings_get",
+      "public.marketplace_seller_payment_settings_save",
+      "public.marketplace_seller_pickup_set",
+      "public.marketplace_seller_product_free_shipping_set",
+      "public.marketplace_seller_product_publication_state",
+      "public.marketplace_seller_product_save",
+      "public.marketplace_seller_products_page",
+      "public.marketplace_seller_request_approval",
+      "public.media_edge_video",
+      "public.video_delete",
+      "public.video_update",
+      "public.video_upload_begin",
+      "public.media_video_scope",
+      "public.notifications.ck_notifications_event_type_known",
+      "public.media_videos.*",
+      "public.ix_media_videos_*",
+      "public.uq_media_videos_marketplace_slot",
+      "public.marketplace_*",
+      "public.ix_marketplace_*",
+      "public.ux_marketplace_*",
+      "public.ix_mp_*"
+    ] },
+  // marketplace-slug: 20261124090001 on top of Acceptance at 244 / 20261123160002 (marketplace-v2 applied). 244 -> 246 (slug + the stock-notify migration below). Slug: adds 2 functions and 1 trigger and fills organizations.slug
+  // for approved sellers that have none (data: only NULL slugs are written, nothing existing is overwritten). No table, column, grant or policy. Recovery: the pinned
+  // "marketplace-slug" forward-fix (drops the trigger and the 2 functions, refuses when it cannot prove that is safe; the backfilled slugs stay). Because no row is overwritten and no
+  // table is created, no fresh backup is required (the pinned 237 snapshot aladdin-acceptance-20261124T092536Z is still accepted as a historical reference).
+  // "changed" was MEASURED by scripts/hosted-db/marketplace-slug-scratch-proof.mjs (scratch container, throwaway database), not written by hand.
+  "marketplace-slug": { fixes: ["marketplace-stock-notify", "marketplace-slug"], recovery: "forward-fix", applied: 244, latest: ACC_244, pending: [...SLUG_PENDING, ...STOCK_PENDING], preContract: ACC_244,
+    postContract: STOCK_PENDING.at(-1), changed: [...SLUG_CHANGED, ...STOCK_CHANGED] },
+  // marketplace-clarity: the fixes of the 2026-11-28 test round on top of Acceptance at 264 / 20261126120002 (marketplace-orders applied). 264 -> 266, plain push.
+  // Functions replaced or added, 3 CHECK constraints re-created with more allowed values, 3 notification templates inserted. No table or column, no existing row
+  // is rewritten, so no fresh backup is required (a pinned label is only a historical reference). Recovery: the pinned "marketplace-clarity" forward-fix (refuses
+  // once the new behaviour wrote data). The second migration adds no function, so the permission contract stays the first one's.
+  // "changed" was MEASURED by scripts/hosted-db/marketplace-clarity-scratch-proof.mjs, not written by hand.
+  "marketplace-clarity": { fixes: ["marketplace-clarity"], recovery: "forward-fix", applied: 264, latest: ORD_PENDING.at(-1), pending: CLARITY_PENDING,
+    preContract: ORD_PENDING.at(-1), postContract: CLARITY_PENDING[0], changed: [
+      "app.marketplace_attribute_number",
+      "app.marketplace_date_range",
+      "app.marketplace_order_invoice_issue",
+      "app.marketplace_order_notify",
+      "app.marketplace_return_actions",
+      "app.marketplace_return_decide",
+      "app.marketplace_return_doc",
+      "app.marketplace_return_timer_tick",
+      "app.marketplace_timer_handle",
+      "app.marketplace_timer_open",
+      "app.marketplace_variant_label",
+      "public.marketplace_buyer_refund_confirm",
+      "public.marketplace_buyer_return_mark_shipped",
+      "public.marketplace_checkout_confirm",
+      "public.marketplace_order_reason_presets",
+      "public.marketplace_order_waybill_get",
+      "public.marketplace_public_cart",
+      "public.marketplace_return_complaint_file",
+      "public.marketplace_seller_refund_record",
+      "public.marketplace_return_requests.ck_mp_returns_escalated",
+      "public.marketplace_timers.ck_mp_timers_kind",
+      "public.notifications.ck_notifications_event_type_known"
+    ] },
+  // marketplace-retest: seller address on new invoices, one money format in notifications, payment status on the waybill. 266 -> 267, plain push.
+  // Function-only, so no fresh backup is required. Recovery: the pinned "marketplace-retest" forward-fix (restores the 6 definitions and drops the helper;
+  // invoices and notifications already written keep their text). The contract before it is 20261128090001 (clarity's second migration added none).
+  // "changed" was MEASURED by scripts/hosted-db/marketplace-retest-scratch-proof.mjs, not written by hand.
+  "marketplace-retest": { fixes: ["marketplace-retest"], recovery: "forward-fix", applied: 266, latest: CLARITY_PENDING.at(-1), pending: RETEST_PENDING,
+    preContract: CLARITY_PENDING[0], postContract: RETEST_PENDING[0], changed: [
+      "app.marketplace_money",
+      "app.marketplace_order_invoice_issue",
+      "app.marketplace_order_notify",
+      "app.marketplace_return_notify",
+      "public.marketplace_buyer_cancel_refund_confirm",
+      "public.marketplace_order_waybill_get",
+      "public.marketplace_seller_cancel_refund_record"
+    ] },
+  // marketplace-orders: the 18 migrations merged after Acceptance reached 246 (orders, invoices, payment complaints, timers, returns, cancelled-order refund,
+  // publisher guard, return photos, upload limits, backup ledger, search_path). 246 -> 264, plain push. NOT function-only: 21 new tables, 27 columns on existing
+  // tables, 8 re-created constraints, seeded rows, and the existing (finished) orders are mapped to the new payment values. So freshBackup: a restore-verified
+  // snapshot of >= 246 is mandatory. Recovery: the pinned "marketplace-orders" forward-fix (refuses once the new application wrote data).
+  // "changed" was MEASURED by scripts/hosted-db/marketplace-orders-scratch-proof.mjs, not written by hand.
+  "marketplace-orders": { fixes: ["marketplace-orders"], recovery: "forward-fix", freshBackup: true, applied: 246, latest: STOCK_PENDING.at(-1), pending: ORD_PENDING,
+    preContract: STOCK_PENDING.at(-1), postContract: ORD_PENDING.at(-1), changed: [
+      "app.admin_follow_up_status",
+      "app.admin_org_status_tab",
+      "app.admin_user_status_tab",
+      "app.admin_user_verification_state",
+      "app.backup_expire_stale",
+      "app.limit_pending_media",
+      "app.limit_pending_organization_media",
+      "app.marketplace_buyer_address_event",
+      "app.marketplace_buyer_address_events_append_only",
+      "app.marketplace_buyer_address_json",
+      "app.marketplace_buyer_address_lock",
+      "app.marketplace_buyer_phone_is_verified",
+      "app.marketplace_cart_parse_line",
+      "app.marketplace_cart_variant_any",
+      "app.marketplace_cart_variant_is_live",
+      "app.marketplace_checkout_quote",
+      "app.marketplace_checkout_quote_hash",
+      "app.marketplace_checkout_receipts",
+      "app.marketplace_complaint_admin_can_read",
+      "app.marketplace_escape_like",
+      "app.marketplace_evidence_require_verified_media",
+      "app.marketplace_media_can_delete",
+      "app.marketplace_media_can_read",
+      "app.marketplace_media_can_upload",
+      "app.marketplace_media_cleanup_rows",
+      "app.marketplace_media_metadata",
+      "app.marketplace_media_retire",
+      "app.marketplace_media_storage_key",
+      "app.marketplace_notify_admins",
+      "app.marketplace_notify_order_managers",
+      "app.marketplace_order_actions",
+      "app.marketplace_order_apply",
+      "app.marketplace_order_complaint_id",
+      "app.marketplace_order_document",
+      "app.marketplace_order_document_v2",
+      "app.marketplace_order_extra_actions",
+      "app.marketplace_order_extra_actions_base",
+      "app.marketplace_order_extra_actions_returns",
+      "app.marketplace_order_invoice_immutable",
+      "app.marketplace_order_invoice_issue",
+      "app.marketplace_order_notify",
+      "app.marketplace_order_reason",
+      "app.marketplace_order_return_window",
+      "app.marketplace_order_returns_json",
+      "app.marketplace_order_search_match",
+      "app.marketplace_order_state_guard",
+      "app.marketplace_order_stock",
+      "app.marketplace_order_stock_alert",
+      "app.marketplace_order_summary",
+      "app.marketplace_order_tab_statuses",
+      "app.marketplace_refuse_own_showroom",
+      "app.marketplace_return_actions",
+      "app.marketplace_return_can_start",
+      "app.marketplace_return_days",
+      "app.marketplace_return_decide",
+      "app.marketplace_return_doc",
+      "app.marketplace_return_escalate",
+      "app.marketplace_return_event",
+      "app.marketplace_return_evidence_can_read",
+      "app.marketplace_return_evidence_metadata",
+      "app.marketplace_return_items_sync_trg",
+      "app.marketplace_return_notify",
+      "app.marketplace_return_order_payment",
+      "app.marketplace_return_refund_cap",
+      "app.marketplace_return_role",
+      "app.marketplace_return_status_sync_trg",
+      "app.marketplace_return_summary",
+      "app.marketplace_return_sync_quantity",
+      "app.marketplace_return_timer_tick",
+      "app.marketplace_return_value",
+      "app.marketplace_return_window_end",
+      "app.marketplace_return_window_json",
+      "app.marketplace_timer_close",
+      "app.marketplace_timer_handle",
+      "app.marketplace_timer_next_remind",
+      "app.marketplace_timer_open",
+      "app.marketplace_unchecked_receipt_cancelled",
+      "app.marketplace_user_belongs_to_seller",
+      "app.marketplace_variant_label",
+      "app.normalize_org_name",
+      "app.resolve_city",
+      "app.resolve_governorate",
+      "app.set_updated_at",
+      "app.showroom_publish_guard",
+      "app.upload_abandon_after",
+      "app.upload_counts",
+      "app.upload_exempt",
+      "app.upload_limits_assert",
+      "app.upload_used_bytes",
+      "app.user_facing_email",
+      "public.admin_backup_request",
+      "public.admin_marketplace_payment_complaint_decide",
+      "public.admin_marketplace_payment_complaint_get",
+      "public.admin_marketplace_payment_complaint_take",
+      "public.admin_marketplace_payment_complaints",
+      "public.admin_marketplace_return_decide",
+      "public.admin_marketplace_return_get",
+      "public.admin_marketplace_return_remind_seller",
+      "public.admin_marketplace_returns",
+      "public.admin_marketplace_seller_preset_save",
+      "public.admin_upload_exemption_add",
+      "public.admin_upload_exemption_remove",
+      "public.admin_upload_limits_get",
+      "public.admin_upload_limits_set",
+      "public.admin_upload_subject_search",
+      "public.backup_report_run",
+      "public.ix_marketplace_cart_items_variant",
+      "public.ix_mp_buyer_addr_events_user",
+      "public.ix_mp_buyer_addresses_user",
+      "public.ix_mp_complaint_events_complaint",
+      "public.ix_mp_complaints_order",
+      "public.ix_mp_complaints_state_created",
+      "public.ix_mp_evidence_order",
+      "public.ix_mp_evidence_return",
+      "public.ix_mp_orders_buyer_placed",
+      "public.ix_mp_orders_number_trgm",
+      "public.ix_mp_orders_seller_placed",
+      "public.ix_mp_proofs_session",
+      "public.ix_mp_return_events_return",
+      "public.ix_mp_return_items_item",
+      "public.ix_mp_returns_buyer",
+      "public.ix_mp_returns_queue",
+      "public.ix_mp_returns_seller",
+      "public.ix_mp_sessions_buyer",
+      "public.ix_mp_sessions_expiry",
+      "public.ix_mp_timers_expiry",
+      "public.ix_mp_timers_remind",
+      "public.marketplace_buyer_address_delete",
+      "public.marketplace_buyer_address_events",
+      "public.marketplace_buyer_address_events.*",
+      "public.marketplace_buyer_address_events_id_seq",
+      "public.marketplace_buyer_address_events_id_seq.*",
+      "public.marketplace_buyer_address_events_pkey",
+      "public.marketplace_buyer_address_save",
+      "public.marketplace_buyer_address_set_default",
+      "public.marketplace_buyer_addresses",
+      "public.marketplace_buyer_addresses.*",
+      "public.marketplace_buyer_addresses_pkey",
+      "public.marketplace_buyer_cancel_refund_confirm",
+      "public.marketplace_buyer_checkout_readiness",
+      "public.marketplace_buyer_order_cancel_v2",
+      "public.marketplace_buyer_order_get_v2",
+      "public.marketplace_buyer_orders_v2",
+      "public.marketplace_buyer_phone_status",
+      "public.marketplace_buyer_proof_request_upload",
+      "public.marketplace_buyer_receipt_resubmit_confirm",
+      "public.marketplace_buyer_receipt_resubmit_request_upload",
+      "public.marketplace_buyer_refund_confirm",
+      "public.marketplace_buyer_return_cancel",
+      "public.marketplace_buyer_return_create",
+      "public.marketplace_buyer_return_eligibility",
+      "public.marketplace_buyer_return_evidence_confirm",
+      "public.marketplace_buyer_return_evidence_remove",
+      "public.marketplace_buyer_return_get",
+      "public.marketplace_buyer_return_mark_shipped",
+      "public.marketplace_buyer_return_request_upload",
+      "public.marketplace_buyer_returns",
+      "public.marketplace_cart_get",
+      "public.marketplace_cart_items",
+      "public.marketplace_cart_items.*",
+      "public.marketplace_cart_merge",
+      "public.marketplace_cart_merges",
+      "public.marketplace_cart_merges.*",
+      "public.marketplace_cart_own_sellers",
+      "public.marketplace_cart_replace",
+      "public.marketplace_checkout_confirm",
+      "public.marketplace_checkout_prepare",
+      "public.marketplace_checkout_receipt_confirm",
+      "public.marketplace_checkout_receipt_remove",
+      "public.marketplace_checkout_receipt_request_upload",
+      "public.marketplace_checkout_sessions",
+      "public.marketplace_checkout_sessions.*",
+      "public.marketplace_checkout_sessions_pkey",
+      "public.marketplace_checkout_sessions_purge",
+      "public.marketplace_invoice_number_seq",
+      "public.marketplace_invoice_number_seq.*",
+      "public.marketplace_order_cancellations",
+      "public.marketplace_order_cancellations.*",
+      "public.marketplace_order_cancellations_order_id_key",
+      "public.marketplace_order_cancellations_pkey",
+      "public.marketplace_order_events.ck_mp_order_events_payload",
+      "public.marketplace_order_events.ck_mp_order_events_role",
+      "public.marketplace_order_events.marketplace_unchecked_receipt_cancelled",
+      "public.marketplace_order_events.payload",
+      "public.marketplace_order_invoice_get",
+      "public.marketplace_order_invoices",
+      "public.marketplace_order_invoices.*",
+      "public.marketplace_order_invoices_invoice_number_key",
+      "public.marketplace_order_invoices_order_id_key",
+      "public.marketplace_order_invoices_pkey",
+      "public.marketplace_order_items.ck_mp_order_items_returned",
+      "public.marketplace_order_items.free_shipping",
+      "public.marketplace_order_items.image_id",
+      "public.marketplace_order_items.non_returnable",
+      "public.marketplace_order_items.product_slug",
+      "public.marketplace_order_items.quantity_returned",
+      "public.marketplace_order_items.variant_label",
+      "public.marketplace_order_reason_presets",
+      "public.marketplace_order_refunds",
+      "public.marketplace_order_refunds.*",
+      "public.marketplace_order_refunds_pkey",
+      "public.marketplace_order_refunds_return_id_key",
+      "public.marketplace_order_shipments",
+      "public.marketplace_order_shipments.*",
+      "public.marketplace_order_shipments_order_id_key",
+      "public.marketplace_order_shipments_pkey",
+      "public.marketplace_order_waybill_get",
+      "public.marketplace_orders.address_id",
+      "public.marketplace_orders.address_snapshot",
+      "public.marketplace_orders.balance_due_egp",
+      "public.marketplace_orders.checkout_session_id",
+      "public.marketplace_orders.ck_mp_orders_deposit",
+      "public.marketplace_orders.ck_mp_orders_estimate",
+      "public.marketplace_orders.ck_mp_orders_paid",
+      "public.marketplace_orders.ck_mp_orders_payment_method",
+      "public.marketplace_orders.ck_mp_orders_payment_status",
+      "public.marketplace_orders.ck_mp_orders_source",
+      "public.marketplace_orders.ck_mp_orders_speed",
+      "public.marketplace_orders.ck_mp_orders_status",
+      "public.marketplace_orders.ck_mp_orders_stock_state",
+      "public.marketplace_orders.ck_mp_orders_stock_v2",
+      "public.marketplace_orders.delivery_estimate_earliest",
+      "public.marketplace_orders.delivery_estimate_latest",
+      "public.marketplace_orders.delivery_speed",
+      "public.marketplace_orders.latitude",
+      "public.marketplace_orders.longitude",
+      "public.marketplace_orders.marketplace_orders_address_id_fkey",
+      "public.marketplace_orders.marketplace_orders_checkout_session_id_fkey",
+      "public.marketplace_orders.paid_now_egp",
+      "public.marketplace_orders.placed_at",
+      "public.marketplace_orders.preparing_at",
+      "public.marketplace_orders.ready_at",
+      "public.marketplace_orders.shipped_at",
+      "public.marketplace_orders.source",
+      "public.marketplace_orders.stock_state",
+      "public.marketplace_orders.trg_marketplace_orders_own_showroom",
+      "public.marketplace_orders.trg_marketplace_orders_state_guard",
+      "public.marketplace_payment_complaint_events",
+      "public.marketplace_payment_complaint_events.*",
+      "public.marketplace_payment_complaint_events_pkey",
+      "public.marketplace_payment_complaint_events_sequence_seq",
+      "public.marketplace_payment_complaint_events_sequence_seq.*",
+      "public.marketplace_payment_complaint_file",
+      "public.marketplace_payment_complaints",
+      "public.marketplace_payment_complaints.*",
+      "public.marketplace_payment_complaints_pkey",
+      "public.marketplace_payment_proofs.checkout_session_id",
+      "public.marketplace_payment_proofs.ck_mp_proofs_declared",
+      "public.marketplace_payment_proofs.ck_mp_proofs_owner",
+      "public.marketplace_payment_proofs.ck_mp_proofs_purpose",
+      "public.marketplace_payment_proofs.ck_mp_proofs_status",
+      "public.marketplace_payment_proofs.declared_amount_egp",
+      "public.marketplace_payment_proofs.marketplace_payment_proofs_checkout_session_id_fkey",
+      "public.marketplace_payment_proofs.order_id",
+      "public.marketplace_payment_proofs.purpose",
+      "public.marketplace_products.non_returnable",
+      "public.marketplace_products.non_returnable.authenticated.SELECT",
+      "public.marketplace_products.non_returnable.service_role.SELECT",
+      "public.marketplace_public_product",
+      "public.marketplace_return_complaint_file",
+      "public.marketplace_return_events",
+      "public.marketplace_return_events.*",
+      "public.marketplace_return_events_pkey",
+      "public.marketplace_return_events_sequence_seq",
+      "public.marketplace_return_events_sequence_seq.*",
+      "public.marketplace_return_evidence",
+      "public.marketplace_return_evidence.*",
+      "public.marketplace_return_evidence_object_key_key",
+      "public.marketplace_return_evidence_pkey",
+      "public.marketplace_return_items",
+      "public.marketplace_return_items.*",
+      "public.marketplace_return_items_pkey",
+      "public.marketplace_return_number_seq",
+      "public.marketplace_return_number_seq.*",
+      "public.marketplace_return_reason_rules",
+      "public.marketplace_return_reason_rules.*",
+      "public.marketplace_return_reason_rules_pkey",
+      "public.marketplace_return_requests",
+      "public.marketplace_return_requests.*",
+      "public.marketplace_return_requests_pkey",
+      "public.marketplace_return_requests_request_number_key",
+      "public.marketplace_seller_cancel_refund_record",
+      "public.marketplace_seller_exchange_fulfil",
+      "public.marketplace_seller_image_request_upload",
+      "public.marketplace_seller_message_presets.ck_marketplace_seller_presets_action",
+      "public.marketplace_seller_order_action",
+      "public.marketplace_seller_order_get_v2",
+      "public.marketplace_seller_order_shipment_update",
+      "public.marketplace_seller_orders_page_v2",
+      "public.marketplace_seller_product_get",
+      "public.marketplace_seller_product_returnability_set",
+      "public.marketplace_seller_refund_record",
+      "public.marketplace_seller_return_decide",
+      "public.marketplace_seller_return_get",
+      "public.marketplace_seller_return_receive",
+      "public.marketplace_seller_return_settings",
+      "public.marketplace_seller_return_settings.*",
+      "public.marketplace_seller_return_settings_get",
+      "public.marketplace_seller_return_settings_pkey",
+      "public.marketplace_seller_return_settings_save",
+      "public.marketplace_seller_returns_page",
+      "public.marketplace_timers",
+      "public.marketplace_timers.*",
+      "public.marketplace_timers_pkey",
+      "public.marketplace_timers_run",
+      "public.media_storage_attest",
+      "public.media_storage_reserve",
+      "public.media_upload_abandon",
+      "public.my_upload_exempt",
+      "public.notifications.ck_notifications_event_type_known",
+      "public.organization_media_resolve",
+      "public.pk_marketplace_cart_items",
+      "public.pk_marketplace_cart_merges",
+      "public.portfolio_item_create",
+      "public.upload_limit_events",
+      "public.upload_limit_events.*",
+      "public.upload_limit_events_id_seq",
+      "public.upload_limit_events_id_seq.*",
+      "public.upload_limit_events_pkey",
+      "public.upload_limit_exemptions",
+      "public.upload_limit_exemptions.*",
+      "public.upload_limit_exemptions_pkey",
+      "public.upload_limit_settings",
+      "public.upload_limit_settings.*",
+      "public.upload_limit_settings_pkey",
+      "public.uq_mp_return_items",
+      "public.uq_mp_returns_buyer_idem",
+      "public.uq_mp_sessions_buyer_key",
+      "public.uq_upload_exemption_org",
+      "public.uq_upload_exemption_user",
+      "public.ux_mp_buyer_addresses_default",
+      "public.ux_mp_complaints_open_order",
+      "public.ux_mp_orders_checkout_session",
+      "public.ux_mp_returns_active_per_order",
+      "public.ux_mp_timers_active",
+      "public.video_upload_begin",
+    ] },
   "media+m1": { fixes: ["media", "m1"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA, M1], preContract: BASE, postContract: M1,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback",
       "public.my_registration_state", "app.profile_completion", "public.admin_users_directory"] },
 };
+
+// prod-marketplace-v2 (PRODUCTION, target "production"): the COMBINED Production plan (owner decision 2026-11-24): the seven marketplace-v2 migrations plus the slug migration, 237 -> 245, ONE plain push.
+// Production is at 237 / 20261122090002 (prod-catchup applied by the owner from main 8302aee9 on 2026-11-23, RUNTIME_STATE; re-read live by production-preflight.sh, which refuses any other
+// history). "changed" = the marketplace-v2 list plus SLUG_CHANGED (each measured separately by the scratch proofs; base -> slug is checked as one diff by marketplace-slug-scratch-proof.mjs).
+// Recovery: TWO pinned forward-fixes, in this order: marketplace-slug, then marketplace-v2. freshBackup: a restore-verified PRODUCTION snapshot taken at >= 237 migrations is required.
+PLANS["prod-marketplace-v2"] = { ...PLANS["marketplace-v2"], target: "production", fixes: ["marketplace-stock-notify", "marketplace-slug", "marketplace-v2"], pending: [...MV2_PENDING, ...SLUG_PENDING, ...STOCK_PENDING],
+  postContract: STOCK_PENDING.at(-1), changed: [...new Set([...PLANS["marketplace-v2"].changed, ...SLUG_CHANGED, ...STOCK_CHANGED])] };
+
+// prod-marketplace-orders (PRODUCTION, target "production"): everything on main after Production's 246 / 20261124120001 (read live 2026-11-28, re-read by production-preflight.sh):
+// the marketplace-orders migrations, the marketplace-clarity ones and the marketplace-retest one, 246 -> 267, ONE plain push. Derived from the three Acceptance plans so the lists cannot drift apart.
+// "changed" = the union of the measured lists; marketplace-orders-prod-scratch-proof.mjs measured that one 246 -> 267 push changes exactly that union.
+// The permission contract after is the retest plan's. Recovery: the pinned forward-fixes in THIS order: marketplace-retest (only once its migration is applied), marketplace-clarity (only once its
+// migrations are applied), then marketplace-orders; a restore-verified PRODUCTION snapshot taken at >= 246 migrations is mandatory.
+PLANS["prod-marketplace-orders"] = { ...PLANS["marketplace-orders"], target: "production", fixes: ["marketplace-retest", "marketplace-clarity", "marketplace-orders"],
+  pending: [...ORD_PENDING, ...CLARITY_PENDING, ...RETEST_PENDING], postContract: PLANS["marketplace-retest"].postContract,
+  changed: [...new Set([...PLANS["marketplace-orders"].changed, ...PLANS["marketplace-clarity"].changed, ...PLANS["marketplace-retest"].changed])] };
 
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
@@ -455,6 +1000,12 @@ export const RESTORE_VERIFIED_SNAPSHOTS = {
   "aladdin-acceptance-20261116T152127Z": { backupRun: "43895224195", restoreRun: "43896940335", tables: 172, rows: 3149, migrations: 218 },
   // 2026-11-22: taken and restore-tested (CLI 3.2.0) with Acceptance at 232 migrations (latest 20261116100014); the fresh snapshot the media-notify plan needs.
   "aladdin-acceptance-20261122T100424Z": { backupRun: "45010533680", restoreRun: "45019578075", tables: 202, rows: 3815, migrations: 232 },
+  // 2026-11-24: taken (backup run 45364945893, ledger succeeded, complete coverage verified) and restore-tested (restore run 45373385249: RESULT PASS, sha256 e21e447db3fd4764f5a1ea4366df90c032d2e5415aab8db939d063c8ab6b39b8, schema fingerprint exact,
+  // 207 tables / 3895 rows exact, R2 media inventory exact: 22 files) with Acceptance at 237 migrations (latest 20261122090002). The fresh snapshot the marketplace-v2 plan needs.
+  "aladdin-acceptance-20261124T092536Z": { backupRun: "45364945893", restoreRun: "45373385249", tables: 207, rows: 3895, migrations: 237 },
+  // 2026-11-26: taken (backup run 45835425956) and restore-tested (restore run 45847352834: RESULT PASS, CLI 3.2.0 with the gotrue v2.199.0 pin, 213 tables / 3999 rows
+  // exact) with Acceptance at 246 migrations (latest 20261124120001). The fresh snapshot the marketplace-orders plan needs.
+  "aladdin-acceptance-20261126T140613Z": { backupRun: "45835425956", restoreRun: "45847352834", tables: 213, rows: 3999, migrations: 246 },
 };
 /** Restore-verified PRODUCTION snapshots (label must start with aladdin-production-). A label is pinned here only after its restore test reported RESULT: PASS; every other Production label is refused. */
 export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
@@ -462,13 +1013,28 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   // sha256 e030c87a32873a200dd55066d039a5fd0dfb1c746e7d033b5eaf9aebbaa354ff, schema fingerprint exact, 172 tables / 32355 rows exact, R2 media inventory exact: 1313 files,
   // 21 of 21 sampled restored with the recorded sha256) with Production at 210 migrations (latest 20261112090001). The snapshot the prod-catchup plan needs.
   "aladdin-production-20261123T142725Z": { backupRun: "45194259216", restoreRun: "45199513364", tables: 172, rows: 32355, migrations: 210 },
+  // 2026-11-24: taken (backup run 45405013111, ledger succeeded, complete coverage verified) and restore-tested (restore run 45406400001: RESULT PASS, sha256 9a3fa46f7f3e9f17122db58b69acc731435eeff534d5b8e5bb056e72d2151d9a,
+  // schema fingerprint exact, 207 tables / 33001 rows exact, R2 media inventory exact: 1318 files, 21 of 21 sampled restored) with Production at 237 migrations (latest 20261122090002). The snapshot the prod-marketplace-v2 plan needs.
+  "aladdin-production-20261124T133628Z": { backupRun: "45405013111", restoreRun: "45406400001", tables: 207, rows: 33001, migrations: 237 },
 };
 export const FORWARD_FIX = {
+  // marketplace-clarity: restores the definitions the two migrations replace, the 3 CHECK constraints, and removes the 2 helpers and 3 seeded templates. Refuses
+  // (RAISE, nothing changed) once a row uses the new values or a new template was edited. Proved by marketplace-clarity-scratch-proof.mjs.
+  "marketplace-clarity": { file: "forward-fix/marketplace-clarity-restore-previous.sql", sha256: "3694eb9f87591fbb0d797c359513e42923372d093975829278b31a10a400fa2e" },
+  // marketplace-retest: restores the 6 replaced definitions and drops the money helper. Refuses (RAISE, nothing changed) after a later migration or once another
+  // function uses the helper. Proved by marketplace-retest-scratch-proof.mjs.
+  "marketplace-retest": { file: "forward-fix/marketplace-retest-restore-previous.sql", sha256: "199ffa8b8f563cc75e833c2967862c9c69ce0206941952817b1fb3defca62b5c" },
   // marketplace: refuses (RAISE) while any seller/product/order/import/stock row or marketplace media object exists; never deletes user data.
   // It is the only recovery of the "marketplace" plan. It restores exactly the media functions and constraint the 14 Marketplace migrations
   // re-created, so it is valid at 218 too (the verification migrations never touch them).
   // verification: restores what 20261115090002..006 changed. Those migrations are already applied on Acceptance, so NO plan uses it today;
   // kept (reviewed, pinned) for a future rollback of them. It does NOT undo the rows they wrote (only a restore-tested backup can).
+  // marketplace-slug: drops the slug trigger and its 2 functions (20261124090001). Refuses (RAISE before any change) when another trigger, function body or object depends on them, or
+  // when the trigger is not the expected one. The backfilled organizations.slug values are data and are NOT reverted. Combined Production undo order: marketplace-slug, THEN marketplace-v2.
+  // marketplace-stock-notify: restores app.marketplace_stock_notify() to its exact pre-plan definition (md5 pinned in the file) and the DEFAULT texts + variables of the two stock templates
+  // (20261124120001). Refuses (RAISE) when an admin edit uses product_name_ar / product_name_en. Admin overrides, version and written notifications are never touched. Undo order: stock-notify, slug, v2.
+  "marketplace-stock-notify": { file: "forward-fix/marketplace-stock-notify-restore-previous.sql", sha256: "f43144328992e2067bef7b10dadf244660a958d7108a79650841322ac34f7450" },
+  "marketplace-slug": { file: "forward-fix/marketplace-slug-remove.sql", sha256: "efd63ab7a3e48b56a70377fc4d16589a980c623d616e5eee5fe53b1c1f7b58a0" },
   marketplace: { file: "forward-fix/marketplace-remove.sql", sha256: "72bdfd9b68ef88f85338321d4eb79c711e2d0be3bbf1e708a96b001dee58b734" },
   // media-notify: refuses (RAISE) once an admin changed a limit or template or any notification was written from a template; never deletes user data.
   "media-notify": { file: "forward-fix/media-notify-remove.sql", sha256: "807149eb92e650ae6e3ffccea420fca110ba3a6bf3eed44f9a1be8f799ace6a5" },
@@ -480,6 +1046,10 @@ export const FORWARD_FIX = {
   // "media-notify" and "marketplace" forward-fixes (re-proved against Production's pre-state: Production pre-state + 27 migrations + the three files = identical catalog fingerprint).
   // Undo order: media-notify, marketplace, prod-catchup.
   "prod-catchup": { file: "forward-fix/prod-catchup-restore-previous.sql", sha256: "1137c10d511193a4cee599a1105b5a3bbb6ae714fdd5f04b753a932c3740ce7a" },
+  // marketplace-orders: removes the 18 migrations after 246 and maps the legacy orders back. Refuses (RAISE, nothing changed) once the new application wrote any row
+  // or a seeded row was edited. Proved from the full plan and from every partly applied state by marketplace-orders-scratch-proof.mjs.
+  "marketplace-orders": { file: "forward-fix/marketplace-orders-remove.sql", sha256: "436b2f648bcda0284bbc262188f2e6aeae33eb87275267e676c0fb03f6939e1c" },
+  "marketplace-v2": { file: "forward-fix/marketplace-v2-remove.sql", sha256: "6f2e8ec3b8bbdba721245479165240ef51608da61396cc4ae9250fddb4fabc6a" },
   verification: { file: "forward-fix/verification-restore-previous.sql", sha256: "a50cd460c243b3580927c1f8b8e84ec1cc1109048c9b08b055a06b470570fcac" },
   m1: { file: "forward-fix/m1-restore-previous.sql", sha256: "5fe0da1eb5f08143b52ff90c41294d7e0e45ed7b7017926b6296898acfd28045" },
   m3a: { file: "forward-fix/m3a-restore-previous.sql", sha256: "d4161977e7664e3345d000ee87503fd3a5983935c81257dd082c0a5ef0b43ec3" },
