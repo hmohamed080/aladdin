@@ -10,22 +10,29 @@ import { confirmPasswordAsUser } from "@/server/auth/installer-security";
  *   1. the caller enters the new address and the account PASSWORD. The database
  *      checks the password (`account_password_confirm`, no CAPTCHA grant) and
  *      issues a single-use receipt for exactly that address; Supabase Auth then
- *      mails a 6-digit code to the NEW address;
- *   2. the code is verified. Only then does the email change, and every OTHER
- *      session of the account is signed out. The old address then gets Auth's
- *      "email changed" notice.
+ *      mails a 6-digit code to the current address AND one to the new address;
+ *   2. both codes are entered, one at a time, in either order. The email changes
+ *      only after both (Auth's "secure email change", which must stay ON), and
+ *      every OTHER session of the account is then signed out.
  * The protection is NOT this action: a signed-in caller can call Auth directly.
- * It is the `email_change_password_guard` trigger (20261128160008), which refuses
- * to start a change without spending that receipt. It must be applied before
- * Auth's "secure email change" is turned off (this flow takes one code only).
+ * The two-address confirmation is what stops a change nobody at the current
+ * mailbox agreed to; the `email_change_password_guard` trigger (20261128160008)
+ * additionally refuses to start one without the password receipt.
  * Phone-registered accounts have no real email (an internal login key stands in)
  * and cannot use this.
  */
 
+/** The two mailboxes a code is sent to. The client names a box, never the current address. */
+type Mailbox = "current" | "next";
+
 export type EmailChangeState = {
-  step: "start" | "code" | "done";
+  step: "start" | "codes" | "done";
+  /** The NEW address only: the current one never reaches the client. */
   email?: string;
+  confirmed?: { current: boolean; next: boolean };
   code?: "invalid" | "same" | "password" | "no_password" | "unavailable" | "throttled" | "phone_account" | "token" | "error";
+  /** Which box a code error belongs to. */
+  failed?: Mailbox;
 };
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -59,24 +66,38 @@ export async function startEmailChangeAction(_prev: EmailChangeState, fd: FormDa
     // An address another account already holds is refused; the wording never names whose it is.
     return { step: "start", email, code: error.status === 422 ? "unavailable" : "error" };
   }
-  return { step: "code", email };
+  return { step: "codes", email, confirmed: { current: false, next: false } };
 }
 
-export async function confirmEmailChangeAction(_prev: EmailChangeState, fd: FormData): Promise<EmailChangeState> {
+export async function confirmEmailChangeAction(prev: EmailChangeState, fd: FormData): Promise<EmailChangeState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  const which = String(fd.get("which") ?? "");
   const token = String(fd.get("token") ?? "").trim();
   if (!EMAIL.test(email)) return { step: "start", code: "error" };
-  if (!CODE.test(token)) return { step: "code", email, code: "token" };
+  // What was already confirmed is for display only: "done" is decided by Auth below, never by this.
+  const confirmed = prev.confirmed ?? { current: false, next: false };
+  const waiting: EmailChangeState = { step: "codes", email, confirmed };
+  if (which !== "current" && which !== "next") return { ...waiting, code: "error" };
+  if (!CODE.test(token)) return { ...waiting, code: "token", failed: which };
 
   const supabase = await getServerSupabase();
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email_change" });
-  if (error) return { step: "code", email, code: error.status === 429 ? "throttled" : "token" };
-
-  // Auth is the authority on whether the change happened.
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (user?.email?.toLowerCase() !== email) return { step: "start", email, code: "error" };
+  if (!user?.email) return { step: "start", code: "error" };
+
+  const { error } = await supabase.auth.verifyOtp({
+    email: which === "current" ? user.email : email,
+    token,
+    type: "email_change",
+  });
+  if (error) return { ...waiting, code: error.status === 429 ? "throttled" : "token", failed: which };
+
+  // Auth is the authority on whether the change happened.
+  const {
+    data: { user: after },
+  } = await supabase.auth.getUser();
+  if (after?.email?.toLowerCase() !== email) return { ...waiting, confirmed: { ...confirmed, [which]: true } };
   await supabase.auth.signOut({ scope: "others" });
   revalidatePath("/home/settings");
   revalidatePath("/home/settings/email");

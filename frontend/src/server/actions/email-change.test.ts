@@ -18,7 +18,7 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-import { confirmEmailChangeAction, startEmailChangeAction } from "./email-change";
+import { confirmEmailChangeAction, startEmailChangeAction, type EmailChangeState } from "./email-change";
 import { unlinkProviderAction } from "./sign-in-methods";
 
 const fd = (values: Record<string, string>) => {
@@ -43,14 +43,14 @@ beforeEach(() => {
 describe("startEmailChangeAction", () => {
   const send = (password = "pw", newEmail = "new@example.test") => startEmailChangeAction(START, fd({ newEmail, password }));
 
-  it("confirms the password for exactly the new address, then asks Auth to mail the code", async () => {
+  it("confirms the password for exactly the new address, then asks Auth to mail the codes", async () => {
     const res = await send("pw", "New@Example.test");
     expect(rpc.mock.calls).toEqual([
       ["account_password_confirm", { p_password: "pw", p_operation: "email.change", p_target: "new@example.test" }],
     ]);
     expect(updateUser).toHaveBeenCalledWith({ email: "new@example.test" });
     expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(updateUser.mock.invocationCallOrder[0]!);
-    expect(res).toEqual({ step: "code", email: "new@example.test" });
+    expect(res).toEqual({ step: "codes", email: "new@example.test", confirmed: { current: false, next: false } });
   });
 
   it("never signs in again to check the password: hosted Auth would refuse a grant without a CAPTCHA", async () => {
@@ -100,31 +100,69 @@ describe("startEmailChangeAction", () => {
 });
 
 describe("confirmEmailChangeAction", () => {
-  const CODE = { email: "new@example.test", token: "222222" };
-  const nowHolds = (email: string) => getUser.mockResolvedValueOnce({ data: { user: { email } } });
+  const OLD = "b-owner@example.test";
+  const NEW = "new@example.test";
+  const pending = (confirmed = { current: false, next: false }): EmailChangeState => ({ step: "codes", email: NEW, confirmed });
+  const confirm = (which: string, prev: EmailChangeState = pending(), token = "123456") =>
+    confirmEmailChangeAction(prev, fd({ email: NEW, which, token }));
 
-  it("verifies the new address's code only, then signs out every other session", async () => {
-    nowHolds("new@example.test");
-    const res = await confirmEmailChangeAction(START, fd(CODE));
-    expect(verifyOtp.mock.calls).toEqual([[{ email: "new@example.test", token: "222222", type: "email_change" }]]);
-    expect(signOut).toHaveBeenCalledWith({ scope: "others" });
-    expect(res).toEqual({ step: "done", email: "new@example.test" });
+  it("verifies the current-address code against the address Auth holds, never one from the form", async () => {
+    const res = await confirm("current");
+    expect(verifyOtp.mock.calls).toEqual([[{ email: OLD, token: "123456", type: "email_change" }]]);
+    expect(res).toEqual({ step: "codes", email: NEW, confirmed: { current: true, next: false } });
+    expect(signOut).not.toHaveBeenCalled();
   });
 
-  it("keeps the code step open when the code is refused", async () => {
+  it("verifies the new-address code against the new address and keeps waiting for the other", async () => {
+    const res = await confirm("next");
+    expect(verifyOtp.mock.calls).toEqual([[{ email: NEW, token: "123456", type: "email_change" }]]);
+    expect(res).toEqual({ step: "codes", email: NEW, confirmed: { current: false, next: true } });
+  });
+
+  it("keeps the first confirmation when the second code is wrong", async () => {
     verifyOtp.mockResolvedValueOnce({ error: { status: 403 } });
-    expect(await confirmEmailChangeAction(START, fd(CODE))).toEqual({ step: "code", email: "new@example.test", code: "token" });
+    expect(await confirm("next", pending({ current: true, next: false }))).toEqual({
+      step: "codes", email: NEW, confirmed: { current: true, next: false }, code: "token", failed: "next",
+    });
     expect(signOut).not.toHaveBeenCalled();
   });
 
-  it("does not report success while Auth still holds the old email", async () => {
-    expect(await confirmEmailChangeAction(START, fd(CODE))).toMatchObject({ step: "start", code: "error" });
+  it("reports a rate-limited code check as throttled", async () => {
+    verifyOtp.mockResolvedValueOnce({ error: { status: 429 } });
+    expect(await confirm("current")).toMatchObject({ code: "throttled", failed: "current" });
+  });
+
+  it.each(["current", "next"])("is done only when Auth reports the new address (last code: %s)", async (which) => {
+    getUser
+      .mockResolvedValueOnce({ data: { user: { email: OLD } } })
+      .mockResolvedValueOnce({ data: { user: { email: NEW } } });
+    expect(await confirm(which)).toEqual({ step: "done", email: NEW });
+    expect(signOut).toHaveBeenCalledWith({ scope: "others" });
+  });
+
+  it("is not done while Auth still holds the old email, whatever the earlier state claimed", async () => {
+    expect(await confirm("next", pending({ current: true, next: false }))).toMatchObject({ step: "codes" });
     expect(signOut).not.toHaveBeenCalled();
   });
 
-  it("rejects a missing or short code before calling Auth", async () => {
-    expect(await confirmEmailChangeAction(START, fd({ ...CODE, token: "12" }))).toMatchObject({ code: "token" });
-    expect(await confirmEmailChangeAction(START, fd({ email: "new@example.test" }))).toMatchObject({ code: "token" });
+  it.each(["", "old", "CURRENT"])("rejects an unknown box %j without calling Auth", async (which) => {
+    expect(await confirm(which)).toMatchObject({ step: "codes", code: "error" });
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing or short code before calling Auth, under the box it belongs to", async () => {
+    expect(await confirm("current", pending(), "12")).toMatchObject({ code: "token", failed: "current" });
+    expect(await confirmEmailChangeAction(pending(), fd({ email: NEW, which: "next" }))).toMatchObject({ code: "token", failed: "next" });
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("never returns the current address", async () => {
+    expect(JSON.stringify(await confirm("current"))).not.toContain(OLD);
+  });
+
+  it("does nothing for a visitor without a session", async () => {
+    getUser.mockResolvedValueOnce({ data: { user: null } });
+    expect(await confirm("current")).toMatchObject({ step: "start", code: "error" });
     expect(verifyOtp).not.toHaveBeenCalled();
   });
 });
