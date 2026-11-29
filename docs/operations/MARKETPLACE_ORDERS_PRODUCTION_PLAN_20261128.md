@@ -1,6 +1,6 @@
 # Marketplace orders: gated PRODUCTION plan (246 -> 267) - 2026-11-28
 
-Status: **PLAN, prepared and NOT applied.** Nothing was applied, deployed, enabled or written on Production (`kkpkgjrweysgvhvkhzun`) or Acceptance by the work that produced this document. The only hosted access was read-only (`SELECT`, the migration list and the security advisors) on Production. The owner runs the scripts, each step on an explicit GO.
+Status: **database applied on Production 2026-11-29 (`PASS`); timers Worker running; frontend not released.** The plan was prepared on 2026-11-28; the note before section 3 says which parts describe that day.
 
 ## Purpose
 
@@ -11,8 +11,8 @@ One runbook for taking Production from the Marketplace catalogue (246 migrations
 - Plan name **`prod-marketplace-orders`** in `scripts/hosted-db/acceptance-gate.mjs` (target `production`): **246 (`20261124120001`) -> 267 (`20261128150001`)**, 21 migrations, one plain push, never `--include-all`. It is the Acceptance plans `marketplace-orders` (246 -> 264), `marketplace-clarity` (264 -> 266) and `marketplace-retest` (266 -> 267) combined: the pending list, the expected catalog changes (342 listed objects) and the forward-fixes come from those three plans in code, not from a second typed list.
 - Permission contracts: before `20261124120001`, after `20261128150001`.
 - Recovery: a restore-verified Production snapshot taken at **246 or later** (mandatory), plus the forward-fixes `marketplace-retest-restore-previous.sql`, **then** `marketplace-clarity-restore-previous.sql`, **then** `marketplace-orders-remove.sql`.
-- The plan was first prepared as 246 -> 266 and extended after PR #298 merged to `main` (`52789fe7`). **The `marketplace-retest` plan is not applied on Acceptance yet**; it must pass there first.
-- **The plan cannot run today.** No Production snapshot of 246 or later is pinned, so the recovery gate refuses before the password prompt. That is intended.
+- The plan was first prepared as 246 -> 266 and extended after PR #298 merged to `main` (`52789fe7`). `marketplace-retest` has since been applied on Acceptance (267, PR #299).
+- **Snapshot pinned (2026-11-29):** `aladdin-production-20261129T075658Z`, restore test PASS, Production at 246. Without this label the recovery gate refuses before the password prompt. A pin is not a GO: the preflight and the owner's explicit GO are still needed.
 - **Owner decision 2026-11-28 (release rule): Production now gets what Acceptance has today; problems found later are fixed on Acceptance first and then released to Production.** Reading used here: the remaining tests, a soak period and the open findings (F23, F29 to F32, the partial F21 and F24) do **not** block this release; PRs not applied on Acceptance (#296, #284, #244) are not part of it and must not merge to `main` before the Production apply; video stays off, as on Acceptance. The safety gates stay: restore-tested backup, preflight, the owner's GO, and C8 and C9.
 - Acceptance on 2026-11-28 (read-only): 267 migrations, latest `20261128150001`, the same end state as this plan. Frontend `827fea7b` and its signed-in retest are recorded in PR #299.
 - **Owner decision 2026-11-28 (D1): ordering is on from the first day** of the Production launch. There is no browse-only stage: the first Marketplace frontend release carries both flags. The other product choices are listed in "What is deferred" as open.
@@ -56,22 +56,24 @@ Details: [`MARKETPLACE_ORDERS_ACCEPTANCE_PLAN_20261126.md`](MARKETPLACE_ORDERS_A
 
 Live **before** any new frontend: the upload limits (today: fixed 50 per hour per user and per organization; after: 50 successful and 150 attempts per hour and 1024 MB, admin-settable, with exemptions), the independent-publisher publishing guard, the stale-backup expiry in the backup ledger, pinned `search_path` on every function, and the new order, payment and return rules in the database.
 
+**Applied 2026-11-29** from `main` `f63d593c` with `aladdin-production-20261129T075658Z`; result `PASS`, history 267. The state, the conditions' progress and what remains are in [`RUNTIME_STATE.md`](RUNTIME_STATE.md). The sections about the state before the apply describe 2026-11-28.
+
 ### 3. Conditions before the apply
 
 | # | Condition | Who | State |
 |---|---|---|---|
-| C1 | This PR merged | owner | open |
+| C1 | The plan merged | owner | done (PR #297, 2026-11-29) |
 | C2 | Acceptance has the same migrations as this plan's end state (267) and the frontend to release | owner / test session | database read 2026-11-28; frontend and retest merged in PR #299 |
 | C3 | Soak period on Acceptance | owner | not required (release rule, 2026-11-28) |
-| C4 | New Production backup taken at 246, restore test `RESULT: PASS`, then a pin PR (below) | owner | **open, blocks the apply** |
-| C5 | `main` holds no migration outside the plan (#296, #284, #244) | owner (merge order) | open |
-| C6 | Rollback frontend version recorded from the live dashboard | owner | open |
+| C4 | New Production backup taken at 246, restore test `RESULT: PASS`, then a pin PR (below) | owner | done (PR #301) |
+| C5 | `main` holds no migration outside the plan (#296, #284, #244) | owner (merge order) | held at the apply |
+| C6 | Rollback frontend version recorded from the live dashboard | owner | `1babd2c0-ded2-4e44-a73e-982e62179485` (read 2026-11-29) |
 | C7 | Launch posture: ordering from the first day (D1); the Marketplace switch stays open (D2) | owner | decided |
-| C8 | Timers Worker for Production: approved (2026-11-28) and configured in this PR; deployed with its two secrets right after the apply, before the frontend release (6.3) | owner | approved; not deployed |
+| C8 | Timers Worker for Production: approved (2026-11-28); deployed with its two secrets right after the apply, before the frontend release (6.3) | owner | done 2026-11-29, tick read at 09:20Z |
 | C9 | Before the release with ordering on: live phone verification confirmed and one real checkout verification passed (6.2) | owner | open |
-| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | open |
+| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | PR prepared 2026-11-29 |
 
-**C4, the snapshot.** Succeeded Production backups that exist at 246 but have **no recorded restore test** (so they cannot be pinned as they are): runs `46095978490` (2026-11-28 02:01Z), `45917803967` (2026-11-27), `45722999580` (2026-11-25 23:39Z). The last restore test on record (`45406400001`, PASS, 2026-11-24) covers a 237 snapshot. Take the backup as close to the apply as practical (a restore loses everything written after it), restore-test it, then add it to `PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS` with `backupRun`, `restoreRun`, `tables`, `rows`, `migrations: 246`. The same PR must update the exact snapshot list asserted by the `prod-catchup` test in `acceptance-gate.test.mjs`, or CI fails.
+**C4, the snapshot.** Pinned: `aladdin-production-20261129T075658Z` (backup run `46240248949`, restore run `46241334449`, `RESULT: PASS`, sha256 `9b06844c9f768790ca57675dbf0174b5a5d583e865663c9105350fbf88e86260`, schema fingerprint exact, 213 tables / 33617 rows exact, 1361 media files with 21 of 21 samples restored, 246 migrations). Taken 2026-11-29 07:56Z; **a restore loses everything written after that time**, so if the apply waits long enough for that to matter, take and restore-test a newer backup and pin it the same way.
 
 ### 4. Apply checklist (nothing here has been executed)
 
@@ -85,7 +87,7 @@ PowerShell, from a checkout of `origin/main` with a clean tree. Use Git Bash by 
    Expected: HEAD = origin/main, `drift` ok, 246 applied, exactly the 21 pending, plain push, history guard passes.
 3. Apply, at a quiet hour (the post check fails if the number of storage objects or media location rows changes during the push), on an explicit GO:
    ```powershell
-   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-apply.sh --plan prod-marketplace-orders --sha (git rev-parse origin/main) --backup-label <pinned aladdin-production-... label>
+   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-apply.sh --plan prod-marketplace-orders --sha (git rev-parse origin/main) --backup-label aladdin-production-20261129T075658Z
    ```
    Hidden password prompt, read-only pre-checks (history, dry run, function permissions, counts, structure, catalog fingerprint, `marketplace-orders-smoke.sql` "pre"), typed `APPLY prod-marketplace-orders TO PRODUCTION`, push, then: history 267, permissions `20261128150001`, counts, structure, catalog diff = exactly the plan's list, and the orders, clarity and retest "post" smokes. Expected end: `PASS`.
    There is no clarity or retest "pre" smoke: their queries read tables that the same push creates.
@@ -114,7 +116,7 @@ PowerShell, from a checkout of `origin/main` with a clean tree. Use Git Bash by 
 
 ### 5. Recommended order
 
-backup + restore test + pin -> preflight -> apply -> timers running -> seller setup -> frontend upload at 0% with **both** flags -> checks on that version (phone verification inside checkout) -> 10% -> 100% -> watch.
+backup + restore test + pin -> preflight -> apply -> timers running -> frontend upload at 0% with **both** flags -> seller setup **on that version** (the settings pages exist only with the flags, corrected 2026-11-29) -> checks on that version (phone verification inside checkout) -> 10% -> 100% -> watch.
 
 Timers and phone verification come **before** any buyer can reach the release, because ordering is on from the first day. The rollback target is the previous version, which has no Marketplace: to keep browsing while stopping ordering, a second build with `NEXT_PUBLIC_MARKETPLACE_ORDERING` off must be uploaded (upload it beforehand if that fallback is wanted).
 
@@ -124,7 +126,7 @@ The checks at 0% act on real Production data: a real test order closes the forwa
 
 #### 6.1 Frontend flags
 
-Production sets **neither** flag. Both are read in browser code, so they must exist **at build time** (the `env` block of `.github/workflows/cloudflare-production.yml`) **and** in `env.production.vars` of `frontend/wrangler.jsonc` (the preview has both). That is a small frontend PR, not part of this one.
+Before the flag PR Production set **neither** flag. Browser code reads them, so they must exist **at build time** (the `env` block of `.github/workflows/cloudflare-production.yml`) **and** in `env.production.vars` of `frontend/wrangler.jsonc` (the preview has both). The flag PR of 2026-11-29 sets both in both places.
 
 | Flag | Turns on |
 |---|---|
@@ -251,7 +253,6 @@ Also deferred: the frontend flag PR, buyer video playback, a map provider.
 ### Evidence: what is NOT verified
 
 - `production-preflight.sh` and `production-apply.sh` have never run against Production; `db push --dry-run` there has not been seen. The local rehearsal used `--local` and its own query helper, not the scripts themselves.
-- No restore-tested Production snapshot at 246 exists.
 - The old frontend on 267, the new frontend with either flag on Production, the HTTP smoke at 267, and the live `PHONE_*`, video and media variables of the Production Worker.
 - Behaviour with real data volume; timers, WhatsApp delivery and returns on any hosted environment beyond the Acceptance log.
 
