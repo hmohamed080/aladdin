@@ -3219,6 +3219,7 @@ export const en = {
       title: "My addresses",
       subtitle: "Where your orders are delivered. Saved addresses are private to you.",
       back: "Back to settings",
+      backToCheckout: "Back to checkout",
       unavailable: "Addresses are unavailable right now. Please try again shortly.",
     },
     list: {
