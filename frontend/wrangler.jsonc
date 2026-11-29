@@ -35,9 +35,9 @@
       "vars": {
         "NEXT_PUBLIC_APP_ENV": "staging",
         // Public Marketplace (ADR-0028) is open on this isolated preview ONLY: acceptance data, no custom domain.
-        // Production deliberately has no such variable, so it keeps serving the "coming soon" page until a separate approval.
+        // Production carries its own copy of both Marketplace flags (owner decision 2026-11-28).
         "NEXT_PUBLIC_MARKETPLACE_PREVIEW": "true",
-        // Ordering is ON here only (acceptance data). The preview workflow also sets it at build time; Production has neither.
+        // Ordering is ON (acceptance data). The preview workflow also sets it at build time.
         "NEXT_PUBLIC_MARKETPLACE_ORDERING": "true",
         // Redis is OFF on the preview (owner decision 2026-11-15): the whole Free command quota goes to production.
         "REDIS_CACHE_ENABLED": "false",
@@ -75,6 +75,11 @@
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
       "vars": {
         "NEXT_PUBLIC_APP_ENV": "production",
+        // Public Marketplace (ADR-0028) with ordering, ON from the first day (owner decision 2026-11-28). The Production workflow also sets
+        // both at build time. Takes effect only when a Worker version carrying these lines is promoted by hand; rolling back to an older
+        // version closes them again.
+        "NEXT_PUBLIC_MARKETPLACE_PREVIEW": "true",
+        "NEXT_PUBLIC_MARKETPLACE_ORDERING": "true",
         // Siteverify (phone sign-up) must report one of these, or the check fails closed.
         // A test hostname is added here only while it is approved and attached
         // (next.aladdindecore.com was, for stage 11; removed 2026-10-28 after the cutover).
