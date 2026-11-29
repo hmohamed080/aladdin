@@ -219,7 +219,11 @@ export function draftBlockingIssues(issues: ReadonlySet<string>): Set<string> {
 }
 
 /** The seller-level publish conditions the product page shows as required rows (they are set on the store pages). */
-export type StoreSetup = { paymentReady: boolean; deliveryReady: boolean };
+export type StoreSetup = { paymentReady: boolean; deliveryReady: boolean; deliveryMissing?: DeliveryMissingCode[] };
+
+/** The delivery conditions `marketplace_seller_commerce_readiness` can report as missing (payment has its own row). */
+export const DELIVERY_MISSING_CODES = ["preparation_days_missing", "delivery_option_missing", "delivery_area_unpriced", "delivery_area_duration_missing"] as const;
+export type DeliveryMissingCode = (typeof DELIVERY_MISSING_CODES)[number];
 
 /** True when Publish can be offered: approved by the review, the server says nothing blocks it, and the status allows it. */
 export function canOfferPublish(state: { status: string; canPublish: boolean } | null): boolean {
