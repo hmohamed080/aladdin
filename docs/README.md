@@ -54,6 +54,7 @@ The five files above are **persistent project memory and part of the core archit
 - [`product/BACKLOG.md`](product/BACKLOG.md) — prioritized backlog (MoSCoW)
 - [`product/client-brief.md`](product/client-brief.md) — client brief
 - [`product/design-idea.md`](product/design-idea.md) — original founder brief (Arabic)
+- [`product/marketplace-order-model-contract-20261124.md`](product/marketplace-order-model-contract-20261124.md) — Marketplace order model contract for PRs 12-15 (entities, state machine, RPCs, timers, notifications, migration blocks)
 
 ## Architecture
 
@@ -64,6 +65,7 @@ The five files above are **persistent project memory and part of the core archit
 - [`architecture/data-flow.md`](architecture/data-flow.md)
 - [`architecture/realtime-and-background-jobs.md`](architecture/realtime-and-background-jobs.md)
 - [`architecture/scaling-strategy.md`](architecture/scaling-strategy.md)
+- [`architecture/ACCOUNT_IDENTITY_LIFECYCLE_MASTER_PLAN.md`](architecture/ACCOUNT_IDENTITY_LIFECYCLE_MASTER_PLAN.md) — account identity and lifecycle master plan (Phase 1: retire username and date of birth); working documents in [`operations/account-identity/`](operations/account-identity/README.md)
 
 ## Decisions (ADRs)
 
