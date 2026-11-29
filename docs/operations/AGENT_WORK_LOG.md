@@ -8410,3 +8410,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Task: owner decision after local measurement. `20261128160008` (renamed `_email_change_receipt`) now only adds the `email.change` password receipt; the trigger on `auth.users.email_change` and its function are gone, and the permission contract lists the same functions as `20261128160006`. pgTAP 434 and the real-Auth check were rewritten and seen failing with the trigger installed first. Supersedes the guard described in the 2026-11-28 entry.
 - Read-only: both hosted projects at 267, `20261128160008` on neither. No hosted change.
 - Unfinished: owner decision on the email sending limit (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
+
+## 2026-11-29 - Business verification page: failed uploads, stuck delete, raw error text
+
+- Review of `/showroom/verification` found: a failed confirmation left an invisible pending draft that counted against the ten-document limit; a delete that lost the connection left the buttons disabled; a transport error could print English text.
+- Fixed in the action and the owner panel. No migration, limit or copy change.
+- Not fixed here: large files failing to confirm (cause not established, see the `media.verify_failed` logging change) and the product questions raised with the owner (progress bar, delete confirmation, HEIC, size limit).
