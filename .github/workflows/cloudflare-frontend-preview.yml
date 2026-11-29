@@ -2,13 +2,15 @@
 #
 # Manual only. Builds the app with OpenNext for the `preview` environment in frontend/wrangler.jsonc
 # (Worker `aladdin-frontend-preview`, workers.dev, no custom domain) and uploads it. It never touches
-# Vercel, DNS, aladdindecore.com, the live Supabase project or any Production resource.
+# DNS, aladdindecore.com, the live Supabase project or any Production resource.
 #
 # SAFE BY DEFAULT: nothing is uploaded unless the GitHub Environment `cloudflare-preview` has the variable
 # CLOUDFLARE_PREVIEW_ENABLED set to exactly "true". Without it the run builds and bundles only.
 #
 # GitHub Environment `cloudflare-preview` (restrict it to the branches you allow):
 #   secrets:   CLOUDFLARE_API_TOKEN   (Workers Scripts:Edit on this account only; see docs/guides/cloudflare-frontend.md)
+#              CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET (optional: a Cloudflare Access service token, needed once
+#              the preview Worker is behind Access, so the smoke check is let through by a Service Auth policy)
 #   variables: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PREVIEW_ENABLED,
 #              NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY (the ISOLATED acceptance project only),
 #              NEXT_PUBLIC_TURNSTILE_SITE_KEY (optional)
@@ -42,6 +44,9 @@ jobs:
     environment: cloudflare-preview
     env:
       NEXT_PUBLIC_APP_ENV: staging
+      # Marketplace ordering (cart, checkout, orders, returns) is ON on this isolated preview only (owner approval 2026-11-28).
+      # Client components read it, so it must be set at BUILD time; frontend/wrangler.jsonc carries the same value for the server.
+      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"
       # aladdin-r2-acceptance (nxossqhdfltcqdwvbewi) unless the environment overrides it.
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://nxossqhdfltcqdwvbewi.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54b3NzcWhkZmx0Y3Fkd3ZiZXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3MjYxMjMsImV4cCI6MjEwNzMwMjEyM30.bhRRGiQK3astY9HTAUKlQBtPKuqKvPGbOycoVo9QT64' }}
@@ -51,6 +56,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Cloudflare account preflight (fail closed on a missing or different account)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/r2-account-preflight.mjs
       - name: Enable pnpm (corepack, pinned to packageManager)
         run: |
           corepack enable
@@ -91,13 +100,21 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           url=$(cat "$RUNNER_TEMP/preview-url")
+          # Behind Cloudflare Access, every request carries the service token; without it
+          # Access answers with a 302 to its login page and the check fails.
+          access=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ] && [ -n "$CF_ACCESS_CLIENT_SECRET" ]; then
+            access=(-H "CF-Access-Client-Id: $CF_ACCESS_CLIENT_ID" -H "CF-Access-Client-Secret: $CF_ACCESS_CLIENT_SECRET")
+          fi
           if [ -z "$url" ]; then echo "The deploy printed no workers.dev URL"; exit 1; fi
           echo "Preview: $url" | tee -a "$GITHUB_STEP_SUMMARY"
           # A new workers.dev name can take a minute or two to resolve.
           for attempt in $(seq 1 18); do
-            health=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url/api/health" || true)
+            health=$(curl -s -o /dev/null -w '%{http_code}' "${access[@]}" --max-time 20 "$url/api/health" || true)
             [ "$health" = "200" ] && break
             sleep 10
           done
@@ -109,7 +126,7 @@ jobs:
           sleep 10
           server_errors=0
           for path in /api/health / /auth/sign-in /legal/terms /showroom; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url$path" || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' "${access[@]}" --max-time 30 "$url$path" || true)
             echo "$path -> $code" | tee -a "$GITHUB_STEP_SUMMARY"
             case "$code" in 5*|000) server_errors=$((server_errors + 1)) ;; esac
           done
@@ -142,7 +159,7 @@ jobs:
               done
             done
             curl -sS --max-time 20 https://www.cloudflare.com/cdn-cgi/trace | grep -E "^(colo|loc|tls|http)=" || true
-            curl -sS -o /dev/null --max-time 20 "$url/api/health" || true
+            curl -sS -o /dev/null "${access[@]}" --max-time 20 "$url/api/health" || true
             exit 1
           fi
           if [ "$server_errors" -gt 0 ]; then

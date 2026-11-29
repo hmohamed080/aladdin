@@ -54,6 +54,7 @@ The five files above are **persistent project memory and part of the core archit
 - [`product/BACKLOG.md`](product/BACKLOG.md) — prioritized backlog (MoSCoW)
 - [`product/client-brief.md`](product/client-brief.md) — client brief
 - [`product/design-idea.md`](product/design-idea.md) — original founder brief (Arabic)
+- [`product/marketplace-order-model-contract-20261124.md`](product/marketplace-order-model-contract-20261124.md) — Marketplace order model contract for PRs 12-15 (entities, state machine, RPCs, timers, notifications, migration blocks)
 
 ## Architecture
 
@@ -64,6 +65,7 @@ The five files above are **persistent project memory and part of the core archit
 - [`architecture/data-flow.md`](architecture/data-flow.md)
 - [`architecture/realtime-and-background-jobs.md`](architecture/realtime-and-background-jobs.md)
 - [`architecture/scaling-strategy.md`](architecture/scaling-strategy.md)
+- [`architecture/ACCOUNT_IDENTITY_LIFECYCLE_MASTER_PLAN.md`](architecture/ACCOUNT_IDENTITY_LIFECYCLE_MASTER_PLAN.md) — account identity and lifecycle master plan (Phase 1: retire username and date of birth); working documents in [`operations/account-identity/`](operations/account-identity/README.md)
 
 ## Decisions (ADRs)
 
@@ -75,7 +77,8 @@ The five files above are **persistent project memory and part of the core archit
 - [`decisions/ADR-0006-repository-governance.md`](decisions/ADR-0006-repository-governance.md)
 - [`decisions/ADR-0007-identity-and-tenancy-model.md`](decisions/ADR-0007-identity-and-tenancy-model.md)
 - [`decisions/ADR-0008-b2b-sales-domain-model.md`](decisions/ADR-0008-b2b-sales-domain-model.md)
-- [`decisions/ADR-0009-vercel-services-deployment.md`](decisions/ADR-0009-vercel-services-deployment.md) — Vercel Services for the web app **and** FastAPI
+- [`decisions/ADR-0009-vercel-services-deployment.md`](decisions/ADR-0009-vercel-services-deployment.md) — Vercel Services for the web app **and** FastAPI (superseded by ADR-0024)
+- [`decisions/ADR-0024-vercel-retired.md`](decisions/ADR-0024-vercel-retired.md) — Vercel retired; Cloudflare Workers and Containers host both services
 - [`decisions/DECISION_LOG.md`](decisions/DECISION_LOG.md) — **one-screen index of all ADRs**
 - [`decisions/agent-instruction-migration.md`](decisions/agent-instruction-migration.md) — source→destination map
 
@@ -116,7 +119,6 @@ The five files above are **persistent project memory and part of the core archit
 
 - [`guides/frontend-setup.md`](guides/frontend-setup.md)
 - [`guides/backend-setup.md`](guides/backend-setup.md)
-- [`guides/vercel-environment-variables.md`](guides/vercel-environment-variables.md) — Vercel variable names for Preview and Production
 - [`guides/supabase-setup.md`](guides/supabase-setup.md)
 - [`guides/upstash-setup.md`](guides/upstash-setup.md)
 

@@ -103,15 +103,19 @@ export function AvatarField({ avatarUrl, displayName }: { avatarUrl: string | nu
       const blob = await cropToBlob(source, area);
       const ticket = await requestAvatarUploadAction(blob.type, blob.size);
       if (!ticket.ok) throw new Error(ticket.code);
-      await uploadWithGrant(ticket.grant, blob);
+      await uploadWithGrant(ticket.grant, blob, { namespace: "avatar", key: ticket.key });
       const confirmed = await confirmAvatarUploadAction(ticket.key);
       if (!confirmed.ok) throw new Error(confirmed.code);
       reset();
       setSaved(true);
       router.refresh();
     } catch (e) {
-      // A photo this device could not crop or fit is named as such, not reported as a failed upload.
-      setError(t(e instanceof ImagePrepareError ? "profileIdentity.avatar.errorPrepare" : "profileIdentity.avatar.errorUpload"));
+      // A photo this device could not crop or fit, or one above the allowed size, is named as such, not reported as a failed upload.
+      setError(t(
+        e instanceof ImagePrepareError ? "profileIdentity.avatar.errorPrepare"
+          : e instanceof Error && e.message === "profileIdentity.avatar.errorTooLarge" ? "profileIdentity.avatar.errorTooLarge"
+            : "profileIdentity.avatar.errorUpload",
+      ));
     } finally {
       setBusy(false);
     }
