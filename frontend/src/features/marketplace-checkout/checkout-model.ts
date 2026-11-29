@@ -91,6 +91,14 @@ export function canConfirm(p: Pick<CheckoutPrepared, "ready" | "missing"> | null
   return p !== null && p.ready && p.missing.length === 0;
 }
 
+/**
+ * Whether the delivery fee in the quote is a real figure. Without a deliverable address the database prices delivery at 0
+ * because there is nothing to price yet, so the fee, the total and the amounts split from it must not be shown as final.
+ */
+export function deliveryFeeKnown(q: Pick<CheckoutQuote, "fulfilment" | "delivery">): boolean {
+  return q.fulfilment === "pickup" || q.delivery.status === "available";
+}
+
 export const needsReceipt = (payment: CheckoutPayment) => payment !== "cod";
 
 /** Payments the showroom offers, in the order they are listed (cash first). */
