@@ -1,6 +1,6 @@
 # Marketplace retest fixes: gated Acceptance apply plan - 2026-11-28
 
-Status: **PREPARED, NOT APPLIED.** Nothing hosted was changed. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
+Status: **APPLIED to Acceptance (`nxossqhdfltcqdwvbewi`) by the owner on 2026-11-28** from `main` `52789fe7`: post smoke OK, `PASS`. Frontend `827fea7b` deployed afterwards. Production (`kkpkgjrweysgvhvkhzun`) was not touched.
 
 Plan name: **`marketplace-retest`** (pinned in `scripts/hosted-db/acceptance-gate.mjs`). Acceptance (`nxossqhdfltcqdwvbewi`) **266 -> 267** migrations, plain push, no `--include-all`.
 
@@ -34,7 +34,7 @@ No fresh backup is required: the migration writes no row. The recovery is `scrip
 - No frontend rollback is needed: the deployed build works with 266 and with 267.
 - A new invoice gets an address only if the showroom has a branch with an address. On 2026-11-28 one of the two selling showrooms on Acceptance (`TEST-E2E Showroom`) had none; the showroom of `MP-000014` has one.
 
-## Ordered checklist
+## Ordered checklist (executed 2026-11-28, except the retest in step 6)
 
 PowerShell, from the real clone `D:\projects\aladdin-acc-apply` (not a git worktree), on `main` equal to `origin/main` with a clean tree. Run the scripts with Git Bash by its full path: plain `bash` opens WSL, which has no `node`.
 

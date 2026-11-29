@@ -13,6 +13,14 @@
 - **"Email address changed" notification, turned on later the same day on both (owner request):** subject and body now match `[auth.email.notification.email_changed]` in `supabase/config.toml` and `supabase/templates/email_changed.html`; after a reload the toggle was on, the body matched by SHA-256 and the subject matched. Before: off, with Supabase's default content (subject "Your email address was changed"). To undo, turn the toggle off. This is a notice after an email change, whichever client made it; it does not confirm or block the change.
 - **No test email was sent.** The code screen is not deployed anywhere; delivery is unverified until PR #296 is released.
 
+## Acceptance at 267: marketplace-retest applied, frontend 827fea7b - 2026-11-28
+
+Supersedes, for Acceptance only, the migration count and frontend version in the entries below.
+
+- **Acceptance** (`nxossqhdfltcqdwvbewi`): 267 migrations, latest `20261128150001`. Plan `marketplace-retest` (PR #298) applied by the owner from `main` `52789fe7`; post smoke OK. Read-only check afterwards: history 267, the money helper answers.
+- **Acceptance frontend**: `aladdin-frontend-preview` version `827fea7b-0203-4ddd-b4e8-7c32eb65b8e3` (workflow run 46163825801, `main` `52789fe7`); smoke answered 200 (`/showroom` 307). Rollback target: `c905580f-cc66-4dab-91fe-7ed4f52bff49`.
+- No signed-in browser check has run against this build. Still off: the timers Worker and WhatsApp sending. **Production** is unchanged.
+
 ## Marketplace retest fixes in a branch (F07, F09, F27-F29) - 2026-11-28
 
 Nothing hosted changed; the Acceptance versions in the entry below stay current.
