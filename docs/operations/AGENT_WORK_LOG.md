@@ -8115,3 +8115,25 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Added `docs/operations/media-edge-acceptance-key-and-e2e-plan.md`: security review, version effects (each secret PUT deploys a new version with the same code; 3 per install), execution, recovery/rotation, E2E plan.
 - Read-only Acceptance check: 9 R2 rows (3 avatar, 6 portfolio), all verified with sha256, one owner; 2 test users; 0 sessions; 0 videos.
 - Unfinished: running the script and enabling `MEDIA_EDGE_DELIVERY_ENABLED` each need a separate owner GO. No hosted changes made.
+
+## 2026-11-29 - Production snapshot pinned for prod-marketplace-orders
+
+- Task: pin the owner's restore-tested Production snapshot `aladdin-production-20261129T075658Z` (backup 46240248949, restore 46241334449 PASS, 246 migrations, 213 tables / 33617 rows).
+- Verified: Production backup ledger and history read-only; both run logs. Gate and plan tests updated.
+- Hosted changes by this session: none.
+- Unfinished: preflight, owner GO, apply; frontend flags PR; Production timers Worker; D5, D9.
+
+## 2026-11-29 - Production at 267, timers Worker running, Marketplace flags prepared
+
+- Owner pinned snapshot (PR #301), ran preflight and apply from `main` `f63d593c` (`PASS`), then deployed the Production timers Worker and set its secrets.
+- This session verified read-only: history 267, anonymous smoke, site status codes, logs, Worker tick.
+- Prepared: `NEXT_PUBLIC_MARKETPLACE_PREVIEW` and `_ORDERING` for Production (workflow build env, `wrangler.jsonc`, config test). Nothing deployed by this session.
+- Unfinished: seller setup, post-apply backup and restore test, frontend 0% -> phone check -> 10% -> 100%, D5, D9.
+
+## 2026-11-29 - Cause of Production portfolio image 400s (read-only investigation)
+
+- Task: find why craftsman portfolio images return 400. Read-only SQL, logs and local dump row counts; no hosted change.
+- Found: files removed from Supabase Storage on 2026-10-25 between 08:51Z and 12:11Z; metadata rows never cleaned (details in RUNTIME_STATE).
+- Owner then ran the historical purge on Production (323 rows, `unconfirmed` empty); verified read-only afterwards.
+- Owner also deleted the 4 file-less certificate rows (guarded SQL, owner-run); verified 0 rows.
+- Unfinished: the 3 certificate owners re-upload (first R2 certificate upload on Production still unproven).
