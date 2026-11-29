@@ -496,6 +496,8 @@ select throws_like(format($$ select public.marketplace_seller_order_action(%L::u
 select is(public.marketplace_seller_order_action(current_setting('t.o1')::uuid, 'mark_shipped', '{"carrier_name":"Fast Courier","tracking_number":"TRK-1001"}'::jsonb) -> 'delivery' -> 'shipment' ->> 'tracking_number',
   'TRK-1001', 'E20. shipped with a carrier and a tracking number');
 select is((select count(*)::int from public.marketplace_order_shipments where order_id = current_setting('t.o1')::uuid), 1, 'E21. one shipment row');
+select ok((select content -> 'en' ->> 'body' from public.notifications where event_type = 'marketplace.order.shipped' and subject_id = current_setting('t.o1')::uuid) like '%Tracking number: TRK-1001', 'E21b. the shipping notification names the tracking number (en)');
+select ok((select content -> 'ar' ->> 'body' from public.notifications where event_type = 'marketplace.order.shipped' and subject_id = current_setting('t.o1')::uuid) like '%رقم التتبع: TRK-1001', 'E21c. the shipping notification names the tracking number (ar)');
 select is((public.marketplace_seller_order_action(current_setting('t.o1')::uuid, 'mark_delivered', '{}'::jsonb) -> 'actions')::text, '["collect_payment"]', 'E22. delivered: only collecting the cash is left');
 select is((select payment_status from public.marketplace_orders where id = current_setting('t.o1')::uuid), 'pending', 'E23. COD stays pending until collected');
 select is(public.marketplace_seller_order_action(current_setting('t.o1')::uuid, 'collect_payment', '{}'::jsonb) -> 'payment' ->> 'status', 'collected', 'E24. collect payment');
@@ -746,6 +748,15 @@ select throws_like(format($$ select public.marketplace_seller_order_action(%L::u
   (select id from public.marketplace_orders where idempotency_key = 'legacy-key-0001')), 'mp:legacy_order%', 'I13. the v2 wrapper refuses a legacy order');
 select is(public.marketplace_seller_order_transition((select id from public.marketplace_orders where idempotency_key = 'legacy-key-0001'), 'confirm', null) ->> 'status', 'confirmed',
   'I14. the legacy RPC still confirms a legacy order');
+
+-- without a tracking number the notification carries no dangling label
+reset role;
+update public.marketplace_order_shipments set tracking_number = null where order_id = current_setting('t.o1')::uuid;
+delete from public.notifications where event_type = 'marketplace.order.shipped' and subject_id = current_setting('t.o1')::uuid;
+select app.marketplace_order_notify(current_setting('t.o1')::uuid, 'shipped');
+select is((select count(*)::int from public.notifications where event_type = 'marketplace.order.shipped' and subject_id = current_setting('t.o1')::uuid
+           and content -> 'en' ->> 'body' not like '%Tracking number%' and content -> 'ar' ->> 'body' not like '%رقم التتبع%'), 1,
+  'E28. no label when the shipment has no tracking number');
 
 select * from finish();
 rollback;

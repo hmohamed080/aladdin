@@ -167,7 +167,7 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
   const notice = useCartNotice();
   const [signInOpen, setSignInOpen] = useState(false);
 
-  const [method, setMethod] = useState<ReceivingMethod>("delivery");
+  const [chosen, setMethod] = useState<ReceivingMethod>("delivery");
   // a signed-in buyer starts from their saved default address; "" means "price another area"
   const initial = addresses.find((a) => a.is_default) ?? addresses[0];
   const [savedId, setSavedId] = useState(initial?.id ?? "");
@@ -212,6 +212,11 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
     };
   }, [cart.ready, refsJson, gov, area, attempt]);
 
+  // Pickup is offered only when every showroom in the cart has it; otherwise the choice is closed, says why, and delivery applies.
+  const asPickup = useMemo(() => (quote ? priceCart(quote, cart.lines, "pickup") : null), [quote, cart.lines]);
+  const noPickup = asPickup?.state === "pickup_unavailable" ? asPickup.blockedBy : [];
+  const pickupClosed = noPickup.length > 0;
+  const method: ReceivingMethod = pickupClosed ? "delivery" : chosen;
   const totals = useMemo(() => (quote ? priceCart(quote, cart.lines, method) : null), [quote, cart.lines, method]);
 
   // A showroom that now has fewer than the cart asked for: bring the stored quantity down to what it can supply.
@@ -343,11 +348,12 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
                   <TruckIcon size={30} aria-hidden="true" />
                 </label>
                 <label className={`${styles.method} ${method === "pickup" ? styles.methodOn : ""}`}>
-                  <input type="radio" name="mp-method" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
+                  <input type="radio" name="mp-method" checked={method === "pickup"} disabled={pickupClosed} onChange={() => setMethod("pickup")} />
                   <span className={styles.methodText}><strong>{t.pickup}</strong><small>{l.pickupDesc}</small></span>
                   <StorefrontIcon size={30} aria-hidden="true" />
                 </label>
               </div>
+              {pickupClosed ? <p className={styles.hint} role="status">{l.showroomNoPickup(names(noPickup))}</p> : null}
 
               {method === "delivery" ? (
                 <div className={styles.details}>
@@ -409,8 +415,6 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
                   ) : null}
                   {totals.state === "ok" ? <p className={styles.hint}>{t.deliveryFeeHint}</p> : null}
                 </div>
-              ) : totals.state === "pickup_unavailable" ? (
-                <p className={styles.warn} role="status">{l.showroomNoPickup(names(totals.blockedBy))}</p>
               ) : null}
             </section>
 
