@@ -55,6 +55,8 @@ test("recovery: a restore-verified PRODUCTION snapshot taken at >= 246 is mandat
   assert.match(rec("aladdin-production-20261124T133628Z"), /has 237 migrations; plan prod-marketplace-orders needs one taken at 246 or later/);
   assert.match(rec(Object.keys(RESTORE_VERIFIED_SNAPSHOTS).at(-1)), /not a pinned restore-verified PRODUCTION snapshot/);
   assert.match(rec("aladdin-production-20261128T020134Z"), /not a pinned restore-verified PRODUCTION snapshot/);
+  // 2026-11-29: the owner took and restore-tested a Production snapshot at 246 (RESULT PASS); the gate accepts exactly that label for this plan.
+  assert.equal(rec("aladdin-production-20261129T075658Z"), "");
   const label = "aladdin-production-20990101T000000Z";
   PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS[label] = { backupRun: "x", restoreRun: "y", tables: 1, rows: 1, migrations: 246 };
   try { assert.equal(rec(label), ""); } finally { delete PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS[label]; }

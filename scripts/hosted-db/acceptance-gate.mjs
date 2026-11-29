@@ -1016,6 +1016,9 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   // 2026-11-24: taken (backup run 45405013111, ledger succeeded, complete coverage verified) and restore-tested (restore run 45406400001: RESULT PASS, sha256 9a3fa46f7f3e9f17122db58b69acc731435eeff534d5b8e5bb056e72d2151d9a,
   // schema fingerprint exact, 207 tables / 33001 rows exact, R2 media inventory exact: 1318 files, 21 of 21 sampled restored) with Production at 237 migrations (latest 20261122090002). The snapshot the prod-marketplace-v2 plan needs.
   "aladdin-production-20261124T133628Z": { backupRun: "45405013111", restoreRun: "45406400001", tables: 207, rows: 33001, migrations: 237 },
+  // 2026-11-29: taken (backup run 46240248949, ledger succeeded, complete coverage verified) and restore-tested (restore run 46241334449: RESULT PASS, sha256 9b06844c9f768790ca57675dbf0174b5a5d583e865663c9105350fbf88e86260,
+  // schema fingerprint exact, 213 tables / 33617 rows exact, R2 media inventory exact: 1361 files, 21 of 21 sampled restored) with Production at 246 migrations (latest 20261124120001). The snapshot the prod-marketplace-orders plan needs.
+  "aladdin-production-20261129T075658Z": { backupRun: "46240248949", restoreRun: "46241334449", tables: 213, rows: 33617, migrations: 246 },
 };
 export const FORWARD_FIX = {
   // marketplace-clarity: restores the definitions the two migrations replace, the 3 CHECK constraints, and removes the 2 helpers and 3 seeded templates. Refuses
