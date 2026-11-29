@@ -209,7 +209,7 @@ select is((select count(*)::int from public.admin_role_permissions rp join publi
 select is((select count(*)::int from public.admin_role_permissions where permission_key = 'marketplace_returns.review'), 1, 'A7. nobody else holds it by default (grantable)');
 select is((select count(*)::int from public.marketplace_return_reason_rules), 6, 'A8. six return reasons are seeded with their rules');
 select is((select count(*)::int from public.marketplace_seller_message_presets where action = 'return_reject'), 4, 'A9. four rejection reasons are seeded');
-select is((select count(*)::int from public.notification_templates where key like 'marketplace.return.%'), 13, 'A10. thirteen return templates (both languages)');
+select is((select count(*)::int from public.notification_templates where key like 'marketplace.return.%'), 14, 'A10. fourteen return templates (both languages)');
 select is((select count(*)::int from public.marketplace_return_reason_rules where claim_type = 'defect' and requires_evidence and shipping_payer = 'seller'), 4,
   'A11. defect, wrong item, not as described and transit damage need evidence and are shipped by the showroom');
 select is((select shipping_payer from public.marketplace_return_reason_rules ru join public.marketplace_seller_message_presets p on p.id = ru.preset_id
@@ -409,6 +409,12 @@ select is(current_setting('t.r1')::jsonb -> 'buyer', 'null'::jsonb, 'E3. the buy
 select is((select quantity_returned from public.marketplace_order_items where id = current_setting('t.i1')::uuid), 1, 'E4. one unit is held by the request');
 select is(public.marketplace_buyer_return_cancel(current_setting('t.rid1')::uuid) ->> 'status', 'cancelled', 'E5. the buyer cancels while requested');
 select is(public.marketplace_buyer_return_cancel(current_setting('t.rid1')::uuid) ->> 'status', 'cancelled', 'E6. cancelling twice is a no-op');
+reset role;
+select ok((select count(*) >= 1 and count(*) = count(distinct recipient_user_id) from public.notifications
+            where event_type = 'marketplace.return.cancelled' and subject_id = current_setting('t.rid1')::uuid), 'E6a. each showroom manager is told once of the cancellation');
+select is((select count(*)::int from public.notifications where event_type = 'marketplace.return.cancelled' and subject_id = current_setting('t.rid1')::uuid
+            and recipient_user_id = current_setting('t.buyer')::uuid), 0, 'E6b. the buyer is not told of their own cancellation');
+select pg_temp.as_user(current_setting('t.buyer'));
 select is((select quantity_returned from public.marketplace_order_items where id = current_setting('t.i1')::uuid), 0, 'E7. the unit is released');
 select is((select state from public.marketplace_timers where subject_id = current_setting('t.rid1')::uuid and kind = 'return_seller_response'), 'cancelled', 'E8. the timer is closed');
 
@@ -810,6 +816,32 @@ select is((select partial_refund_egp from public.marketplace_return_requests whe
 select is(app.marketplace_return_refund_cap(current_setting('t.r11')::uuid), 40::numeric, 'K6. upheld: the refund is capped at the proposal');
 select is((select partial_refund_egp from public.marketplace_return_requests where id = current_setting('t.r12')::uuid), null::numeric, 'K7. granted: the cap is removed');
 select is(app.marketplace_return_refund_cap(current_setting('t.r12')::uuid), 100::numeric, 'K8. granted: the full value of the returned unit (no delivery fee for a change of mind)');
+
+-- ===========================================================================
+-- L. A final admin decision takes no further complaint
+-- ===========================================================================
+select is(app.marketplace_return_actions(current_setting('t.r11')::uuid, 'buyer') @> array['file_complaint'], false, 'L1. a decided partial amount: the buyer is offered no complaint');
+select is(app.marketplace_return_actions(current_setting('t.r11')::uuid, 'seller') @> array['file_complaint'], false, 'L2. nor the showroom');
+select is(app.marketplace_return_actions(current_setting('t.r12')::uuid, 'buyer') @> array['file_complaint'], true, 'L3. a granted return goes on, so a later problem can still be reported');
+select pg_temp.as_user(current_setting('t.buyer'));
+select throws_like(format($$ select public.marketplace_return_complaint_file(%L::uuid, 'asking once more') $$, current_setting('t.r11')), 'mp:invalid_transition%', 'L4. and the complaint is refused');
+select set_config('t.o13', pg_temp.deliver(jsonb_build_array(jsonb_build_object('slug', current_setting('t.s1'), 'sku', 'RT-1', 'qty', 1))::text, 'rt-key-0094')::text, true);
+select pg_temp.as_user(current_setting('t.buyer'));
+select set_config('t.r13', public.marketplace_buyer_return_create(current_setting('t.o13')::uuid, 'return',
+  jsonb_build_array(jsonb_build_object('item_id', pg_temp.item(current_setting('t.o13'), 'RT-1'), 'quantity', 1)),
+  pg_temp.reason('I changed my mind'), null, '{}', null, 'rt-ret-0094') ->> 'id', true);
+select pg_temp.as_user(current_setting('t.seller'));
+select public.marketplace_seller_return_decide(current_setting('t.r13')::uuid, 'reject', pg_temp.reject_reason('The product was used'));
+select pg_temp.as_user(current_setting('t.buyer'));
+select public.marketplace_return_complaint_file(current_setting('t.r13')::uuid, 'It was never used');
+select pg_temp.as_user(current_setting('t.super'));
+select is(public.admin_marketplace_return_decide(current_setting('t.r13')::uuid, 'reject', 'The showroom is right') ->> 'status', 'rejected', 'L5. the admin upholds the rejection');
+select pg_temp.as_user(current_setting('t.buyer'));
+select throws_like(format($$ select public.marketplace_return_complaint_file(%L::uuid, 'asking once more') $$, current_setting('t.r13')), 'mp:invalid_transition%', 'L6. the buyer cannot reopen it');
+select pg_temp.as_user(current_setting('t.seller'));
+select throws_like(format($$ select public.marketplace_return_complaint_file(%L::uuid, 'asking once more') $$, current_setting('t.r13')), 'mp:invalid_transition%', 'L7. nor can the showroom');
+reset role;
+select is((select in_admin_queue from public.marketplace_return_requests where id = current_setting('t.r13')::uuid), false, 'L8. it stays out of the queue');
 select is((select count(*)::int from public.marketplace_return_requests where id in (current_setting('t.r11')::uuid, current_setting('t.r12')::uuid)
             and status = 'approved' and decided_by_role = 'admin' and not in_admin_queue), 2, 'K9. both are admin decisions and out of the queue');
 select is((select count(*)::int from public.notifications where event_type = 'marketplace.return.admin_decided' and subject_id = current_setting('t.r11')::uuid), 2,
