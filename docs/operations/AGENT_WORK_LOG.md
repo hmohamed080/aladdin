@@ -8183,3 +8183,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Test errors seen while using the version override came from requests that reached the old version `1babd2c0` (POSTs to the delivery and address pages); why the header was missing on them is not established.
 - Earlier the same day, on the owner's command: post-apply backup and restore test succeeded (runs 46254615776, 46255281480); one Production account and its business were deleted by the owner with guarded SQL, including that account's audit rows.
 - Unfinished: first real order (create, seller view, cancel), seller branch address, signed-in smoke after release, anonymous `/settings/addresses` error, checkout free-delivery label and return link, large verification uploads, D5, D9.
+
+## 2026-11-29 - Fix flaky saved-address test in the live cart
+
+- CI `frontend` failed once on a docs-only PR (#306): `live-cart.test.tsx` fired a change on `mp-saved` before it existed.
+- Cause: the test waited for the quote to be requested, but the delivery block renders only after the quote resolves. The component is correct; the test now waits for the rendered line.
+- Evidence: with the quote delayed 100 ms the old test fails with the CI error and the fixed one passes; 49 consecutive runs of the file passed locally.
