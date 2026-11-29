@@ -35,6 +35,8 @@ type Copy = {
   products: string;
   deliveryFee: string;
   free: string;
+  feeNeedsAddress: string;
+  amountPending: string;
   total: string;
   payNow: string;
   balanceDue: string;
@@ -102,6 +104,8 @@ export const checkoutCopy: Record<Locale, Copy> = {
     products: "المنتجات",
     deliveryFee: "التوصيل",
     free: "مجاني",
+    feeNeedsAddress: "يتحدد بعد اختيار العنوان",
+    amountPending: "تظهر بيانات التحويل بعد تحديد رسوم التوصيل.",
     total: "الإجمالي",
     payNow: "المدفوع الآن",
     balanceDue: "المتبقي عند الاستلام",
@@ -176,6 +180,8 @@ export const checkoutCopy: Record<Locale, Copy> = {
     products: "Products",
     deliveryFee: "Delivery",
     free: "Free",
+    feeNeedsAddress: "Known after you choose an address",
+    amountPending: "The transfer details appear once the delivery fee is known.",
     total: "Total",
     payNow: "Paid now",
     balanceDue: "Due on receipt",
