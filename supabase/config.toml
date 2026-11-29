@@ -250,12 +250,10 @@ web3 = 30
 # Allow/disallow new user signups via email to your project.
 enable_signup = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
-# addresses. If disabled, only the new email is required to confirm. Disabled here (owner decision
-# 2026-11-28): one code to the new address, then a notice to the old one. What stops a stolen session from
-# calling GoTrue directly is the `email_change_password_guard` trigger (20261128160008), which needs a
-# fresh password receipt to start a change. On a hosted project, disable this ONLY after that migration is
-# applied, and keep "Confirm email" on.
-double_confirm_changes = false
+# addresses. If disabled, only the new email is required to confirm. KEEP ENABLED (owner decision
+# 2026-11-29): the screen asks for one code from each address. Keep it enabled on hosted projects
+# ("Secure email change"), and keep "Confirm email" on.
+double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 # REVISION 4 — Architecture B is now the implemented registration flow for
 # the password-auth preview (docs/frontend/auth-password-preview.md

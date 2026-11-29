@@ -1,11 +1,10 @@
 -- ===========================================================================
 -- Email change: a current-password receipt is required to START a change (guard on auth.users.email_change)
 --
--- WHY. The wanted flow (owner decision 2026-11-28) is: new address + current password, one code to the NEW address,
--- the old address stays the account email until that code is confirmed, then Auth notifies the old address. For that,
--- Auth's "secure email change" (double_confirm_changes) has to be OFF - and it is what stops a stolen session today:
--- a signed-in caller can reach GoTrue directly (PUT /auth/v1/user), past any password check the app makes. Verified on
--- a local GoTrue with it off: a session token alone moved the account to another address.
+-- WHY. Starting an email change should need the account PASSWORD, not only a signed-in session, and a signed-in
+-- caller can reach GoTrue directly (PUT /auth/v1/user), past any password check the app makes. This guard adds that
+-- requirement where the write lands. It does NOT replace Auth's "secure email change" (double_confirm_changes),
+-- which must stay ON: the confirmation from the current address is what keeps the account from being moved.
 --
 -- GoTrue records a requested change with a plain UPDATE of auth.users.email_change, so the authorization goes where
 -- that write lands. The app server first calls public.account_password_confirm(password, 'email.change', new address)
@@ -21,7 +20,7 @@
 -- address; that code is dead (nothing was stored). The guard also does not cover GoTrue writing auth.users.email
 -- directly, which it would do with e-mail auto-confirm on: "Confirm email" must stay ON.
 --
--- RELEASE ORDER. Turn secure email change off ONLY after this migration is applied and the app is promoted.
+-- RELEASE. Keep "secure email change" ON before and after applying this migration. Owner decision 2026-11-29.
 -- ===========================================================================
 
 -- ---------------------------------------------------------------------------
