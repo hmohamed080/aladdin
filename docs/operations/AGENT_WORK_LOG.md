@@ -8410,3 +8410,8 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Task: owner decision after local measurement. `20261128160008` (renamed `_email_change_receipt`) now only adds the `email.change` password receipt; the trigger on `auth.users.email_change` and its function are gone, and the permission contract lists the same functions as `20261128160006`. pgTAP 434 and the real-Auth check were rewritten and seen failing with the trigger installed first. Supersedes the guard described in the 2026-11-28 entry.
 - Read-only: both hosted projects at 267, `20261128160008` on neither. No hosted change.
 - Unfinished: owner decision on the email sending limit (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
+
+## 2026-11-29 - Engineer PR #296: main (#300) merged, Engineer migrations renumbered again
+- `main` added `20261129090001`, later than the Engineer migrations. They are now `20261129160001`-`20261129160008` (same last six digits; earlier entries use the `20261128` numbers, now listed in `retired-versions.json`). Contracts `160001`-`160006` and `160008` each gain `main`'s one new function; no object is defined by both sides, and the constraint `090001` extends is not touched here.
+- Verified locally: upgrade permission gate (every migration after the baseline applied atomically), gate self-test, fresh reset with 1110 contracts, pgTAP 207 files / 10313 tests, script tests 548 pass 2 skipped.
+- Hosted changes by this session: none. Read-only on 2026-11-29: Acceptance and Production each at 267, no Engineer migration on either.

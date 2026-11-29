@@ -42,11 +42,11 @@ Supersedes, for Production, the "not applied" and "not deployed" lines in the en
 
 ## Email change: a code from each address (PR #296; nothing hosted changed) - 2026-11-29
 
-- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261128160008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
-- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261128160008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
+- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261129160008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
+- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261129160008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
 - **Hosted secure email change is ON on both projects and stays ON.**
 - Local real-Auth check: `scripts/verify-email-change-two-codes.mjs` (loopback only). No hosted email change has been tried.
-- Hosted history read on 2026-11-29 (read-only): Acceptance and Production each at 267, latest `20261128150001`; `20261128160008` on neither.
+- Hosted history read on 2026-11-29 (read-only): Acceptance and Production each at 267, latest `20261128150001`; `20261129160008` on neither.
 - **Release order (each step needs the owner's approval):** (1) confirm secure email change and "Confirm email" are on for the target project; (2) compare the hosted "Change email address" template with `supabase/templates/email_change.html` (reworded 2026-11-29; the hosted body was not re-read since) and make sure both recipients get `{{ .Token }}`; (3) the owner decides the email sending limit for this flow; the change is not released before that; (4) give the Engineer migrations a reviewed hosted apply plan; (5) merge on the owner's instruction, apply, then promote the app; (6) owner test on Acceptance: new-address code first, then again current-address code first, then one code only (sign-in must still use the old email).
 - Limits: both mailboxes are needed, so a person who lost the current one goes through support.
 
@@ -100,9 +100,9 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261128160001`-`20261128160007`; permission contracts `20261128160001`-`20261128160006`. `main` through #298 is merged in; the Engineer migrations run after `20261128150001`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261129160001`-`20261129160007`; permission contracts `20261129160001`-`20261129160006`. `main` through #300 is merged in; the Engineer migrations run after `20261129090001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
-- When released: apply the migrations, then promote the app immediately (see the review marker in `20261128160005`).
+- When released: apply the migrations, then promote the app immediately (see the review marker in `20261129160005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
 

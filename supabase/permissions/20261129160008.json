@@ -1,6 +1,6 @@
 {
- "version": "20261128160008",
- "source": "Exact function permission contract after 20261128160008_email_change_receipt.sql: the same functions and permissions as the contract of 20261128160006 (the migration only replaces app.reauth_target_normalize and a function comment).",
+ "version": "20261129160008",
+ "source": "Exact function permission contract after 20261129160008_email_change_receipt.sql: the same functions and permissions as the contract of 20261129160006 (the migration only replaces app.reauth_target_normalize and a function comment).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",
@@ -39823,6 +39823,39 @@
     "dashboard_user": true,
     "supabase_auth_admin": true,
     "supabase_storage_admin": true
+   }
+  },
+  {
+   "kind": "f",
+   "owner": "postgres",
+   "config": [
+    "search_path=\"\""
+   ],
+   "grants": [
+    {
+     "role": "postgres",
+     "grantable": false
+    }
+   ],
+   "definer": false,
+   "effective": {
+    "anon": false,
+    "service_role": false,
+    "authenticated": false,
+    "authenticator": false,
+    "dashboard_user": false,
+    "supabase_auth_admin": false,
+    "supabase_storage_admin": false
+   },
+   "signature": "app.marketplace_return_decision_final(text,text,numeric)",
+   "schemaUsage": {
+    "anon": true,
+    "service_role": false,
+    "authenticated": true,
+    "authenticator": false,
+    "dashboard_user": false,
+    "supabase_auth_admin": false,
+    "supabase_storage_admin": false
    }
   }
  ]
