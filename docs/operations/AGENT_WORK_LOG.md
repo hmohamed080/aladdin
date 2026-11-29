@@ -8421,3 +8421,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - `main` added `20261129090001`, later than the Engineer migrations. They are now `20261129160001`-`20261129160008` (same last six digits; earlier entries use the `20261128` numbers, now listed in `retired-versions.json`). Contracts `160001`-`160006` and `160008` each gain `main`'s one new function; no object is defined by both sides, and the constraint `090001` extends is not touched here.
 - Verified locally: upgrade permission gate (every migration after the baseline applied atomically), gate self-test, fresh reset with 1110 contracts, pgTAP 207 files / 10313 tests, script tests 548 pass 2 skipped.
 - Hosted changes by this session: none. Read-only on 2026-11-29: Acceptance and Production each at 267, no Engineer migration on either.
+
+## 2026-11-29 - Engineer PR #296: email code confirmation bound to the pending address; rollback plan
+- Task (owner, 2026-11-29): one email-change confirmation fix before release, and a written rollback plan before merge.
+- The confirm step now accepts the form's address only when it is the one Auth reports as pending (`new_email`); anything else returns to the first step without a code check.
+- Added `docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md`. Its two restore files are not written yet, and nothing in it is rehearsed on a hosted project.
+- Verified: the four new unit cases failed before the change; email-change tests 38/38; typecheck; eslint on the changed files; real local Auth check 36/36, including the pending address before and after the first code. No browser test (owner's manual test). Hosted changes: none.
+- Unfinished before release: restore files, Engineer hosted apply plan, hosted email template comparison, email sending protection (design and local measurement), owner manual test.

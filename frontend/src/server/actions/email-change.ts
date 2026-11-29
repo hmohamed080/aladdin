@@ -85,6 +85,10 @@ export async function confirmEmailChangeAction(prev: EmailChangeState, fd: FormD
     data: { user },
   } = await supabase.auth.getUser();
   if (!user?.email) return { step: "start", code: "error" };
+  // The form's address is the caller's to edit, so only the one Auth holds as pending is
+  // accepted. Otherwise the current address, with its own code, would read as "done" and
+  // sign the other sessions out although nothing changed.
+  if (user.new_email?.toLowerCase() !== email) return { step: "start", code: "error" };
 
   const { error } = await supabase.auth.verifyOtp({
     email: which === "current" ? user.email : email,

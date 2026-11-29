@@ -96,12 +96,17 @@ for (const order of [["current", "next"], ["next", "current"]]) {
   if (!mails.current || !mails.next) continue;
   check(`${label} both messages name the new address`, mails.current.body.includes(user.next) && mails.next.body.includes(user.next));
 
+  // The app accepts a code only for the address Auth itself reports as pending.
+  const heldBefore = (await user.client.auth.getUser()).data.user?.new_email;
+  check(`${label} Auth reports the new address as pending`, heldBefore === user.next);
+
   const [first, second] = order;
-  const one = await user.client.auth.verifyOtp({ email: address[first], token: mails[first].code, type: "email_change" });
+  const one =await user.client.auth.verifyOtp({ email: address[first], token: mails[first].code, type: "email_change" });
   check(`${label} first code accepted`, !one.error, one.error?.message);
   check(`${label} one code changes nothing`, (await account(user.id)).email === user.email);
   const stillMe = await user.client.auth.getUser();
   check(`${label} the session survives the first code`, stillMe.data.user?.email === user.email, stillMe.error?.message);
+  check(`${label} the new address is still pending after one code`, stillMe.data.user?.new_email === user.next);
   const again = await user.client.auth.verifyOtp({ email: address[first], token: mails[first].code, type: "email_change" });
   check(`${label} the same code twice is refused and changes nothing`, Boolean(again.error) && (await account(user.id)).email === user.email);
 

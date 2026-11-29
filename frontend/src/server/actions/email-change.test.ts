@@ -103,6 +103,8 @@ describe("confirmEmailChangeAction", () => {
   const OLD = "b-owner@example.test";
   const NEW = "new@example.test";
   const pending = (confirmed = { current: false, next: false }): EmailChangeState => ({ step: "codes", email: NEW, confirmed });
+  const HELD = { email: OLD, new_email: NEW };
+  beforeEach(() => getUser.mockResolvedValue({ data: { user: HELD } }));
   const confirm = (which: string, prev: EmailChangeState = pending(), token = "123456") =>
     confirmEmailChangeAction(prev, fd({ email: NEW, which, token }));
 
@@ -134,7 +136,7 @@ describe("confirmEmailChangeAction", () => {
 
   it.each(["current", "next"])("is done only when Auth reports the new address (last code: %s)", async (which) => {
     getUser
-      .mockResolvedValueOnce({ data: { user: { email: OLD } } })
+      .mockResolvedValueOnce({ data: { user: HELD } })
       .mockResolvedValueOnce({ data: { user: { email: NEW } } });
     expect(await confirm(which)).toEqual({ step: "done", email: NEW });
     expect(signOut).toHaveBeenCalledWith({ scope: "others" });
@@ -142,6 +144,19 @@ describe("confirmEmailChangeAction", () => {
 
   it("is not done while Auth still holds the old email, whatever the earlier state claimed", async () => {
     expect(await confirm("next", pending({ current: true, next: false }))).toMatchObject({ step: "codes" });
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the current email", OLD, HELD],
+    ["the current email in other letters", OLD.toUpperCase(), HELD],
+    ["an address that is not the pending one", "other@example.test", HELD],
+    ["any address when no change is pending", NEW, { email: OLD }],
+  ])("refuses %s from the form: no code check, no 'done', no sign-out", async (_label, email, user) => {
+    getUser.mockResolvedValue({ data: { user } });
+    const res = await confirmEmailChangeAction(pending(), fd({ email, which: "current", token: "123456" }));
+    expect(res).toEqual({ step: "start", code: "error" });
+    expect(verifyOtp).not.toHaveBeenCalled();
     expect(signOut).not.toHaveBeenCalled();
   });
 
