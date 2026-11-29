@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const state = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({ rpc: state.rpc }) }));
-const media = vi.hoisted(() => ({ authorize: vi.fn(), verify: vi.fn(), remove: vi.fn() }));
-vi.mock("@/server/storage/media", () => ({ authorizeMediaUpload: media.authorize, verifyPendingMedia: media.verify, removeMedia: media.remove }));
+const media = vi.hoisted(() => ({ authorize: vi.fn(), verify: vi.fn(), remove: vi.fn(), release: vi.fn() }));
+vi.mock("@/server/storage/media", () => ({ authorizeMediaUpload: media.authorize, verifyPendingMedia: media.verify, removeMedia: media.remove, releaseReservation: media.release }));
 vi.mock("@/server/media/limits", async () => { const { DEFAULT_IMAGE_LIMITS: d } = await import("@/lib/media/limits"); return { imageMaxBytes: async (p: keyof typeof d) => d[p], invalidateMediaLimitCache: () => undefined }; });
 import { confirmBvUploadAction, removeBvDocumentAction, requestBvUploadAction } from "./business-verification";
 
@@ -42,6 +42,18 @@ describe("verification document storage", () => {
     state.rpc.mockClear(); media.verify.mockRejectedValue(new Error("bad bytes"));
     expect((await confirmBvUploadAction(KEY)).ok).toBe(false);
     expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it("releases the draft when the confirmation fails, and never after it succeeds", async () => {
+    state.rpc.mockResolvedValue({ data: DOC, error: null });
+    await confirmBvUploadAction(KEY);
+    expect(media.release).not.toHaveBeenCalled();
+    media.verify.mockRejectedValueOnce(new Error("object unavailable"));
+    expect(await confirmBvUploadAction(KEY)).toEqual({ ok: false, code: "businessVerification.errors.upload" });
+    expect(media.release).toHaveBeenCalledWith(expect.anything(), "verification", KEY);
+    media.release.mockClear();
+    state.rpc.mockResolvedValue({ data: null, error: { message: "no matching pending document upload for this caller" } });
+    expect((await confirmBvUploadAction(KEY)).ok).toBe(false);
+    expect(media.release).toHaveBeenCalledWith(expect.anything(), "verification", KEY);
   });
   it("removes a draft through the RPC and then deletes its bytes", async () => {
     state.rpc.mockResolvedValue({ data: KEY, error: null });
