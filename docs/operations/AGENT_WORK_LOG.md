@@ -8378,3 +8378,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Verified locally: the check failed with secure email change off and passed with it on (both orders); pgTAP 207 files / 10310 tests PASS after a database reset. The permission gate refuses this local container name, so it is left to CI. No browser test (owner's manual test).
 - Hosted changes by this session for this task: none.
 - Unfinished: send-limit measurement and decision (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
+
+## 2026-11-29 - Engineer PR #296: email-change database trigger removed
+
+- Task: owner decision after local measurement. `20261128160008` (renamed `_email_change_receipt`) now only adds the `email.change` password receipt; the trigger on `auth.users.email_change` and its function are gone, and the permission contract lists the same functions as `20261128160006`. pgTAP 434 and the real-Auth check were rewritten and seen failing with the trigger installed first. Supersedes the guard described in the 2026-11-28 entry.
+- Read-only: both hosted projects at 267, `20261128160008` on neither. No hosted change.
+- Unfinished: owner decision on the email sending limit (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.

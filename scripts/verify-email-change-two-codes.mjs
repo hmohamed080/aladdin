@@ -73,12 +73,15 @@ async function start(user) {
   return user.client.auth.updateUser({ email: user.next });
 }
 
-// 1. The password receipt is required to start.
+// 1. A direct call to Auth (no app, no password step) cannot move the account, and cannot repeat at will.
 {
   const user = await person();
-  const { error } = await user.client.auth.updateUser({ email: user.next });
-  const after = await account(user.id);
-  check("starting without a password receipt is refused and stores nothing", Boolean(error) && !after.new_email && after.email === user.email);
+  const first = await user.client.auth.updateUser({ email: user.next });
+  const second = await user.client.auth.updateUser({ email: `other-${user.next}` });
+  check("[direct] Auth's per-account send interval stops an immediate second request", second.error?.status === 429, `first ${first.error?.status ?? 200}, second ${second.error?.status ?? 200}`);
+  const mail = await codeFor(user.next);
+  if (mail) await user.client.auth.verifyOtp({ email: user.next, token: mail.code, type: "email_change" });
+  check("[direct] the new-address code alone changes nothing", Boolean(mail) && (await account(user.id)).email === user.email);
 }
 
 // 2. Both mailboxes, both orders.

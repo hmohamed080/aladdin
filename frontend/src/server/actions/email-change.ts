@@ -14,10 +14,10 @@ import { confirmPasswordAsUser } from "@/server/auth/installer-security";
  *   2. both codes are entered, one at a time, in either order. The email changes
  *      only after both (Auth's "secure email change", which must stay ON), and
  *      every OTHER session of the account is then signed out.
- * The protection is NOT this action: a signed-in caller can call Auth directly.
- * The two-address confirmation is what stops a change nobody at the current
- * mailbox agreed to; the `email_change_password_guard` trigger (20261128160008)
- * additionally refuses to start one without the password receipt.
+ * Moving the account is NOT prevented by this action: a signed-in caller can
+ * call Auth directly and start a change without the password. The two-address
+ * confirmation is what stops a change nobody at the current mailbox agreed to.
+ * The password step is this app's own requirement.
  * Phone-registered accounts have no real email (an internal login key stands in)
  * and cannot use this.
  */
