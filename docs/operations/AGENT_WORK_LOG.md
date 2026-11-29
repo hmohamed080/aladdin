@@ -1,3 +1,14 @@
+## 2026-11-29 - Acceptance plan `marketplace-notes` (267 -> 268): prepared, not applied
+- On the owner's approval, in PR #300: gate entry, apply and preflight wiring, read-only smoke, pinned forward-fix, scratch proof and [runbook](MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md).
+- Validation: scratch proof OK (6 objects, forward-fix and its 4 refusals); script tests 548 passed, 2 skipped; Acceptance read-only: the 4 functions and the constraint match the replayed pre-state, `pre` smoke facts as expected. The apply scripts were not run against a hosted database.
+- Open: the Production plan (246 -> 267) must be extended once `20261129090001` is on `main`.
+
+## 2026-11-29 - Signed-in tests on Acceptance (`MP-000016`, `RT-000004`, `RT-000005`)
+- Passed: T02, T03, T07, T08, T10, T33, F29. T09 marked from `RT-000003` (2026-11-28). T11 not testable on an answered request; T30 blocked: showroom pickup is off for the test showroom.
+- New notes: F33 (one-press buyer cancel), F34 (showroom sees a complaint button on its own rejection), F35 (showroom not told of a buyer cancel), F36 (pickup selectable in the cart for a seller without it). F31 reproduced.
+- Test data only, on the owner's approval. The owner supplied the buyer and showroom test logins in chat and signed in as admin; no credential is recorded. Notification facts read from the database, read-only. No code or hosted configuration change.
+- Fixes on the owner's approval, branch `fix/market-shipped-tracking-label-20261129`: migration `20261129090001` (F31 labelled tracking number; F35 new template `marketplace.return.cancelled` to the showroom; F37 no complaint after a final admin decision, helper `app.marketplace_return_decision_final`) and the cart closes pickup when a showroom lacks it (F36). Validation: database tests 202 files / 10225 passed; vitest 633 passed on the touched areas; `tsc` only the existing `edge/media-worker` error. Not applied or deployed. Merging it also requires extending the Production plan (246 -> 267). The admin decide RPC itself still accepts re-deciding a rejection (no page offers it).
+
 ## 2026-11-28 - Production plan for the Marketplace order flow (246 -> 267): prepared, not applied
 
 - Scope: branch `feat/production-plan-marketplace-266-20261128`. Plan `prod-marketplace-orders` in `acceptance-gate.mjs` (pending list, catalog changes and forward-fixes derived from `marketplace-orders` and `marketplace-clarity`), `--plan` option on the two smokes, `production-apply.sh` / `production-preflight.sh`, tests, scratch proof, [runbook](MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md). No migration, no frontend change, no hosted write.
