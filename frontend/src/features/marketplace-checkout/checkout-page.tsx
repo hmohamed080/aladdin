@@ -18,6 +18,7 @@ import { checkoutCopy, checkoutError } from "./checkout-copy";
 import { CheckoutPhoneStep, type CheckoutAccountPhone } from "./checkout-phone-step";
 import {
   canConfirm,
+  deliveryFeeKnown,
   idempotencyKeyFor,
   isMissingCode,
   needsReceipt,
@@ -174,6 +175,9 @@ export function CheckoutPage({ addresses, userName, accountPhone }: { addresses:
     [a.nickname ?? "", governorateName(a.governorate_key, locale), areaName(a.governorate_key, a.area_key, locale), a.street ?? ""].filter(Boolean).join(" — ");
   const receiptCount = prepared?.receipts?.length ?? 0;
   const payNow = quote?.payment.pay_now_egp ?? 0;
+  const feeKnown = quote ? deliveryFeeKnown(quote) : false;
+  // "—" (as in the cart) for every figure that depends on a fee nobody can name yet.
+  const withFee = (n: number | null | undefined) => money(feeKnown ? n : null);
 
   return (
     <div className={styles.page}>
@@ -222,7 +226,7 @@ export function CheckoutPage({ addresses, userName, accountPhone }: { addresses:
                         {addresses.map((a) => <option key={a.id} value={a.id}>{addressLabel(a)}</option>)}
                       </Select>
                     ) : (
-                      <Link href="/settings/addresses" className={styles.secondary}>{c.addAddress}</Link>
+                      <Link href="/settings/addresses?from=checkout" className={styles.secondary}>{c.addAddress}</Link>
                     )}
                   </label>
                   {quote.delivery.next_day ? (
@@ -287,11 +291,11 @@ export function CheckoutPage({ addresses, userName, accountPhone }: { addresses:
               {needsReceipt(payment) && quote.payment.instapay ? (
                 <div className={styles.details} aria-live="polite">
                   <h3 className={styles.feeRow}><span>{c.receiptTitle}</span></h3>
-                  <p className={styles.hint}>{c.receiptHelp(quote.payment.instapay.address, quote.payment.instapay.account_name, money(payNow))}</p>
+                  <p className={styles.hint}>{feeKnown ? c.receiptHelp(quote.payment.instapay.address, quote.payment.instapay.account_name, money(payNow)) : c.amountPending}</p>
                   <input ref={file} type="file" hidden accept={MARKETPLACE_IMAGE_ALLOWED_TYPES.join(",")} onChange={(e) => void upload(e.target.files?.[0])} />
                   {receiptCount > 0 ? (
                     <p role="status"><ReceiptIcon size={16} aria-hidden="true" /> {c.receiptUploaded} <button type="button" className={styles.secondary} onClick={() => void removeReceipt()}>{c.receiptRemove}</button></p>
-                  ) : (
+                  ) : !feeKnown ? null : (
                     <button type="button" className={styles.secondary} disabled={busy !== null} onClick={() => file.current?.click()}>
                       <UploadIcon size={16} aria-hidden="true" /> {busy === "upload" ? c.receiptBusy : c.receiptUpload}
                     </button>
@@ -321,10 +325,10 @@ export function CheckoutPage({ addresses, userName, accountPhone }: { addresses:
               </ul>
               <dl className={styles.totals}>
                 <div><dt>{c.products}</dt><dd>{money(quote.subtotal_egp)}</dd></div>
-                <div><dt>{c.deliveryFee}</dt><dd>{quote.delivery.free || quote.delivery_fee_egp === 0 ? c.free : money(quote.delivery_fee_egp)}</dd></div>
-                <div><dt><strong>{c.total}</strong></dt><dd><strong>{money(quote.total_egp)}</strong></dd></div>
-                {payment !== "cod" ? <div><dt>{c.payNow}</dt><dd>{money(payNow)}</dd></div> : null}
-                {payment !== "cod" ? <div><dt>{c.balanceDue}</dt><dd>{money(quote.payment.balance_due_egp)}</dd></div> : null}
+                <div><dt>{c.deliveryFee}</dt><dd>{!feeKnown ? (prepared.missing.includes("address_missing") ? c.feeNeedsAddress : "—") : quote.delivery.free || quote.delivery_fee_egp === 0 ? c.free : money(quote.delivery_fee_egp)}</dd></div>
+                <div><dt><strong>{c.total}</strong></dt><dd><strong>{withFee(quote.total_egp)}</strong></dd></div>
+                {payment !== "cod" ? <div><dt>{c.payNow}</dt><dd>{withFee(payNow)}</dd></div> : null}
+                {payment !== "cod" ? <div><dt>{c.balanceDue}</dt><dd>{withFee(quote.payment.balance_due_egp)}</dd></div> : null}
               </dl>
               {quote.non_returnable_lines.length > 0 ? (
                 <p className={styles.warn} role="note"><strong>{c.nonReturnableTitle}</strong> {c.nonReturnableText(quote.lines.filter((l) => l.non_returnable).map((l) => (locale === "ar" ? l.name_ar : l.name_en)).join("، "))}</p>

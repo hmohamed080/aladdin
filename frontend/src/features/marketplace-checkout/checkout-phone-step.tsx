@@ -104,7 +104,7 @@ export function CheckoutPhoneStep({ account, recipientPhone, onChanged }: {
         {otherNumber ? (
           <>
             <p className="text-label text-warning" role="status">{c.otherNumber}</p>
-            <Link href="/settings/addresses" className={LINK}>{c.addresses}</Link>
+            <Link href="/settings/addresses?from=checkout" className={LINK}>{c.addresses}</Link>
           </>
         ) : null}
       </div>

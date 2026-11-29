@@ -57,7 +57,7 @@ describe("checkout mobile step", () => {
 
   it("explains an address that names another number", () => {
     renderWithI18n(<CheckoutPhoneStep account={{ e164: ACCT, verified: true }} recipientPhone="+201099999999" onChanged={changed} />, "en");
-    expect(screen.getByRole("link", { name: "Edit addresses" })).toHaveAttribute("href", "/settings/addresses");
+    expect(screen.getByRole("link", { name: "Edit addresses" })).toHaveAttribute("href", "/settings/addresses?from=checkout");
     expect(screen.queryByTestId("phone-verify-panel")).toBeNull();
   });
 });
