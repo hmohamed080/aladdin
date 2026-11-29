@@ -67,7 +67,8 @@ export function BvOwnerPanel({
       setNotice(t("businessVerification.owner.uploaded"));
       router.refresh();
     } catch (err) {
-      const code = err instanceof Error && err.message.includes(".") ? err.message : "businessVerification.errors.upload";
+      // Only our own message keys are shown: a transport failure carries English text that must not reach the page.
+      const code = err instanceof Error && /^(businessVerification|states)\.[A-Za-z.]+$/.test(err.message) ? err.message : "businessVerification.errors.upload";
       setError(t(code));
     } finally {
       setBusy(false);
@@ -78,10 +79,15 @@ export function BvOwnerPanel({
     setError(null);
     setNotice(null);
     setBusy(true);
-    const res = await removeBvDocumentAction(id);
-    setBusy(false);
-    if (!res.ok) return setError(t(res.code));
-    router.refresh();
+    try {
+      const res = await removeBvDocumentAction(id);
+      if (!res.ok) return setError(t(res.code));
+      router.refresh();
+    } catch {
+      setError(t("states.genericRetry"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const full = drafts.length >= BV_MAX_DRAFTS;

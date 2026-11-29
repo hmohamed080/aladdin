@@ -29,7 +29,8 @@ export async function verifyMediaBytes(bytes, contentType, maxBytes, verifyImage
 }
 
 export async function readBoundedBody(response, maxBytes) {
-  if (!response.ok || !response.body) throw new Error("object unavailable");
+  // The HTTP status travels with the error so a failed verification can be diagnosed from its log line.
+  if (!response.ok || !response.body) throw Object.assign(new Error("object unavailable"), { status: response.status });
   const length = Number(response.headers.get("content-length"));
   if (length > maxBytes) { await response.body.cancel(); throw new Error("object too large"); }
   const reader = response.body.getReader();

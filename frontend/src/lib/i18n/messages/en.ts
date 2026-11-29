@@ -8212,7 +8212,7 @@ export const en = {
       storeSetup: "Store setup",
       storeSetupHint: "Needed before this product can be published. Set them once for the whole store.",
       needPayment: "Enable at least one payment method",
-      needDelivery: "Set a priced delivery area, or enable pickup",
+      needDelivery: "Complete your delivery settings",
       goPayment: "Payment methods",
       goDelivery: "Delivery",
       reviewTitle: "Review",
