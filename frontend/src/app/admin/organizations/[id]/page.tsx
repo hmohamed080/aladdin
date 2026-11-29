@@ -118,6 +118,9 @@ export default async function PreviewOrgDetailPage({
           {can(access, "organizations.verify") && (org.status === "pending_verification" || pendingVerification) ? (
             <UserVerificationControls subjectId={org.id} pending={pendingVerification} />
           ) : null}
+          {can(access, "organizations.edit") ? (
+            <ButtonLink href={`/admin/organizations/${org.id}/edit`} variant="outline">{m.admin.profileEdit.editButton}</ButtonLink>
+          ) : null}
           {canSuspend && org.status !== "archived" ? (
             <SuspensionAction m={m} subjectType="organization" subjectId={org.id} suspended={org.status === "suspended"} />
           ) : null}
