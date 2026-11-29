@@ -8379,6 +8379,21 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Hosted changes by this session for this task: none.
 - Unfinished: send-limit measurement and decision (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
 
+## 2026-11-29 - Production at 267, timers Worker running, Marketplace flags prepared
+
+- Owner pinned snapshot (PR #301), ran preflight and apply from `main` `f63d593c` (`PASS`), then deployed the Production timers Worker and set its secrets.
+- This session verified read-only: history 267, anonymous smoke, site status codes, logs, Worker tick.
+- Prepared: `NEXT_PUBLIC_MARKETPLACE_PREVIEW` and `_ORDERING` for Production (workflow build env, `wrangler.jsonc`, config test). Nothing deployed by this session.
+- Unfinished: seller setup, post-apply backup and restore test, frontend 0% -> phone check -> 10% -> 100%, D5, D9.
+
+## 2026-11-29 - Cause of Production portfolio image 400s (read-only investigation)
+
+- Task: find why craftsman portfolio images return 400. Read-only SQL, logs and local dump row counts; no hosted change.
+- Found: files removed from Supabase Storage on 2026-10-25 between 08:51Z and 12:11Z; metadata rows never cleaned (details in RUNTIME_STATE).
+- Owner then ran the historical purge on Production (323 rows, `unconfirmed` empty); verified read-only afterwards.
+- Owner also deleted the 4 file-less certificate rows (guarded SQL, owner-run); verified 0 rows.
+- Unfinished: the 3 certificate owners re-upload (first R2 certificate upload on Production still unproven).
+
 ## 2026-11-29 - Engineer PR #296: email-change database trigger removed
 
 - Task: owner decision after local measurement. `20261128160008` (renamed `_email_change_receipt`) now only adds the `email.change` password receipt; the trigger on `auth.users.email_change` and its function are gone, and the permission contract lists the same functions as `20261128160006`. pgTAP 434 and the real-Auth check were rewritten and seen failing with the trigger installed first. Supersedes the guard described in the 2026-11-28 entry.
