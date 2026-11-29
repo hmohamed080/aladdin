@@ -94,6 +94,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      # Public Marketplace and ordering (cart, checkout, orders, returns) are ON from the first day (owner decision 2026-11-28).
+      # Client components read the ordering flag, so both are set at BUILD time; frontend/wrangler.jsonc carries the same values for the server.
+      NEXT_PUBLIC_MARKETPLACE_PREVIEW: "true"
+      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"
       UPLOAD: ${{ vars.CLOUDFLARE_PRODUCTION_ENABLED == 'true' && inputs.stage != 'check' }}
     steps:
       - uses: actions/checkout@v4

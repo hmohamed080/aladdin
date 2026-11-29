@@ -51,7 +51,7 @@ function attrs(sp: Record<string, string | undefined>): Record<string, string[]>
  * published products of approved sellers, server-side search, filters, facets
  * and pagination. No sample products and no purchase. Unless
  * NEXT_PUBLIC_MARKETPLACE_PREVIEW="true" it serves the "coming soon" page and
- * reads nothing, so Production exposes no catalog until the flag is set on purpose.
+ * reads nothing, so an environment exposes no catalog until the flag is set on purpose.
  */
 export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!isMarketplacePreviewEnabled()) return MarketplaceComingSoonPage();
