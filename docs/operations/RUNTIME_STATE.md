@@ -1,3 +1,8 @@
+## Acceptance read at 268; plan backup-console (268 -> 269) prepared, not applied - 2026-11-29
+
+- Read-only on Acceptance, 2026-11-29: 268 applied, latest `20261129090001`. This supersedes the "marketplace-notes prepared, not applied" status below for the database; who applied it, and the frontend retest, are not recorded here.
+- `backup-console` ([plan](BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md)) adds the three functions of Backups console phase 1. Nothing was applied or deployed. It must be applied before PR #296 is merged, or be replaced by a combined plan.
+
 ## Production: 2026-10-25 legacy media loss traced (read-only) - 2026-11-29
 
 - Cause of the storage 400s on portfolio images: the files do not exist. 168 portfolio rows (148 published, 58 owners), 148 current avatars (155 rows) and 4 certificate rows (3 owners) point at no file; every one predates 2026-10-26.
