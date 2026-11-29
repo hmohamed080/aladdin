@@ -28,6 +28,8 @@
  *             client grant): pinned "marketplace-retest" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md.
  *   marketplace-notes  20261129090001 on top of Acceptance at 267 / 20261128150001. 267 -> 268. 4 functions replaced, 1 internal helper, 1 re-created CHECK
  *             constraint and 1 template row: pinned "marketplace-notes" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md.
+ *   backup-console  20261129130001 (Backups console, phase 1) on top of Acceptance at 268 / 20261129090001. 268 -> 269. EXPAND-only: 3 functions added; no table,
+ *             row or existing function changes: pinned "backup-console" forward-fix, no fresh backup required. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.
  *   marketplace-slug  20261124090001 (seller public slug, PR #252: 2 functions, 1 trigger, backfill of organizations.slug for approved sellers) on top of Acceptance at 244 / 20261123160002.
  *             + 20261124120001 (localized stock notifications, this stack): 2 migrations, 244 -> 246. No table DDL: no fresh backup required; pinned "marketplace-stock-notify" and
  *             "marketplace-slug" forward-fixes (slugs written are data and stay; undo order stock-notify, then slug). Applied to Acceptance BEFORE Production.
@@ -102,6 +104,8 @@ export const CLARITY_PENDING = ["20261128090001", "20261128120001"];
 export const RETEST_PENDING = ["20261128150001"];
 // marketplace-notes: the notes of the 2026-11-29 Acceptance tests (F31, F35, F37).
 export const NOTES_PENDING = ["20261129090001"];
+// Backups console, phase 1: paged run history, the Production switch and a schedule save without a password (PR #284).
+export const BACKUP_CONSOLE_PENDING = ["20261129130001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -629,6 +633,15 @@ export const PLANS = {
       "public.marketplace_return_complaint_file",
       "public.notifications.ck_notifications_event_type_known"
     ] },
+  // backup-console: the database half of the Backups console, phase 1. 268 -> 269, plain push. EXPAND-only: 3 functions added, so the deployed console keeps
+  // working and no fresh backup is required. Recovery: the pinned "backup-console" forward-fix (drops the 3; roll the frontend back first).
+  // "changed" was MEASURED by scripts/hosted-db/backup-console-scratch-proof.mjs, not written by hand.
+  "backup-console": { fixes: ["backup-console"], recovery: "forward-fix", applied: 268, latest: NOTES_PENDING.at(-1), pending: BACKUP_CONSOLE_PENDING,
+    preContract: NOTES_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: [
+      "public.admin_backup_runs",
+      "public.admin_backup_save_schedule",
+      "public.admin_backup_set_production"
+    ] },
   // marketplace-orders: the 18 migrations merged after Acceptance reached 246 (orders, invoices, payment complaints, timers, returns, cancelled-order refund,
   // publisher guard, return photos, upload limits, backup ledger, search_path). 246 -> 264, plain push. NOT function-only: 21 new tables, 27 columns on existing
   // tables, 8 re-created constraints, seeded rows, and the existing (finished) orders are mapped to the new payment values. So freshBackup: a restore-verified
@@ -1038,6 +1051,9 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   "aladdin-production-20261129T075658Z": { backupRun: "46240248949", restoreRun: "46241334449", tables: 213, rows: 33617, migrations: 246 },
 };
 export const FORWARD_FIX = {
+  // backup-console: drops the 3 added functions. Refuses (RAISE, nothing changed) after a later migration or once another function uses one of them. Proved by
+  // backup-console-scratch-proof.mjs.
+  "backup-console": { file: "forward-fix/backup-console-remove.sql", sha256: "359d2fcec072fe1ae1f071b48b6e81c650ab69d1d5b9499d765044fbc36e94a9" },
   // marketplace-clarity: restores the definitions the two migrations replace, the 3 CHECK constraints, and removes the 2 helpers and 3 seeded templates. Refuses
   // (RAISE, nothing changed) once a row uses the new values or a new template was edited. Proved by marketplace-clarity-scratch-proof.mjs.
   "marketplace-clarity": { file: "forward-fix/marketplace-clarity-restore-previous.sql", sha256: "3694eb9f87591fbb0d797c359513e42923372d093975829278b31a10a400fa2e" },
