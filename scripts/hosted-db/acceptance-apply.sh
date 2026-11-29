@@ -8,8 +8,27 @@
 #              needs --backup-label of a FRESH restore-verified snapshot (>= 232 migrations); runs only from origin/main.
 #   registration-gate 20261122090001..002 (Admin registration state, central registration gate in the pre-request hook; ADR-0031), one plain push
 #              235 -> 237. FUNCTION-ONLY: no backup required; recovery is the pinned forward-fix. After it, run registration-gate-smoke.mjs (owner).
+#   marketplace-v2 20261123090001, 100001, 120001, 130001, 150001, 160001, 160002 (seller approval v2, product review, delivery/payment settings, publication gate v2,
+#              public catalog v2, product video; PRs #238-#241, #246, #249), one plain push 237 -> 244. Creates 6 tables, columns, constraints and seeds rows: needs
+#              --backup-label of a FRESH restore-verified snapshot (>= 237 migrations; none is pinned yet) and runs only from origin/main. Before and after the push this script
+#              also runs the read-only marketplace-v2-smoke.sql; after it the owner runs marketplace-v2-smoke.mjs http. See docs/operations/MARKETPLACE_V2_ACCEPTANCE_PLAN_20261123.md.
+#   marketplace-slug 20261124090001 (seller public slug: 2 functions, 1 trigger, backfill of organizations.slug for approved sellers without one; PR #252), one plain push
+#              + 20261124120001 (stock notifications show the product name in the language of the text; EXPAND-only: one function replaced, 2 template DEFAULT texts), 2 migrations,
+#              244 -> 246, on top of marketplace-v2. No table DDL, only NULL slugs are filled: no backup label required (the pinned forward-fix marketplace-slug is the recovery; the
+#              backfilled slugs are data and stay). Before and after the push this script runs the read-only marketplace-slug-smoke.sql and marketplace-stock-notify-smoke.sql. See docs/operations/MARKETPLACE_SLUG_ACCEPTANCE_PLAN_20261124.md.
 #   marketplace 14 migrations (20261116100001..014), one plain push                          218 -> 232. Creates tables: needs
 #              --backup-label of a FRESH restore-verified snapshot (>= 218 migrations) and runs only from origin/main (merge #190, #192, #200 and the 20261116090001 work first).
+#   marketplace-orders the 18 migrations 20261125090001..20261126120002 (checkout and order model, invoices, payment complaints, timers, returns, publisher guard, upload
+#              limits, backup ledger, search_path), one plain push 246 -> 264. Creates 21 tables and maps the finished legacy orders to the new payment values: needs
+#              --backup-label of a FRESH restore-verified snapshot (>= 246 migrations) and runs only from origin/main. Before and after the push this script runs the
+#              read-only marketplace-orders-smoke.sql. See docs/operations/MARKETPLACE_ORDERS_ACCEPTANCE_PLAN_20261126.md.
+#   marketplace-clarity 20261128090001 + 20261128120001 (return notifications and reminders, labels, invoice fields, cart free-delivery facts, waybill after a
+#              refund), one plain push 264 -> 266. Functions, 3 re-created CHECK constraints and 3 template rows; no existing row rewritten: no backup label required
+#              (the pinned forward-fix marketplace-clarity is the recovery). Before and after the push this script runs the read-only marketplace-clarity-smoke.sql.
+#              See docs/operations/MARKETPLACE_CLARITY_ACCEPTANCE_PLAN_20261128.md.
+#   marketplace-retest 20261128150001 (seller address on new invoices, money text in notifications, payment status on the waybill), one plain push 266 -> 267.
+#              Function-only: no backup label required (the pinned forward-fix marketplace-retest is the recovery). Before and after the push this script runs
+#              the read-only marketplace-retest-smoke.sql. See docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md.
 # NOT to be run without the owner's separate explicit GO. Production is refused. Never uses --include-all, repair or reset.
 #   bash scripts/hosted-db/acceptance-apply.sh --plan <plan> --sha <full 40-char origin/main sha> [--backup-label <pinned restore-verified snapshot>]
 #   No backup label is required: every plan's migrations are function-only (no table DDL, no DML, no stored row rewritten) and each has a
@@ -35,7 +54,7 @@ export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|media-notify|registration-gate)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|media-notify|registration-gate --sha <40-char sha> [--backup-label <label>]"; exit 2; }
+[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|media-notify|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|media-notify|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan <plan> --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [ -z "$LABEL" ] || [[ "$LABEL" =~ ^aladdin-acceptance-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label must look like aladdin-acceptance-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -86,6 +105,28 @@ run "pre: permissions vs $PRE_CONTRACT" "$OUT/perms-pre.out" -- node scripts/hos
 run "pre: table counts" "$OUT/counts-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/table-counts.sql
 run "pre: structure" "$OUT/struct-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/acceptance-structure.sql
 run "pre: catalog fingerprint" "$OUT/fp-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/catalog-fingerprint.sql
+if [ "$PLAN" = "marketplace-v2" ]; then
+  run "pre: marketplace-v2 facts" "$OUT/mv2-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-v2-smoke.sql
+  run "pre: marketplace-v2 smoke" "$OUT/mv2-pre.out" -- node scripts/hosted-db/marketplace-v2-smoke.mjs facts pre "$OUT/mv2-pre.json"; cat "$OUT/mv2-pre.out"
+fi
+if [ "$PLAN" = "marketplace-slug" ]; then
+  run "pre: marketplace-slug facts" "$OUT/slug-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-slug-smoke.sql
+  run "pre: marketplace-slug smoke" "$OUT/slug-pre.out" -- node scripts/hosted-db/marketplace-slug-smoke.mjs facts pre "$OUT/slug-pre.json" --applied 244 --latest 20261123160002; cat "$OUT/slug-pre.out"
+  run "pre: marketplace-stock-notify facts" "$OUT/stock-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-stock-notify-smoke.sql
+  run "pre: marketplace-stock-notify smoke" "$OUT/stock-pre.out" -- node scripts/hosted-db/marketplace-stock-notify-smoke.mjs facts pre "$OUT/stock-pre.json" --applied 244 --latest 20261123160002; cat "$OUT/stock-pre.out"
+fi
+if [ "$PLAN" = "marketplace-orders" ]; then
+  run "pre: marketplace-orders facts" "$OUT/mo-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-orders-smoke.sql
+  run "pre: marketplace-orders smoke" "$OUT/mo-pre.out" -- node scripts/hosted-db/marketplace-orders-smoke.mjs facts pre "$OUT/mo-pre.json"; cat "$OUT/mo-pre.out"
+fi
+if [ "$PLAN" = "marketplace-clarity" ]; then
+  run "pre: marketplace-clarity facts" "$OUT/mc-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-clarity-smoke.sql
+  run "pre: marketplace-clarity smoke" "$OUT/mc-pre.out" -- node scripts/hosted-db/marketplace-clarity-smoke.mjs facts pre "$OUT/mc-pre.json"; cat "$OUT/mc-pre.out"
+fi
+if [ "$PLAN" = "marketplace-retest" ]; then
+  run "pre: marketplace-retest facts" "$OUT/mrt-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-retest-smoke.sql
+  run "pre: marketplace-retest smoke" "$OUT/mrt-pre.out" -- node scripts/hosted-db/marketplace-retest-smoke.mjs facts pre "$OUT/mrt-pre.json"; cat "$OUT/mrt-pre.out"
+fi
 echo "pre-checks passed. Recovery: $RECOVERY${LABEL:+ (historical snapshot reference $LABEL, not a current recovery point)}"
 
 STEP="confirmation"
@@ -107,5 +148,31 @@ run "post: structure" "$OUT/struct-post.json" -- sb db query --linked -o json -f
 run "post: catalog fingerprint" "$OUT/fp-post.json" -- sb db query --linked -o json -f scripts/hosted-db/catalog-fingerprint.sql
 run "post: validation" "$OUT/post.out" -- node scripts/hosted-db/acceptance-postcheck.mjs "$PLAN" "$OUT/struct-pre.json" "$OUT/counts-pre.json" "$OUT/struct-post.json" "$OUT/counts-post.json"; cat "$OUT/post.out"
 run "post: catalog diff (exactly the plan's functions changed)" "$OUT/diff.out" -- node scripts/hosted-db/catalog-diff.mjs "$OUT/fp-pre.json" "$OUT/fp-post.json" --expect-changed "$EXPECT_CHANGED"; cat "$OUT/diff.out"
+if [ "$PLAN" = "marketplace-v2" ]; then
+  run "post: marketplace-v2 facts" "$OUT/mv2-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-v2-smoke.sql
+  run "post: marketplace-v2 smoke" "$OUT/mv2-post.out" -- node scripts/hosted-db/marketplace-v2-smoke.mjs facts post "$OUT/mv2-post.json"; cat "$OUT/mv2-post.out"
+  echo "NEXT (owner): deploy the frontend matching main, then run: node scripts/hosted-db/marketplace-v2-smoke.mjs http  (docs/operations/MARKETPLACE_V2_ACCEPTANCE_PLAN_20261123.md)"
+fi
+if [ "$PLAN" = "marketplace-slug" ]; then
+  run "post: marketplace-slug facts" "$OUT/slug-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-slug-smoke.sql
+  run "post: marketplace-slug smoke" "$OUT/slug-post.out" -- node scripts/hosted-db/marketplace-slug-smoke.mjs facts post "$OUT/slug-post.json" --applied "$POST_APPLIED" --latest "$LATEST"; cat "$OUT/slug-post.out"
+  run "post: marketplace-stock-notify facts" "$OUT/stock-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-stock-notify-smoke.sql
+  run "post: marketplace-stock-notify smoke" "$OUT/stock-post.out" -- node scripts/hosted-db/marketplace-stock-notify-smoke.mjs facts post "$OUT/stock-post.json" --applied "$POST_APPLIED" --latest "$LATEST"; cat "$OUT/stock-post.out"
+fi
+if [ "$PLAN" = "marketplace-orders" ]; then
+  run "post: marketplace-orders facts" "$OUT/mo-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-orders-smoke.sql
+  run "post: marketplace-orders smoke" "$OUT/mo-post.out" -- node scripts/hosted-db/marketplace-orders-smoke.mjs facts post "$OUT/mo-post.json"; cat "$OUT/mo-post.out"
+  echo "NEXT (owner GO): deploy the frontend matching main (docs/operations/MARKETPLACE_ORDERS_ACCEPTANCE_PLAN_20261126.md)"
+fi
+if [ "$PLAN" = "marketplace-clarity" ]; then
+  run "post: marketplace-clarity facts" "$OUT/mc-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-clarity-smoke.sql
+  run "post: marketplace-clarity smoke" "$OUT/mc-post.out" -- node scripts/hosted-db/marketplace-clarity-smoke.mjs facts post "$OUT/mc-post.json"; cat "$OUT/mc-post.out"
+  echo "NEXT (owner GO): deploy the frontend matching main (docs/operations/MARKETPLACE_CLARITY_ACCEPTANCE_PLAN_20261128.md)"
+fi
+if [ "$PLAN" = "marketplace-retest" ]; then
+  run "post: marketplace-retest facts" "$OUT/mrt-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-retest-smoke.sql
+  run "post: marketplace-retest smoke" "$OUT/mrt-post.out" -- node scripts/hosted-db/marketplace-retest-smoke.mjs facts post "$OUT/mrt-post.json"; cat "$OUT/mrt-post.out"
+  echo "NEXT (owner GO): deploy the frontend matching main (docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md)"
+fi
 STEP="done"; PUSHED=0
 echo "PASS: plan $PLAN applied to Acceptance $ACC; history $POST_APPLIED, permissions match $POST_CONTRACT, catalog diff limited to the plan's functions, media/storage counts verified."

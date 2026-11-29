@@ -2,9 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RootPage from "./page";
 
-const state = vi.hoisted(() => ({ users: 1200 as number | null, open: false, items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ users: 1200 as number | null, open: false, ordering: false, signedIn: false, items: [] as unknown[] }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open }));
+vi.mock("@/server/auth/session", () => ({ getSessionIdentity: async () => (state.signedIn ? { id: "u1" } : null) }));
+vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceOrderingEnabled: () => state.ordering }));
 vi.mock("@/server/queries/marketplace-public", () => ({ loadPublicCatalogPage: async () => ({ items: state.items }) }));
 vi.mock("@/server/media/marketplace-public-images", () => ({ marketplacePublicImageUrls: async () => ({}) }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({}) }));
@@ -45,14 +46,51 @@ describe("homepage: one canonical Landing", () => {
     expect(container.querySelector('a[href="/marketplace"]')).toBeNull();
   });
 
-  it("Marketplace open: the header shows the cart and real products replace the samples", async () => {
+  it("Marketplace open but browse-only: real products, no cart link", async () => {
     state.open = true;
+    state.items = [{ slug: "oak-panel", name_ar: "لوح بلوط", name_en: "Oak panel", seller_name: "معرض النيل", image_id: null, from_price_egp: "1200", variant_count: 1, in_stock: true, cart_sku: "OAK-1", product_type_key: "panels" }];
+    const { container } = render(await RootPage());
+    expect(container.querySelector('a[href="/market/cart"]')).toBeNull();
+    expect(container.querySelector('a[href="/market/products/oak-panel"]')).not.toBeNull();
+    state.open = false;
+    state.items = [];
+  });
+
+  it("Marketplace open with ordering on: the header shows the cart and real products replace the samples", async () => {
+    state.open = true;
+    state.ordering = true;
     state.items = [{ slug: "oak-panel", name_ar: "لوح بلوط", name_en: "Oak panel", seller_name: "معرض النيل", image_id: null, from_price_egp: "1200", variant_count: 1, in_stock: true, cart_sku: "OAK-1", product_type_key: "panels" }];
     const { container } = render(await RootPage());
     expect(container.querySelector('a[href="/market/cart"]')).not.toBeNull();
     expect(container.querySelector('a[href="/market/products/oak-panel"]')).not.toBeNull();
     expect(container.textContent).toContain("لوح بلوط");
     state.open = false;
+    state.ordering = false;
     state.items = [];
+  });
+
+  it("offers sign-in and sign-up in the header to a guest only", async () => {
+    const guest = render(await RootPage());
+    expect(guest.container.querySelector('header a[href="/auth/sign-in"]')).not.toBeNull();
+    expect(guest.container.querySelector('header a[href="/home"]')).toBeNull();
+    guest.unmount();
+    state.signedIn = true;
+    const { container } = render(await RootPage());
+    expect(container.querySelector('header a[href="/auth/sign-in"]')).toBeNull();
+    expect(container.querySelector('header a[href="/home"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/market/orders"]')).toBeNull();
+    state.signedIn = false;
+  });
+
+  it("offers a signed-in visitor their account instead of creating one, anywhere on the page", async () => {
+    const guest = render(await RootPage());
+    expect(guest.container.querySelector('a[href^="/auth/sign-up"]')).not.toBeNull();
+    guest.unmount();
+    state.signedIn = true;
+    const { container } = render(await RootPage());
+    expect(container.querySelector('a[href^="/auth/sign-up"]')).toBeNull();
+    // The "how it works" steps still describe signing up; no link or button may offer it.
+    expect([...container.querySelectorAll("a, button")].filter((el) => el.textContent?.includes("أنشئ حساب"))).toEqual([]);
+    state.signedIn = false;
   });
 });
