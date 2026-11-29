@@ -56,13 +56,16 @@ describe("Cloudflare production config (committed Wrangler files)", () => {
     expect(config.env.preview.services.filter((s) => s.binding === "OTP_WORKER")).toHaveLength(1);
   });
 
-  it("turns Marketplace ordering on for the preview (build and server) and never for Production", () => {
+  it("turns the Marketplace and ordering on for the preview and for Production (build and server)", () => {
     const { env } = frontendConfig() as unknown as { env: Record<"preview" | "production", { vars: Record<string, string> }> };
-    expect(env.preview.vars.NEXT_PUBLIC_MARKETPLACE_ORDERING).toBe("true");
-    expect(env.production.vars.NEXT_PUBLIC_MARKETPLACE_ORDERING).toBeUndefined();
+    for (const name of ["preview", "production"] as const) {
+      expect(env[name].vars.NEXT_PUBLIC_MARKETPLACE_PREVIEW).toBe("true");
+      expect(env[name].vars.NEXT_PUBLIC_MARKETPLACE_ORDERING).toBe("true");
+    }
     const workflow = (name: string) => readFileSync(join(FRONTEND, "..", ".github", "workflows", name), "utf8");
     expect(workflow("cloudflare-frontend-preview.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"');
-    expect(workflow("cloudflare-production.yml")).not.toContain("NEXT_PUBLIC_MARKETPLACE_ORDERING");
+    expect(workflow("cloudflare-production.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_PREVIEW: "true"');
+    expect(workflow("cloudflare-production.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"');
   });
 
   it("refuses a frontend with no BACKEND binding", () => {

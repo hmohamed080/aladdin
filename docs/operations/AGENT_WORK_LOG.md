@@ -8378,3 +8378,18 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Verified locally: the check failed with secure email change off and passed with it on (both orders); pgTAP 207 files / 10310 tests PASS after a database reset. The permission gate refuses this local container name, so it is left to CI. No browser test (owner's manual test).
 - Hosted changes by this session for this task: none.
 - Unfinished: send-limit measurement and decision (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
+
+## 2026-11-29 - Production at 267, timers Worker running, Marketplace flags prepared
+
+- Owner pinned snapshot (PR #301), ran preflight and apply from `main` `f63d593c` (`PASS`), then deployed the Production timers Worker and set its secrets.
+- This session verified read-only: history 267, anonymous smoke, site status codes, logs, Worker tick.
+- Prepared: `NEXT_PUBLIC_MARKETPLACE_PREVIEW` and `_ORDERING` for Production (workflow build env, `wrangler.jsonc`, config test). Nothing deployed by this session.
+- Unfinished: seller setup, post-apply backup and restore test, frontend 0% -> phone check -> 10% -> 100%, D5, D9.
+
+## 2026-11-29 - Cause of Production portfolio image 400s (read-only investigation)
+
+- Task: find why craftsman portfolio images return 400. Read-only SQL, logs and local dump row counts; no hosted change.
+- Found: files removed from Supabase Storage on 2026-10-25 between 08:51Z and 12:11Z; metadata rows never cleaned (details in RUNTIME_STATE).
+- Owner then ran the historical purge on Production (323 rows, `unconfirmed` empty); verified read-only afterwards.
+- Owner also deleted the 4 file-less certificate rows (guarded SQL, owner-run); verified 0 rows.
+- Unfinished: the 3 certificate owners re-upload (first R2 certificate upload on Production still unproven).
