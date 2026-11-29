@@ -16,6 +16,12 @@ Supersedes, for Production, the "not applied" and "not deployed" lines in the en
 - **Frontend** still `1babd2c0-ded2-4e44-a73e-982e62179485` (read 08:57Z). The Marketplace flags are in a pull request, not released.
 - Open: seller setup (on the uploaded version: the settings pages exist only with the flags; two approved sellers read 2026-11-29 have no payment or delivery settings and no branch address); a post-apply backup and restore test; phone verification inside checkout on the 0% version; D5, D9. PR #300 stays unmerged until the frontend upload.
 
+## Acceptance plan marketplace-notes (267 -> 268) prepared, not applied - 2026-11-29
+
+- PR #300: migration `20261129090001` (F31, F35, F37), the cart change for F36, and the [plan](MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md). Nothing was applied or deployed. Acceptance read-only on 2026-11-29: 267 / `20261128150001`.
+- Owner decision 2026-11-29: PR #301 (snapshot pin) was merged first; PR #300 is merged only **after the Production database apply** of `prod-marketplace-orders` (246 -> 267), because that gate refuses a `main` holding this migration. A later release extends the Production plan for it.
+- Update 2026-11-29: Production read live at 267 / `20261128150001`; the `Cloudflare production` dispatch on `de4fd758` succeeded (run created 10:26Z; traffic share not read here).
+
 ## Production snapshot at 246 restore-tested and pinned; apply not run - 2026-11-29
 
 - Snapshot `aladdin-production-20261129T075658Z`: owner's backup run 46240248949 and restore test 46241334449, `RESULT: PASS` (213 tables / 33617 rows exact, 1361 media files). Production read live at 08:31Z: 246 migrations, latest `20261124120001`.
