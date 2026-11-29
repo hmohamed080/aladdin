@@ -8131,3 +8131,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Passed: F07, F09, F18, F19, F20, F27 (refund due wording), F28. Partial: F21 and F24 (timers created and closed; reminders need the timers Worker).
 - The owner signed in for each role; notification and timer facts were read from the database, read-only.
 - Open: F29 (needs a return that reaches the admin), new F31 (unlabeled tracking number in the shipping notification) and F32 (one-press showroom approval, owner decision), F30.
+
+## 2026-11-29 - Production snapshot pinned for prod-marketplace-orders
+
+- Task: pin the owner's restore-tested Production snapshot `aladdin-production-20261129T075658Z` (backup 46240248949, restore 46241334449 PASS, 246 migrations, 213 tables / 33617 rows).
+- Verified: Production backup ledger and history read-only; both run logs. Gate and plan tests updated.
+- Hosted changes by this session: none.
+- Unfinished: preflight, owner GO, apply; frontend flags PR; Production timers Worker; D5, D9.
