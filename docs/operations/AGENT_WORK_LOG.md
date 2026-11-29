@@ -8411,6 +8411,12 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Read-only: both hosted projects at 267, `20261128160008` on neither. No hosted change.
 - Unfinished: owner decision on the email sending limit (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
 
+## 2026-11-29 - Log why a media verification fails
+
+- Production: a 3.8 MB PDF commercial register failed three times on `/showroom/verification`; the documents stayed `pending` with no receipt. A PNG on the same page was verified. The action swallows the error, so the cause is not established.
+- This change logs `media.verify_failed` (namespace, step, error name, message without URLs, HTTP status). It changes no upload behaviour.
+- Next: deploy to Acceptance, upload the same file, read the log line, fix the cause.
+
 ## 2026-11-29 - Business verification page: failed uploads, stuck delete, raw error text
 
 - Review of `/showroom/verification` found: a failed confirmation left an invisible pending draft that counted against the ten-document limit; a delete that lost the connection left the buttons disabled; a transport error could print English text.
