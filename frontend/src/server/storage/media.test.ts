@@ -59,6 +59,18 @@ describe("mixed-provider authorization and finalization", () => {
     await expect(verifyPendingMedia(client, "portfolio", "key.png")).rejects.toThrow();
     expect(adminRpc).not.toHaveBeenCalled();
   });
+  it("logs the failed step and storage status, never a URL, and still fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    await expect(verifyPendingMedia(client, "portfolio", "key.png")).rejects.toThrow("object unavailable");
+    expect(JSON.parse(warn.mock.calls.at(-1)![0] as string)).toMatchObject({ event: "media.verify_failed", namespace: "portfolio", stage: "read", status: 404 });
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("fetch failed for https://signed.invalid/object?X-Amz-Signature=secret"); }));
+    await expect(verifyPendingMedia(client, "portfolio", "key.png")).rejects.toThrow("fetch failed");
+    const line = warn.mock.calls.at(-1)![0] as string;
+    expect(line).toContain("fetch failed for [url]");
+    expect(line).not.toContain("secret");
+    warn.mockRestore();
+  });
   it("records trustworthy actual size/hash only after full content validation", async () => {
     const bytes = await sharp({ create: { width: 8, height: 8, channels: 3, background: "white" } }).png().toBuffer();
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Uint8Array(bytes))));

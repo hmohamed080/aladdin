@@ -161,7 +161,7 @@ export function ProductForm({
   const bad = (id: string) => show && issues.has(id);
 
   const setup: StoreSetup = product?.publication
-    ? { paymentReady: product.publication.paymentReady, deliveryReady: product.publication.deliveryReady }
+    ? { paymentReady: product.publication.paymentReady, deliveryReady: product.publication.deliveryReady, deliveryMissing: storeSetup?.deliveryMissing }
     : (storeSetup ?? { paymentReady: true, deliveryReady: true });
   const setupMissing = !setup.paymentReady || !setup.deliveryReady;
 
@@ -550,7 +550,12 @@ export function ProductForm({
             ) : null}
             {!setup.deliveryReady ? (
               <li className="flex flex-wrap items-center justify-between gap-sm rounded-md border border-danger px-md py-sm" data-invalid="true">
-                <span className="text-body text-danger">{t("marketplaceSeller.form.needDelivery")}</span>
+                {/* Name what is actually missing; the general line is only for an unknown or unread list. */}
+                <span className="flex flex-col text-body text-danger">
+                  {setup.deliveryMissing?.length
+                    ? setup.deliveryMissing.map((code) => <span key={code}>{t(`marketplaceSeller.delivery.missing.${code}`)}</span>)
+                    : t("marketplaceSeller.form.needDelivery")}
+                </span>
                 <ButtonLink href={DELIVERY} variant="outline" size="sm">
                   {t("marketplaceSeller.form.goDelivery")}
                 </ButtonLink>
