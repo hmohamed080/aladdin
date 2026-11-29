@@ -99,14 +99,49 @@ for (const order of [["current", "next"], ["next", "current"]]) {
   check(`${label} one code changes nothing`, (await account(user.id)).email === user.email);
   const stillMe = await user.client.auth.getUser();
   check(`${label} the session survives the first code`, stillMe.data.user?.email === user.email, stillMe.error?.message);
-  await user.client.auth.verifyOtp({ email: address[first], token: mails[first].code, type: "email_change" });
-  check(`${label} the same code twice still changes nothing`, (await account(user.id)).email === user.email);
+  const again = await user.client.auth.verifyOtp({ email: address[first], token: mails[first].code, type: "email_change" });
+  check(`${label} the same code twice is refused and changes nothing`, Boolean(again.error) && (await account(user.id)).email === user.email);
+
+  const wrongBox = await user.client.auth.verifyOtp({ email: address[first], token: mails[second].code, type: "email_change" });
+  check(`${label} the other mailbox's code in this box is refused`, Boolean(wrongBox.error) && (await account(user.id)).email === user.email);
 
   const two = await user.client.auth.verifyOtp({ email: address[second], token: mails[second].code, type: "email_change" });
   check(`${label} second code accepted`, !two.error, two.error?.message);
   check(`${label} the email is the new one after both`, (await account(user.id)).email === user.next);
   const after = await user.client.auth.getUser();
   check(`${label} the same client sees the new email`, after.data.user?.email === user.next, after.error?.message);
+}
+
+// 3. Starting again with the same address (what a page reload leads to).
+{
+  const user = await person();
+  const verify = (email, token) => user.client.auth.verifyOtp({ email, token, type: "email_change" });
+  const requested = await start(user);
+  check("[restart] first request accepted", !requested.error, requested.error?.message);
+  const old = { current: await codeFor(user.email), next: await codeFor(user.next) };
+  check("[restart] first codes arrive", Boolean(old.current && old.next));
+  if (old.current && old.next) {
+    check("[restart] one code confirmed before restarting", !(await verify(user.email, old.current.code)).error);
+    const seen = { current: (await messagesTo(user.email)).length, next: (await messagesTo(user.next)).length };
+
+    // Auth enforces a minimum gap between emails to one account; wait it out.
+    let restarted;
+    for (let i = 0; i < 70; i += 1) {
+      restarted = await start(user);
+      if (!restarted.error || restarted.error.status !== 429) break;
+      await sleep(1000);
+    }
+    check("[restart] the same address can be requested again", !restarted.error, restarted.error?.message);
+    for (let i = 0; i < 40; i += 1) {
+      if ((await messagesTo(user.email)).length > seen.current && (await messagesTo(user.next)).length > seen.next) break;
+      await sleep(250);
+    }
+    const fresh = { current: await codeFor(user.email), next: await codeFor(user.next) };
+    check("[restart] fresh codes reach both addresses", fresh.current?.code !== old.current.code && fresh.next?.code !== old.next.code);
+    check("[restart] an old unused code is refused", Boolean((await verify(user.next, old.next.code)).error));
+    check("[restart] one fresh code changes nothing", !(await verify(user.next, fresh.next.code)).error && (await account(user.id)).email === user.email);
+    check("[restart] both fresh codes complete the change", !(await verify(user.email, fresh.current.code)).error && (await account(user.id)).email === user.next);
+  }
 }
 
 console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
