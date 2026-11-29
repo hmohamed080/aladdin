@@ -8031,7 +8031,7 @@ export const ar: Messages = {
       storeSetup: "إعدادات المتجر",
       storeSetupHint: "مطلوبة قبل نشر المنتج، وتُضبط مرة واحدة للمتجر كله.",
       needPayment: "فعّل طريقة دفع واحدة على الأقل",
-      needDelivery: "حدّد منطقة توصيل بسعر، أو فعّل الاستلام من المعرض",
+      needDelivery: "أكمل إعدادات التوصيل",
       goPayment: "طرق الدفع",
       goDelivery: "التوصيل",
       reviewTitle: "المراجعة",
