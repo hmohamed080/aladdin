@@ -1,6 +1,6 @@
 # Marketplace orders: gated PRODUCTION plan (246 -> 267) - 2026-11-28
 
-Status: **PLAN, prepared and NOT applied.** Nothing was applied, deployed, enabled or written on Production (`kkpkgjrweysgvhvkhzun`) or Acceptance by the work that produced this document. The only hosted access was read-only (`SELECT`, the migration list and the security advisors) on Production. The owner runs the scripts, each step on an explicit GO.
+Status: **database applied on Production 2026-11-29 (`PASS`); timers Worker running; frontend not released.** The plan was prepared on 2026-11-28; the note before section 3 says which parts describe that day.
 
 ## Purpose
 
@@ -56,6 +56,8 @@ Details: [`MARKETPLACE_ORDERS_ACCEPTANCE_PLAN_20261126.md`](MARKETPLACE_ORDERS_A
 
 Live **before** any new frontend: the upload limits (today: fixed 50 per hour per user and per organization; after: 50 successful and 150 attempts per hour and 1024 MB, admin-settable, with exemptions), the independent-publisher publishing guard, the stale-backup expiry in the backup ledger, pinned `search_path` on every function, and the new order, payment and return rules in the database.
 
+**Applied 2026-11-29** from `main` `f63d593c` with `aladdin-production-20261129T075658Z`; result `PASS`, history 267. The state, the conditions' progress and what remains are in [`RUNTIME_STATE.md`](RUNTIME_STATE.md). The sections about the state before the apply describe 2026-11-28.
+
 ### 3. Conditions before the apply
 
 | # | Condition | Who | State |
@@ -63,13 +65,13 @@ Live **before** any new frontend: the upload limits (today: fixed 50 per hour pe
 | C1 | The plan merged | owner | done (PR #297, 2026-11-29) |
 | C2 | Acceptance has the same migrations as this plan's end state (267) and the frontend to release | owner / test session | database read 2026-11-28; frontend and retest merged in PR #299 |
 | C3 | Soak period on Acceptance | owner | not required (release rule, 2026-11-28) |
-| C4 | New Production backup taken at 246, restore test `RESULT: PASS`, then a pin PR (below) | owner | done once the pin PR merges |
-| C5 | `main` holds no migration outside the plan (#296, #284, #244) | owner (merge order) | open |
-| C6 | Rollback frontend version recorded from the live dashboard | owner | open |
+| C4 | New Production backup taken at 246, restore test `RESULT: PASS`, then a pin PR (below) | owner | done (PR #301) |
+| C5 | `main` holds no migration outside the plan (#296, #284, #244) | owner (merge order) | held at the apply |
+| C6 | Rollback frontend version recorded from the live dashboard | owner | `1babd2c0-ded2-4e44-a73e-982e62179485` (read 2026-11-29) |
 | C7 | Launch posture: ordering from the first day (D1); the Marketplace switch stays open (D2) | owner | decided |
-| C8 | Timers Worker for Production: approved (2026-11-28) and configured in this PR; deployed with its two secrets right after the apply, before the frontend release (6.3) | owner | approved; not deployed |
+| C8 | Timers Worker for Production: approved (2026-11-28); deployed with its two secrets right after the apply, before the frontend release (6.3) | owner | done 2026-11-29, tick read at 09:20Z |
 | C9 | Before the release with ordering on: live phone verification confirmed and one real checkout verification passed (6.2) | owner | open |
-| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | open |
+| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | PR prepared 2026-11-29 |
 
 **C4, the snapshot.** Pinned: `aladdin-production-20261129T075658Z` (backup run `46240248949`, restore run `46241334449`, `RESULT: PASS`, sha256 `9b06844c9f768790ca57675dbf0174b5a5d583e865663c9105350fbf88e86260`, schema fingerprint exact, 213 tables / 33617 rows exact, 1361 media files with 21 of 21 samples restored, 246 migrations). Taken 2026-11-29 07:56Z; **a restore loses everything written after that time**, so if the apply waits long enough for that to matter, take and restore-test a newer backup and pin it the same way.
 
@@ -114,7 +116,7 @@ PowerShell, from a checkout of `origin/main` with a clean tree. Use Git Bash by 
 
 ### 5. Recommended order
 
-backup + restore test + pin -> preflight -> apply -> timers running -> seller setup -> frontend upload at 0% with **both** flags -> checks on that version (phone verification inside checkout) -> 10% -> 100% -> watch.
+backup + restore test + pin -> preflight -> apply -> timers running -> frontend upload at 0% with **both** flags -> seller setup **on that version** (the settings pages exist only with the flags, corrected 2026-11-29) -> checks on that version (phone verification inside checkout) -> 10% -> 100% -> watch.
 
 Timers and phone verification come **before** any buyer can reach the release, because ordering is on from the first day. The rollback target is the previous version, which has no Marketplace: to keep browsing while stopping ordering, a second build with `NEXT_PUBLIC_MARKETPLACE_ORDERING` off must be uploaded (upload it beforehand if that fallback is wanted).
 
@@ -124,7 +126,7 @@ The checks at 0% act on real Production data: a real test order closes the forwa
 
 #### 6.1 Frontend flags
 
-Production sets **neither** flag. Both are read in browser code, so they must exist **at build time** (the `env` block of `.github/workflows/cloudflare-production.yml`) **and** in `env.production.vars` of `frontend/wrangler.jsonc` (the preview has both). That is a small frontend PR, not part of this one.
+Before the flag PR Production set **neither** flag. Browser code reads them, so they must exist **at build time** (the `env` block of `.github/workflows/cloudflare-production.yml`) **and** in `env.production.vars` of `frontend/wrangler.jsonc` (the preview has both). The flag PR of 2026-11-29 sets both in both places.
 
 | Flag | Turns on |
 |---|---|
