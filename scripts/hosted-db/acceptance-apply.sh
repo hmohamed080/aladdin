@@ -33,6 +33,9 @@
 #              push 267 -> 268. Functions, 1 re-created CHECK constraint and 1 template row; no existing row rewritten: no backup label required (the pinned
 #              forward-fix marketplace-notes is the recovery). Before and after the push this script runs the read-only marketplace-notes-smoke.sql.
 #              See docs/operations/MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md.
+#   backup-console 20261129130001 (Backups console, phase 1: paged history, Production switch, schedule save), one plain push 268 -> 269. Adds 3 functions
+#              only: no backup label required (the pinned forward-fix backup-console is the recovery). Before and after the push this script runs the
+#              read-only backup-console-smoke.sql. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.
 # NOT to be run without the owner's separate explicit GO. Production is refused. Never uses --include-all, repair or reset.
 #   bash scripts/hosted-db/acceptance-apply.sh --plan <plan> --sha <full 40-char origin/main sha> [--backup-label <pinned restore-verified snapshot>]
 #   No backup label is required: every plan's migrations are function-only (no table DDL, no DML, no stored row rewritten) and each has a
@@ -58,7 +61,7 @@ export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|media-notify|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|media-notify|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
+[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|media-notify|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|media-notify|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan <plan> --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [ -z "$LABEL" ] || [[ "$LABEL" =~ ^aladdin-acceptance-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label must look like aladdin-acceptance-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -131,6 +134,10 @@ if [ "$PLAN" = "marketplace-retest" ]; then
   run "pre: marketplace-retest facts" "$OUT/mrt-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-retest-smoke.sql
   run "pre: marketplace-retest smoke" "$OUT/mrt-pre.out" -- node scripts/hosted-db/marketplace-retest-smoke.mjs facts pre "$OUT/mrt-pre.json"; cat "$OUT/mrt-pre.out"
 fi
+if [ "$PLAN" = "backup-console" ]; then
+  run "pre: backup-console facts" "$OUT/bc-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/backup-console-smoke.sql
+  run "pre: backup-console smoke" "$OUT/bc-pre.out" -- node scripts/hosted-db/backup-console-smoke.mjs facts pre "$OUT/bc-pre.json"; cat "$OUT/bc-pre.out"
+fi
 if [ "$PLAN" = "marketplace-notes" ]; then
   run "pre: marketplace-notes facts" "$OUT/mn-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-notes-smoke.sql
   run "pre: marketplace-notes smoke" "$OUT/mn-pre.out" -- node scripts/hosted-db/marketplace-notes-smoke.mjs facts pre "$OUT/mn-pre.json"; cat "$OUT/mn-pre.out"
@@ -181,6 +188,11 @@ if [ "$PLAN" = "marketplace-retest" ]; then
   run "post: marketplace-retest facts" "$OUT/mrt-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-retest-smoke.sql
   run "post: marketplace-retest smoke" "$OUT/mrt-post.out" -- node scripts/hosted-db/marketplace-retest-smoke.mjs facts post "$OUT/mrt-post.json"; cat "$OUT/mrt-post.out"
   echo "NEXT (owner GO): deploy the frontend matching main (docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md)"
+fi
+if [ "$PLAN" = "backup-console" ]; then
+  run "post: backup-console facts" "$OUT/bc-post.json" -- sb db query --linked -o json -f scripts/hosted-db/backup-console-smoke.sql
+  run "post: backup-console smoke" "$OUT/bc-post.out" -- node scripts/hosted-db/backup-console-smoke.mjs facts post "$OUT/bc-post.json"; cat "$OUT/bc-post.out"
+  echo "NEXT (owner GO): deploy the frontend matching main (docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md)"
 fi
 if [ "$PLAN" = "marketplace-notes" ]; then
   run "post: marketplace-notes facts" "$OUT/mn-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-notes-smoke.sql
