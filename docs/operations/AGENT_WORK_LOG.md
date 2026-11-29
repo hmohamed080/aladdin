@@ -239,6 +239,13 @@ visual browser assertions. Browser inspected Arabic dashboard, profile, saved
 product filter and new request composer on port 3350. No mobile viewport or
 English/dark parity claim is made by this checkpoint.
 
+## 2026-11-26 - Backup console controls, phase 1 of 4: Production switch, schedule save without password, paged history (not applied or deployed)
+
+- Scope: branch `feat/backup-console-controls`. Migration `20261129130001` (expand only; first numbered `20261126130001`, renumbered on 2026-11-29 after `main` gained newer migrations): `admin_backup_runs` (20 per page, kind and status filters), `admin_backup_set_production`, `admin_backup_save_schedule`; the older functions are unchanged, so the deployed console keeps working until the new one ships. Frontend: a Production On/Off switch that asks only when turning off; schedule saving without password, phrase or reason, asking first only when it would stop or pause something; history read one page at a time, no longer reconciling GitHub on page load.
+- Owner decisions (2026-11-26): backup settings are controlled from the Admin console; the Production switch needs no password, phrase or reason; secrets, keys, storage, retention and file selection stay outside the console. Starting a run by hand still asks for the password and reason.
+- Validation: pgTAP 410 62/62 and 124 93/93; vitest `features/admin`, `server`, `lib/i18n` 2089 passed with one image-processing timeout that passed on rerun; tsc and eslint (0 errors). Browser on an isolated local stack bound as Production: switch on, off, cancel; schedule save, stop question and confirm; history page 2, failed filter, out-of-range page; Arabic desktop and English mobile (one truncated title found and fixed). That pass used a temporary, uncommitted change to the local-environment guard in `loadBackupStatus`, which accepts only Acceptance when run locally.
+- Not done: not applied or deployed anywhere hosted. The GitHub variable `PRODUCTION_BACKUP_ENABLED` is still a second Production switch until phase 3. Notifications (phase 2), the on-time scheduler (phase 3) and activation (phase 4) are not started.
+
 ## 2026-11-26 - pgTAP 100 compares its grant list in a guaranteed order (test only)
 
 - Scope: branch `fix/rls-test-aggregate-order-20261126`. `100_client_role_privileges_test.sql` assertion 3 used `string_agg(..., ',' order by 1)`; inside an aggregate `1` is a constant, so the order followed the catalog scan. It failed once in CI on a branch that changes no SQL, with the two expected grants reversed. It now sorts by schema, table and privilege.
@@ -8444,6 +8451,12 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Earlier the same day, on the owner's command: post-apply backup and restore test succeeded (runs 46254615776, 46255281480); one Production account and its business were deleted by the owner with guarded SQL, including that account's audit rows.
 - Unfinished: first real order (create, seller view, cancel), seller branch address, signed-in smoke after release, anonymous `/settings/addresses` error, checkout free-delivery label and return link, large verification uploads, D5, D9.
 
+## 2026-11-29 - Fix flaky saved-address test in the live cart
+
+- CI `frontend` failed once on a docs-only PR (#306): `live-cart.test.tsx` fired a change on `mp-saved` before it existed.
+- Cause: the test waited for the quote to be requested, but the delivery block renders only after the quote resolves. The component is correct; the test now waits for the rendered line.
+- Evidence: with the quote delayed 100 ms the old test fails with the CI error and the fixed one passes; 49 consecutive runs of the file passed locally.
+
 
 ## 2026-11-29 - Engineer PR #296: email code confirmation bound to the pending address; rollback plan
 - Task (owner, 2026-11-29): one email-change confirmation fix before release, and a written rollback plan before merge.
@@ -8451,3 +8464,7 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Added `docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md`. Its two restore files are not written yet, and nothing in it is rehearsed on a hosted project.
 - Verified: the four new unit cases failed before the change; email-change tests 38/38; typecheck; eslint on the changed files; real local Auth check 36/36, including the pending address before and after the first code. No browser test (owner's manual test). Hosted changes: none.
 - Unfinished before release: restore files, Engineer hosted apply plan, hosted email template comparison, email sending protection (design and local measurement), owner manual test.
+
+## 2026-11-29 - Engineer PR #296: main (#284, #308) merged, contracts extended
+- `main` added `20261129130001` (three Admin backup functions). It is older than the Engineer migrations, so nothing was renumbered; contracts `160001`-`160006` and `160008` each gain those three functions, copied from the reviewed `130001` contract. No object is defined by both sides.
+- Hosted changes by this session: none.

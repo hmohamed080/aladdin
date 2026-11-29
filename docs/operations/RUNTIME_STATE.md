@@ -114,7 +114,7 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261129160001`-`20261129160007`; permission contracts `20261129160001`-`20261129160006`. `main` through #300 is merged in; the Engineer migrations run after `20261129090001`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261129160001`-`20261129160007`; permission contracts `20261129160001`-`20261129160006`. `main` through #308 is merged in; the Engineer migrations run after `20261129130001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
 - When released: apply the migrations, then promote the app immediately (see the review marker in `20261129160005`).
 
