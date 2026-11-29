@@ -1,3 +1,17 @@
+## 2026-11-28 - Production plan for the Marketplace order flow (246 -> 267): prepared, not applied
+
+- Scope: branch `feat/production-plan-marketplace-266-20261128`. Plan `prod-marketplace-orders` in `acceptance-gate.mjs` (pending list, catalog changes and forward-fixes derived from `marketplace-orders` and `marketplace-clarity`), `--plan` option on the two smokes, `production-apply.sh` / `production-preflight.sh`, tests, scratch proof, [runbook](MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md). No migration, no frontend change, no hosted write.
+- Extended the same day after PR #298 merged (`52789fe7` merged into the branch; one conflict in `RUNTIME_STATE.md`, both entries kept): plan now also covers `20261128150001`, with the retest forward-fix first and its post smoke (`--plan` added); the scratch proof now records the migration history.
+- Validation (267): script tests 532 (530 pass, 2 skipped, 0 fail); scratch proof OK (30 checks: 728 objects, forward-fixes from every partial state, 4 refusals); local rehearsal of the apply steps OK (permissions 954 before, 1093 after); `bash -n` on `production-apply.sh`; doc links checked.
+- Not verified: the two scripts against Production; a restore-tested snapshot at 246 (none exists); the old frontend on 267.
+- Owner decision 2026-11-28 (D1): ordering is on from the first day; runbook order and conditions updated.
+- Owner decision 2026-11-28 (D4): timers Worker approved for Production; added `env.production` to its wrangler config with a test (default stays Acceptance). Not deployed, no secret set.
+- Owner decision 2026-11-28 (D6): complaint and return review as on Acceptance (Acceptance grants read, read-only). Corrected the same day on the owner's note: the Super Admin can assign the two permissions to someone at any time.
+- Owner decision 2026-11-28 (D2): the Marketplace switch stays open.
+- Owner decision 2026-11-28 (release rule): Production gets what Acceptance has today; later problems are fixed on Acceptance first. Resolves D3, D7, D8. Acceptance read at 267 (read-only).
+- Audit on the owner's request: the timers Worker existed in neither environment; deployed to Acceptance (`f99468fc`) with `SUPABASE_URL`; the owner set the service key on 2026-11-29 and the first tick was read live (`ok`, nothing due). WhatsApp delivery is on in both (read-only); handset delivery not proven.
+- Unfinished: owner decisions D5, D9; frontend flag PR; Acceptance retest (another session).
+
 ## 2026-11-28 — Owner-requested full worktree checkpoint
 
 - Owner explicitly requested committing all current work in this worktree, including existing auth/settings, engineer, portfolio, showroom, SQL and test changes.
@@ -213,6 +227,7 @@ passed (45 tests). Image layout warnings in the DOM-only composer test are not
 visual browser assertions. Browser inspected Arabic dashboard, profile, saved
 product filter and new request composer on port 3350. No mobile viewport or
 English/dark parity claim is made by this checkpoint.
+
 ## 2026-11-25 - Marketplace plan PR 15: returns and exchanges (draft PR, not applied anywhere hosted)
 
 - Scope: branch `feat/mkt-returns-exchanges-20261124`. Migrations `20261125130001` (tables, permission `marketplace_returns.review`), `150002` (rules, RPCs, seeds, media hooks), `150003` (patches PR 12's order document `return_window` / `returns` keys and wraps `app.marketplace_order_extra_actions` at apply time). Permission contract `supabase/permissions/20261125130003.json` (46 new functions).

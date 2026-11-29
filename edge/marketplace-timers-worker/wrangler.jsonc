@@ -12,5 +12,20 @@
     "APP_ENV": "acceptance",
     "TIMERS_BATCH_LIMIT": "200",
     "SESSIONS_PURGE_LIMIT": "200"
+  },
+  "env": {
+    "production": {
+      "name": "aladdin-marketplace-timers-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [],
+      "observability": { "enabled": true },
+      "triggers": { "crons": ["*/5 * * * *"] },
+      "vars": {
+        "APP_ENV": "production",
+        "TIMERS_BATCH_LIMIT": "200",
+        "SESSIONS_PURGE_LIMIT": "200"
+      }
+    }
   }
 }

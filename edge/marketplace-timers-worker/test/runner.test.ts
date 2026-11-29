@@ -137,3 +137,18 @@ test("the checked-in wrangler config is private, scheduled, and holds no secret 
   assert.ok(!("SUPABASE_URL" in config.vars) && !("SUPABASE_SERVICE_ROLE_KEY" in config.vars));
   assert.ok(!/eyJ|sb_secret|service_role_key"\s*:/i.test(raw));
 });
+
+test("the production environment is a separate Worker, just as private, and the default stays Acceptance", () => {
+  const config = JSON.parse(readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)), "utf8"));
+  assert.equal(config.name, "aladdin-marketplace-timers-acceptance");
+  assert.equal(config.vars.APP_ENV, "acceptance");
+  assert.deepEqual(Object.keys(config.env), ["production"]);
+  const production = config.env.production;
+  assert.equal(production.name, "aladdin-marketplace-timers-production");
+  assert.deepEqual(production.vars, { ...config.vars, APP_ENV: "production" });
+  assert.equal(production.workers_dev, false);
+  assert.equal(production.preview_urls, false);
+  assert.deepEqual(production.routes, []);
+  assert.deepEqual(production.triggers, config.triggers);
+  assert.deepEqual(Object.keys(production).sort(), ["name", "observability", "preview_urls", "routes", "triggers", "vars", "workers_dev"]);
+});
