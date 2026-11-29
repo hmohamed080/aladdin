@@ -381,7 +381,12 @@ During every account review, Landing Page review, Registration review, and featu
 ## Change History
 Newest first. Every product-direction change gets an entry: date, what changed, why, and who approved it.
 
-### 2026-11-28 — Changing the sign-in email: password, one code to the new address, notice to the old one
+### 2026-11-29 — Changing the sign-in email: password, then a code from each address
+- **What:** The user enters the new address and the current password; one 6-digit code goes to the current address and one to the new address; both are entered, in either order. The current email stays active until both are confirmed; the old address then receives an "email changed" notice. The password requirement (`20261128160008`) stays. Auth's "secure email change" stays on. A user who lost access to the current mailbox contacts support. Accounts without a password (Google / Facebook only) and phone-login accounts still cannot change their email here. Supersedes the 2026-11-28 entry below.
+- **Why:** Ship now with confirmation from both mailboxes; the one-code flow waits for further account protection work.
+- **Approved by:** Owner, 2026-11-29.
+
+### 2026-11-28 — Changing the sign-in email: password, one code to the new address, notice to the old one (superseded 2026-11-29)
 - **What:** The user enters the new address and the current password; a 6-digit code goes to the new address only; the current email stays active until the code is confirmed; the old address then receives an "email changed" notice. A database guard (`20261128160008`) refuses to start a change without a fresh password confirmation, including a direct call to Auth. Accounts without a password (Google / Facebook only) and phone-login accounts cannot change their email here yet. Accepted trade-off: someone holding both a session and the password can move the account without access to the old address, and there is no self-service reversal (support only). Takes effect only where the migration and app are deployed **and** Auth's "secure email change" is then turned off.
 - **Why:** An easier flow, like large consumer services use.
 - **Approved by:** Owner, 2026-11-28, after the audit.

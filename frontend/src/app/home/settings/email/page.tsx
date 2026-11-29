@@ -18,7 +18,7 @@ export default async function SettingsEmailPage({ searchParams }: { searchParams
       ar={ar}
       from={isSettingsSectionId(from) ? from : "account"}
       title={ar ? "البريد الإلكتروني" : "Email"}
-      intro={ar ? "بريد تسجيل الدخول. لتغييره نتحقق من كلمة المرور ثم نرسل رمزًا إلى البريد الجديد." : "Your sign-in email. To change it we check your password, then send a code to the new address."}
+      intro={ar ? "بريد تسجيل الدخول. لتغييره نتحقق من كلمة المرور ثم نرسل رمزًا إلى بريدك الحالي ورمزًا إلى البريد الجديد." : "Your sign-in email. To change it we check your password, then send one code to your current email and one to the new one."}
     >
       <section className="engineer-settings-group">
         <div className="engineer-contact-current">

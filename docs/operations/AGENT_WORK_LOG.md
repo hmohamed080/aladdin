@@ -8371,3 +8371,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Verified: Production backup ledger and history read-only; both run logs. Gate and plan tests updated.
 - Hosted changes by this session: none.
 - Unfinished: preflight, owner GO, apply; frontend flags PR; Production timers Worker; D5, D9.
+
+## 2026-11-29 - Engineer PR #296: email change takes a code from each address
+
+- Task: owner decided #296 ships with two codes. Server action, screen, page text, `config.toml`, the template, the migration header comment, and a loopback-only real-Auth check (`scripts/verify-email-change-two-codes.mjs`).
+- Verified locally: the check failed with secure email change off and passed with it on (both orders); pgTAP 207 files / 10310 tests PASS after a database reset. The permission gate refuses this local container name, so it is left to CI. No browser test (owner's manual test).
+- Hosted changes by this session for this task: none.
+- Unfinished: send-limit measurement and decision (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
