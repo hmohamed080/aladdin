@@ -128,9 +128,9 @@ describe("live cart page", () => {
     quoteAction.mockImplementation(answer([ok("A", 1, 100, 9)], [showroom(1, "Decore Store", {}, false)]));
     render(wrap(<LiveCartPage suggestions={suggestions} />));
     await screen.findByText("Product A");
-    fireEvent.click(screen.getByRole("radio", { name: /Pick up from showroom/ }));
     expect(await screen.findByText(/No showroom pickup: Decore Store/)).toBeInTheDocument();
-    expect(within(screen.getByRole("complementary")).getByText("Free")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Pick up from showroom/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /^Delivery/ })).toBeChecked();
   });
 
   it("brings a quantity down to what the showroom can supply and flags it", async () => {
