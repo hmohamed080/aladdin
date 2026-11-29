@@ -58,6 +58,8 @@ Live **before** any new frontend: the upload limits (today: fixed 50 per hour pe
 
 **Applied 2026-11-29** from `main` `f63d593c` with `aladdin-production-20261129T075658Z`; result `PASS`, history 267. The state, the conditions' progress and what remains are in [`RUNTIME_STATE.md`](RUNTIME_STATE.md). The sections about the state before the apply describe 2026-11-28.
 
+**Released 2026-11-29:** frontend `09d37006` at 100% (10% step skipped on the owner's command). See [`RUNTIME_STATE.md`](RUNTIME_STATE.md).
+
 ### 3. Conditions before the apply
 
 | # | Condition | Who | State |
@@ -70,8 +72,8 @@ Live **before** any new frontend: the upload limits (today: fixed 50 per hour pe
 | C6 | Rollback frontend version recorded from the live dashboard | owner | `1babd2c0-ded2-4e44-a73e-982e62179485` (read 2026-11-29) |
 | C7 | Launch posture: ordering from the first day (D1); the Marketplace switch stays open (D2) | owner | decided |
 | C8 | Timers Worker for Production: approved (2026-11-28); deployed with its two secrets right after the apply, before the frontend release (6.3) | owner | done 2026-11-29, tick read at 09:20Z |
-| C9 | Before the release with ordering on: live phone verification confirmed and one real checkout verification passed (6.2) | owner | open |
-| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | PR prepared 2026-11-29 |
+| C9 | Before the release with ordering on: live phone verification confirmed and one real checkout verification passed (6.2) | owner | done 2026-11-29 on the 0% Production version |
+| C10 | Frontend flag PR (6.1) reviewed; merged only for the release | owner | done (PR #302); released 2026-11-29 |
 
 **C4, the snapshot.** Pinned: `aladdin-production-20261129T075658Z` (backup run `46240248949`, restore run `46241334449`, `RESULT: PASS`, sha256 `9b06844c9f768790ca57675dbf0174b5a5d583e865663c9105350fbf88e86260`, schema fingerprint exact, 213 tables / 33617 rows exact, 1361 media files with 21 of 21 samples restored, 246 migrations). Taken 2026-11-29 07:56Z; **a restore loses everything written after that time**, so if the apply waits long enough for that to matter, take and restore-test a newer backup and pin it the same way.
 

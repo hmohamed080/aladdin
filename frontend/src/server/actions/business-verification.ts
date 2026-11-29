@@ -13,7 +13,7 @@ import {
 } from "@/lib/business-verification/contract";
 import type { FormState } from "@/server/actions/sales-forms";
 import type { UploadGrant } from "@/lib/storage/provider-types";
-import { authorizeMediaUpload, removeMedia, verifyPendingMedia } from "@/server/storage/media";
+import { authorizeMediaUpload, releaseReservation, removeMedia, verifyPendingMedia } from "@/server/storage/media";
 import { imageMaxBytes } from "@/server/media/limits";
 
 /**
@@ -56,14 +56,23 @@ export async function requestBvUploadAction(input: {
 /**
  * Confirm only AFTER the browser has uploaded: the stored bytes are read back and verified (type, size,
  * SHA-256) by the central media system, and the database refuses `ready` without that receipt.
+ * A failed confirmation releases the draft: the page lists only ready documents and offers no retry of the
+ * same key, so a draft left pending would be invisible and still count against the ten-document limit.
+ * The release touches only a pending row, so it cannot remove a document that did become ready.
  */
 export async function confirmBvUploadAction(key: string): Promise<BvResult> {
   if (!isBvKey(key)) return { ok: false, code: "businessVerification.errors.upload" };
   const supabase = await getServerSupabase();
   try { await verifyPendingMedia(supabase, "verification", key); }
-  catch { return { ok: false, code: "businessVerification.errors.upload" }; }
+  catch {
+    await releaseReservation(supabase, "verification", key);
+    return { ok: false, code: "businessVerification.errors.upload" };
+  }
   const { error } = await supabase.rpc("business_verification_document_confirm", { p_object_key: key });
-  if (error) return { ok: false, code: mapBvError(error.message) };
+  if (error) {
+    await releaseReservation(supabase, "verification", key);
+    return { ok: false, code: mapBvError(error.message) };
+  }
   revalidatePath(SHOWROOM_PATH);
   return { ok: true };
 }
