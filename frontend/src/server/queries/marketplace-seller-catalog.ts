@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
-import type { AttributeDataType, ProductTypeSchema } from "@/features/marketplace-seller/form-model";
+import { DELIVERY_MISSING_CODES, type AttributeDataType, type ProductTypeSchema, type StoreSetup } from "@/features/marketplace-seller/form-model";
 
 type Client = SupabaseClient<Database>;
 
@@ -218,8 +218,13 @@ async function loadPublicationState(supabase: Client, productId: string): Promis
 }
 
 /** Store-level setup for a product that does not exist yet: the same facts the publish gate reads (PR 8's readiness). */
-export async function loadStoreSetup(supabase: Client, organizationId: string): Promise<{ paymentReady: boolean; deliveryReady: boolean }> {
+export async function loadStoreSetup(supabase: Client, organizationId: string): Promise<StoreSetup> {
   const { data } = await supabase.rpc("marketplace_seller_commerce_readiness", { p_organization_id: organizationId });
-  const r = (data ?? {}) as { payment_complete?: boolean; delivery_complete?: boolean };
-  return { paymentReady: Boolean(r.payment_complete), deliveryReady: Boolean(r.delivery_complete) };
+  const r = (data ?? {}) as { payment_complete?: boolean; delivery_complete?: boolean; missing?: unknown };
+  const missing: unknown[] = Array.isArray(r.missing) ? r.missing : [];
+  return {
+    paymentReady: Boolean(r.payment_complete),
+    deliveryReady: Boolean(r.delivery_complete),
+    deliveryMissing: DELIVERY_MISSING_CODES.filter((code) => missing.includes(code)),
+  };
 }

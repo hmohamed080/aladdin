@@ -128,6 +128,20 @@ describe("product page (PR 7)", () => {
     expect(save.mock.calls[0]![0]).toMatchObject({ id: "p1", product_type_key: "wallpaper" });
   });
 
+  it("names exactly what delivery still needs, and falls back to the general line without a list", () => {
+    const publication = { ...product().publication!, paymentReady: true, deliveryReady: false };
+    const { unmount } = renderForm("en", {
+      product: product({ publication }),
+      storeSetup: { paymentReady: true, deliveryReady: false, deliveryMissing: ["preparation_days_missing", "delivery_area_duration_missing"] },
+    });
+    expect(screen.getByText("Set your preparation days.")).toBeTruthy();
+    expect(screen.getByText("Set how many days delivery takes for every area you cover.")).toBeTruthy();
+    expect(screen.queryByText("Complete your delivery settings")).toBeNull();
+    unmount();
+    renderForm("en", { product: product({ publication }), storeSetup: undefined });
+    expect(screen.getByText("Complete your delivery settings")).toBeTruthy();
+  });
+
   it("shows no store-setup rows on a published product: payment and delivery are not required retroactively", () => {
     renderForm("en", { product: product({ status: "published", publication: { ...product().publication!, paymentReady: false, deliveryReady: false } }) });
     expect(screen.queryByText("Enable at least one payment method")).toBeNull();
