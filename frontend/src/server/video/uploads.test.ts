@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const mocks = vi.hoisted(() => ({
-  enabled: vi.fn(() => true), identity: vi.fn(), limit: vi.fn(), admin: vi.fn(), redis: vi.fn(),
+  videoMax: vi.fn(async () => 100 * 1024 * 1024), enabled: vi.fn(() => true), identity: vi.fn(), limit: vi.fn(), admin: vi.fn(), redis: vi.fn(),
   publicEnv: vi.fn(() => ({ NEXT_PUBLIC_APP_ENV: "local" })), storageEnv: vi.fn(() => ({ R2_PRODUCTION_WRITES_APPROVED: false })),
 }));
 vi.mock("./playback", () => ({ videoEnabled: mocks.enabled }));
+vi.mock("@/server/media/limits", () => ({ videoMaxBytes: mocks.videoMax }));
 vi.mock("@/server/auth/session", () => ({ readSessionIdentity: mocks.identity }));
 vi.mock("@/server/cache/rate-limit", () => ({ consumeRateLimit: mocks.limit }));
 vi.mock("@/server/cache/redis", () => ({ withRedis: mocks.redis, cacheKey: (...p: unknown[]) => JSON.stringify(p) }));
@@ -54,16 +55,59 @@ describe("beginSchema", () => {
     expect(beginSchema.safeParse({ ...base, scope: "product" }).success).toBe(false);
     expect(beginSchema.safeParse({ ...base, scope: "product", productId: ID }).success).toBe(true);
   });
-  it("refuses other types, and sizes only beyond R2's own object limit", () => {
+  it("binds productId to marketplace scope the same way", () => {
+    const base = { title: "t", contentType: "video/mp4", bytes: 10 };
+    expect(beginSchema.safeParse({ ...base, scope: "marketplace" }).success).toBe(false);
+    expect(beginSchema.safeParse({ ...base, scope: "marketplace", productId: ID }).success).toBe(true);
+    expect(beginSchema.safeParse({ ...base, scope: "marketplace", productId: ID, projectId: ID }).success).toBe(false);
+  });
+  it("refuses other types, and sizes beyond the platform ceiling (the limit of the place is checked when the upload begins)", () => {
     expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/x-msvideo", bytes: 10 }).success).toBe(false);
-    expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 600 * 1024 * 1024 }).success).toBe(true);
-    expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 200 * 1024 ** 3 }).success).toBe(true);
+    expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 100 * 1024 * 1024 }).success).toBe(true);
+    expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 1024 * 1024 * 1024 }).success).toBe(true);
+    expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 1024 * 1024 * 1024 + 1 }).success).toBe(false);
     expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 5 * 1024 ** 4 + 1 }).success).toBe(false);
   });
 });
 
 describe("beginVideoUpload", () => {
+  it("refuses a video over the STORED limit of its place before touching the database, and admits it once the limit is raised", async () => {
+    const c = client({ video_upload_begin: { data: ID, error: null } });
+    await expect(beginVideoUpload(c, { scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 60 * 1024 * 1024 }, uploads()).then(() => "ok")).resolves.toBe("ok");
+    mocks.videoMax.mockResolvedValueOnce(50 * 1024 * 1024);
+    const refused = client({ video_upload_begin: { data: ID, error: null } });
+    await expect(beginVideoUpload(refused, { scope: "portfolio", title: "t", contentType: "video/mp4", bytes: 60 * 1024 * 1024 }, uploads())).rejects.toMatchObject({ code: "too_large" });
+    expect(refused.rpc).not.toHaveBeenCalled();
+  });
+
+  it("sends a marketplace video to the database as the caller with the marketplace scope and its product, after the limit check", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER);
+    const c = client({ video_upload_begin: { data: ID, error: null } });
+    await beginVideoUpload(c, { scope: "marketplace", productId: "bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb", title: "t", contentType: "video/mp4", bytes: 20 }, uploads());
+    expect(mocks.videoMax).toHaveBeenCalledWith("marketplace");
+    expect(c.rpc).toHaveBeenCalledWith("video_upload_begin", { p_scope: "marketplace", p_product_id: "bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb",
+      p_title: "t", p_content_type: "video/mp4", p_bytes: 20 });
+    expect(mocks.admin).toHaveBeenCalledWith("video_upload_attach", { p_id: ID, p_upload_id: "up-1" });
+  });
+
+  it("refuses a marketplace video for someone without org.manage, before any R2 work", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER);
+    const c = client({ video_upload_begin: { data: null, error: { code: "42501" } } });
+    const u = uploads();
+    await expect(beginVideoUpload(c, { scope: "marketplace", productId: ID, title: "t", contentType: "video/mp4", bytes: 20 }, u))
+      .rejects.toMatchObject({ code: "not_allowed" });
+    expect((u as unknown as { create: ReturnType<typeof vi.fn> }).create).not.toHaveBeenCalled();
+  });
+
+  it("maps the three-video limit to the limit error", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER);
+    const c = client({ video_upload_begin: { data: null, error: { code: "23514" } } });
+    await expect(beginVideoUpload(c, { scope: "marketplace", productId: ID, title: "t", contentType: "video/mp4", bytes: 20 }, uploads()))
+      .rejects.toMatchObject({ code: "limit" });
+  });
+
   it("plans larger parts for a file that would need more than 10,000", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER); // part planning does not depend on the place limit
     const c = client({ video_upload_begin: { data: ID, error: null } });
     const bytes = 2048 * 1024 ** 3;
     const plan = await beginVideoUpload(c, { scope: "portfolio", title: "t", contentType: "video/mp4", bytes }, uploads());
@@ -72,6 +116,7 @@ describe("beginVideoUpload", () => {
   });
 
   it("asks the database as the caller first, then opens and attaches the multipart upload", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER);
     const c = client({ video_upload_begin: { data: ID, error: null } });
     const u = uploads();
     const plan = await beginVideoUpload(c, { scope: "portfolio", title: "t", contentType: "video/mp4", bytes: VIDEO_PART_BYTES * 2 + 1 }, u);

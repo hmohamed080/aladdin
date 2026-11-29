@@ -1,8 +1,196 @@
+## Timers Worker running on Acceptance; WhatsApp delivery audited - 2026-11-29
+
+- `aladdin-marketplace-timers-acceptance`, cron every 5 minutes, deployed on the owner's instruction (2026-11-28, version `f99468fc-8cdf-420d-8590-d92e1b153ae8`). The owner set `SUPABASE_SERVICE_ROLE_KEY` on 2026-11-29; both secret names read back. **First tick seen live** (07:00:44Z, version `94ff1e13-b0f4-4816-8a9b-9c66564ad593`): `marketplace-timers ok processed=0 reminders=0 cancelled=0 errors=0` and `marketplace-sessions-purge ok purged=0`. No timer was due (all 9 `done`), so reminders and automatic cancellation are **not yet proven**. The Production timers Worker does not exist.
+- WhatsApp delivery read as **on** in Acceptance and Production on 2026-11-28 about 16:45Z (permit, D1 switch, fresh attestation, database switches). No Acceptance send in the Worker journal; Production shows 8 accepted sends 2026-11-21 to 2026-11-25. Handset delivery not proven. Table in the [Production runbook](MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md), 6.2. This corrects every "still off: the timers Worker and WhatsApp sending" line below.
+
+## Production Marketplace orders plan prepared (246 -> 267), not applied - 2026-11-28
+
+- Plan `prod-marketplace-orders` and its [runbook](MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md) are on branch `feat/production-plan-marketplace-266-20261128`. Nothing was applied, deployed or written on any hosted project.
+- **Production**, read live on 2026-11-28 (read-only): 246 migrations, latest `20261124120001`, 21 pending on `main` `52789fe7`; 0 Marketplace orders and products; 1 approved seller; Marketplace switch open; 31 of 1108 profiles with a verified mobile; the database records WhatsApp delivery switched on 2026-11-10 (app switches not read).
+- Includes `20261128150001` (PR #298), applied to Acceptance with its frontend and retest (PR #299).
+- Blocking the apply: no restore-tested Production snapshot taken at 246 is pinned. Owner decisions: ordering is on from the first day (D1); the timers Worker is approved for Production and configured, not deployed (D4); complaint and return review is as on Acceptance: Super Admin holds it and can assign it to someone at any time (D6); the Marketplace switch stays open (D2). Release rule (owner, 2026-11-28): Production gets what Acceptance has today; later problems are fixed on Acceptance first. Open: D5 (phone check) and D9, in the runbook.
+
+## Acceptance at 267: marketplace-retest applied, frontend 827fea7b - 2026-11-28
+
+Supersedes, for Acceptance only, the migration count and frontend version in the entries below.
+
+- **Acceptance** (`nxossqhdfltcqdwvbewi`): 267 migrations, latest `20261128150001`. Plan `marketplace-retest` (PR #298) applied by the owner from `main` `52789fe7`; post smoke OK. Read-only check afterwards: history 267, the money helper answers.
+- **Acceptance frontend**: `aladdin-frontend-preview` version `827fea7b-0203-4ddd-b4e8-7c32eb65b8e3` (workflow run 46163825801, `main` `52789fe7`); smoke answered 200 (`/showroom` 307). Rollback target: `c905580f-cc66-4dab-91fe-7ed4f52bff49`.
+- No signed-in browser check has run against this build. Still off: the timers Worker and WhatsApp sending. **Production** is unchanged.
+
+## Marketplace retest fixes in a branch (F07, F09, F27-F29) - 2026-11-28
+
+Nothing hosted changed; the Acceptance versions in the entry below stay current.
+
+- Migration `20261128150001` (functions only: invoice seller address fallback, money text in notifications, waybill payment status; permission contract `20261128150001`) is **not applied**. Acceptance plan `marketplace-retest` (266 -> 267) is prepared and not run: [runbook](MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md).
+- F28 and F29 are frontend only. F30 (no reason on an admin return decision) waits for an owner decision.
+- A Production plan prepared for 246 -> 266 must add this migration if it merges first.
+
+## Acceptance at 266: marketplace-clarity applied, frontend c905580f - 2026-11-28
+
+Supersedes, for Acceptance only, the migration count and frontend version in the entries below.
+
+- **Acceptance** (`nxossqhdfltcqdwvbewi`): 266 migrations, latest `20261128120001`. Plan `marketplace-clarity` (PR #294) applied by the owner from `main` `98f60d52`; post smoke OK.
+- **Acceptance frontend**: `aladdin-frontend-preview` version `c905580f-cc66-4dab-91fe-7ed4f52bff49` (workflow run 46152497141, `main` `98f60d52`); smoke answered 200 (`/showroom` 307). Rollback target: `ac701361-fdd1-4931-81cd-3b6fc0eb4fec`.
+- Signed-in browser check: `/` offers "My account" only; the `MP-000013` waybill collects nothing and labels the address.
+- Still off: the timers Worker (no reminders, escalations or automatic cancellation) and WhatsApp sending. **Production** is unchanged.
+
+## Marketplace clarity apply plan prepared; Acceptance frontend ac701361 - 2026-11-28
+
+Supersedes the frontend version and the migration status of the entry below.
+
+- **Acceptance frontend** is `aladdin-frontend-preview` version `ac701361-fdd1-4931-81cd-3b6fc0eb4fec` (workflow run 46145935028, `main` `b2060bdc`, PR #293); smoke answered 200 (`/showroom` 307). Rollback target: `3fa20123-a84f-4e8c-836f-b49d4ca70412`.
+- Migration `20261128090001` is merged and **not applied**. `20261128120001` (waybill) is in a branch. Acceptance plan `marketplace-clarity` (264 -> 266) is prepared and not run: [runbook](MARKETPLACE_CLARITY_ACCEPTANCE_PLAN_20261128.md).
+- The timers Worker is still not deployed; deploy it only after this apply.
+
+## Marketplace test-round fixes prepared; current Acceptance frontend - 2026-11-28
+
+- **Acceptance frontend** is now `aladdin-frontend-preview` version `3fa20123-a84f-4e8c-836f-b49d4ca70412` (workflow run 46131423561, `main` `89b147f6`); rollback target `75fd1b92-2915-4a60-9b46-11018f39dfa1`. Ordering is on.
+- Migration `20261128090001` is in a branch only: **not merged, not applied** to Acceptance or Production, and has no apply plan yet. The frontend of that branch also runs against the current Acceptance database (new fields are optional).
+- The timers Worker is still not deployed, so no reminder, escalation or automatic cancellation runs.
+
+## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
+
+- **Acceptance frontend**: `aladdin-frontend-preview` version `75fd1b92-2915-4a60-9b46-11018f39dfa1` (workflow run 46129164915, `main` `29ec0a98`, PR #291); smoke answered 200 (`/showroom` 307). Rollback target: `d96b440e-66fd-4ec4-b81b-0719186dd6aa`. A signed-in browser check confirmed the five fixes it covered (header account link, single currency, returns toggle above Save, "1 product", delivery fee of a free-shipping product).
+- `NEXT_PUBLIC_MARKETPLACE_ORDERING` = "true" for the preview only (workflow and `wrangler.jsonc`). It takes effect with the next preview deploy of this change; record that version here. Rollback of ordering alone: roll back to the version above.
+- Still off on Acceptance: the timers Worker (no reminders or automatic cancellation), WhatsApp sending, video. **Production** has neither Marketplace flag and is unchanged.
+
+## Acceptance at 264: Marketplace orders applied and frontend deployed - 2026-11-28
+
+Supersedes, for Acceptance only, every older entry below that says the 2026-11-24/26 migrations are not applied there.
+
+- **Acceptance** (`nxossqhdfltcqdwvbewi`): 264 migrations, latest `20261126120002`. Plan `marketplace-orders` (246 -> 264, PR #289) applied by the owner from `main` `45e19ebb` with restore-verified snapshot `aladdin-acceptance-20261126T140613Z` (backup run 45835425956, restore run 45847352834). Preflight, post gate, contract `20261126120002`, catalog diff and `post` smoke passed. Read-only check afterwards: 11 orders, all `legacy` and finished; 36 notification templates; upload limits 50 / 150 / 1024 MB; no timers.
+- **Acceptance frontend**: `aladdin-frontend-preview` version `d96b440e-66fd-4ec4-b81b-0719186dd6aa` (workflow run 46124438330, `main` `45e19ebb`); `/api/health`, `/`, `/auth/sign-in`, `/legal/terms` answered 200 in the workflow smoke. Previous version (rollback target): `48d796b8-febc-4261-8058-41e2eca6fa67`.
+- Still off on Acceptance: ordering (`NEXT_PUBLIC_MARKETPLACE_ORDERING` unset), the timers Worker, WhatsApp sending, video. No signed-in browser check has run against this build.
+- **Production** is unchanged by this: 246 migrations, latest `20261124120001`.
+- Backups: both hosted projects run Auth `v2.199.0`; `restore-test.sh` pins that image (PR #288) and the kit in `aladdin-backups` was built from `main` `ef086fff` (carries PRs #277, #279, #288).
+
+## Marketplace returns and exchanges, PR 15 (draft PR, not deployed) - 2026-11-25
+
+Migrations 20261125130001-150003 exist only in the branch. Nothing applied to Acceptance or Production. New permission `marketplace_returns.review` (grantable). Buyer pages stay behind `NEXT_PUBLIC_MARKETPLACE_ORDERING`.
+
+## Marketplace timers and payment complaints, PR 14 (draft PR, not deployed) - 2026-11-24
+
+- Migrations `20261125120001-3` exist only on the PR branch; applied nowhere hosted. The timers Worker `edge/marketplace-timers-worker` is not deployed and no secret or variable is set; `scripts/marketplace-timers.mjs` is the manual alternative. Ordering stays behind `NEXT_PUBLIC_MARKETPLACE_ORDERING`. Admin queue `/admin/marketplace/payment-complaints` needs the grantable permission `marketplace_payment_complaints.review`.
+
+## Marketplace order pages, PR 13 (draft PR, not deployed) - 2026-11-25
+
+Migrations 20261125110001-130003 and pgTAP 330 exist only on the PR branch (stacked on PR 12). Nothing applied to Acceptance or Production. Ordering stays behind NEXT_PUBLIC_MARKETPLACE_ORDERING.
+
+## Marketplace checkout and order model, PR 12 (draft PR #267, not deployed) - 2026-11-24
+
+- Migration `20261125100001` exists only on the PR branch; applied nowhere hosted. Checkout v2 (`/market/checkout`, thank-you page) stays behind `NEXT_PUBLIC_MARKETPLACE_ORDERING`. Orders placed through it have `source = 'v2'`; older orders keep their statuses and legacy RPCs.
+- Merges after #258 then #257; PR 13/14/15 build on its schema through the contract (PR #260).
+
+## Marketplace saved addresses, PR 10 (draft PR, not deployed) - 2026-11-24
+
+- Migration `20261125090001` (buyer addresses) exists only on the PR branch; applied nowhere hosted. Page `/settings/addresses` follows `NEXT_PUBLIC_MARKETPLACE_PREVIEW` and is not linked publicly; ordering stays behind `NEXT_PUBLIC_MARKETPLACE_ORDERING`. `NEXT_PUBLIC_MAPS_PROVIDER` / `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` are unset everywhere (map provider = none). The phone verification authority is unchanged and still OFF.
+
+## Marketplace cart and sign-in, PR 11 (draft PR, not deployed) - 2026-11-24
+- Branch `feat/mkt-cart-signin-20261124`: migration `20261125090002` (account cart, guest-cart merge, own-showroom rule on the cart and on `marketplace_orders`) is NOT applied to Acceptance or Production (rolled-back transactions on the local isolated stack only). Everything is behind `NEXT_PUBLIC_MARKETPLACE_ORDERING` = "true" (default off) and the Marketplace preview flag; the cart ends at a disabled "continue to checkout" until PR 12. Acceptance remains at 237 migrations, latest `20261122090002`; main's latest migration is `20261123160002`.
+
+## Marketplace saved addresses, PR 10 (draft PR, not deployed) - 2026-11-24
+
+- Migration `20261125090001` (buyer addresses) exists only on the PR branch; applied nowhere hosted. Page `/settings/addresses` follows `NEXT_PUBLIC_MARKETPLACE_PREVIEW` and is not linked publicly; ordering stays behind `NEXT_PUBLIC_MARKETPLACE_ORDERING`. `NEXT_PUBLIC_MAPS_PROVIDER` / `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` are unset everywhere (map provider = none). The phone verification authority is unchanged and still OFF.
+
+## Marketplace v2 + seller slug + localized stock notification: live on Production and Acceptance - 2026-11-25
+- **Acceptance** (`nxossqhdfltcqdwvbewi`): 246 migrations, latest `20261124120001`. `marketplace-v2` (244) was applied earlier; `marketplace-slug` (244 -> 246, migrations `20261124090001` and `20261124120001`) applied by the owner on 2026-11-25 from `main` `d33afa66` (post gate ok, 954 functions match contract `20261124120001`, catalog diff exactly 4 objects). Frontend of `d33afa66` deployed to the preview Worker. Browser check passed: the stock notification shows the English product name in English and the Arabic name in Arabic (earlier notifications keep their old text).
+- **Production** (`kkpkgjrweysgvhvkhzun`): 246 migrations, latest `20261124120001`. Plan `prod-marketplace-v2` (237 -> 246, 9 migrations) applied by the owner on 2026-11-25 from `main` `d33afa66` with restore-verified snapshot `aladdin-production-20261124T133628Z`. Post gate ok: 954 functions match the contract, catalog diff exactly 318 objects, 6 new tables, 8 notification templates (2 stock templates seeded localized), 15 owner-message presets, `marketplace_open` = true (the Marketplace is OPEN), `media_verification_ready` = true (image verification mandatory), no Marketplace video rows. Existing data unchanged (1 seller, 0 products); the slug backfill wrote 1 organization (`fff`).
+- **Production frontend**: `aladdin-frontend-production` version `1babd2c0-ded2-4e44-a73e-982e62179485` (built from `main` `d33afa66`, `frontend-upload` with `media_mode=match-live`, media flags verified equal to the live version) promoted by the owner to 10% and then 100% on 2026-11-25. HTTP smoke (`marketplace-v2-smoke.mjs http`, `SMOKE_TARGET=production`) OK; the live `/api/health`, `/`, `/market` and `/auth/sign-in` answer 200.
+- Not verified from the repo: the Worker video flags (`VIDEO_ENABLED` not `"true"`, `VIDEO_ROUTES` off) are an owner check in Cloudflare. Ordering/checkout stays off (browse-only). Known cosmetic bug: editing the quantity in the product list shows "stock changed since you opened the page, try again" although the change is saved.
+- Recovery on Production: forward-fixes in order `marketplace-stock-notify-restore-previous.sql`, `marketplace-slug-remove.sql`, `marketplace-v2-remove.sql` (guards refuse after user-written Marketplace rows exist); rows written after the push are recoverable only from the backup.
+- Open drafts that will hit the drift guard when merged: #257 (`20261125090002`), #258 (`20261125090001`), plus #267-#269 (order model); each needs its own plan update.
+
+- Open drafts that will hit the drift guard when merged: #257 (`20261125090002`), #258 (`20261124100001`), plus #267-#269 (order model); each needs its own plan update.
+
+- Open drafts that will hit the drift guard when merged: #257 (`20261124110001`), #258 (`20261125090001`), plus #267-#269 (order model); each needs its own plan update.
+
+## Stock notification fix stacked on the gated plans (draft PR, nothing applied) - 2026-11-24
+- Migration `20261124120001_marketplace_stock_notify_localized.sql` (EXPAND-only, no new permission) is NOT applied to Acceptance or Production. `marketplace-slug` = Acceptance 244 -> 246 (2 migrations), `prod-marketplace-v2` = Production 237 -> 246 (9 migrations, post contract `20261124120001`). Undo order: marketplace-stock-notify, marketplace-slug, marketplace-v2. Apply is owner-run on an explicit GO.
+
+## Seller slug folded into the gated plans (draft PR, nothing applied) - 2026-11-24
+- Owner decision (final): COMBINED plan. `prod-marketplace-v2` is now EIGHT migrations, Production 237 / `20261122090002` -> 245 / `20261124090001` (the seven marketplace-v2 + `20261124090001` seller public slug, PR #252); forward-fix order slug then marketplace-v2. New Acceptance plan `marketplace-slug` (244 -> 245, pre contract `20261123160002`, post `20261124090001`), to be applied to Acceptance BEFORE Production. `marketplace-v2` stays valid as the historical, already applied Acceptance plan.
+- Measured on a scratch replay (`scripts/hosted-db/marketplace-slug-scratch-proof.mjs`): the slug migration changes 3 catalog objects (2 functions, 1 trigger) and writes `organizations.slug` for approved sellers that have none (existing slugs never change). New pinned forward-fix `forward-fix/marketplace-slug-remove.sql` (refuses before any change when it cannot prove safety; backfilled slugs are data and stay). New read-only smoke `marketplace-slug-smoke.sql/.mjs`, run by `acceptance-apply.sh` (marketplace-slug) and `production-apply.sh` (prod-marketplace-v2) before and after the push.
+- Runbooks: `docs/operations/MARKETPLACE_SLUG_ACCEPTANCE_PLAN_20261124.md`, `docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md` (amended). The real drift command passes for both plans on this checkout. Nothing applied to Acceptance or Production; Acceptance is recorded at 244 and Production at 237 (not re-read live).
+
+## Marketplace v2 PRODUCTION apply plan prepared (draft PR, nothing applied) - 2026-11-24
+- Plan `prod-marketplace-v2` in `scripts/hosted-db/acceptance-gate.mjs` (target `production`): the same seven migrations as `marketplace-v2`, Production 237 / `20261122090002` -> 244 / `20261123160002`, derived from the Acceptance plan (same measured 315-object diff, same pinned forward-fix). Runbook: `docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md`. Run through `production-preflight.sh` / `production-apply.sh` (now accept `prod-marketplace-v2`; smoke before and after the push); Production HTTP smoke needs `SMOKE_TARGET=production`.
+- Production is recorded at 237 (prod-catchup applied 2026-11-23, section below); that value was NOT re-read live. The pinned Production snapshot (210) is refused: a restore-tested Production snapshot taken at >= 237 must be pinned first (none is; `aladdin-production-20261123T162323Z` has no recorded restore test). Nothing applied to Production or Acceptance; Acceptance `marketplace-v2` must succeed first (evidence list in the runbook).
+- `prod-catchup` can no longer run from current main (its drift check refuses the seven newer migrations); it is already applied, so that is expected.
+
+## Marketplace v2 Acceptance apply plan prepared (draft PR, nothing applied) - 2026-11-23
+- Plan `marketplace-v2` in `scripts/hosted-db/acceptance-gate.mjs`: the seven Marketplace migrations merged to main on 2026-11-23 (`20261123090001`, `100001`, `120001`, `130001`, `150001`, `160001`, `160002`; PRs #238-#241, #246, #249), Acceptance 237 -> 244, permission contract `20261123160002`. Runbook: `docs/operations/MARKETPLACE_V2_ACCEPTANCE_PLAN_20261123.md`. **Not applied** to Acceptance or Production; the owner runs `acceptance-apply.sh` with an explicit GO.
+- Needs a fresh restore-verified Acceptance snapshot (>= 237 migrations): **none is pinned**, the newest pinned one has 232 and is refused. Forward-fix `forward-fix/marketplace-v2-remove.sql` (guarded, object-level; the enum value and `media_verification_ready` are not undone). Acceptance itself is unchanged: 237, latest `20261122090002`.
+
+## Marketplace product review, PR 6 (draft PR, not deployed) - 2026-11-23
+- Branch `feat/mkt-product-review-20261123`: migration `20261123100001` (product-level review RPCs, owner message presets, image replacement, image verification always mandatory) is NOT applied to Acceptance or Production (local isolated stack only). Admin page `/admin/marketplace/media` is now "Product review" (one card per product, images in a scrollable strip); the media on/off card is gone. First emitter of `app.notify_from_template` (`marketplace.product.rejected`, owner only, on rejection only). Nothing deployed.
+- Acceptance (`nxossqhdfltcqdwvbewi`) is at 237 migrations, latest `20261122090002` (registration gate applied 2026-11-23, see the section below). The frontend matching `main` `b7de7c6b` is deployed to the preview Worker (version `41b77bf4-53b4-408d-9891-b527c540b0c6`). Production is untouched (last recorded 207).
+
+## Registration gate on Acceptance (ADR-0031 PR 1 + security fix) - 2026-11-23
+- Applied to Acceptance by the owner with `acceptance-apply.sh --plan registration-gate` from `main` `b7de7c6b` (PRs #226, #227, #229): `20261122090001` (Admin users registration state) and `20261122090002` (central registration gate in `app.api_pre_request`). Function-only, so no backup was needed. Post-push gate: 237 applied, none pending, permissions match contract `20261122090002` (900 functions), catalog diff exactly the five plan functions, media/storage counts verified.
+- Recovery if ever needed: the pinned forward-fix `scripts/hosted-db/forward-fix/registration-gate-restore-previous.sql` (sha256 `39f99de6d09a5a7d1b5e0250091ec2eadaa37c56c55b3e382857fe43daf22d18`, owner GO only).
+- Post-apply refusal smoke test PASSED (owner-run, 2026-11-23, `registration-gate-smoke.mjs` with a real access token of a `consent_pending` account): a table UPDATE/DELETE/INSERT, a state-changing RPC and the `graphql_public` schema were refused with HTTP 403 `registration_incomplete`; a read, `my_registration_state` and `my_account_status` still worked. The optional finished-account check was not run live (covered by pgTAP 143 and the local 78-check sweep).
+- Not covered: phone sign-up UI (WhatsApp/OTP authority is OFF), Google/Facebook OAuth in a browser. Known step-6 gap: `invitation_accept` creates an active membership that the grandfather clause treats as registered without a consent check.
+- Production is untouched. Throwaway Acceptance test account `xinewi8470@anonmart.com` (finished registration) remains; the owner may delete it.
+
+## Production frontend version - 2026-11-23
+- `aladdin-frontend-production` serves version `1718d6d5-1ee7-4b47-9bfb-70ecb3448c4d` at 100% (10% at about 10:10 UTC, 100% at about 10:14 UTC), built from `main` `5427eedb` by `cloudflare-production.yml` (`frontend-upload`, `match-live`) and promoted by hand from the dashboard. It contains Next.js 16.4.6 (#228), `prefetch={false}` on the Terms/Privacy links that open in a new tab (#230) and the anonymous Landing page edge cache (#231, `LANDING_EDGE_CACHE_SECONDS=300`, response header `x-landing-cache`). Rollback target: the previous version `56c08eae` (dashboard Deployments, or `wrangler rollback --env production`).
+- Checked after activation (from a single machine, anonymous): 20 of 20 requests to `/` returned `HIT`; `/auth/sign-in`, `/legal/terms`, `/legal/privacy` and `/market` returned 200; requests with a Cookie, a query string or an `RSC` header were never cached. NOT measured: the effect on `_rsc` requests, on `Network connection lost` errors, on Worker CPU, and logged-in pages. That needs 24 hours of traffic compared with the 24 hours before (about 30% `_rsc`, 63 errors, median CPU about 240 ms).
+
+## Marketplace public catalog v2 (draft PR, not deployed) - 2026-11-23
+- Branch `feat/mkt-public-catalog-20261123`: migration `20261123150001` (browse / delivery / seller / status public reads) is NOT applied to Acceptance or Production (local isolated stack only). Requires PR 7 #241 and PR 8 #240 merged first for the full feature (it degrades without them). Nothing deployed.
+
+## Marketplace product video (draft PR, not deployed) - 2026-11-23
+- Branch `feat/mkt-product-video-20261123`: migrations `20261123160001` (enum value `marketplace`) and `20261123160002` (media_videos gains the marketplace scope, review columns, the append-only `marketplace_video_events` trail, seller list RPC, three admin review RPCs, org.manage authorization, cap trigger follows the `product` video limit) are NOT applied to Acceptance or Production (isolated local stack only). Video delivery stays OFF (`VIDEO_ENABLED=false`, Worker `VIDEO_ROUTES="off"`), so nothing changes live until the video path itself is activated (ADR-0020).
+- Buyer playback of a Marketplace video is NOT enabled: `media_edge_video` admits only the seller's managers (org.manage) and `marketplace_media.moderate` reviewers. The public product page adds the buyer rule later.
+- Not verified: real R2 upload, the transcode worker on a Marketplace row, the media Worker serving it, and any browser run.
+
+## Marketplace seller approval v2 (draft PR, not deployed) - 2026-11-23
+- Branch `feat/mkt-seller-approval-v2-20261123`: migration `20261123090001` (status `rejected`, reversible revoke, owner request RPC, owner-message presets, owner-only notifications through the templates) is NOT applied to Acceptance or Production (local isolated stack only, rolled-back transactions). Pages: `/admin/marketplace`, `/admin/notification-templates` (preset editor), `/showroom/marketplace`.
+## Marketplace seller delivery and payment settings (draft PR 8, not deployed) - 2026-11-23
+- Branch `feat/mkt-delivery-payment-settings-20261123`: migration `20261123120001` (preparation days, per-area duration / next-day / free-shipping minimum, per-product free shipping, InstaPay full payment, append-only settings audit, `app.marketplace_seller_commerce_missing` readiness contract) is NOT applied to Acceptance or Production (local isolated stack only, tested in rolled-back transactions). The publication gate is untouched (PR 7 consumes the readiness function). Seller pages: `/showroom/marketplace/delivery` and `/showroom/marketplace/payments`.
+
+## Marketplace publication gate v2 and product form (draft PR, not deployed) - 2026-11-23
+- Branch `feat/mkt-publication-gate-20261123` (Marketplace PR 7): migration `20261123130001` is NOT applied to Acceptance or Production (local isolated stack only). Adds the Marketplace open/close switch (`marketplace_open`, Super Admin permission `marketplace_platform.manage`, audited), per-product low-stock threshold with in-app owner notifications, stock-out withdrawal from the storefront, auto-unpublish on seller suspension, payment and delivery as publish conditions, changeable product type, 5 media slots. The Marketplace video upload path is still OFF. Existing published products of a seller without a payment method or delivery are unpublished on their next save.
+
+## Marketplace browse-only and seller slug (draft PR, not deployed) - 2026-11-24
+
+- Branch `feat/mkt-browse-only-slug-20261124`: migration `20261124090001` is NOT applied to Acceptance or Production (local isolated stack only). Adds the public slug of an approved seller (trigger + backfill). `NEXT_PUBLIC_MARKETPLACE_ORDERING` (unset = browse-only) hides add-to-cart and the cart entry; no variable was set anywhere.
+
+## Marketplace notification templates (draft PR, not deployed) - 2026-11-21
+- Branch `feat/mkt-notification-templates-20261121`: migration `20261121090003` (templates, history, `notifications.content`, six `marketplace.*` event types) is NOT applied to Acceptance or Production (local isolated stack only). Admin page `/admin/notification-templates`. No emitter calls it yet (PR 5 and PR 6).
+
+## Site-wide media policy (draft PR, not deployed) - 2026-11-21
+- Branch `feat/mkt-media-policy-20261121` (ADR-0030, Proposed): 10 MB image / 100 MB video per-file caps, re-encoded originals without personal metadata, video original deleted only after verification, rejected Marketplace images purged after 2 days. Migration `20261121090001` is NOT applied to Acceptance or Production (local isolated stack only). Nothing deployed.
+
+## Redis moved from preview to production only (draft PR, not deployed) - 2026-11-15
+- Owner decision: preview `REDIS_CACHE_ENABLED=false`; only production uses Redis (whole 500,000 commands a month). The live preview keeps its current Redis settings until a version with this config is deployed. Preview acceptance runs then exercise the in-memory / Postgres fallback, not Redis.
+
+## Redis enabled for Production (draft PR, not deployed) - 2026-11-15
+- Owner-approved. `frontend/wrangler.jsonc` production: `REDIS_CACHE_ENABLED=true`, `REDIS_REST_URL=https://alert-bedbug-148148.upstash.io` (the preview's database), `REDIS_KEY_ENV=production`; `REDIS_REST_TOKEN` joins `secrets.required`. The Production Worker does NOT have the secret yet: a deploy is refused until the owner runs `wrangler secret put REDIS_REST_TOKEN --env production` (normal read-write token).
+- Live Production is unchanged until a version with this config is deployed and promoted. Budget: the 500,000 commands a month are shared with the preview. Rollback: `REDIS_CACHE_ENABLED=false`.
+
+## Legacy URLs blocked at Cloudflare; retired entry redirects removed (draft PR) - 2026-11-15
+- Production Cloudflare zone `aladdindecore.com` has the custom WAF rule "Block legacy website paths" (rule 1) (Block, active, first): the old site's `/b2b_web_site/`, `/b2c/accounts/`, `/uploads/albums_images/`, `/b2b/api/uptime-home`, and the retired `/installer/`, `/temporary/craftsman/`, `/showroom/sign-*` URLs answer 403 at the edge. Bot Fight Mode is off. Undo: delete or disable the rule.
+- Same zone, added 2026-11-16 (owner-approved): custom rule 2 "Block common scanner paths" (Block): paths containing `/wp-`, `xmlrpc`, `phpmyadmin`, `/.env`, `/.git`, `/.aws`, `/.docker`, `/.ssh`, `/.anthropic`, `/.vscode`, `/.DS_Store`, `client_secrets.json`, `/api/dev/`, or ending `.php .asp .aspx .jsp .sql .bak .yml .yaml` answer 403 at the edge (`/.well-known/` is not matched). Rate-limiting rule "Rate limit auth POST": more than 20 POSTs to `/auth/*` from one IP in 10 s are blocked for 10 s (the Free plan only allows 10 s windows). Min TLS is 1.2. Undo: delete or disable the rule.
+- Branch `chore/remove-retired-entry-redirects-20261115` removes the six redirects for the retired entry pages from `next.config.ts` (they 404 once deployed). Not merged, not deployed; Acceptance and Production still redirect until then.
+
+## Account identity Phase 1 planning (draft PR-0, docs only) - 2026-11-10
+-## Account identity Phase 1 Acceptance preflight (v1.5) - 2026-11-11
+- Live (read-only, 10:14Z): Acceptance `nxossqhdfltcqdwvbewi` 207 applied, latest `20261107090006`, no gaps; Production the same list. Pending on Acceptance vs `main` `2aa365a5`: only `20261110090001` (media ids-only keys). M1 `20261110090002` is on #171 only. This supersedes the 203 / `20261107090002` numbers in the 2026-11-08 section below.
+- Acceptance schema equals a clean replay of the 207 migrations (catalog fingerprint, 12/12 sections) and function permissions match contract `20261107090006` (753). Counts: auth users 23, `media_storage_locations` 18, `storage.objects` 1; `app.backup_environment` 1 row (`acceptance`, initialized 2026-11-11 12:29:19Z; `backup_runs` 0, `backup_settings` 1), schedules off. Newest restore-verified Acceptance snapshot is `aladdin-acceptance-20261108T094450Z` (backup run 42468447400 PASS, restore run 42469078723 PASS; 167 tables, 2584 rows, 203 migrations, 9 R2 files; objects confirmed present 2026-11-11, bucket has no lock rule). It is a historical recovery reference only: it predates the four 2026-11-07 migrations and all data changes after 2026-11-08 09:44Z, so it is NOT a current full recovery point. M1 and the media migration are function-only (no stored row rewritten) but change runtime behaviour; each recovers by a locally tested forward-fix pinned in `acceptance-gate.mjs` (PR #179; media forward-fix has a guard and is valid only before the Track C copy rehearsal), so no backup is required for them. A fresh restore-tested backup is mandatory before M2, M3, Auth metadata cleanup, audit-log redaction, the Track C media copy and Production.
+- Nothing applied, deployed, merged or dispatched by this work. Scripts re-pinned in draft PR #179; runbook `docs/operations/account-identity/P1-ACCEPTANCE-RUNBOOK.md`.
+
+ 2026-11-11 (v1.4): #173 is the combined application PR (contains all commits of #171 and #172); #172 is superseded and must not merge alone; recommended order #171 (M1, DB only), merge `main` into #173, #173, close #172 (owner actions, not executed). Verified from the repo: no workflow applies a hosted migration or deploys Production on a push to `main` (Cloudflare/Supabase/Vercel dashboard integrations are OPEN owner checks). M1 must be applied to an environment before the new app is deployed there; gates (a)-(g) in master plan 3.10 all OPEN; ordered Acceptance checklist in 3.11 (nothing executed). Hosted state untouched.
+- Branch `docs/p1-username-dob-plan-20261110` from `main` `1b00ff4`: plan v1.1, impact inventory, migration design, PR matrix under `docs/operations/account-identity/`. No code, SQL or migration; nothing applied or deployed.
+- 2026-11-10 follow-up (W2, docs only): PR-1 is #171 (`20261110090002` after the 2026-11-11 rename; CI green on `b30ad71d` ran under the old label `20261110090001`, run `42848064753`, so it must be re-proven on the renamed head); #128/#129 are on HOLD; the audit_log redaction design is approved but not executed anywhere (draft SQL and tests under `docs/operations/account-identity/drafts/`, local proof 39 of 39); Auth `identity_data` copy of `birth_date` cannot be cleaned by a supported API (owner decision); the 13 local permission-gate deviations are a CLI 3.0.0 image artifact (the pinned CLI 2.110.0 passes). Evidence: `docs/operations/account-identity/P1-EVIDENCE.md`. Nothing applied or deployed.
+- Hosted state read-only (subagent-reported): Production and Acceptance both 207 migrations ending `20261107090006` (the "4 pending" note in the migration rollout section below is stale). Planned migrations M1 `20261110090002`, M2 `20261111090001`, M3 `20261111090002` are design only.
+
 # Runtime State
 
 ## Migration rollout preparation (PRs #148 merged, #153 open) — 2026-11-08
 - Live history read-only at 07:50Z: Acceptance (`nxossqhdfltcqdwvbewi`) 203 applied, latest `20261107090002`, pending `090003-090006` (plain push). Production (`kkpkgjrweysgvhvkhzun`) 203 applied, latest `20261107090003`, pending `20261105090001` (older than latest, needs `--include-all`) plus `090004-090006`. End state on both: 207, none pending. Nothing applied by this work.
-- Acceptance pre-migration snapshot `aladdin-acceptance-20261108T060819Z`: restore test PASS (aladdin-backups run 42461215127). The Acceptance push still needs its own owner GO; a read-only dry-run needs one too.
+- Acceptance snapshot `aladdin-acceptance-20261108T094450Z`: backup run 42468447400 PASS, restore test PASS (aladdin-backups run 42469078723); the earlier `20261108T060819Z` (restore run 42461215127) is superseded. Historical reference, not a current recovery point (see line 4). The Acceptance migration apply steps still need their own owner GO each (media, then M1).
 - **Production approval prerequisite (open blocker):** a recovery rehearsal of a fresh Production snapshot, with the 4 pending migrations applied to the restored copy and permissions verified. `scripts/hosted-db/production-rehearsal.sh` is pinned to an old branch/SHA and the old 26-migration baseline, so it must be adapted first. See `docs/operations/MIGRATION_DRYRUN_RUNBOOK_20261108.md` section E.
 - 2026-11-08 09:40Z: Acceptance read-only dry-run PASS (owner-run); apply plan, post-validation and gate status in the runbook sections F-H. Acceptance push waits on: merge of #153, backup freshness decision, owner GO.
 - Tooling: `p2-gate.mjs`/`production-p2-push.sh`/`production-recovery-snapshot.sh` updated to 203 / 4 pending (#148); `acceptance-preflight.sh` and `verify-permissions-readonly.sh` added (#153), tested offline only, never run against a hosted project.
@@ -823,3 +1011,13 @@ Effective live alias and production target both dpl_6F4cLptBtEtR5LwF7mQAneigsc83
 
 ## R2 registration integration (Draft PR, not merged, nothing applied) — 2026-10-31
 - Branch `integration/unified-registration-r2-20261031`. Hosted state unchanged: the R1 alias guard is not installed, `20261030090001/2` and `20261031090001` are not applied anywhere, no `PHONE_*` flag is set, the interim hook is not enabled. Phone sign-up stays unavailable in any deployment that has all switches off.
+
+## 2026-11-12 - Account Identity Phase 1 (docs only)
+
+- Production and Acceptance databases: 209 migrations applied (latest `20261110090002`). Production frontend Worker `32d08bff` at 100%; Acceptance Preview `6db4a740`. Username and DOB data and schema still exist; cleanup (M2, M3, Auth scrub, audit redaction) is not started and is gated: see `docs/operations/account-identity/P1-CLEANUP-READINESS-20261112.md`.
+
+## Production state after the catch-up - 2026-11-23 (evening; supersedes the frontend version entry above)
+- Production `kkpkgjrweysgvhvkhzun` is at 237 migrations, latest `20261122090002` (`prod-catchup` applied by the owner from `main` `8302aee9`). Restore-tested snapshot pinned: `aladdin-production-20261123T142725Z` (210 migrations); a later complete backup at 237 (`aladdin-production-20261123T162323Z`, 206 tables) succeeded.
+- The Production Worker had been rolled back to version `8530daaf` (built from `0e9e3b2a`, 2026-11-17) because the newer build called objects the database lacked. After the migrations the owner promoted `8ed864f0` (built from `main` `8302aee9`, upload-only, media flags `match-live`); Cloudflare showed it at 100% with 0% errors. The `1718d6d5` entry above is NOT the live version.
+- Production media is R2-only and Supabase Storage is empty (`storage.objects` = 0; 1,086 legacy files were deleted by the owner with `scripts/media-legacy-purge.mjs`). The held `r2-only-storage-write-closure.sql` was applied: no INSERT/UPDATE policy remains on the seven application buckets. Acceptance is not closed yet.
+- Backups: Production schedule daily 01:30 Cairo (`PRODUCTION_BACKUP_ENABLED=true`, console `production_enabled`, restore test monthly on); Acceptance weekly (Sunday 01:30), set in the console and in `ACCEPTANCE_BACKUP_SCHEDULE`. `LEGACY_MEDIA_BACKUP` was removed from `backup-production`, `restore-test-production` and `backup-check-production`.
