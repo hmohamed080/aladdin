@@ -23,6 +23,20 @@
 - Audit on the owner's request: the timers Worker existed in neither environment; deployed to Acceptance (`f99468fc`) with `SUPABASE_URL`; the owner set the service key on 2026-11-29 and the first tick was read live (`ok`, nothing due). WhatsApp delivery is on in both (read-only); handset delivery not proven.
 - Unfinished: owner decisions D5, D9; frontend flag PR; Acceptance retest (another session).
 
+## 2026-11-26 - Backup console controls, phase 1 of 4: Production switch, schedule save without password, paged history (not applied or deployed)
+
+- Scope: branch `feat/backup-console-controls`. Migration `20261129130001` (expand only; first numbered `20261126130001`, renumbered on 2026-11-29 after `main` gained newer migrations): `admin_backup_runs` (20 per page, kind and status filters), `admin_backup_set_production`, `admin_backup_save_schedule`; the older functions are unchanged, so the deployed console keeps working until the new one ships. Frontend: a Production On/Off switch that asks only when turning off; schedule saving without password, phrase or reason, asking first only when it would stop or pause something; history read one page at a time, no longer reconciling GitHub on page load.
+- Owner decisions (2026-11-26): backup settings are controlled from the Admin console; the Production switch needs no password, phrase or reason; secrets, keys, storage, retention and file selection stay outside the console. Starting a run by hand still asks for the password and reason.
+- Validation: pgTAP 410 62/62 and 124 93/93; vitest `features/admin`, `server`, `lib/i18n` 2089 passed with one image-processing timeout that passed on rerun; tsc and eslint (0 errors). Browser on an isolated local stack bound as Production: switch on, off, cancel; schedule save, stop question and confirm; history page 2, failed filter, out-of-range page; Arabic desktop and English mobile (one truncated title found and fixed). That pass used a temporary, uncommitted change to the local-environment guard in `loadBackupStatus`, which accepts only Acceptance when run locally.
+- Not done: not applied or deployed anywhere hosted. The GitHub variable `PRODUCTION_BACKUP_ENABLED` is still a second Production switch until phase 3. Notifications (phase 2), the on-time scheduler (phase 3) and activation (phase 4) are not started.
+
+## 2026-11-26 - pgTAP 100 compares its grant list in a guaranteed order (test only)
+
+- Scope: branch `fix/rls-test-aggregate-order-20261126`. `100_client_role_privileges_test.sql` assertion 3 used `string_agg(..., ',' order by 1)`; inside an aggregate `1` is a constant, so the order followed the catalog scan. It failed once in CI on a branch that changes no SQL, with the two expected grants reversed. It now sorts by schema, table and privilege.
+- Validation: the old clause keeps input order for either input on local Postgres; the fixed file 6/6 inside a rolled-back transaction.
+- Not changed: `tests/a2/phone_identity_a2_local.test.mjs` has the same clause in a local-only script where the list is only printed.
+
+
 ## 2026-11-25 - Marketplace plan PR 15: returns and exchanges (draft PR, not applied anywhere hosted)
 
 - Scope: branch `feat/mkt-returns-exchanges-20261124`. Migrations `20261125130001` (tables, permission `marketplace_returns.review`), `150002` (rules, RPCs, seeds, media hooks), `150003` (patches PR 12's order document `return_window` / `returns` keys and wraps `app.marketplace_order_extra_actions` at apply time). Permission contract `supabase/permissions/20261125130003.json` (46 new functions).
