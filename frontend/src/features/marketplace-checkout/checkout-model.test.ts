@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canConfirm, idempotencyKeyFor, isMissingCode, needsReceipt, offeredPayments, type CheckoutQuote } from "./checkout-model";
+import { canConfirm, deliveryFeeKnown, idempotencyKeyFor, isMissingCode, needsReceipt, offeredPayments, type CheckoutQuote } from "./checkout-model";
 
 const quote = (m: CheckoutQuote["payment"]["methods_enabled"]) => ({ payment: { methods_enabled: m } }) as Pick<CheckoutQuote, "payment">;
 
@@ -34,5 +34,14 @@ describe("checkout model", () => {
     expect(idempotencyKeyFor(id)).toBe(idempotencyKeyFor(id));
     expect(idempotencyKeyFor(id).length).toBeGreaterThanOrEqual(8);
     expect(idempotencyKeyFor(id)).not.toBe(idempotencyKeyFor("9e2fa447-ab36-450b-9055-5aa6b04d915f"));
+  });
+});
+
+describe("delivery fee", () => {
+  const q = (fulfilment: "delivery" | "pickup", status: string) => ({ fulfilment, delivery: { status, free: false, fee_egp: 0 } });
+  it("is known for pickup and for a deliverable address only", () => {
+    expect(deliveryFeeKnown(q("pickup", "pickup"))).toBe(true);
+    expect(deliveryFeeKnown(q("delivery", "available"))).toBe(true);
+    expect(deliveryFeeKnown(q("delivery", "not_available"))).toBe(false);
   });
 });
