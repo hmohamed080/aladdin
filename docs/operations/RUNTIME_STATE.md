@@ -6,6 +6,19 @@
 - **Certificates cleared 2026-11-29** (owner decision): the owner deleted the 4 file-less rows with a guarded SQL statement in the Production SQL editor (no audit-log entry). Read back at 10:05Z: `professional_certificates` has 0 rows.
 - Open: tell the 3 owners to upload again. No certificate had been uploaded to R2 on Production before this; watch the first one.
 
+## Production Marketplace released: frontend `09d37006` at 100% - 2026-11-29
+
+Supersedes, for Production, the "frontend not released" lines in the entries below.
+
+- **Frontend:** the owner promoted `09d37006-dd2f-4bd8-95c7-c80a13ae089a` (upload of `de4fd758`, `match-live`, both Marketplace flags) straight from 0% to **100%** at 12:26:51Z with `wrangler versions deploy`. The runbook's 10% step was skipped on the owner's command: Cloudflare routes each request on its own during a split, unless version affinity is set. Rollback target `1babd2c0-ded2-4e44-a73e-982e62179485` (closes the Marketplace again).
+- **After the promotion** (read 12:27-12:31Z): `/`, `/market`, a product page, cart, checkout, sign-in and sign-up answered 200; `/market/orders`, `/settings/addresses`, `/showroom`, `/home` redirected anonymous requests to sign-in; anonymous API smoke `MARKETPLACE V2 HTTP SMOKE: OK`. No signed-in check ran after the promotion.
+- **Checked on the 0% version** (version override, owner's accounts): seller pages open; delivery setup complete for one seller; product published; buyer added it to the cart, saved an address, saw the delivery fee and dates, verified the mobile by WhatsApp inside checkout (12:16:31Z, runbook C9), and the confirm button became enabled. **No order was placed** (owner decision): order creation, the seller's view and cancellation are unproven on Production.
+- **Data** (12:31Z): 267 migrations, latest `20261128150001`; 0 Marketplace orders; the one test product is unpublished; 1 approved seller, with no branch street address (the invoice's seller address comes from it); 32 of 1109 profiles verified.
+- **Timers Worker:** `marketplace_timers_run` answered 200 after the promotion; reminders and cancellation are not yet proven.
+- **Not in this version:** PR #300 (cart label, and migration `20261129090001`, not on Production) and PR #305 (verification page). Test on Acceptance before the next upload.
+- **Open findings:** an anonymous `GET /settings/addresses` redirects correctly but logs a Worker error (reproduced); checkout shows delivery as free before an address is chosen; "add address" from checkout leads to settings with no link back seen; large verification files fail (PR #303 adds logging only); Postgres `permission denied` on `notifications`, `conversations` and `my_workspaces` with 401 answers (seen before and after the promotion, cause not established).
+- Open owner decisions: D5 (code limits; released with 6 an hour and 10 a day per user), D9 (leaked password protection).
+
 ## Production database at 267 and timers Worker running; frontend not released - 2026-11-29
 
 Supersedes, for Production, the "not applied" and "not deployed" lines in the entries below.

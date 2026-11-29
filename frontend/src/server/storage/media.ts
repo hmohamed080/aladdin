@@ -142,6 +142,29 @@ async function storeVariants(provider: StorageProvider, namespace: MediaNamespac
 
 /** Returns the stored variant manifest when one was produced (for the WP1 receipt column), else null. */
 export async function verifyPendingMedia(client: SupabaseClient, namespace: MediaNamespace, key: string): Promise<VariantManifest | null> {
+  let stage = "authorize";
+  try {
+    return await runVerification(client, namespace, key, (next) => { stage = next; });
+  } catch (error) {
+    // Callers answer the user with one generic message, so this line is the only record of why a verification failed.
+    logVerificationFailure(namespace, stage, error);
+    throw error;
+  }
+}
+
+/** Step, error name, message and HTTP status only. URLs are cut out: a signed storage URL is a credential and names the object. */
+function logVerificationFailure(namespace: MediaNamespace, stage: string, error: unknown) {
+  const detail = (error ?? {}) as { name?: unknown; message?: unknown; status?: unknown; $metadata?: { httpStatusCode?: unknown } };
+  const status = detail.status ?? detail.$metadata?.httpStatusCode;
+  console.warn(JSON.stringify({
+    event: "media.verify_failed", namespace, stage,
+    name: typeof detail.name === "string" ? detail.name : "unknown",
+    message: typeof detail.message === "string" ? detail.message.replace(/https?:\/\/\S+/g, "[url]").slice(0, 200) : "",
+    ...(typeof status === "number" ? { status } : {}),
+  }));
+}
+
+async function runVerification(client: SupabaseClient, namespace: MediaNamespace, key: string, at: (stage: string) => void): Promise<VariantManifest | null> {
   // Organization reads deliberately exclude pending rows. A ready retry must
   // still pass current membership/audience authorization before returning.
   if (!isOrganizationMedia(namespace)) {
@@ -159,6 +182,7 @@ export async function verifyPendingMedia(client: SupabaseClient, namespace: Medi
   if (!pending.owner) throw new Error("owner required");
   requireWritableProvider(pending.provider, namespace);
   if (!pending.reserved) {
+    at("reserve");
     const reserveClient = isOrganizationMedia(namespace) ? privilegedStorageClient() : client;
     const { error: reserveError } = await reserveClient.rpc("media_storage_reserve", {
       p_namespace: namespace, p_key: key, p_provider: pending.provider,
@@ -166,6 +190,7 @@ export async function verifyPendingMedia(client: SupabaseClient, namespace: Medi
     });
     if (reserveError) throw new Error("reservation failed");
   }
+  at("provider");
   const provider = await mediaProvider(pending.provider === "supabase" ? privilegedStorageClient() : client, namespace, pending.provider, key);
   requireWriteApproval(pending.provider);
   const maxBytes = await imageMaxBytes(namespace); // the stored, admin-configurable limit
@@ -174,22 +199,28 @@ export async function verifyPendingMedia(client: SupabaseClient, namespace: Medi
     if (refused(error)) await releaseReservation(client, namespace, key);
     throw error;
   };
+  at("read");
   const bytes = await provider.readObject(key, maxBytes).catch(releaseIf(isFinalRefusal));
+  at("check");
   const checked = await verifyMediaBytes(bytes, pending.contentType, maxBytes).catch(releaseIf(isDecodeRefusal));
   // On R2 the stored original is the verified upload RE-ENCODED (sRGB, bounded edge, no personal metadata).
   // Fail closed: an image whose metadata cannot be removed is refused, never stored as uploaded.
   // The legacy Supabase provider cannot replace an object (keys are immutable, commit is a no-op), so there the
   // stored bytes ARE the upload: re-encoding would make the receipt describe bytes that were never stored.
   // The receipt must always describe the stored object, so that path attests the upload as it is.
+  at("reencode");
   const stored = pending.provider === "r2" && checked.contentType.startsWith("image/") && reencodesOriginal(namespace)
     ? (await withMediaProcessingSlot(() => runtimeImageProcessor().reencodeOriginal(bytes, checked.contentType, maxBytes))
         .catch(releaseIf(isFinalRefusal))).bytes
     : bytes;
   const verified = stored === bytes ? checked
     : { ...checked, size: stored.byteLength, sha256: createHash("sha256").update(stored).digest("hex") };
+  at("commit");
   await provider.commitVerifiedObject(key, stored, verified.contentType);
+  at("variants");
   const variants = await storeVariants(provider, namespace, key, stored, verified.contentType);
   const admin = privilegedStorageClient();
+  at("attest");
   const { error } = await admin.rpc("media_storage_attest", {
     p_namespace: namespace, p_key: key, p_owner: pending.owner, p_provider: pending.provider,
     p_size: verified.size, p_content_type: verified.contentType, p_sha256: verified.sha256,

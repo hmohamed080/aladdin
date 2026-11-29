@@ -8410,6 +8410,16 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Task: owner decision after local measurement. `20261128160008` (renamed `_email_change_receipt`) now only adds the `email.change` password receipt; the trigger on `auth.users.email_change` and its function are gone, and the permission contract lists the same functions as `20261128160006`. pgTAP 434 and the real-Auth check were rewritten and seen failing with the trigger installed first. Supersedes the guard described in the 2026-11-28 entry.
 - Read-only: both hosted projects at 267, `20261128160008` on neither. No hosted change.
 - Unfinished: owner decision on the email sending limit (release gate), hosted template comparison, Engineer hosted apply plan, owner manual test.
+## 2026-11-29 - Product page names what delivery setup is missing
+
+- Production: a seller with priced areas and pickup saw "Set a priced delivery area, or enable pickup"; the database reported `preparation_days_missing` and `delivery_area_duration_missing`.
+- The product page now lists the codes from `marketplace_seller_commerce_readiness`, with a general fallback line. Frontend only; not deployed.
+
+## 2026-11-29 - Log why a media verification fails
+
+- Production: a 3.8 MB PDF commercial register failed three times on `/showroom/verification`; the documents stayed `pending` with no receipt. A PNG on the same page was verified. The action swallows the error, so the cause is not established.
+- This change logs `media.verify_failed` (namespace, step, error name, message without URLs, HTTP status). It changes no upload behaviour.
+- Next: deploy to Acceptance, upload the same file, read the log line, fix the cause.
 
 ## 2026-11-29 - Business verification page: failed uploads, stuck delete, raw error text
 
@@ -8421,6 +8431,13 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - `main` added `20261129090001`, later than the Engineer migrations. They are now `20261129160001`-`20261129160008` (same last six digits; earlier entries use the `20261128` numbers, now listed in `retired-versions.json`). Contracts `160001`-`160006` and `160008` each gain `main`'s one new function; no object is defined by both sides, and the constraint `090001` extends is not touched here.
 - Verified locally: upgrade permission gate (every migration after the baseline applied atomically), gate self-test, fresh reset with 1110 contracts, pgTAP 207 files / 10313 tests, script tests 548 pass 2 skipped.
 - Hosted changes by this session: none. Read-only on 2026-11-29: Acceptance and Production each at 267, no Engineer migration on either.
+## 2026-11-29 - Production Marketplace released at 100%
+
+- Owner ran the promotion of `09d37006` (0% -> 100%) at 12:26:51Z after the seller and buyer checks on the 0% version; this session verified read-only (pages, anonymous API smoke, logs, database counts) and deployed nothing.
+- Test errors seen while using the version override came from requests that reached the old version `1babd2c0` (POSTs to the delivery and address pages); why the header was missing on them is not established.
+- Earlier the same day, on the owner's command: post-apply backup and restore test succeeded (runs 46254615776, 46255281480); one Production account and its business were deleted by the owner with guarded SQL, including that account's audit rows.
+- Unfinished: first real order (create, seller view, cancel), seller branch address, signed-in smoke after release, anonymous `/settings/addresses` error, checkout free-delivery label and return link, large verification uploads, D5, D9.
+
 
 ## 2026-11-29 - Engineer PR #296: email code confirmation bound to the pending address; rollback plan
 - Task (owner, 2026-11-29): one email-change confirmation fix before release, and a written rollback plan before merge.
