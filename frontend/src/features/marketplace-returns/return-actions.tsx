@@ -17,6 +17,7 @@ import {
   receiveReturnAction,
   recordRefundAction,
 } from "@/server/actions/marketplace-returns";
+import { AdminDecisionMessage, type DecisionMessage } from "./admin-decision-message";
 import { REFUND_METHOD_LABEL, RETURN_ACTION_LABEL, RETURN_COPY, returnErrorText } from "./copy";
 import { isValidReturnTracking, type ReturnAction, type ReturnDocument } from "./contract";
 
@@ -41,6 +42,9 @@ export function ReturnActions({ doc, role, locale }: { doc: ReturnDocument; role
   const [error, setError] = useState<string | null>(null);
   // an admin decision is final: it is sent only after a second, explicit press
   const [adminAsk, setAdminAsk] = useState<"approve" | "reject" | null>(null);
+  const [message, setMessage] = useState<DecisionMessage>({ ar: "", en: "" });
+  // the showroom's approval and the buyer's cancellation also take a second press (F32, F33)
+  const [ask, setAsk] = useState<"approve" | "cancel" | null>(null);
   // nothing goes back into sellable stock unless the showroom says it is in good condition
   const [good, setGood] = useState<Record<string, boolean>>({});
   const t = (k: keyof typeof RETURN_COPY) => RETURN_COPY[k][locale];
@@ -56,6 +60,7 @@ export function ReturnActions({ doc, role, locale }: { doc: ReturnDocument; role
       if (r.ok) {
         setOpen(null);
         setAdminAsk(null);
+        setAsk(null);
         router.refresh();
       }
     });
@@ -66,17 +71,17 @@ export function ReturnActions({ doc, role, locale }: { doc: ReturnDocument; role
     setError(null);
     if (adminDecides && (a === "approve" || a === "reject")) {
       if (adminNote.trim().length < 3) return refuse("adminNoteRequired");
+      setMessage({ ar: "", en: "" });
       return setAdminAsk(a);
     }
+    if (a === "cancel" || (a === "approve" && role === "seller")) return setAsk(a);
     if (HAS_FORM.includes(a)) return setOpen(a as FormAction);
     if (a === "mark_shipped") {
       if (!isValidReturnTracking(tracking)) return refuse("trackingInvalid");
       return run(() => markReturnShippedAction(doc.id, tracking));
     }
     const handlers: Partial<Record<ReturnAction, () => Promise<Res>>> = {
-      cancel: () => cancelReturnAction(doc.id),
       confirm_refund: () => confirmRefundAction(doc.id),
-      approve: () => decideReturnAction(doc.id, { decision: "approve" }),
       receive: () => receiveReturnAction(doc.id, doc.items.map((i) => ({ item_id: i.item_id, sellable: good[i.item_id] === true }))),
       // the amount is exactly what was agreed: the database refuses any other figure
       record_refund: () => recordRefundAction(doc.id, Number(doc.max_refund_egp), reference),
@@ -85,6 +90,14 @@ export function ReturnActions({ doc, role, locale }: { doc: ReturnDocument; role
     };
     const fn = handlers[a];
     if (fn) run(fn);
+  };
+
+  const sendAdmin = (decision: "approve" | "reject") => {
+    const ar = message.ar.trim();
+    const en = message.en.trim();
+    if ((ar && ar.length < 3) || (en && en.length < 3)) return refuse("noteTooShort");
+    setError(null);
+    run(() => adminDecideReturnAction(doc.id, decision, adminNote, ar || en, en || ar));
   };
 
   const sendPartial = () => {
@@ -152,11 +165,23 @@ export function ReturnActions({ doc, role, locale }: { doc: ReturnDocument; role
       {adminDecides && adminAsk ? (
         <div className="grid gap-sm rounded-sm border p-md" role="group" aria-label={t(adminAsk === "approve" ? "adminApproveAsk" : "adminRejectAsk")}>
           <p className="text-body">{t(adminAsk === "approve" ? "adminApproveAsk" : "adminRejectAsk")}</p>
+          <AdminDecisionMessage key={adminAsk} decision={adminAsk} value={message} onChange={setMessage} locale={locale} />
           <div className="flex flex-wrap gap-sm">
-            <Button size="sm" disabled={pending} onClick={() => run(() => adminDecideReturnAction(doc.id, adminAsk, adminNote, "", ""))}>
+            <Button size="sm" disabled={pending} onClick={() => sendAdmin(adminAsk)}>
               {t(adminAsk === "approve" ? "adminApproveConfirm" : "rejectConfirm")}
             </Button>
             <Button size="sm" variant="outline" disabled={pending} onClick={() => setAdminAsk(null)}>{t("back")}</Button>
+          </div>
+        </div>
+      ) : null}
+      {ask ? (
+        <div className="grid gap-sm rounded-sm border p-md" role="group" aria-label={t(ask === "approve" ? "sellerApproveAsk" : "cancelAsk")}>
+          <p className="text-body">{t(ask === "approve" ? "sellerApproveAsk" : "cancelAsk")}</p>
+          <div className="flex flex-wrap gap-sm">
+            <Button size="sm" disabled={pending} onClick={() => run(() => (ask === "approve" ? decideReturnAction(doc.id, { decision: "approve" }) : cancelReturnAction(doc.id)))}>
+              {t(ask === "approve" ? "adminApproveConfirm" : "cancelConfirm")}
+            </Button>
+            <Button size="sm" variant="outline" disabled={pending} onClick={() => setAsk(null)}>{t("back")}</Button>
           </div>
         </div>
       ) : null}
