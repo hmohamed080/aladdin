@@ -1,3 +1,8 @@
+## 2026-11-30 - Production plan `prod-return-notes` (269 -> 271): prepared, not applied
+- On the owner's request, branch `ops/production-plan-return-notes-20261130`: gate entry, Production apply and preflight wiring, a `--plan` option on the two smokes, a second pinned copy of the exchange forward-fix, plan tests, scratch proof (24 checks OK) and [runbook](MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md). No migration, application or workflow code changed.
+- Why the second copy: the Acceptance exchange forward-fix refuses after any later migration, and in a combined push the return notes migration is later. The copy differs in that one guard line.
+- Script tests: 642 pass, 2 skipped, 0 fail. Not verified: the scripts were not run against a hosted database. The 269 snapshot `aladdin-production-20261130T155446Z` was pinned the same day, after the owner's backup and restore test passed.
+
 ## 2026-11-30 - F38, F39, F40 retest on Acceptance passed
 - Full exchange flow on `MP-000023` / `RT-000008` (details in the runtime state). New note F41 in the test log: exchange notices before the handover call it a return. No code changed.
 
