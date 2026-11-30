@@ -28,6 +28,8 @@
  *             client grant): pinned "marketplace-retest" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_RETEST_ACCEPTANCE_PLAN_20261128.md.
  *   marketplace-notes  20261129090001 on top of Acceptance at 267 / 20261128150001. 267 -> 268. 4 functions replaced, 1 internal helper, 1 re-created CHECK
  *             constraint and 1 template row: pinned "marketplace-notes" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md.
+ *   marketplace-exchange-notice  20261129170001 (F40: the buyer is told the replacement was handed over) on top of Acceptance at 269 / 20261129130001. 269 -> 270. 1 function replaced, 1 re-created
+ *             CHECK constraint and 1 template row; no new function or grant: pinned "marketplace-exchange-notice" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_EXCHANGE_NOTICE_ACCEPTANCE_PLAN_20261130.md.
  *   backup-console  20261129130001 (Backups console, phase 1) on top of Acceptance at 268 / 20261129090001. 268 -> 269. EXPAND-only: 3 functions added; no table,
  *             row or existing function changes: pinned "backup-console" forward-fix, no fresh backup required. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.
  *   marketplace-slug  20261124090001 (seller public slug, PR #252: 2 functions, 1 trigger, backfill of organizations.slug for approved sellers) on top of Acceptance at 244 / 20261123160002.
@@ -109,6 +111,8 @@ export const RETEST_PENDING = ["20261128150001"];
 export const NOTES_PENDING = ["20261129090001"];
 // Backups console, phase 1: paged run history, the Production switch and a schedule save without a password (PR #284).
 export const BACKUP_CONSOLE_PENDING = ["20261129130001"];
+// marketplace-exchange-notice: F40, the buyer is told that the replacement of an exchange was handed over (PR #310).
+export const EXCHANGE_NOTICE_PENDING = ["20261129170001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -645,6 +649,14 @@ export const PLANS = {
       "public.admin_backup_save_schedule",
       "public.admin_backup_set_production"
     ] },
+  // marketplace-exchange-notice: 269 -> 270, plain push. 1 function replaced (same signature and grants, so the permission contract does not move), 1 CHECK constraint
+  // re-created with one more value, 1 template row; no existing row is rewritten, so no fresh backup is required. Recovery: the pinned forward-fix
+  // (refuses once a notification of the new kind exists). "changed" was MEASURED by scripts/hosted-db/marketplace-exchange-notice-scratch-proof.mjs, not written by hand.
+  "marketplace-exchange-notice": { fixes: ["marketplace-exchange-notice"], recovery: "forward-fix", applied: 269, latest: BACKUP_CONSOLE_PENDING.at(-1), pending: EXCHANGE_NOTICE_PENDING,
+    preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: [
+      "public.marketplace_seller_exchange_fulfil",
+      "public.notifications.ck_notifications_event_type_known"
+    ] },
   // marketplace-orders: the 18 migrations merged after Acceptance reached 246 (orders, invoices, payment complaints, timers, returns, cancelled-order refund,
   // publisher guard, return photos, upload limits, backup ledger, search_path). 246 -> 264, plain push. NOT function-only: 21 new tables, 27 columns on existing
   // tables, 8 re-created constraints, seeded rows, and the existing (finished) orders are mapped to the new payment values. So freshBackup: a restore-verified
@@ -1082,6 +1094,9 @@ export const FORWARD_FIX = {
   // after a later migration, once a notification of the new kind exists, once the template was edited or another function uses the helper. Proved by
   // marketplace-notes-scratch-proof.mjs.
   "marketplace-notes": { file: "forward-fix/marketplace-notes-restore-previous.sql", sha256: "2d34a47e6bd112d883be77454f88381d36221c619a7566ddd2d3bbc25d11e4be" },
+  // marketplace-exchange-notice: restores the replaced function and the CHECK constraint and deletes the new template. Refuses (RAISE, nothing changed) after a
+  // later migration, once a notification of the new kind exists or once the template was edited. Proved by marketplace-exchange-notice-scratch-proof.mjs.
+  "marketplace-exchange-notice": { file: "forward-fix/marketplace-exchange-notice-restore-previous.sql", sha256: "7095a1928a2e0ccb44a9bf88f5f632e040a0d50f6f41da71b3809eec3bdb582f" },
   // marketplace: refuses (RAISE) while any seller/product/order/import/stock row or marketplace media object exists; never deletes user data.
   // It is the only recovery of the "marketplace" plan. It restores exactly the media functions and constraint the 14 Marketplace migrations
   // re-created, so it is valid at 218 too (the verification migrations never touch them).

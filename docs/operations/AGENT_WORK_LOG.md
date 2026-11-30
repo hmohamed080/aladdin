@@ -1,3 +1,10 @@
+## 2026-11-30 - Acceptance plan marketplace-exchange-notice prepared (269 -> 270)
+- Gate entry, apply and preflight wiring, read-only smoke, pinned forward-fix, scratch proof (OK; 2 objects) and runbook. Read-only comparison with Acceptance matched. Script tests: 605 pass, 2 skipped, 0 fail.
+- Not verified: the scripts were not run against a hosted database.
+
+## 2026-11-30 - PR #310 merged; open PRs brought up to date
+- Merge commit `45afd019` on the owner's explicit approval. Nine maintained open PRs updated from `main`. #296 needs its migrations renumbered after `20261129170001`.
+
 ## 2026-11-30 - Audit before continuing PR #310 (owner request)
 - Live reads (GitHub, both databases read-only) are in the runtime state. The earlier local result missed a failing CI test: only part of the frontend suite had been run. Fixed (template name in both languages), the placeholder assert in test 390 made strict, `main` merged.
 - After the merge, local: full frontend suite (479 files, 7 skipped), typecheck and lint passed; 203 database test files / 10291 assertions passed on a fresh replay; permissions match `20261129130001`; script tests 586 pass, 2 skipped; migration policy clean.
