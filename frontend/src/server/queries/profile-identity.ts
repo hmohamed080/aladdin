@@ -121,7 +121,7 @@ export const PROFILE_COMPLETION_ITEMS = [
   "availability",
   "location",
   "portfolio",
-  // Engineer items (20261129160005_engineer_completion_steps.sql).
+  // Engineer items (20261130150005_engineer_completion_steps.sql).
   "governorate",
   "city",
   "specialization",

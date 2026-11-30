@@ -8518,3 +8518,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-11-29 - Engineer PR #296: main (#284, #308) merged, contracts extended
 - `main` added `20261129130001` (three Admin backup functions). It is older than the Engineer migrations, so nothing was renumbered; contracts `160001`-`160006` and `160008` each gain those three functions, copied from the reviewed `130001` contract. No object is defined by both sides.
 - Hosted changes by this session: none.
+
+## 2026-11-30 - Engineer PR #296: migrations renumbered after main's #310
+
+- `main` added `20261129170001`, newer than the Engineer migrations, so `migration-policy` failed. They are now `20261130150001`-`20261130150008` (same last digit; earlier entries use the old `16000N` numbers). `retired-versions.json` maps the old numbers; no migration SQL changed.
+- `20261129170001` changes no function permission, so the contracts only moved with their migrations. It patches the exchange-fulfilment function and the notification event list, neither of which an Engineer migration redefines.
+- Read-only on Acceptance and Production before renaming: each at 269, latest `20261129130001`, no Engineer migration. No hosted change.

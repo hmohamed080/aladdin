@@ -8,14 +8,14 @@ Written 2026-11-29, required by the owner before merge. It covers what to do fir
 2. A fresh Production snapshot with a passing restore test.
 3. Copy the current hosted text and subject of every email template that will be edited, and the current values of any Auth setting that will be touched.
 4. Write and test locally the two restore files under `scripts/hosted-db/forward-fix/`. **Neither exists yet.**
-   - Registration gate: `app.coming_soon_account_types()` returns `['end_consumer', 'engineer', 'contractor']` again (reverses `20261129160007`).
-   - Completion steps: drop the new `app.profile_completion(uuid)` and rename `app.profile_completion_before_engineer_steps(uuid)` back (reverses `20261129160005`). This changes the function permission inventory, so the file is tested against the permission gate too.
+   - Registration gate: `app.coming_soon_account_types()` returns `['end_consumer', 'engineer', 'contractor']` again (reverses `20261130150007`).
+   - Completion steps: drop the new `app.profile_completion(uuid)` and rename `app.profile_completion_before_engineer_steps(uuid)` back (reverses `20261130150005`). This changes the function permission inventory, so the file is tested against the permission gate too.
 
 ## First step, by what failed
 
 | What happened | First step | Then |
 |---|---|---|
-| A migration fails during the apply | Stop. Do not run the next one and do not deploy the app. Read `supabase_migrations.schema_migrations` to see what is recorded. | Whether the live app can stay as it is depends on the last recorded version: after `160005` or `160007`, run that migration's restore file. Fix forward with a new reviewed migration. |
+| A migration fails during the apply | Stop. Do not run the next one and do not deploy the app. Read `supabase_migrations.schema_migrations` to see what is recorded. | Whether the live app can stay as it is depends on the last recorded version: after `150005` or `150007`, run that migration's restore file. Fix forward with a new reviewed migration. |
 | The new app is broken after promotion (any page) | Return the frontend to the recorded version: `wrangler rollback <recorded version> --env production`, or the dashboard. | The database stays. The old app does not know two changes: run the registration gate restore (otherwise the database accepts Engineer registration while the old app shows it as closed), and the completion steps restore (otherwise an existing Engineer gets steps the old card cannot link). |
 | Only Engineer registration is wrong | Run the registration gate restore. | The new app still shows Engineer as open and the database refuses it, so follow with the frontend rollback or a fixed build. Accounts already created stay; list them for the owner. |
 | Only the email change is wrong | Return the frontend to the recorded version. `main` has no email change page, so this removes it. | Apply the registration gate and completion steps restores as above. **Keep "Secure email change" on.** If a hosted email template was edited, put the recorded text back. |

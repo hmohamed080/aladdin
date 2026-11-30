@@ -1,6 +1,6 @@
 {
- "version": "20261129160003",
- "source": "Exact function permission contract after 20261129160003_account_sessions_and_known_devices.sql: the contract of 20261129160002 plus this migration's reviewed function changes (Engineer account port).",
+ "version": "20261130150004",
+ "source": "Exact function permission contract after 20261130150004_public_profile_routes.sql: the contract of 20261130150003 plus this migration's reviewed function changes (Engineer account port).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",
@@ -917,6 +917,51 @@
     "supabase_storage_admin": true
    },
    "signature": "app._public_profile_reviews()",
+   "schemaUsage": {
+    "anon": true,
+    "service_role": false,
+    "authenticated": true,
+    "authenticator": false,
+    "dashboard_user": false,
+    "supabase_auth_admin": false,
+    "supabase_storage_admin": false
+   }
+  },
+  {
+   "kind": "f",
+   "owner": "postgres",
+   "config": [
+    "search_path=\"\""
+   ],
+   "grants": [
+    {
+     "role": "anon",
+     "grantable": false
+    },
+    {
+     "role": "authenticated",
+     "grantable": false
+    },
+    {
+     "role": "postgres",
+     "grantable": false
+    },
+    {
+     "role": "service_role",
+     "grantable": false
+    }
+   ],
+   "definer": true,
+   "effective": {
+    "anon": true,
+    "service_role": true,
+    "authenticated": true,
+    "authenticator": false,
+    "dashboard_user": false,
+    "supabase_auth_admin": false,
+    "supabase_storage_admin": false
+   },
+   "signature": "app._public_profile_routes()",
    "schemaUsage": {
     "anon": true,
     "service_role": false,

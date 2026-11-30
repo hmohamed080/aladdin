@@ -1,6 +1,6 @@
 {
- "version": "20261129160008",
- "source": "Exact function permission contract after 20261129160008_email_change_receipt.sql: the same functions and permissions as the contract of 20261129160006 (the migration only replaces app.reauth_target_normalize and a function comment).",
+ "version": "20261130150008",
+ "source": "Exact function permission contract after 20261130150008_email_change_receipt.sql: the same functions and permissions as the contract of 20261130150006 (the migration only replaces app.reauth_target_normalize and a function comment).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",
