@@ -1,3 +1,9 @@
+## Production plan `prod-return-notes` (269 -> 271) prepared, not applied - 2026-11-30
+
+- [Plan and runbook](MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md) for `20261129170001` and `20261130090001`. Nothing was applied or deployed.
+- Read-only on Production: 269 / `20261129130001`; the 7 functions, 2 constraints and 14 return templates match the scratch pre-state; both "pre" smoke facts pass.
+- Pinned after 16:26Z: `aladdin-production-20261130T155446Z` (backup run 46455578128, restore run 46457408419 `RESULT: PASS`, 269 migrations, 234 tables / 34065 rows). Read-only on Production 16:29Z: ledger shows both succeeded, no run unfinished, still 269.
+
 ## Plan marketplace-return-notes (Acceptance 270 -> 271) prepared, not applied - 2026-11-30
 
 - [Plan and runbook](MARKETPLACE_RETURN_NOTES_ACCEPTANCE_PLAN_20261130.md) for `20261130090001`. Nothing was applied or deployed.
