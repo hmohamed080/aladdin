@@ -384,7 +384,7 @@ test("prod-catchup: a push of only part of the pending list or one with an extra
 });
 test("prod-catchup: needs a restore-verified PRODUCTION snapshot; only the pinned one counts (fail closed) and an Acceptance snapshot never counts", () => {
   assert.equal(PC().freshBackup, true);
-  assert.deepEqual(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS, { "aladdin-production-20261123T142725Z": { backupRun: "45194259216", restoreRun: "45199513364", tables: 172, rows: 32355, migrations: 210 }, "aladdin-production-20261124T133628Z": { backupRun: "45405013111", restoreRun: "45406400001", tables: 207, rows: 33001, migrations: 237 }, "aladdin-production-20261129T075658Z": { backupRun: "46240248949", restoreRun: "46241334449", tables: 213, rows: 33617, migrations: 246 } });
+  assert.deepEqual(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS, { "aladdin-production-20261123T142725Z": { backupRun: "45194259216", restoreRun: "45199513364", tables: 172, rows: 32355, migrations: 210 }, "aladdin-production-20261124T133628Z": { backupRun: "45405013111", restoreRun: "45406400001", tables: 207, rows: 33001, migrations: 237 }, "aladdin-production-20261129T075658Z": { backupRun: "46240248949", restoreRun: "46241334449", tables: 213, rows: 33617, migrations: 246 }, "aladdin-production-20261129T105528Z": { backupRun: "46254615776", restoreRun: "46255281480", tables: 234, rows: 33738, migrations: 267 } });
   assert.ok(Object.keys(PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS).every((k) => k.startsWith("aladdin-production-")));
   assert.deepEqual(checkRecovery({ plan: "prod-catchup", label: "aladdin-production-20261123T142725Z", forwardFixSha256: allShas() }), []);
   const shas = allShas();
@@ -457,7 +457,7 @@ test("production scripts: Production only, plan prod-catchup only, hidden passwo
     assert.ok(sh.includes('REFUSED: linked to Acceptance'), f);
     assert.ok(sh.includes("read -r -s -p"), f);
     assert.ok(sh.includes('acceptance-gate.mjs" drift "$PLAN"'), `${f} refuses a plan that does not match main`);
-    assert.ok(sh.includes("(prod-catchup|prod-marketplace-v2|prod-marketplace-orders)") && !sh.includes("prod-batch1"), f);
+    assert.ok(sh.includes("(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console)") && !sh.includes("prod-batch1"), f);
     assert.ok(!/(sb|supabase)[^\n"]*--include-all|migration repair|db reset/.test(sh.replace(/^#.*$/gm, "")), f);
   }
   const apply = readFileSync(here("./production-apply.sh"), "utf8");

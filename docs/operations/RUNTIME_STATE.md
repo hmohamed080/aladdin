@@ -1,3 +1,59 @@
+## Audit read 2026-11-30 11:35-11:40Z: Production is at 269; PR #310 unblocked by that, still not merged
+
+- **Production** database, read-only: 269 migrations, latest `20261129130001` (both `20261129090001` and `20261129130001`), 40 notification templates, nothing of `20261129170001`. The entry below that says "prepared, not applied" is superseded for the database. Who applied it, the apply output and the post checks are **not recorded here**.
+- **Production** frontend: workflow `Cloudflare production` succeeded on `6b9a91e7` at 10:27Z, version `f9702fdd-991f-4353-8ab8-492615ef43c6`. The live site was not checked.
+- **Acceptance** database, read-only: 269 / `20261129130001`. Frontend last deployed by workflow from `6340119d`, version `7de9e459-f815-4144-9ffe-9ececfa548b6`. Unauthenticated requests to `/api/health`, `/`, `/auth/sign-in` and `/legal/terms` now answer 302 to a Cloudflare Access login.
+- **T40** (`MP-000018`), read-only: still `new`, 1 unit reserved, 3 reminders recorded (2026-11-29T21:00Z, 11-30T03:00Z, 09:00Z), timer active, next 14:55Z, expiry 2026-12-02T14:55Z.
+- PR #310's first CI run failed one frontend test (the new template had no name on `/admin/notification-templates`); fixed on the branch.
+
+## Production plan `prod-notes-backup-console` (267 -> 269) prepared, not applied - 2026-11-30
+
+- [Plan and runbook](BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md): the Marketplace notes and the Backups console migrations in one push. Nothing on Production changed.
+- Read-only on Production, 2026-11-30: 267, latest `20261128150001`; both "pre" smoke queries pass. Backup settings at 08:22Z: 01:30 Cairo, Production switch on, version 3, no run unfinished. Today's scheduled backup was requested at 04:16Z (06:16 Cairo).
+- Pinned snapshot: `aladdin-production-20261129T105528Z` (267, restore test PASS).
+- **PR #296 and PR #310 add migrations and must not merge to `main` before the apply**, or the plan must be replaced.
+
+## Acceptance: "saved" message fix deployed and retested - 2026-11-29
+
+Supersedes, for the Acceptance frontend, the "not deployed" lines in the entry below.
+
+- PR #311 merged (`6340119d`); CI on `main` passed.
+- **Frontend** deployed by the agent on the owner's GO ([run](https://github.com/hmohamed080/aladdin/actions/runs/46284820364)): version `7de9e459-f815-4144-9ffe-9ececfa548b6`, rollback `e575e416-4ed6-407b-a04a-500095e6ec2e`. Smoke: `/`, `/api/health`, `/auth/sign-in`, `/legal/terms` 200; `/showroom` 307.
+- **B2 repeated in Chrome: pass.** 01:45 then 01:30 saved without a reload; «تم حفظ الجدول.» stayed visible both times (versions 6 and 7). Arabic pause labels for 1, 6 and 24 hours are correct; English was not rechecked live.
+- Read-only 16:41Z: weekly, Sunday, 01:30, not paused, version 7; 2 settings audit records for the retest; 269 migrations; 22 runs, none unfinished. The 22nd is a skipped check at 16:32:15Z, not requested by a person, from before the deploy and the retest.
+
+## Acceptance at 269: Backups console phase 1 applied, deployed and tested - 2026-11-29
+
+Supersedes, for the database and the frontend, the "prepared, not applied" entry below.
+
+- **Applied** by the owner: plan `backup-console`, 268 -> 269 (`20261129130001`), from `main` `d7e16d27`. Preflight and apply ended `PASS`, post smoke `OK` (output pasted by the owner). Read back at 15:04Z: 269; the three new functions have the planned grants.
+- **Frontend** deployed from `d7e16d27` ([run](https://github.com/hmohamed080/aladdin/actions/runs/46278563096), success): version `e575e416-4ed6-407b-a04a-500095e6ec2e`, rollback `638255eb-e3bd-48fc-b3a3-ee71cbabe4ea`. It also carries the frontend of #303, #304 and #307. Whether the old page was opened between apply and deploy (checklist step 5) is not recorded.
+- **Tested** the same day by an agent at the owner's request ([results](BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md#test-results-2026-11-29)). One finding: no "saved" message after a successful save; fixed in the repository, **not deployed**.
+- **Settings** read at 15:50Z: weekly, Sunday, 01:30 Cairo, not paused (as before the test), version 5. 21 runs, none unfinished; the test started no run.
+- Production is not part of this and needs its own plan and the owner's GO.
+
+## Marketplace notes F38, F39, F40 fixed in code (not applied, not deployed) - 2026-11-29
+
+- Owner decision: fix the three in one PR. Branch `fix/market-dark-exchange-notify-20261129`.
+- New migration `20261129170001` (buyer notification `marketplace.return.exchanged`). It is **not** on Acceptance or Production. Once merged, each needs its own plan: no gate plan covers it yet, and a Production plan that ends before it must be extended.
+- F38 and F39 reach Acceptance only with a frontend deploy. Retest all three after apply and deploy. Details in the [test log](MARKETPLACE_ACCEPTANCE_TEST_LOG.md).
+
+## Acceptance second marketplace round: T06, T20, T24, T25 run, T40 running - 2026-11-29
+
+- Signed-in with test data only (`MP-000018` to `MP-000022`, `RT-000007`), frontend `638255eb`. Read back after the round: 269 / `20261129130001`; when that apply happened relative to the round is not recorded here.
+- T20, T24, T25 passed; T06 passed with notes F39 and F40. F38 (dark mode on buyer pages) is new. Details in the [test log](MARKETPLACE_ACCEPTANCE_TEST_LOG.md).
+- **Do not touch `MP-000018`** (T40): timer `order_seller_start` active, first reminder 2026-11-29T20:55Z, expiry 2026-12-02T14:55Z. It holds 1 reserved unit of `TEST-DRF-001`.
+
+## Acceptance marketplace-notes applied (268), frontend deployed, retest passed - 2026-11-29
+
+Supersedes, for Acceptance, the "prepared, not applied" entry below.
+
+- **Applied** by the owner: plan `marketplace-notes`, 267 -> 268; the script ended `PASS` (permissions `20261129090001`, catalog diff 6 objects, post smoke OK; output pasted by the owner). Read back live: 268 / `20261129090001`, 40 notification templates.
+- **Frontend** Acceptance version `638255eb-e3bd-48fc-b3a3-ee71cbabe4ea` from `main` `af5c03cc` (dispatch run 46262216691, on the owner's approval); the workflow smoke answered 200 on `/api/health`, `/`, `/auth/sign-in`, `/legal/terms`.
+- **Retest passed** (`MP-000017`, `RT-000006`): F31, F35, F36, F37. Details in the [test log](MARKETPLACE_ACCEPTANCE_TEST_LOG.md).
+- Production was not touched by this work. Open: the Production database does not hold `20261129090001`; a later release needs a new plan.
+
+
 ## Acceptance read at 268; plan backup-console (268 -> 269) prepared, not applied - 2026-11-29
 
 - Read-only on Acceptance, 2026-11-29: 268 applied, latest `20261129090001`. This supersedes the "marketplace-notes prepared, not applied" status below for the database; who applied it, and the frontend retest, are not recorded here.

@@ -1,4 +1,4 @@
-import type { EscalationReason, ReturnAction, ReturnDocument, ReturnStatus } from "./contract";
+import type { EscalationReason, ReturnAction, ReturnDocument, ReturnRemedy, ReturnStatus } from "./contract";
 
 type L = { ar: string; en: string };
 
@@ -28,6 +28,12 @@ export const RETURN_ACTION_LABEL: Record<ReturnAction, L> = {
   remind_seller: { ar: "تذكير المعرض", en: "Remind the showroom" },
 };
 
+/** What the request asks for, from the remedy the database applies (F39). */
+export const RETURN_REMEDY_LABEL: Record<ReturnRemedy, L> = {
+  refund: { ar: "إرجاع واسترداد المبلغ", en: "Return for a refund" },
+  exchange: { ar: "استبدال بمنتج بديل", en: "Exchange for a replacement" },
+};
+
 export const RETURN_COPY = {
   buyerTitle: { ar: "طلبات الإرجاع", en: "My returns" },
   sellerTitle: { ar: "المرتجعات والاستبدال", en: "Returns and exchanges" },
@@ -39,6 +45,7 @@ export const RETURN_COPY = {
   buyer: { ar: "المشتري", en: "Buyer" },
   showroom: { ar: "المعرض", en: "Showroom" },
   sentAt: { ar: "تاريخ الطلب", en: "Requested on" },
+  requestType: { ar: "نوع الطلب", en: "Request type" },
   buyerNote: { ar: "ملاحظة المشتري", en: "Buyer's note" },
   decisionBy: { ar: "رد", en: "Reply of" },
   actionNeeded: { ar: "مطلوب إجراء", en: "Action needed" },

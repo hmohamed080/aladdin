@@ -41,7 +41,10 @@
  *   prod-marketplace-orders  PRODUCTION: the 18 marketplace-orders migrations, the 2 marketplace-clarity ones and the marketplace-retest one, 246 -> 267, ONE plain push, on top of Production at 246 / 20261124120001.
  *             Same measured catalog diffs as the three Acceptance plans (derived in code); undo order marketplace-retest, marketplace-clarity, marketplace-orders; needs a restore-verified PRODUCTION
  *             snapshot taken at >= 246 migrations (none pinned yet). See docs/operations/MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md.
- *   prod-catchup  PRODUCTION: the single plan 210 -> 237 (27 migrations, 20261114090001 .. 20261122090002, plus PC_LATER). Needs a restore-verified PRODUCTION snapshot (none pinned).
+ *   prod-notes-backup-console  PRODUCTION: the marketplace-notes and backup-console migrations, 267 -> 269, ONE plain push, on top of Production at 267 / 20261128150001. Same measured catalog diffs as the two
+ *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
+ *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
+ *   prod-catchup PRODUCTION: the single plan 210 -> 237 (27 migrations, 20261114090001 .. 20261122090002, plus PC_LATER). Needs a restore-verified PRODUCTION snapshot (none pinned).
  *   m3a       after `m1` is applied (Acceptance and Production are both at 209 today): only 20261112090001 (P1 M3a) is pending. 209 -> 210.
  *
  *   node acceptance-gate.mjs <plan> <migration-list.json> <dry-run.json> <migrations dir>
@@ -1007,6 +1010,15 @@ PLANS["prod-marketplace-orders"] = { ...PLANS["marketplace-orders"], target: "pr
   pending: [...ORD_PENDING, ...CLARITY_PENDING, ...RETEST_PENDING], postContract: PLANS["marketplace-retest"].postContract,
   changed: [...new Set([...PLANS["marketplace-orders"].changed, ...PLANS["marketplace-clarity"].changed, ...PLANS["marketplace-retest"].changed])] };
 
+// prod-notes-backup-console: PRODUCTION, 267 -> 269. The two migrations Acceptance took one at a time (plans marketplace-notes and backup-console), in ONE plain push, on top of Production after
+// prod-marketplace-orders. "changed" = the union of the two measured lists; backup-console-prod-scratch-proof.mjs measured that one push changes exactly that union. Neither migration creates a table, but
+// the notes one changes live order and return behaviour, so a restore-verified PRODUCTION snapshot taken at >= 267 migrations is mandatory. Recovery, in THIS order: backup-console (only once its migration
+// is applied; roll the frontend back first), then the notes fix. The notes fix pinned for Acceptance refuses after ANY later migration, which in this plan includes the backup console one, so the plan pins
+// a second copy that differs in that one guard line. To undo both, the two files must reach Production as ONE new migration: once a recovery migration is recorded, the notes fix refuses (see the runbook).
+PLANS["prod-notes-backup-console"] = { ...PLANS["marketplace-notes"], target: "production", fixes: ["backup-console", "marketplace-notes-with-backup-console"], freshBackup: true,
+  pending: [...NOTES_PENDING, ...BACKUP_CONSOLE_PENDING], postContract: PLANS["backup-console"].postContract,
+  changed: [...new Set([...PLANS["marketplace-notes"].changed, ...PLANS["backup-console"].changed])] };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
@@ -1049,8 +1061,14 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   // 2026-11-29: taken (backup run 46240248949, ledger succeeded, complete coverage verified) and restore-tested (restore run 46241334449: RESULT PASS, sha256 9b06844c9f768790ca57675dbf0174b5a5d583e865663c9105350fbf88e86260,
   // schema fingerprint exact, 213 tables / 33617 rows exact, R2 media inventory exact: 1361 files, 21 of 21 sampled restored) with Production at 246 migrations (latest 20261124120001). The snapshot the prod-marketplace-orders plan needs.
   "aladdin-production-20261129T075658Z": { backupRun: "46240248949", restoreRun: "46241334449", tables: 213, rows: 33617, migrations: 246 },
+  // 2026-11-29: taken (backup run 46254615776, ledger succeeded, complete coverage verified) and restore-tested (restore run 46255281480: RESULT PASS, sha256 8e9da92de52c3cdc1bed6ede44fce5a79ebbb94b42994dd3f063e59a0deade02,
+  // schema fingerprint exact, 234 tables / 33738 rows exact, R2 media inventory exact: 1361 files, 21 of 21 sampled restored) with Production at 267 migrations (latest 20261128150001). The snapshot the prod-notes-backup-console plan needs.
+  "aladdin-production-20261129T105528Z": { backupRun: "46254615776", restoreRun: "46255281480", tables: 234, rows: 33738, migrations: 267 },
 };
 export const FORWARD_FIX = {
+  // marketplace-notes-with-backup-console: the marketplace-notes fix for a database that took both migrations in one push (plan prod-notes-backup-console). Same SQL, except that the backup console
+  // migration does not count as "later". Proved by backup-console-prod-scratch-proof.mjs.
+  "marketplace-notes-with-backup-console": { file: "forward-fix/marketplace-notes-restore-previous-with-backup-console.sql", sha256: "a271a79028f2e0158278a939ccdb24116d8437ff7cd49b253b356c01d9df46cd" },
   // backup-console: drops the 3 added functions. Refuses (RAISE, nothing changed) after a later migration or once another function uses one of them. Proved by
   // backup-console-scratch-proof.mjs.
   "backup-console": { file: "forward-fix/backup-console-remove.sql", sha256: "359d2fcec072fe1ae1f071b48b6e81c650ab69d1d5b9499d765044fbc36e94a9" },
