@@ -2909,6 +2909,7 @@ export const ar: Messages = {
           complaint_filed: "شكوى على طلب إرجاع (للطرف الآخر)",
           refund_confirm_reminder: "تذكير المشتري بتأكيد استلام مبلغ المرتجع",
           cancelled: "المشتري ألغى طلب الإرجاع (للمعرض)",
+          exchanged: "تسليم بديل الاستبدال (للمشتري)",
         },
         stock: { low: "مخزون المنتج على وشك النفاد", out: "نفاد مخزون المنتج" },
         order: {
@@ -3020,7 +3021,7 @@ export const ar: Messages = {
       title: "جدول النسخ", description: "تقرأ خدمة النسخ هذا الجدول في كل تشغيل، دون إعادة نشر التطبيق وتعمل أثناء توقف الواجهة.",
       acceptance: "النسخ التلقائي", time: "الوقت (القاهرة)", weekday: "يوم الأسبوع",
       day0: "الأحد", day1: "الاثنين", day2: "الثلاثاء", day3: "الأربعاء", day4: "الخميس", day5: "الجمعة", day6: "السبت",
-      pause: "إيقاف مؤقت / استئناف", resume: "استئناف النسخ التلقائي", pauseHours: "إيقاف لمدة {hours} ساعة", pausedUntil: "ينتهي الإيقاف: {time}",
+      pause: "إيقاف مؤقت / استئناف", resume: "استئناف النسخ التلقائي", pauseOneHour: "إيقاف لمدة ساعة", pauseFewHours: "إيقاف لمدة {hours} ساعات", pauseHours: "إيقاف لمدة {hours} ساعة", pausedUntil: "ينتهي الإيقاف: {time}",
       acceptanceHint: "يومي أو أسبوعي بتوقيت القاهرة. الإيقاف المؤقت يؤثر على النسخ التلقائي فقط.",
       off: "متوقف", daily: "يومي", weekly: "أسبوعي", productionOn: "مفعّل", productionOff: "غير مفعّل",
       productionRestore: "اختبار الاستعادة المجدول", productionRestoreLabel: "تشغيل اختبار استعادة الإنتاج شهرياً",

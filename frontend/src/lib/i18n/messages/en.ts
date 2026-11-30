@@ -2976,6 +2976,7 @@ export const en = {
           complaint_filed: "Complaint on a return (to the other side)",
           refund_confirm_reminder: "Reminder to confirm a return refund (to the buyer)",
           cancelled: "Return request cancelled by the buyer (to the showroom)",
+          exchanged: "Replacement handed over (to the buyer)",
         },
         stock: { low: "Product stock running low", out: "Product out of stock" },
         order: {
@@ -3105,7 +3106,7 @@ export const en = {
       time: "Time (Africa/Cairo)",
       weekday: "Day of week",
       day0: "Sunday", day1: "Monday", day2: "Tuesday", day3: "Wednesday", day4: "Thursday", day5: "Friday", day6: "Saturday",
-      pause: "Pause / resume", resume: "Resume automatic backups", pauseHours: "Pause for {hours} hours",
+      pause: "Pause / resume", resume: "Resume automatic backups", pauseOneHour: "Pause for {hours} hour", pauseFewHours: "Pause for {hours} hours", pauseHours: "Pause for {hours} hours",
       pausedUntil: "Pause ends: {time}",
       acceptanceHint: "Daily or weekly in Cairo local time. A pause affects automatic backups only.",
       off: "Off",

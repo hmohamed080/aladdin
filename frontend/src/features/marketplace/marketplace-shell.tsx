@@ -17,7 +17,7 @@ export function MarketplaceShell({ children }: { children: ReactNode; showTitle?
   const { dir } = useI18n();
   const liveCart = useLiveCart();
   return (
-    <div className={`${brand.brand} ${styles.page}`} dir={dir}>
+    <div className={`${brand.brand} ${styles.page}`} dir={dir} data-light-surface="">
       <div className={`${styles.container} ${styles.headerBand}`}>
         <div className={styles.headerSlot}><LandingHeader anchorBase="/" showCart={isMarketplaceOrderingEnabled()} cartCount={liveCart.count} active="marketplace" /></div>
       </div>
