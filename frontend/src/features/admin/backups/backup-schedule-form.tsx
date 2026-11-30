@@ -13,6 +13,10 @@ import type { FormState } from "@/server/actions/sales-forms";
 const INITIAL: FormState = { ok: false };
 const CONFIRM_STOP = "confirm_stop";
 
+/** One hour, a few (Arabic takes the plural for 3 to 10), or more. */
+const pauseLabelKey = (hours: number) =>
+  hours === 1 ? "backups.schedule.pauseOneHour" : hours <= 10 ? "backups.schedule.pauseFewHours" : "backups.schedule.pauseHours";
+
 /**
  * The schedule form. The version the admin SAW is submitted; a stale version is
  * refused. The environment is read from the database by the action, never from
@@ -22,19 +26,29 @@ const CONFIRM_STOP = "confirm_stop";
  * inside the same form: the answer then submits exactly what is on screen, and
  * cancelling leaves the choices as they are.
  */
-export function BackupScheduleForm({
-  environment,
-  settings,
-  canManage,
-}: {
+export function BackupScheduleForm(props: Props) {
+  // The save result lives here, above the key: a successful save brings a new version,
+  // which rebuilds the fields with the saved values and must not take the message with them.
+  const [state, dispatch] = useActionState(saveBackupScheduleAction, INITIAL);
+  return <ScheduleFields key={props.settings.version} {...props} state={state} dispatch={dispatch} />;
+}
+
+type Props = {
   environment: BackupEnvironment;
   settings: BackupSettings;
   canManage: boolean;
-}) {
+};
+
+function ScheduleFields({
+  environment,
+  settings,
+  canManage,
+  state,
+  dispatch,
+}: Props & { state: FormState; dispatch: (data: FormData) => void }) {
   const { t, locale } = useI18n();
   const [frequency, setFrequency] = useState(settings.acceptance_schedule);
   const paused = isPaused(settings.paused_until);
-  const [state, dispatch] = useActionState(saveBackupScheduleAction, INITIAL);
   const [restore, setRestore] = useState(settings.production_restore_schedule_enabled);
   const [asking, setAsking] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -115,7 +129,7 @@ export function BackupScheduleForm({
             <Select id="backup-pause" name="pause_hours" defaultValue={paused ? "keep" : "0"} disabled={!canManage}>
               {paused ? <option value="keep">{t("backups.schedule.keepPause")}</option> : null}
               <option value="0">{t("backups.schedule.resume")}</option>
-              {[1,6,24,72,168].map(hours => <option key={hours} value={hours}>{t("backups.schedule.pauseHours", {hours})}</option>)}
+              {[1,6,24,72,168].map(hours => <option key={hours} value={hours}>{t(pauseLabelKey(hours), {hours})}</option>)}
             </Select>
           </LabeledField>
         </div>

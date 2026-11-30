@@ -209,7 +209,7 @@ select is((select count(*)::int from public.admin_role_permissions rp join publi
 select is((select count(*)::int from public.admin_role_permissions where permission_key = 'marketplace_returns.review'), 1, 'A7. nobody else holds it by default (grantable)');
 select is((select count(*)::int from public.marketplace_return_reason_rules), 6, 'A8. six return reasons are seeded with their rules');
 select is((select count(*)::int from public.marketplace_seller_message_presets where action = 'return_reject'), 4, 'A9. four rejection reasons are seeded');
-select is((select count(*)::int from public.notification_templates where key like 'marketplace.return.%'), 14, 'A10. fourteen return templates (both languages)');
+select is((select count(*)::int from public.notification_templates where key like 'marketplace.return.%'), 15, 'A10. fifteen return templates (both languages)');
 select is((select count(*)::int from public.marketplace_return_reason_rules where claim_type = 'defect' and requires_evidence and shipping_payer = 'seller'), 4,
   'A11. defect, wrong item, not as described and transit damage need evidence and are shipped by the showroom');
 select is((select shipping_payer from public.marketplace_return_reason_rules ru join public.marketplace_seller_message_presets p on p.id = ru.preset_id
@@ -575,6 +575,16 @@ select is((string_to_array(current_setting('t.stock_before'), '/'))[1]::int - (s
 select is(public.marketplace_seller_exchange_fulfil(current_setting('t.rid4')::uuid, null) ->> 'status', 'exchanged', 'F12. fulfilling twice is a no-op');
 select is((string_to_array(current_setting('t.stock_before'), '/'))[1]::int - (string_to_array(pg_temp.stock('RT-1'), '/'))[1]::int, 1, 'F13. and takes nothing twice');
 select is((select count(*)::int from public.marketplace_stock_movements where reference_id = current_setting('t.rid4') and movement_type in ('reserve', 'deduct')), 2, 'F14. reserve and deduct, keyed by the return');
+reset role;
+select is((select count(*)::int from public.notifications where event_type = 'marketplace.return.exchanged' and subject_id = current_setting('t.rid4')::uuid
+            and recipient_user_id = current_setting('t.buyer')::uuid), 1, 'F15. the buyer is told once that the replacement was handed over');
+select is((select count(*)::int from public.notifications where event_type = 'marketplace.return.exchanged' and subject_id = current_setting('t.rid4')::uuid), 1,
+  'F16. and nobody else is');
+select is((select deep_link from public.notifications where event_type = 'marketplace.return.exchanged' and subject_id = current_setting('t.rid4')::uuid),
+  '/market/returns/' || current_setting('t.rid4'), 'F17. with a deep link to the return');
+select ok((select content -> 'en' ->> 'body' like '%replacement%' and content -> 'ar' ->> 'body' like '%البديل%' and concat(content -> 'en' ->> 'body', content -> 'ar' ->> 'body') !~ '[{}]'
+             from public.notifications where event_type = 'marketplace.return.exchanged' and subject_id = current_setting('t.rid4')::uuid), 'F18. in both languages');
+select pg_temp.as_user(current_setting('t.seller'));
 
 -- no stock for the replacement: refused (RT-2 had 2 units, 1 sold in order o1, so 1 left; sell it, then exchange)
 reset role;
