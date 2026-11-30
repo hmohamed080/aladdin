@@ -64,6 +64,21 @@ describe("BackupScheduleForm", () => {
     expect(document.querySelectorAll('[name="password"], [name="reason"], [name="confirmation"]').length).toBe(0);
   });
 
+  it.each([
+    ["en", "Pause for 1 hour", "Pause for 6 hours", "Pause for 24 hours"],
+    ["ar", "إيقاف لمدة ساعة", "إيقاف لمدة ٦ ساعات", "إيقاف لمدة ٢٤ ساعة"],
+  ] as const)("words the pause lengths correctly (%s)", (locale, one, six, day) => {
+    render(
+      <I18nProvider locale={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <BackupScheduleForm environment="production" settings={settings()} canManage />
+      </I18nProvider>,
+    );
+    const label = (value: string) => field("pause_hours").querySelector(`option[value="${value}"]`)?.textContent;
+    expect(label("1")).toBe(one);
+    expect(label("6")).toBe(six);
+    expect(label("24")).toBe(day);
+  });
+
   const choose = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
   const saveButton = () => screen.getByRole("button", { name: t("backups.schedule.save") });
 

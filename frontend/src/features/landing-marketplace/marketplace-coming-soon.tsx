@@ -28,7 +28,7 @@ export function MarketplaceComingSoon() {
   const { locale, dir } = useI18n();
   const t = content[locale];
   return (
-    <main className={`${brand.brand} ${widthStyles.page} flex min-h-dvh flex-col overflow-x-hidden bg-brand-plaster`}>
+    <main className={`${brand.brand} ${widthStyles.page} flex min-h-dvh flex-col overflow-x-hidden bg-brand-plaster`} data-light-surface="">
       <div className={`${widthStyles.section} pb-sm pt-[12px] px-[5px]`}>
         <LandingHeader anchorBase="/" active="marketplace" />
       </div>

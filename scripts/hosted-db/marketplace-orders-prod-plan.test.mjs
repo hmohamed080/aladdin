@@ -99,7 +99,7 @@ test("retest smoke for Production: only the post phase, and it refuses a push th
 });
 test("production scripts: both accept the plan; the apply runs the smokes before and after the push, and the Acceptance scripts do not know the plan", () => {
   const apply = read("./production-apply.sh"), preflight = read("./production-preflight.sh");
-  for (const sh of [apply, preflight]) assert.ok(sh.includes("|prod-marketplace-orders)$"));
+  for (const sh of [apply, preflight]) assert.ok(sh.includes("|prod-marketplace-orders|prod-notes-backup-console)$"));
   const push = apply.indexOf('STEP="push"'), at = (s) => apply.indexOf(s);
   assert.ok(at('marketplace-orders-smoke.mjs facts pre "$OUT/mo-pre.json" --plan "$PLAN"') > -1 && at("marketplace-orders-smoke.mjs facts pre") < push);
   assert.ok(at('marketplace-orders-smoke.mjs facts post "$OUT/mo-post.json" --plan "$PLAN"') > push);
