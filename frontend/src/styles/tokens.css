@@ -718,6 +718,73 @@
   --workspace-mesh-lit: #1b2836;
 }
 
+/* ---- Fixed-light public surfaces ----
+ * The Marketplace is designed light only (see brand-2026.module.css), but the viewer's theme still
+ * puts `.dark` on <html>, which painted their shared controls black on cream. A page holding `[data-light-surface]` gets
+ * the light semantics back, on <html> so that menus and toasts rendered outside the page follow too. The list is exactly
+ * what `.dark` overrides, with the `:root` values; light-surface.test.ts fails when they drift apart. */
+html.dark:has([data-light-surface]) {
+  color-scheme: light;
+  --canvas: var(--quartz);
+  --surface: var(--quartz-raised);
+  --surface-2: var(--quartz-sunk);
+  --surface-hover: var(--quartz-hover);
+  --fg: var(--ink);
+  --fg-secondary: var(--stone);
+  --fg-muted: var(--stone-muted);
+  --border: var(--quartz-line);
+  --border-strong: var(--quartz-line-strong);
+  --primary: var(--ink);
+  --primary-foreground: var(--limestone);
+  --accent: var(--lumen-ink);
+  --accent-solid: var(--lumen);
+  --bronze-sem: var(--bronze-ink);
+  --lapis-sem: var(--lapis);
+  --iris-sem: var(--iris-ink);
+  --iris-solid: var(--iris);
+  --success: var(--verdigris-deep);
+  --warning: var(--ochre-deep);
+  --danger: var(--oxide);
+  --info: var(--lapis);
+  --focus: var(--lumen-ink);
+  --series-1: var(--lumen-deep);
+  --series-2: var(--lapis);
+  --series-3: var(--verdigris-deep);
+  --series-4: var(--bronze-deep);
+  --series-5: var(--oxide);
+  --series-6: var(--stone);
+  --scrollbar-thumb: #b6b2ae;
+  --scrollbar-thumb-hover: #97938e;
+  --chart-grid: var(--quartz-line);
+  --shadow-card: 0 1px 2px rgba(16, 16, 18, 0.04), 0 8px 24px rgba(16, 16, 18, 0.05);
+  --shadow-raised: 0 1px 2px rgba(16, 16, 18, 0.06);
+  --shadow-overlay: 0 10px 30px rgba(16, 16, 18, 0.1), 0 2px 8px rgba(16, 16, 18, 0.06);
+  --shell: #24384d;
+  --shell-lit: #32506a;
+  --shell-deep: #182636;
+  --shell-2: rgba(255, 255, 255, 0.055);
+  --shell-line: rgba(255, 255, 255, 0.09);
+  --shell-fg: var(--navy-text);
+  --shell-fg-secondary: var(--navy-text-secondary);
+  --shell-fg-muted: var(--navy-text-muted);
+  --shell-active: color-mix(in srgb, white 14%, var(--shell-lit));
+  --shell-active-fg: var(--shell-fg);
+  --shell-gold: rgba(243, 171, 62, 0.5);
+  --shell-gold-soft: rgba(243, 171, 62, 0.12);
+  --shell-pool: #345070;
+  --field: var(--quartz);
+  --field-line: #e5e2de;
+  --field-fg: var(--ink);
+  --field-placeholder: #747574;
+  --field-hint: #919190;
+  --field-focus: rgba(243, 171, 62, 0.38);
+  --workspace: #fbfcfe;
+  --workspace-line: rgba(0, 21, 55, 0.06);
+  --workspace-shadow: 0 1px 2px rgba(0, 21, 55, 0.05), 0 12px 32px -12px rgba(0, 21, 55, 0.16), 0 2px 8px -4px rgba(0, 21, 55, 0.08);
+  --workspace-mesh: #e6ebf2;
+  --workspace-mesh-lit: #eef2f8;
+}
+
 /* ---- Header height, at tablet and above ----
  * The one theme-independent token that has a BREAKPOINT, and it earns the
  * exception: `--app-header-h` is consumed by three separate elements (the header
