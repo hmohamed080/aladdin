@@ -6,7 +6,7 @@ import { saveSellerPresetAction } from "@/server/actions/notification-templates"
 import { useKeptFormAction } from "./use-kept-form-action";
 
 const FIELDS = ["action", "label_ar", "label_en", "text_ar", "text_en", "sort_order", "reason"] as const;
-const ACTIONS = ["approve", "reject", "suspend", "reinstate", "revoke", "image_reject"] as const;
+const ACTIONS = ["approve", "reject", "suspend", "reinstate", "revoke", "image_reject", "order_cancel_seller", "order_cancel_buyer", "payment_issue", "return_reason", "return_reject", "return_admin_approve", "return_admin_reject"] as const;
 
 export type SellerPresetValue = {
   id: string | null;

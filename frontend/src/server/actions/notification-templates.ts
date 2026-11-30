@@ -59,7 +59,7 @@ export async function saveNotificationTemplateAction(_previous: FormState, fd: F
   return { ok: true, code: (data as { changed?: boolean } | null)?.changed === false ? "notificationTemplates.unchanged" : "notificationTemplates.saved" };
 }
 
-const PRESET_ACTIONS = ["approve", "reject", "suspend", "reinstate", "revoke", "image_reject"];
+const PRESET_ACTIONS = ["approve", "reject", "suspend", "reinstate", "revoke", "image_reject", "order_cancel_seller", "order_cancel_buyer", "payment_issue", "return_reason", "return_reject", "return_admin_approve", "return_admin_reject"];
 
 /**
  * Super Admin: create or edit one owner-message preset of the Marketplace seller transitions (admin_marketplace_seller_preset_save,
