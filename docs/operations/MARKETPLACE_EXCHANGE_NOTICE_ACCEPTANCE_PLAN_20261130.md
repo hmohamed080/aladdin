@@ -1,6 +1,6 @@
 # Marketplace exchange notice (F40): gated Acceptance apply plan - 2026-11-30
 
-Status: **prepared, not applied. Nothing on Acceptance has changed.** Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
+Status: **APPLIED to Acceptance on 2026-11-30** ([runtime state](RUNTIME_STATE.md)); frontend deployed the same day; F38-F40 retested the same day and passed ([runtime state](RUNTIME_STATE.md)). The text below is the plan as prepared. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
 
 Plan name: **`marketplace-exchange-notice`** (pinned in `scripts/hosted-db/acceptance-gate.mjs`). Acceptance **269 -> 270** migrations, plain push, no `--include-all`.
 

@@ -186,7 +186,7 @@ export type OrderDocumentV2 = {
 
 /** A preset reason (marketplace_order_reason_presets). */
 export type ReasonPreset = { id: string; label_ar: string; label_en: string; text_ar: string; text_en: string };
-export type ReasonAction = "order_cancel_seller" | "order_cancel_buyer" | "payment_issue" | "return_reject";
+export type ReasonAction = "order_cancel_seller" | "order_cancel_buyer" | "payment_issue" | "return_reject" | "return_admin_approve" | "return_admin_reject";
 
 export type InvoiceParty = {
   name?: string | null;
