@@ -8271,3 +8271,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Frontend: admin decision message (ready or written), confirmation for the showroom approval and the buyer cancellation, preset editor lists every action (F42), template variable names.
 - Local evidence: database suite 203 files / 10306 tests passed on a scratch project; frontend 5642 passed, 54 skipped, one image-variant test timed out in the full run and passed alone; typecheck, lint (0 errors), script tests, migration policy and doc links passed.
 - Not done: browser view of the new panels, Acceptance plan, apply, deploy and retest.
+
+## 2026-11-30 - Acceptance plan marketplace-return-notes (270 -> 271)
+
+- Gate entry, both Acceptance scripts, read-only smoke with tests, scratch proof and pinned forward-fix. Nothing applied.
+- Local evidence: scratch proof OK (7 objects, 4 refusals); hosted-db script tests 498 passed; other script tests 126 passed, 2 skipped.
+- Correction: the PR #314 description says five functions are patched; the migration patches six.
+- Review finding on PR #315 fixed: the forward-fix also refuses when an audit event names the new actions (a message moved to an older action). Scratch proof: the new case failed on the old file and passes now (standalone database container; Docker had no free network for the full local stack).
