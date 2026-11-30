@@ -1,3 +1,16 @@
+## Plan marketplace-exchange-notice (Acceptance 269 -> 270) prepared, not applied - 2026-11-30
+
+- [Plan and runbook](MARKETPLACE_EXCHANGE_NOTICE_ACCEPTANCE_PLAN_20261130.md) for `20261129170001`. Nothing was applied or deployed.
+- Read-only on Acceptance: 269 / `20261129130001`; the function and constraint to be changed match the scratch pre-state.
+- **PR #296 must not merge before this apply.**
+
+## PR #310 merged (`45afd019`) - 2026-11-30 12:16Z
+
+- Owner approval; all 7 checks passed on `70d7b809`. `20261129170001` is on `main` and applied nowhere. It needs its own Acceptance plan (269 -> 270). A Production frontend deploy from this `main` needs a Production database plan for it first.
+- Read at 12:03Z, unauthenticated: Production `/`, `/api/health`, `/auth/sign-in`, `/market` answered 200; `/admin/backups` redirected to sign-in.
+- **PR #296 now fails the migration order rule:** its `20261129160001`-`160008` are older than `20261129170001` (checked with `scripts/migration-policy.mjs`). They need renumbering (applied status on hosted databases read: Acceptance and Production are at `20261129130001`).
+- `main` merged into #296, #242, #209, #195, #158, #154, #151, #149, #142; their checks were not read.
+
 ## Audit read 2026-11-30 11:35-11:40Z: Production is at 269; PR #310 unblocked by that, still not merged
 
 - **Production** database, read-only: 269 migrations, latest `20261129130001` (both `20261129090001` and `20261129130001`), 40 notification templates, nothing of `20261129170001`. The entry below that says "prepared, not applied" is superseded for the database. Who applied it, the apply output and the post checks are **not recorded here**.
