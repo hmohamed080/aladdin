@@ -1,3 +1,35 @@
+## Return decision fixes (F30, F32-F34, F41, F42) in code, not applied - 2026-11-30
+
+- Branch `fix/mkt-exchange-notice-wording-20261130`; migration `20261130090001` and frontend changes. **Not** applied to Acceptance or Production, **not** deployed.
+- Owner decisions 2026-11-30: F30 message field (Arabic, English) plus ready messages; F32 and F33 confirmation step; F34 no showroom complaint on its own rejection, the buyer keeps it; F41 fix.
+- Acceptance needs a new apply plan (270 -> 271) before the frontend deploy. A Production frontend from this code needs the Production database brought up to the same migration first.
+
+## F38, F39 and F40 retested on Acceptance - 2026-11-30 13:06-13:14Z
+
+- Owner approval for the test round and for signing out the test admin. The admin is **signed out** in Chrome now; the test buyer and showroom were signed out afterwards.
+- New test data: order `MP-000023` (cash, delivered, collected) and exchange `RT-000008` (exchanged).
+- **F40 passed:** one `marketplace.return.exchanged` notice to the buyer, seen in English and Arabic; opening it led to `RT-000008`.
+- **F39 passed** for what was seen: "Request type" on the buyer's detail and list (English) and detail (Arabic), and on the showroom's list and detail before approval (English). Showroom and admin Arabic views not seen.
+- **F38 passed** for what was seen, with the dark theme on: market, product, cart, checkout, confirmation, order list and detail, the cancel panel with its note field, return form and return page stayed light.
+- Stock read 13:14Z: on hand 5 -> 4, reserved 1 (`MP-000018`), with the sale, the restock and the replacement movements. `MP-000018` still `new`; not opened.
+
+## Acceptance frontend deployed from `0dc3643a` - 2026-11-30
+
+- Owner approval; workflow [run 46423654600](https://github.com/hmohamed080/aladdin/actions/runs/46423654600) succeeded. Version `ebe3a777-3fb4-47d8-8f8f-612c8e2e7b50`; rollback `7de9e459-f815-4144-9ffe-9ececfa548b6`. Unauthenticated requests answer 302 to Cloudflare Access.
+- Seen 13:02-13:05Z in a browser signed in as admin: `/api/health` ok; `/`, `/legal/terms`, `/market`, `/market/orders`, `/market/returns`, the admin returns queue and `RT-000007` loaded. `/auth/sign-in` redirected the signed-in user to `/admin`, so the form itself was **not** seen.
+- F38: with the dark theme on, `/market`, `/market/orders` and `/market/returns` kept the light surface (screenshot of the order list). The order detail page was **not** seen. F39: the admin view of `RT-000007` shows "Request type: Exchange for a replacement" (English); buyer, showroom and Arabic views **not** seen. F40: **not** retested (0 notices of the new kind; it needs a new exchange).
+- Database read 13:04Z: `MP-000018` still `new`.
+
+## Acceptance at 270: plan marketplace-exchange-notice applied - 2026-11-30
+
+- Applied by the owner, from `main` `0dc3643a` (CI on `main` passed). Owner reported `PASS`; the preflight output was pasted, the apply output was not.
+- Read back at 12:56Z: 270 / `20261129170001`, 41 templates, the new template and event type present, the function notifies the buyer with the same grants, no such notification yet. `MP-000018` still `new`, timer active, expiry 2026-12-02T14:55Z.
+- Frontend **not** deployed from this commit yet; F38-F40 not retested.
+
+## PR #313 merged (`0dc3643a`) - 2026-11-30 12:44Z
+
+- Owner approval; all 7 checks passed on `9835de1e`. Plan `marketplace-exchange-notice` is on `main`; **not applied** (Acceptance read 12:46Z: 269 / `20261129130001`). `main` merged into the nine maintained open PRs; their checks were not read.
+
 ## Plan marketplace-exchange-notice (Acceptance 269 -> 270) prepared, not applied - 2026-11-30
 
 - [Plan and runbook](MARKETPLACE_EXCHANGE_NOTICE_ACCEPTANCE_PLAN_20261130.md) for `20261129170001`. Nothing was applied or deployed.

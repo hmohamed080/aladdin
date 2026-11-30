@@ -3005,6 +3005,10 @@ export const en = {
     variables: "Available variables",
     variable: {
       showroom_name: "Showroom name",
+      order_number: "Order number",
+      request_number: "Return or exchange request number",
+      request_kind: "Request kind (return or exchange)",
+      amount: "Amount",
       message: "Admin message to the owner",
       product_name: "Product name",
       hours_waiting: "Hours the order has been waiting",
@@ -8452,7 +8456,7 @@ export const en = {
       approvedBy: "Approved by {name}",
       empty: "No eligible showrooms yet.",
       statusLabel: { pending: "Pending", approved: "Approved", suspended: "Suspended", rejected: "Rejected", revoked: "Revoked" },
-      action: { approve: "Approve", reject: "Reject", suspend: "Suspend", revoke: "Revoke", reinstate: "Reinstate", image_reject: "Image rejection" },
+      action: { approve: "Approve", reject: "Reject", suspend: "Suspend", revoke: "Revoke", reinstate: "Reinstate", image_reject: "Image rejection", order_cancel_seller: "Showroom cancels an order", order_cancel_buyer: "Buyer cancels an order", payment_issue: "Payment problem", return_reason: "Return reason (buyer)", return_reject: "Showroom rejects a return", return_admin_approve: "Administration approves a return", return_admin_reject: "Administration rejects a return" },
       issue: {
         notActive: "The organization is not active.",
         wrongType: "The organization is not a showroom.",
