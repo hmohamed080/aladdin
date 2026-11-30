@@ -1,3 +1,41 @@
+## 2026-11-30 - Audit before continuing PR #310 (owner request)
+- Live reads (GitHub, both databases read-only) are in the runtime state. The earlier local result missed a failing CI test: only part of the frontend suite had been run. Fixed (template name in both languages), the placeholder assert in test 390 made strict, `main` merged.
+- After the merge, local: full frontend suite (479 files, 7 skipped), typecheck and lint passed; 203 database test files / 10291 assertions passed on a fresh replay; permissions match `20261129130001`; script tests 586 pass, 2 skipped; migration policy clean.
+
+## 2026-11-30 - Production plan `prod-notes-backup-console` (267 -> 269): prepared, not applied
+- On the owner's request, branch `ops/production-plan-backup-console-20261130`: gate entry and pinned snapshot, Production apply and preflight wiring, a `--plan` option on the two smokes, a second pinned copy of the notes forward-fix, plan tests, scratch proof and [runbook](BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md). No migration, application or workflow code changed.
+- Why the second copy: the Acceptance notes forward-fix refuses after any later migration, and in a combined push the backup console migration is later. The copy differs in that one guard line (a test keeps them in step). Undoing both needs one recovery migration.
+- Validation: the plan tests were run first (10 of 11 failed, the plan missing); script tests 586 passed, 2 skipped; scratch proof 18 checks OK on a throwaway database at 267; local rehearsal of the apply steps, permissions 1093 -> 1097; both "pre" smokes pass on Production (read-only). The throwaway stack was removed.
+- Not verified: the Production scripts against Production; either frontend on the other schema.
+- Carries the record of the 2026-11-29 Acceptance deploy and B2 retest (no separate records PR, owner rule 2026-11-30).
+
+## 2026-11-29 - Backups console: "saved" message fix deployed to Acceptance and retested
+- PR #311 merged (`6340119d`) and deployed on the owner's GO; B2 repeated in Chrome: pass. Versions, smoke results and the final read are in [RUNTIME_STATE](RUNTIME_STATE.md). No backup or restore test was started; the original schedule was restored.
+
+## 2026-11-29 - Backups console: Acceptance test, and the missing "saved" message
+- The owner applied `backup-console` (268 -> 269) and deployed `d7e16d27` (version ids in [RUNTIME_STATE](RUNTIME_STATE.md)). On the owner's request the runbook's tests B1-B8 were run in the browser with the Acceptance test Super Admin ([results](BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md#test-results-2026-11-29)). Real saves were made and the original schedule restored; no backup or restore test was started; database reads were read-only.
+- Finding: a successful save showed no message. The page keyed the schedule form on the settings version (added so the fields show the saved values), so the new version rebuilt the form and dropped the action result. Branch `fix/backup-schedule-save-message-20261129`: the form keeps the result above the key and keys only its fields. Same branch: "1 hour", and the Arabic labels for 1 and 6 hours.
+- The form test alone could not see it, so `app/admin/backups/page.test.tsx` renders the page and brings back a new version. Both new tests (page message, pause wording) failed before the fix.
+- Validation: backup tests 58 passed; `tsc` passed; lint 0 errors; script tests 567 passed, 2 skipped; full vitest 5612 passed, 54 skipped, 1 timeout in the unrelated `public-image-variants` test, which passed when run alone.
+- Open: the fix is not deployed and was not checked in a real browser; repeat B2 after the next Acceptance deploy. Old draft #242 proposes the version key that `main` already has; closing it needs the owner's approval.
+
+## 2026-11-29 - Marketplace notes F38, F39, F40 fixed
+- F38: public Marketplace pages are a fixed light surface (`data-light-surface`); dark theme tokens return to light values on them, held by a drift test. F39: the return page and the lists say refund or exchange. F40: migration `20261129170001` notifies the buyer when the replacement is handed over.
+- Evidence (local only): database test 390 failed 5 assertions before the migration and passed after it; after a full replay all 203 test files (10291 assertions) passed; function permissions match contract `20261129130001`; migration policy clean; script tests 567 pass, 2 skipped; frontend tests for the touched areas, typecheck and lint passed; on a local dev server `/market` stayed light with the dark class forced and turned dark without the marker.
+- Not verified: signed-in buyer pages were not viewed in dark mode; the exchange label was checked by component test only; nothing was applied or deployed.
+
+## 2026-11-29 - Second signed-in marketplace round on Acceptance (`MP-000018`-`MP-000022`, `RT-000007`)
+- On the owner's approval: T24 both cancels, T20 and T25 (InstaPay with a labelled test receipt, cancel, refund recorded and confirmed), T06 (exchange; stock 5, 6, 5), T40 order placed and left untouched.
+- New notes F38, F39, F40; F32 seen again. Nothing was changed in code.
+- The showroom test account's stock of `TEST-DRF-001` was raised from 1 to 6 before the round. Database facts read with read-only queries. The owner supplied the test logins in chat; no credential is recorded. Notification text read in English only. T22 was not tried.
+
+## 2026-11-29 - Acceptance `marketplace-notes` applied, deployed and retested
+- Owner applied the plan (267 -> 268); frontend `638255eb` deployed from `af5c03cc` on the owner's approval.
+- Signed-in retest with test data only (`MP-000017`, cash on delivery; `RT-000006`, cancelled): F31 the shipping notification reads `Tracking number: TRK-17-TEST`; F35 the showroom received `The buyer cancelled a return` once (one row in the database); F36 pickup is disabled with its reason in the cart and disabled at checkout; F37 no complaint action on `RT-000005` for the buyer or the showroom, none on `RT-000002` for the buyer, and the admin returns queue was empty.
+- Seen, unchanged: F33 (a single press cancels the return).
+- The owner supplied the buyer and showroom test logins in chat; no credential is recorded. Notification text was read in English only. No code or hosted configuration change by the agent beyond the approved deploy.
+
+
 ## 2026-11-29 - Acceptance plan `backup-console` (268 -> 269): prepared, not applied
 - On the owner's approval, branch `ops/acceptance-plan-backup-console-20261129`: gate entry, apply and preflight wiring, read-only smoke, pinned forward-fix, scratch proof and [runbook](BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md) with the frontend deploy and the owner's test steps. No migration, application or workflow code changed.
 - Validation: the new smoke test was run first and failed (module missing); scratch proof OK on a local database at 268 (3 new functions, forward-fix and its 2 refusals), container removed afterwards; script tests: see the pull request. Acceptance read-only: 268 / `20261129090001`, prerequisites present, `pre` smoke facts as expected. Nothing was applied or deployed; the apply scripts were not run against a hosted database.

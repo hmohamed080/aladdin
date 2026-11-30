@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { fmtEgp } from "@/features/marketplace/live/live-copy";
-import { ESCALATION_LABEL, REFUND_METHOD_LABEL, RETURN_COPY, RETURN_EVENT_LABEL, RETURN_ROLE_LABEL, RETURN_STATUS_LABEL, returnStateText } from "./copy";
+import { ESCALATION_LABEL, REFUND_METHOD_LABEL, RETURN_COPY, RETURN_EVENT_LABEL, RETURN_REMEDY_LABEL, RETURN_ROLE_LABEL, RETURN_STATUS_LABEL, returnStateText } from "./copy";
 import { ReturnActions } from "./return-actions";
 import { EvidenceList } from "./evidence-list";
 import type { ReturnDocument, ReturnEvent, ReturnSummary } from "./contract";
@@ -25,7 +25,7 @@ export function ReturnList({ items, locale, base }: { items: ReturnSummary[]; lo
               <bdi dir="ltr">{r.request_number}</bdi>
             </Link>
             <span className="text-caption text-fg-muted">
-              {RETURN_COPY.order[locale]} <bdi dir="ltr">{r.order_number}</bdi>
+              {RETURN_REMEDY_LABEL[r.remedy][locale]} · {RETURN_COPY.order[locale]} <bdi dir="ltr">{r.order_number}</bdi>
               {r.buyer_name ? <> · {r.buyer_name}</> : null} · {returnDateTime(r.created_at, locale)}
             </span>
             {r.in_admin_queue && r.escalated_reason ? <span className="text-caption text-fg-secondary">{ESCALATION_LABEL[r.escalated_reason][locale]}</span> : null}
@@ -63,6 +63,7 @@ export function ReturnDetail({ doc, role, locale }: { doc: ReturnDocument; role:
     </>
   );
   const facts: [string, React.ReactNode][] = [
+    [t("requestType"), RETURN_REMEDY_LABEL[doc.remedy][locale]],
     [t("order"), orderHref ? <Link href={`${orderHref}/${doc.order_id}`} className="underline underline-offset-2">{order}</Link> : order],
     ...(role !== "buyer" && doc.buyer
       ? ([[t("buyer"), party(doc.buyer)]] as [string, React.ReactNode][])

@@ -137,7 +137,7 @@ export default async function AdminBackupsPage({ searchParams }: { searchParams:
         )}
       </Card>
 
-      <BackupScheduleForm key={status.settings.version} environment={environment} settings={status.settings} canManage={canSchedule} />
+      <BackupScheduleForm environment={environment} settings={status.settings} canManage={canSchedule} />
 
       <Card>
         <SectionTitle>{t("backups.overview.coverage")}</SectionTitle>
