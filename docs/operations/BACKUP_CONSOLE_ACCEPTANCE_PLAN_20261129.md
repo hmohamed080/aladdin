@@ -1,6 +1,6 @@
 # Backups console, phase 1: gated Acceptance apply plan - 2026-11-29
 
-Status: **PREPARED, NOT APPLIED.** Acceptance (`nxossqhdfltcqdwvbewi`) is at 268. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
+Status: **APPLIED, DEPLOYED AND TESTED 2026-11-29** ([results](#test-results-2026-11-29); one finding, fixed, deployed and retested the same day). Acceptance (`nxossqhdfltcqdwvbewi`) is at 269. The sections up to the test table describe the plan as prepared. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
 
 Plan name: **`backup-console`** (pinned in `scripts/hosted-db/acceptance-gate.mjs`). Acceptance **268 -> 269** migrations, plain push, no `--include-all`.
 
@@ -54,7 +54,7 @@ If the push itself fails: the plan has one migration file, which runs in one tra
 - The PR carrying this plan is merged, PR #296 is not, and `main` holds no migration newer than `20261129130001`.
 - No backup or restore test is running on Acceptance.
 
-## Ordered checklist (not yet executed)
+## Ordered checklist (executed 2026-11-29; step 5 not recorded)
 
 PowerShell, from the real clone `D:\projects\aladdin-acc-apply` (not a git worktree), on `main` equal to `origin/main` with a clean tree. Run the scripts with Git Bash by its full path: plain `bash` opens WSL, which has no `node`.
 
@@ -99,6 +99,25 @@ PowerShell, from the real clone `D:\projects\aladdin-acc-apply` (not a git workt
 | B6 | Filter by kind and by status, then «الكل» | Only matching rows are listed, and the filter stays while paging. |
 | B7 | Check «نسخ الآن» and «اختبار الاستعادة» | Unchanged: they still ask for the password and a reason. Starting a run is not required for this test. |
 | B8 | Switch to English and to a phone width | Text is translated and the page stays usable. |
+
+## Test results 2026-11-29
+
+Run by an agent at the owner's request, in Chrome, with the Acceptance test Super Admin, on version `e575e416-4ed6-407b-a04a-500095e6ec2e`.
+
+| # | Result | Observed |
+|---|---|---|
+| B1 | Pass | Schedule form and history shown; no Production switch. |
+| B2 | **Partly** | 01:45 saved without password or reason; version 2 -> 3 and the tile updated. **«تم حفظ الجدول.» did not appear** (also after the B3 save). |
+| B3 | Pass | Tried with «متوقف» only, not a timed pause. The question appeared; cancel saved nothing; confirm saved (version 4). The original values were then saved back (version 5). |
+| B4 | Pass | The second tab's save was refused with the stale message and changed nothing. |
+| B5 | Pass | 20 rows per page; the skipped check hidden; shown, it made a second page with 1 row. |
+| B6 | Pass, one part not tried | Kind, status and «الكل» worked. No filter had more than 20 rows, so keeping a filter while paging was not seen live (automated test only). |
+| B7 | Pass | Both dialogs ask for the password and a reason; closed without submitting. |
+| B8 | Pass | English translated. Phone width was a 390 px frame in the desktop browser, not a phone: no sideways page scroll, the history table scrolls in its box. |
+
+After the test, read-only: weekly, Sunday, 01:30, not paused, version 5; 21 runs, none unfinished; 3 `backup.settings_changed` audit records, one per accepted save.
+
+**Finding:** the missing message. Cause and fix: [work log](AGENT_WORK_LOG.md). The fix also corrects «ساعة» for 1 and 6 hours and "1 hours". **Repeated the same day after deploying PR #311** (version `7de9e459-f815-4144-9ffe-9ececfa548b6`): **B2 pass.** 01:45 then 01:30 saved without a reload and «تم حفظ الجدول.» stayed visible both times (versions 6 and 7). The Arabic pause labels for 1, 6 and 24 hours are correct; English was not rechecked live.
 
 ## What is deferred
 
