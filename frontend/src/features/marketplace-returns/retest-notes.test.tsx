@@ -10,6 +10,7 @@ import { ReturnActions } from "./return-actions";
 const decide = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/server/actions/marketplace-returns", () => ({ adminDecideReturnAction: (...a: unknown[]) => decide(...a) }));
+vi.mock("@/server/actions/marketplace-order-pages", () => ({ reasonPresetsAction: async () => ({ ok: true, presets: [] }) }));
 vi.mock("@/features/marketplace-orders/reason-panel", () => ({ ReasonPanel: () => null }));
 
 beforeEach(() => decide.mockReset());
@@ -19,7 +20,7 @@ describe("admin return decision", () => {
   const doc = { id: "r1", actions: ["approve", "reject"], items: [], partial_refund_egp: null } as unknown as ReturnDocument;
   const view = () => {
     renderWithI18n(<ReturnActions doc={doc} role="admin" locale="en" />, "en");
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Checked the photos" } });
+    fireEvent.change(screen.getByLabelText(/Internal note/), { target: { value: "Checked the photos" } });
   };
 
   it.each([
