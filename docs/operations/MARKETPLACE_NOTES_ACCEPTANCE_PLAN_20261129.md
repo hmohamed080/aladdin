@@ -1,6 +1,6 @@
 # Marketplace test notes: gated Acceptance apply plan - 2026-11-29
 
-Status: **PREPARED, NOT APPLIED.** Acceptance (`nxossqhdfltcqdwvbewi`) is at 267. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
+Status: **APPLIED to Acceptance on 2026-11-29**, frontend deployed and retested ([runtime state](RUNTIME_STATE.md)). The text below is the plan as prepared. Production (`kkpkgjrweysgvhvkhzun`) is not part of this plan.
 
 Plan name: **`marketplace-notes`** (pinned in `scripts/hosted-db/acceptance-gate.mjs`). Acceptance **267 -> 268** migrations, plain push, no `--include-all`.
 
