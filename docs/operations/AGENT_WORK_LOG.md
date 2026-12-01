@@ -1,7 +1,23 @@
+## 2026-11-30 - PR #317 merged; open PRs brought up to date
+- Merge commit `7e03a318` on the owner's approval after all checks passed. Nothing applied or deployed. #296 still conflicts.
+
 ## 2026-11-30 - Production plan `prod-return-notes` (269 -> 271): prepared, not applied
 - On the owner's request, branch `ops/production-plan-return-notes-20261130`: gate entry, Production apply and preflight wiring, a `--plan` option on the two smokes, a second pinned copy of the exchange forward-fix, plan tests, scratch proof (24 checks OK) and [runbook](MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md). No migration, application or workflow code changed.
 - Why the second copy: the Acceptance exchange forward-fix refuses after any later migration, and in a combined push the return notes migration is later. The copy differs in that one guard line.
 - Script tests: 642 pass, 2 skipped, 0 fail. Not verified: the scripts were not run against a hosted database. The 269 snapshot `aladdin-production-20261130T155446Z` was pinned the same day, after the owner's backup and restore test passed.
+
+## 2026-11-30 - F43: notification template variable names
+
+- Added the five missing variable labels (`buyer_name`, `total`, `delivery_date`, `tracking_number`, `quantity`) in both languages and made the `hours_left` label name any deadline. Frontend strings only; no database change.
+- The label test now reads every declared variable from the migrations; it failed on the old catalogs with exactly those five names and passes now. `src/lib/i18n` and `src/features/admin-ops`: 86 tests passed; typecheck passed; lint 0 errors.
+- Not done: the screen was not viewed after the change; not deployed. Left as is: the `message` label says "Admin message to the owner" although some templates fill it with other text.
+
+## 2026-11-30 - Acceptance retest of F30, F32-F34, F41, F42
+
+- Run in the owner's Chrome on the Acceptance preview: buyer and showroom test accounts (signed in by the agent with the owner's test logins), admin signed in by the owner. All six passed.
+- Read-only database checks (roll-back-safe `read only` transactions): Arabic and English notice texts, both recipients of the admin decision, the buyer and seller return documents under each user's identity (message present, internal note absent), the 41 ready messages against the admin screen.
+- Found: F43 (raw variable keys and a misleading `hours_left` label on the notification templates screen). The admin queue notice does not name an exchange.
+- Not done: buyer and showroom pages viewed after the admin decision, Arabic screens, saving a ready message, receipt and later exchange notices in this round.
 
 ## 2026-11-30 - F38, F39, F40 retest on Acceptance passed
 - Full exchange flow on `MP-000023` / `RT-000008` (details in the runtime state). New note F41 in the test log: exchange notices before the handover call it a return. No code changed.
