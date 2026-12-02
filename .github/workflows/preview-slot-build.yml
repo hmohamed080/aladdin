@@ -1,0 +1,76 @@
+# Aladdin - PR preview slots, step 1 of 2: UNTRUSTED BUILD (no secrets, no deployment).
+#
+# Builds a same-repository Pull Request that carries exactly one `preview-slot-N` label and uploads the result as an
+# artifact. This workflow runs the PR's own code, so it holds NO secret, NO Environment and NO write permission, and it
+# never talks to Cloudflare. `preview-slot-deploy.yml` (trusted, runs from `main`) decides whether the artifact may be
+# uploaded. Forks are skipped. See docs/operations/PREVIEW_SLOTS.md.
+#
+# Never add `secrets.*`, `environment:`, `pull_request_target` or a write permission here.
+
+name: Preview slot build
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One build per PR; a newer push replaces the older build of the SAME PR only, never another PR's.
+  group: preview-slot-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (no secrets)
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(join(github.event.pull_request.labels.*.name, ','), 'preview-slot-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_APP_ENV: staging
+      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"
+      # PUBLIC values of the isolated acceptance project (aladdin-r2-acceptance); never the live project.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://nxossqhdfltcqdwvbewi.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54b3NzcWhkZmx0Y3Fkd3ZiZXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3MjYxMjMsImV4cCI6MjEwNzMwMjEyM30.bhRRGiQK3astY9HTAUKlQBtPKuqKvPGbOycoVo9QT64' }}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+    steps:
+      # The exact commit the PR head points at (not the merge ref), so the artifact is tied to one SHA.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+      - name: Refuse the live Supabase project
+        run: |
+          case "$NEXT_PUBLIC_SUPABASE_URL" in
+            *kkpkgjrweysgvhvkhzun*|"") echo "The preview must use the isolated acceptance project"; exit 1 ;;
+          esac
+      - run: pnpm install --frozen-lockfile
+      - name: Build for Workers
+        run: |
+          [ -n "$NEXT_PUBLIC_TURNSTILE_SITE_KEY" ] || unset NEXT_PUBLIC_TURNSTILE_SITE_KEY
+          pnpm --filter frontend cf:build
+      - name: Bundle the Worker (dry run, no upload, no credentials)
+        working-directory: frontend
+        run: pnpm exec wrangler deploy --env preview --dry-run --outdir "$RUNNER_TEMP/preview-artifact/worker"
+      - name: Assemble the artifact (worker/ and assets/ only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview-artifact/assets"
+          cp -R frontend/.open-next/assets/. "$RUNNER_TEMP/preview-artifact/assets/"
+          ls -la "$RUNNER_TEMP/preview-artifact"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-build
+          path: ${{ runner.temp }}/preview-artifact
+          retention-days: 3
+          if-no-files-found: error
