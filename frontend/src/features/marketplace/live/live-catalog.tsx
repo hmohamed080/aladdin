@@ -102,6 +102,11 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
   }
 
   const go = (patch: Partial<CatalogParams>) => router.push(catalogHref(params, patch), { scroll: false });
+  // A category pill opens that category's products: filter, then bring the results into view.
+  const goCategory = (patch: Partial<CatalogParams>) => {
+    go(patch);
+    document.getElementById("mp-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const total = page ? Number(page.total) : 0;
   const pages = Math.max(1, Math.ceil(total / PUBLIC_PAGE_SIZE));
   const types = facets.categories.flatMap((c) => c.types.map((ty) => ({ ...ty, category: c.key })));
@@ -145,7 +150,7 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
       type="button"
       className={`${store.pill} ${allOn ? store.pillActive : ""}`}
       aria-pressed={allOn}
-      onClick={() => go({ type: "", category: "", attrs: {} })}
+      onClick={() => goCategory({ type: "", category: "", attrs: {} })}
     >
       <CategoryIcon type="all" />
       <span>{t.allProducts}</span>
@@ -158,7 +163,7 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
           type="button"
           className={`${store.pill} ${on ? store.pillActive : ""}`}
           aria-pressed={on}
-          onClick={() => go({ type: ty.key, category: ty.category, attrs: {} })}
+          onClick={() => goCategory({ type: ty.key, category: ty.category, attrs: {} })}
         >
           {pillKeys.has(ty.key) ? <CategoryIcon type={ty.key as CategoryFilter} /> : <PackageIcon size={22} aria-hidden="true" />}
           <span>{name(ty, locale)}</span>
@@ -206,7 +211,7 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
       </>
       )}
 
-      <div className={store.body}>
+      <div id="mp-results" className={store.body}>
         <aside className={store.side} aria-label={t.filters}>
           <h2 className={store.sideHead}>
             <FilterIcon size={18} aria-hidden="true" />

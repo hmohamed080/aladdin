@@ -53,7 +53,9 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
   const t = brandContent.market;
   const cat = landingMarketplaceContent.ar;
   const [favs, setFavs] = useState<Record<string, boolean>>({});
-  const products = previewProducts.filter((p) => p.featured).slice(0, MAX_CARDS);
+  const [filter, setFilter] = useState<CategoryFilter>("all");
+  const products = (filter === "all" ? previewProducts.filter((p) => p.featured) : previewProducts.filter((p) => p.type === filter)).slice(0, MAX_CARDS);
+  const liveShown = filter === "all" ? live : live.filter((i) => i.product_type_key === filter);
   const row = useRef<HTMLUListElement>(null);
   // Scroll by one card; in RTL scrollLeft runs negative, so "next" moves the other way.
   const step = (dir: 1 | -1) => {
@@ -68,15 +70,15 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
     <>
       <nav className={styles.chips} aria-label={cat.filterLabel}>
         {(["all", ...categoryOrder] as CategoryFilter[]).map((key) => (
-          <a key={key} href={storeHref(key)} className={key === "all" ? styles.chipOn : undefined}>
+          <button key={key} type="button" aria-pressed={filter === key} className={filter === key ? styles.chipOn : undefined} onClick={() => setFilter(key)}>
             <CategoryIcon type={key} /><span>{cat.categories[key]}</span>
-          </a>
+          </button>
         ))}
       </nav>
       <div className={styles.carousel}>
       <button type="button" className={styles.arrow} aria-label="السابق" onClick={() => step(-1)}><BrandIcon name="chevron" size={18} className={styles.chevPrev} /></button>
       <ul className={styles.cards} ref={row}>
-        {showLive ? live.map((item) => <LiveCard key={item.slug} item={item} />) : products.map((p) => {
+        {showLive ? liveShown.map((item) => <LiveCard key={item.slug} item={item} />) : products.map((p) => {
           const copy = p.copy.ar;
           const on = !!favs[p.id];
           return (
@@ -96,6 +98,7 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
           );
         })}
       </ul>
+      {(showLive ? liveShown.length : products.length) === 0 ? <p role="status">{cat.empty}</p> : null}
       <button type="button" className={styles.arrow} aria-label="التالي" onClick={() => step(1)}><BrandIcon name="chevron" size={18} className={styles.chevNext} /></button>
       </div>
     </>

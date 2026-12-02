@@ -182,6 +182,11 @@
     background: transparent;
   }
 
+  /* In-page anchors (navbar links to a section) glide instead of jumping. */
+  html {
+    scroll-behavior: smooth;
+  }
+
   /* Respect the OS reduced-motion preference: collapse animation/transition
      to near-instant while keeping state changes perceivable. */
   @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 /* Hero accordion (Change Proposal §03). Image panels; the open one shows a solid navy message card (no gradients, no
  * scrim over the photo); closed ones carry a vertical navy label chip. Colours from the landing brand scope (--lb-*). */
-.root { position: relative; display: flex; flex-direction: column; gap: var(--space-3, 12px); padding: var(--space-5, 24px) var(--space-5, 24px) 0; }
+.root { interpolate-size: allow-keywords; position: relative; display: flex; flex-direction: column; gap: var(--space-3, 12px); padding: var(--space-5, 24px) var(--space-5, 24px) 0; }
 .track { display: flex; flex-direction: row; gap: var(--ha-gap, 8px); height: clamp(440px, 62vh, 600px); margin: 0; padding: 0; list-style: none; }
 .panel { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; overflow: hidden; --panel-r: var(--ha-radius, 32px); border-radius: var(--panel-r); clip-path: inset(0 round var(--panel-r)); background: var(--lb-navy); color: var(--lb-cream); transition: flex-grow 0.6s cubic-bezier(0.65, 0, 0.35, 1); --px: 0; --py: 0; }
 .panel[data-open] { flex-grow: 6; }
