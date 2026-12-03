@@ -88,9 +88,12 @@ export const demoCategories: HomeCategory[] = [
   category("paint", "Paints", "دهانات"),
 ];
 
-const card = (key: string, en: string, ar: string, image: string, priceEgp: number, unit: "m" | "roll", oldPriceEgp?: number): HomeCard => ({
+/** A category page of the demo, opened at its filters and product list. */
+export const demoFilterHref = (type: string) => `/market?type=${type}#cat-products`;
+
+const card = (type: string, key: string, en: string, ar: string, image: string, priceEgp: number, unit: "m" | "roll", oldPriceEgp?: number): HomeCard => ({
   key,
-  href: CATALOG,
+  href: demoFilterHref(type),
   title: l(en, ar),
   src: `${HOME}/${image}.webp`,
   priceEgp,
@@ -99,15 +102,15 @@ const card = (key: string, en: string, ar: string, image: string, priceEgp: numb
 });
 
 export const demoRecentCards: HomeCard[] = [
-  card("recent-panel", "Wall panel, warm oak", "بانوه، أرو دافئ", "panel-oak", 1250, "m"),
-  card("recent-marble", "Marble alternative, Carrara", "بديل رخام، كرارا", "marble-carrara", 490, "m"),
-  card("recent-paper", "Wallpaper, linen beige", "ورق حائط، بيج", "wallpaper-botanical", 720, "roll"),
-  card("recent-wood", "Wood alternative, natural walnut", "بديل خشب، جوز طبيعي", "wood-diagonal", 1180, "m"),
+  card("wall_panel", "recent-panel", "Wall panel, warm oak", "بانوه، أرو دافئ", "panel-oak", 1250, "m"),
+  card("marble_alternative", "recent-marble", "Marble alternative, Carrara", "بديل رخام، كرارا", "marble-carrara", 490, "m"),
+  card("wallpaper", "recent-paper", "Wallpaper, linen beige", "ورق حائط، بيج", "wallpaper-botanical", 720, "roll"),
+  card("wood_alternative", "recent-wood", "Wood alternative, natural walnut", "بديل خشب، جوز طبيعي", "wood-diagonal", 1180, "m"),
 ];
 
 export const demoFlashCards: HomeCard[] = [
-  card("flash-panel", "Wall panel, mocha", "بانوه، موكا", "panel-mocha", 1320, "m", 1650),
-  card("flash-marble", "Marble alternative, Calacatta", "بديل رخام، كالاكاتا", "marble-calacatta", 1207, "m", 1420),
-  card("flash-paper", "Wallpaper, botanical beige", "ورق حائط نباتي، بيج", "wallpaper-botanical", 784, "roll", 980),
-  card("flash-wood", "Wood alternative, natural oak", "بديل خشب، أرو طبيعي", "swatch-oak", 527, "m", 620),
+  card("wall_panel", "flash-panel", "Wall panel, mocha", "بانوه، موكا", "panel-mocha", 1320, "m", 1650),
+  card("marble_alternative", "flash-marble", "Marble alternative, Calacatta", "بديل رخام، كالاكاتا", "marble-calacatta", 1207, "m", 1420),
+  card("wallpaper", "flash-paper", "Wallpaper, botanical beige", "ورق حائط نباتي، بيج", "wallpaper-botanical", 784, "roll", 980),
+  card("wood_alternative", "flash-wood", "Wood alternative, natural oak", "بديل خشب، أرو طبيعي", "swatch-oak", 527, "m", 620),
 ];

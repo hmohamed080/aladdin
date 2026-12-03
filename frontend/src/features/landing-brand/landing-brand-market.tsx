@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { categoryOrder, landingMarketplaceContent, previewProducts, type CategoryFilter } from "../landing-marketplace/landing-marketplace-content";
 import { CategoryIcon } from "../landing-marketplace/landing-marketplace-icons";
-import { isMarketplaceOrderingEnabled } from "@/lib/env";
+import { isMarketplaceDemoEnabled, isMarketplaceOrderingEnabled } from "@/lib/env";
 import { CartAddButton } from "../marketplace/live/cart-add-button";
 import { useMarketplaceImageSrc } from "../marketplace/live/image-urls";
 import { fmtEgp, liveCopy } from "../marketplace/live/live-copy";
@@ -15,8 +15,9 @@ import styles from "./landing-brand.module.css";
 
 const MAX_CARDS = 6;
 
-/** Where a category chip or a sample card leads: the store, filtered to that product type (the keys are the database ones). */
-const storeHref = (key: CategoryFilter) => (key === "all" ? "/market#catalog" : `/market?type=${key}#catalog`);
+/** Where a sample card leads: the store's filters for that product type (the keys are the database ones). */
+const storeHref = (key: CategoryFilter) =>
+  key === "all" ? "/market#catalog" : `/market?type=${key}#${isMarketplaceDemoEnabled() ? "cat-products" : "catalog"}`;
 
 /**
  * A real Marketplace product (shown while the Marketplace is open): name, price and stock come from the public
