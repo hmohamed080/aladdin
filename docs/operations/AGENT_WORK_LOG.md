@@ -2,7 +2,8 @@
 
 - `app/page.test.tsx` mocked `@/lib/env` without `isMarketplaceDemoEnabled`; added it. PR #323 was checked with a filtered Vitest run that missed this file.
 - Full local Vitest: 5687 passed, 54 skipped, 3 failed in `production-config` and `image-processing` (two timeouts, one empty shell output); neither touches the change.
-- Open: `supabase-rls` failed on the PR #323 run (no SQL in that PR; cause unknown). Cloudflare Workers Builds also fail on `702594e3`, before #323.
+- `supabase-rls`: pgTAP 360 failed D47, D48, D60 because `t0` was the fixed date 2026-12-01 while a complaint ruling uses the real `now()`. `t0` is now three days ahead of the clock. Test-only; not run locally (no Docker), CI is the check.
+- Open: Cloudflare Workers Builds also fail on `702594e3`, before #323.
 
 ## 2026-12-03 - Product cards on `/` and `/market` open the category filters (local demo)
 
