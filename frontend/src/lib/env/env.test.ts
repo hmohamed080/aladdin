@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SECRET_NAME_PATTERN,
+  isMarketplaceDemoEnabled,
   parsePublicEnv,
   parseServerEnv,
   publicEnvSchema,
@@ -9,6 +10,23 @@ import {
 
 const publicKeys = Object.keys(publicEnvSchema.shape);
 const serverKeys = Object.keys(serverEnvSchema.shape);
+
+describe("isMarketplaceDemoEnabled", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ["development", "local", "true", true],
+    ["production", "staging", "true", true],
+    ["production", "production", "true", false],
+    ["production", "", "true", false],
+    ["production", "staging", "", false],
+  ])("NODE_ENV=%s, APP_ENV=%s, DEMO=%s -> %s", (nodeEnv, appEnv, demo, expected) => {
+    vi.stubEnv("NODE_ENV", nodeEnv);
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", appEnv);
+    vi.stubEnv("NEXT_PUBLIC_MARKETPLACE_DEMO", demo);
+    expect(isMarketplaceDemoEnabled()).toBe(expected);
+  });
+});
 
 describe("parsePublicEnv", () => {
   it("accepts a valid public environment and defaults APP_ENV to local", () => {

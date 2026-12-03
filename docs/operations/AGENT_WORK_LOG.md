@@ -1,3 +1,8 @@
+## 2026-12-03 - `/market` sample content on the isolated preview
+
+- Branch `feat/market-demo-on-preview`. `isMarketplaceDemoEnabled()` now also allows a production build whose `NEXT_PUBLIC_APP_ENV` is `staging`; the preview Worker and its build set `NEXT_PUBLIC_MARKETPLACE_DEMO="true"`. Production stays closed (tested).
+- Effect on the preview: the Marketplace home and the type pages show SAMPLE content instead of acceptance data. Remove the two preview flags to review real data again.
+
 ## 2026-12-03 - `/market` home categories as a one-row carousel
 
 - Branch `feat/market-category-carousel`. "Shop by category" uses the existing `Rail`; its arrows stay visible, on touch screens too.

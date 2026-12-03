@@ -1,6 +1,6 @@
 /**
  * SAMPLE content for local design review of the Marketplace home. Nothing here is a real offer, product or price. It is
- * read only when `isMarketplaceDemoEnabled()` is true, which a production build never is.
+ * read only when `isMarketplaceDemoEnabled()` is true, which the production site never is.
  */
 import { typeCover } from "../marketplace/live/type-covers";
 import type { HomeCard, HomeCategory } from "./home-types";

@@ -66,6 +66,11 @@ describe("Cloudflare production config (committed Wrangler files)", () => {
     expect(workflow("cloudflare-frontend-preview.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"');
     expect(workflow("cloudflare-production.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_PREVIEW: "true"');
     expect(workflow("cloudflare-production.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"');
+    // Sample Marketplace content is for the preview's design review; production never carries it.
+    expect(env.preview.vars.NEXT_PUBLIC_MARKETPLACE_DEMO).toBe("true");
+    expect(workflow("cloudflare-frontend-preview.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_DEMO: "true"');
+    expect(env.production.vars.NEXT_PUBLIC_MARKETPLACE_DEMO).toBeUndefined();
+    expect(workflow("cloudflare-production.yml")).not.toContain("NEXT_PUBLIC_MARKETPLACE_DEMO");
   });
 
   it("refuses a frontend with no BACKEND binding", () => {
