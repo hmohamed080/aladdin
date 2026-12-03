@@ -1,3 +1,10 @@
+## 2026-12-03 - Product cards on `/` and `/market` open the category filters (local demo)
+
+- Branch `feat/market-home-cards-to-filters`. The `/market` home cards and the landing sample cards now open `/market?type=<key>#cat-products` (the landing keeps `#catalog` outside the demo). Real-product cards still open the product page.
+- Added demo products for sheeboard, cornices and corner trims so their pages have filters (photos and prices of the landing samples).
+- Local `.env.local` only: Marketplace preview and demo flags set to `true`. Production is unchanged.
+- Checks: typecheck passed; Vitest `marketplace landing app/market recently` 560 passed; Edge browser run confirmed the card links and the filter block (English, desktop). Not checked: Arabic, mobile. `RUNTIME_STATE.md` not refreshed.
+
 ## 2026-12-01 - PR 320 review fixes
 
 - A non-default sort now opens the catalog instead of the storefront home.

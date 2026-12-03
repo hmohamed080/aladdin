@@ -2,7 +2,7 @@
  * The local demo's products per product type, taken from the SAMPLE cards the home already shows (`demo-content.ts`),
  * and the hover panel of each type. Read only when `isMarketplaceDemoEnabled()` is true.
  */
-import { demoCategories, demoFlashCards, demoRecentCards } from "./demo-content";
+import { demoCategories, demoFilterHref, demoFlashCards, demoRecentCards } from "./demo-content";
 import type { HomeCard } from "./home-types";
 import type { Localized } from "./marketplace-sections";
 
@@ -20,6 +20,9 @@ const CATEGORY_OF: Record<string, string> = {
   "flash-paper": "wallpaper",
   "recent-marble": "marble_alternative",
   "flash-wood": "wood_alternative",
+  sheeboard: "sheeboard",
+  cornice: "cornice",
+  corner_trim: "corner_trim",
 };
 
 export const demoCategoryHref = (key: string) => `/market?type=${key}`;
@@ -30,9 +33,25 @@ const half = (title: Localized, index: 0 | 1): Localized => ({
   ar: title.ar.split(/[،,]\s*/)[index] ?? "",
 });
 
-export const demoProducts: DemoProduct[] = [...demoFlashCards, ...demoRecentCards].flatMap((card) => {
+/** Types the home cards do not cover but the landing page samples do (same photos and prices as there). */
+const extra = (type: string, en: string, ar: string, priceEgp: number, unit: Localized): HomeCard => ({
+  key: type,
+  href: demoFilterHref(type),
+  title: l(en, ar),
+  src: `/preview/landing/marketplace/${type}-1.webp`,
+  priceEgp,
+  unit,
+});
+
+const extraCards = [
+  extra("sheeboard", "Sheeboard, decorative", "شيبورد، ديكوري", 420, l("board", "لوح")),
+  extra("cornice", "Cornices, Futec", "كرانيش، فيوتك", 280, l("bar", "عود")),
+  extra("corner_trim", "Corner trims, decor", "زوايا، ديكور", 180, l("bar", "عود")),
+];
+
+export const demoProducts: DemoProduct[] = [...demoFlashCards, ...demoRecentCards, ...extraCards].flatMap((card) => {
   const category = CATEGORY_OF[card.key];
-  return category ? [{ ...card, href: demoCategoryHref(category), category, kind: half(card.title, 0), finish: half(card.title, 1) }] : [];
+  return category ? [{ ...card, href: demoFilterHref(category), category, kind: half(card.title, 0), finish: half(card.title, 1) }] : [];
 });
 
 /** The finish as a query value; the English name is unique inside a category. */
