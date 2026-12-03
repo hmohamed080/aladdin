@@ -8,10 +8,15 @@ import { ClosedState } from "@/features/marketplace/live/closed-state";
 import { placeFromParams } from "@/features/marketplace/live/delivery-model";
 import { LiveProduct } from "@/features/marketplace/live/live-product";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
+import { MarketHeader } from "@/features/marketplace-home/market-header";
+import { MarketFooter } from "@/features/marketplace-home/market-footer";
+import { bukra, hurme } from "@/features/landing-brand/landing-brand-fonts";
+import frame from "@/features/marketplace-home/market-frame.module.css";
+import { headerCategories, loadMarketplaceHomeContent } from "@/server/queries/marketplace-home";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
-import { loadPublicDelivery, loadPublicOpen, loadPublicProduct } from "@/server/queries/marketplace-public";
+import { loadPublicCatalogPage, loadPublicDelivery, loadPublicFacets, loadPublicOpen, loadPublicProduct } from "@/server/queries/marketplace-public";
 
 export const dynamic = "force-dynamic";
 
@@ -46,12 +51,25 @@ export default async function MarketplaceProductPage({ params, searchParams }: {
   const place = placeFromParams(sp.gov, sp.area);
   const [product, terms] = await Promise.all([loadPublicProduct(slug), loadPublicDelivery(slug, place)]);
   if (!product) notFound();
-  const images = await marketplacePublicImageUrls(await getServerSupabase(), product.images.map((image) => image.image_id));
+  const [related, facets, content] = await Promise.all([
+    loadPublicCatalogPage({ category: product.category_key, sort: "newest", page: 1, place }),
+    loadPublicFacets(null),
+    loadMarketplaceHomeContent(),
+  ]);
+  const similar = (related?.items ?? []).filter((item) => item.slug !== product.slug);
+  const categories = headerCategories(facets);
+  const images = await marketplacePublicImageUrls(await getServerSupabase(), [...product.images, ...similar].map((image) => image.image_id));
   return (
     <I18nProvider locale={locale} dir={dir}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell
+        showTitle={false}
+        className={`${frame.ds} ${frame.contained} ${hurme.variable} ${bukra.variable}`}
+        header={<MarketHeader locale={locale} q="" categories={categories} activeType={product.product_type_key} hasOffers={Boolean(content.flash || content.percentBanner)} dealsBar={content.dealsBar} />}
+        footer={<MarketFooter locale={locale} categories={categories} />}
+      >
         <MarketplaceImagesProvider images={images}>
-          <LiveProduct product={product} terms={terms} place={place} />
+          {/* keyed: moving to another product must restart the gallery and the variant choice */}
+          <LiveProduct key={product.slug} product={product} terms={terms} place={place} similar={similar} />
         </MarketplaceImagesProvider>
       </MarketplaceShell>
     </I18nProvider>
