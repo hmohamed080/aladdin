@@ -233,16 +233,18 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
       {categories.length > 0 ? (
         <section className={styles.block} aria-labelledby="mh-categories">
           {head("mh-categories", t.categories)}
-          <ul className={styles.categories}>
-            {categories.map((c) => (
-              <li key={c.key}>
-                <Link href={c.href}>
-                  <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" /> : <PackageIcon size={32} />}</span>
-                  <span>{label(c.label, locale)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.categories}>
+            <Rail label={t.categories} prev={t.prev} next={t.next} dir={dir}>
+              {categories.map((c) => (
+                <li key={c.key}>
+                  <Link href={c.href}>
+                    <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" /> : <PackageIcon size={32} />}</span>
+                    <span>{label(c.label, locale)}</span>
+                  </Link>
+                </li>
+              ))}
+            </Rail>
+          </div>
         </section>
       ) : null}
 

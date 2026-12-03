@@ -1,3 +1,8 @@
+## 2026-12-03 - `/market` home categories as a one-row carousel
+
+- Branch `feat/market-category-carousel`. "Shop by category" uses the existing `Rail`; its arrows stay visible, on touch screens too.
+- Checks: typecheck passed; Edge run (Arabic and English desktop, Arabic mobile) showed one row and both arrows scrolling in the reading direction. Full Vitest: 5685 passed, 54 skipped, 5 failed, in `production-config`, `image-processing`, `own-products-ui` and `installer-work-production` tests, which this change does not touch; they were not rerun individually. Lint passed on the changed component.
+
 ## 2026-12-03 - Fix the `frontend` CI failure from PR #323
 
 - `app/page.test.tsx` mocked `@/lib/env` without `isMarketplaceDemoEnabled`; added it. PR #323 was checked with a filtered Vitest run that missed this file.
