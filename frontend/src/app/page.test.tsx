@@ -5,7 +5,7 @@ import RootPage from "./page";
 const state = vi.hoisted(() => ({ open: false, ordering: false, signedIn: false, items: [] as unknown[] }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth/session", () => ({ getSessionIdentity: async () => (state.signedIn ? { id: "u1" } : null) }));
-vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceOrderingEnabled: () => state.ordering }));
+vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceDemoEnabled: () => false, isMarketplaceOrderingEnabled: () => state.ordering }));
 vi.mock("@/server/queries/marketplace-public", () => ({ loadPublicCatalogPage: async () => ({ items: state.items }) }));
 vi.mock("@/server/media/marketplace-public-images", () => ({ marketplacePublicImageUrls: async () => ({}) }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({}) }));

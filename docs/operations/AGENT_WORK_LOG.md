@@ -1,3 +1,9 @@
+## 2026-12-03 - Fix the `frontend` CI failure from PR #323
+
+- `app/page.test.tsx` mocked `@/lib/env` without `isMarketplaceDemoEnabled`; added it. PR #323 was checked with a filtered Vitest run that missed this file.
+- Full local Vitest: 5687 passed, 54 skipped, 3 failed in `production-config` and `image-processing` (two timeouts, one empty shell output); neither touches the change.
+- Open: `supabase-rls` failed on the PR #323 run (no SQL in that PR; cause unknown). Cloudflare Workers Builds also fail on `702594e3`, before #323.
+
 ## 2026-12-03 - Product cards on `/` and `/market` open the category filters (local demo)
 
 - Branch `feat/market-home-cards-to-filters`. The `/market` home cards and the landing sample cards now open `/market?type=<key>#cat-products` (the landing keeps `#catalog` outside the demo). Real-product cards still open the product page.
