@@ -130,7 +130,9 @@ select is((select count(*)::int from public.notification_templates where key in 
 -- ===========================================================================
 -- B. Seller start timer: reminders every 6 h, cancel at 72 h
 -- ===========================================================================
-select set_config('t.t0', '2026-12-01 10:00:00+00', true);
+-- The base instant stays ahead of the real clock: a payment_not_received ruling moves a deadline to at least now() + 24 h,
+-- so a fixed past date makes D47, D48 and D60 fail once the calendar reaches it.
+select set_config('t.t0', (date_trunc('hour', now()) + interval '3 days')::text, true);
 select set_config('t.o1', pg_temp.mk_order('cod', 'new', 'pending', current_setting('t.t0')::timestamptz, 'order_seller_start'), true);
 select is(pg_temp.stock(), '100/2', 'B1. the order holds 2 units as PENDING');
 
