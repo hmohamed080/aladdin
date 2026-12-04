@@ -1,3 +1,10 @@
+## 2026-12-04 - Remove unused frontend code
+
+- Branch `chore/remove-unused-code`. Removed `features/landing-v2` with `public/landing-v2`, and source files that nothing imported (old landing sections, the superseded passwordless sign-up form, old dashboard/installer components, two unused query modules). Updated the image `localPatterns`, its test, and stale comments.
+- Kept on purpose, although no app route reaches them: files that still have tests (for example `purchase-requests`, `lib/site-content`), `lib/storage/media-collection.ts` and `landing-brand-video.tsx`. They need an owner decision.
+- Checks: typecheck, lint (0 errors) and production build passed. Vitest: 5686 passed, 54 skipped, 2 failed in `production-config.test.ts`, which also fail without this change on this Windows machine.
+- Decided with the user: keep pnpm; no folder regrouping in this round. Some older docs still mention `landing-v2`.
+
 ## 2026-12-03 - `/market` home categories as a one-row carousel
 
 - Branch `feat/market-category-carousel`. "Shop by category" uses the existing `Rail`; its arrows stay visible, on touch screens too.

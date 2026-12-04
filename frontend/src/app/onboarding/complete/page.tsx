@@ -14,8 +14,7 @@ export const dynamic = "force-dynamic";
  * wizards are optional post-access surfaces (see /onboarding/consumer,
  * /onboarding/professional, /onboarding/business), not a gated handoff. Kept
  * as a route (not deleted) purely to route anyone who still has this URL
- * bookmarked back to the right place; `HandoffPanel`
- * (features/onboarding/handoff-panel.tsx) is no longer rendered from here.
+ * bookmarked back to the right place.
  */
 export default async function OnboardingCompletePage() {
   const state = await getRegistrationState();

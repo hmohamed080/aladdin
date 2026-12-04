@@ -40,9 +40,8 @@ export default async function B2BHomePage({
   if (!ctx) return null;
 
   // Showroom/Dealer gets its own approved dashboard IA — a sibling of the
-  // buyer/seller composition below, not a fork of either (see
-  // features/home/showroom-dashboard.tsx). Checked before the generic
-  // buyer/seller stance so a showroom, which IS buyer-stance under
+  // buyer/seller composition below, not a fork of either. Checked before the
+  // generic buyer/seller stance so a showroom, which IS buyer-stance under
   // `commerceStance`, does not fall through to the generic buyer dashboard.
   if (ctx.org.orgType === "showroom_dealer") {
     // The Showroom's Home is the V2 Home (the same shell now frames this whole workspace). Links that still
