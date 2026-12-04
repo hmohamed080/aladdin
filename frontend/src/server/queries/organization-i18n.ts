@@ -39,8 +39,8 @@ const EMPTY: OrgBilingualNames = {
  * A SECOND surface now needs it — the shared `WorkspaceShell` header, not
  * just the Showroom dashboard's own greeting line — which is exactly the
  * signal this file's own history called out as "promote to the shared
- * context loader." `cache()`d here instead: the two callers (`b2b/layout.tsx`
- * for the header, `showroom-dashboard.tsx` for the greeting/timezone) share
+ * context loader." `cache()`d here instead: the two callers (the header and
+ * the greeting/timezone) share
  * one Supabase round trip per render rather than issuing it twice, without
  * yet committing every workspace surface to carrying these columns through
  * `WorkspaceContext`. Promote further only if a THIRD surface needs it.

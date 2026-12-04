@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
  * Brand-identity composition (design-system v1.1.0): `LandingBrand` — header, hero with live platform counts, roles,
  * services, product market preview, how it works, why Aladdin, experience, partners, FAQ, final call to action and
  * footer. It is deliberately NOT chosen by environment: a preview, Production, staging and a plain branch deployment
- * must all serve the same page. The earlier `landing-preview` (LandingMotion > LandingHero + LandingEcosystem) and
- * `landing-v2` components stay in the repo as reference only and are no longer mounted anywhere.
+ * must all serve the same page. The earlier `landing-preview` (LandingMotion > LandingHero + LandingEcosystem)
+ * components stay in the repo as reference only and are no longer mounted anywhere.
  */
 export default async function RootPage() {
   // The landing page is Arabic-only: no language switch, no locale cookie lookup. The session is read only so the header

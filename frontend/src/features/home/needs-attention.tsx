@@ -20,7 +20,7 @@ import { cn } from "@/lib/ui/cn";
  * Counts only, never titles or names: this component's props are plain
  * numbers, not record arrays — it is structurally incapable of leaking a
  * follow-up's title or a person's name, because it never receives one. The
- * caller (`showroom-dashboard.tsx`) uses count-only queries wherever one
+ * caller is expected to use count-only queries wherever one
  * exists (`countQuotations`) precisely so nothing more than a number ever
  * has to cross this boundary.
  *

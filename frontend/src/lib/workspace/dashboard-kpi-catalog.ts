@@ -20,8 +20,7 @@ import {
  *
  * Deliberately NOT server-only: the customization dialog is a client
  * component and only needs this static metadata (label key, icon,
- * capability gate), never live values — those stay a server-side concern in
- * `showroom-dashboard.tsx`.
+ * capability gate), never live values — those stay a server-side concern.
  */
 export type DashboardKpiCardKey =
   | "overdue_followups"
@@ -36,9 +35,8 @@ export type DashboardKpiCardKey =
 /**
  * `sells` gates the two follow-up cards (backed by `sales.read`/`sales.write`
  * data); `buys` gates everything else, including `saved_products` and
- * `projects` — mirroring exactly which underlying query
- * `showroom-dashboard.tsx` already skips (returning `NO_PURCHASE`/`{}`) when
- * the caller lacks that stance's capabilities. A card whose stance the
+ * `projects` — mirroring which underlying queries are skipped when the
+ * caller lacks that stance's capabilities. A card whose stance the
  * caller cannot see must never appear in the customization catalog, even as
  * a hidden option to enable.
  */
