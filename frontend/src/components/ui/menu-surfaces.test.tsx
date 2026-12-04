@@ -81,12 +81,12 @@ describe("no page hand-rolls a floating surface any more", () => {
 
   it("the installer menus that used to repeat the recipe now use the shared one (the surface, or the floating component that carries it)", () => {
     for (const rel of [
-      "features/installer-dashboard-preview/installer-sidebar.tsx",
-      "features/installer-dashboard-preview/installer-topbar-core.tsx",
-      "features/installer-job-opportunities-preview/opportunity-filters.tsx",
-      "features/installer-my-work-preview/installer-my-work-view.tsx",
-      "features/installer-reviews-preview/installer-reviews-preview.tsx",
-      "features/installer-network-preview/installer-network-preview.tsx",
+      "features/installer/dashboard-preview/installer-sidebar.tsx",
+      "features/installer/dashboard-preview/installer-topbar-core.tsx",
+      "features/installer/job-opportunities-preview/opportunity-filters.tsx",
+      "features/installer/my-work-preview/installer-my-work-view.tsx",
+      "features/installer/reviews-preview/installer-reviews-preview.tsx",
+      "features/installer/network-preview/installer-network-preview.tsx",
     ]) {
       expect(read(rel), rel).toMatch(/menuSurfaceClass|FloatingMenu|ListboxSelect/);
     }
@@ -95,7 +95,7 @@ describe("no page hand-rolls a floating surface any more", () => {
   it("NO menu positions itself: every `absolute … z-popover` hand-rolled dropdown is gone (a clipping ancestor cannot cut what is not inside it)", () => {
     // The only `z-popover` left in a page file is the hover-driven sidebar-mode menu, which is already a portal
     // with fixed positioning, and the date-range modal backdrop (a dialog, not a dropdown).
-    const allowed = new Set(["features/installer-dashboard-preview/installer-sidebar.tsx", "components/ui/date-range-filter.tsx", "components/ui/floating-menu.tsx"]);
+    const allowed = new Set(["features/installer/dashboard-preview/installer-sidebar.tsx", "components/ui/date-range-filter.tsx", "components/ui/floating-menu.tsx"]);
     const offenders = files
       .filter((file) => !allowed.has(path.relative(SRC, file).split(path.sep).join("/")))
       .filter((file) => /className=[^\n]*\babsolute\b[^\n]*\bz-popover\b|className=[^\n]*\bz-popover\b[^\n]*\babsolute\b/.test(readFileSync(file, "utf8")))
@@ -104,7 +104,7 @@ describe("no page hand-rolls a floating surface any more", () => {
   });
 
   it("the sidebar's mode menu, which keeps its own hover logic, is still a portal with fixed positioning — never an in-flow absolute box", () => {
-    const text = read("features/installer-dashboard-preview/installer-sidebar.tsx");
+    const text = read("features/installer/dashboard-preview/installer-sidebar.tsx");
     expect(text).toMatch(/createPortal\(/);
     expect(text).toMatch(/"fixed z-popover/);
   });

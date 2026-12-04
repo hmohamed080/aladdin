@@ -17,7 +17,7 @@ import {
   emailSchema,
   registrationIssueCode,
   staffRegistrationSchema,
-} from "@/features/auth-password-preview/password-policy";
+} from "@/features/auth/password-preview/password-policy";
 
 /**
  * Admin Staff invitations: the inviter's actions, and the invited person's registration and acceptance.

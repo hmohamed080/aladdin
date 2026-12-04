@@ -12,7 +12,7 @@ import { THEME_COOKIE } from "@/lib/theme/config";
 import { maskEmail } from "@/lib/ui/mask-email";
 import { isCraftsmanLoginAlias, userFacingEmail } from "@/lib/auth/craftsman-login-alias";
 import { PersonalSettings } from "@/features/settings/personal-settings";
-import { InstallerSettings } from "@/features/installer-settings/installer-settings";
+import { InstallerSettings } from "@/features/installer/settings/installer-settings";
 import { getContactEmailAdminClient, PASSWORD_SET_FLAG } from "@/lib/supabase/admin-server";
 import { loadContactEmailStatus } from "@/server/identity/contact-email";
 import { loadMyIdentity, loadMyProfileCompletion } from "@/server/queries/profile-identity";

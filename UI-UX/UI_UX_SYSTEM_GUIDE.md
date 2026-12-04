@@ -343,11 +343,11 @@ The **design language** is global. The **navigation content and the modules are 
 Newest first.
 
 ### 2026-12-01 — Phosphor icons on the Marketplace storefront
-- **What:** `/market` (`frontend/src/features/marketplace-home/`) may use `@phosphor-icons/react`. Recorded in the icon policy and the design changelog; Lucide stays the default everywhere else.
+- **What:** `/market` (`frontend/src/features/marketplace/home/`) may use `@phosphor-icons/react`. Recorded in the icon policy and the design changelog; Lucide stays the default everywhere else.
 - **Why:** The product owner approved the storefront following their design-system artifact, which uses Phosphor.
 
 ### 2026-09-29 — Admin table, pagination and date standard (Phase 0D)
-- **What:** Added the Admin table standard, the single pagination footer, auto search/filter, the Admin date-time format and the eye/Manage row-action meaning to **Tables & Data Views**. Implemented as opt-in additions to the shared `DataTable` plus `features/admin-preview/table-pagination.tsx`; existing tables are unchanged.
+- **What:** Added the Admin table standard, the single pagination footer, auto search/filter, the Admin date-time format and the eye/Manage row-action meaning to **Tables & Data Views**. Implemented as opt-in additions to the shared `DataTable` plus `features/admin/preview/table-pagination.tsx`; existing tables are unchanged.
 - **Why:** Phase 0D's Product Owner review required readable identity names, no overlapping columns, one pagination footer, and a consistent meaning for row actions across every Admin directory.
 
 ### 2026-08-26 — The approved visual direction becomes the canonical design system

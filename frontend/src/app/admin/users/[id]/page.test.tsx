@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { render, cleanup, screen } from "@testing-library/react";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ADMIN_PERMISSIONS, type AdminAccess } from "@/lib/permissions/admin";
-import type { AdminUserDetail } from "@/features/admin-preview/directory-mappers";
+import type { AdminUserDetail } from "@/features/admin/preview/directory-mappers";
 
 /**
  * Admin Core stabilization — the User Details header follows the SAME authority model as the database:

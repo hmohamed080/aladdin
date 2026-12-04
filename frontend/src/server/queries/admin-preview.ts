@@ -5,7 +5,7 @@ import type { Database } from "@/types/database.types";
 import { listVerifications, listAudit as listAuditBase, type VerificationRow, type AuditEntry } from "@/server/queries/admin";
 import { listAdminReferrals, type AdminReferralRow } from "@/server/queries/affiliation";
 import { listAdminNetworkReferrals, type AdminNetworkReferralRow } from "@/server/queries/network-referrals";
-import { previewCompletenessFor } from "@/features/admin-preview/fixtures";
+import { previewCompletenessFor } from "@/features/admin/preview/fixtures";
 
 /**
  * Phase 0 — Admin Frontend Blueprint / Preview. Read-only query layer.
@@ -28,7 +28,7 @@ import { previewCompletenessFor } from "@/features/admin-preview/fixtures";
  *      through existing safe query paths whenever possible").
  *
  * Nothing in this file performs a mutation. Nothing in this file is a
- * fixture — see `features/admin-preview/fixtures.ts` for the (clearly
+ * fixture — see `features/admin/preview/fixtures.ts` for the (clearly
  * labelled) preview-only fixture data, used only where no backend exists
  * at all yet (Admin Notes).
  */

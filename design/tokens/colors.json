@@ -140,7 +140,7 @@
     }
   },
   "brandLanding": {
-    "description": "Brand-landing scope (public landing page `/` only, light, Arabic-RTL). Owner-approved four-colour palette, 2026-11-15. NOTHING else may be used on that page: every other tone is a color-mix() or an alpha of these four, declared in frontend/src/features/landing-brand/landing-brand.module.css. Not for product UI, which keeps consuming the semantic tokens.",
+    "description": "Brand-landing scope (public landing page `/` only, light, Arabic-RTL). Owner-approved four-colour palette, 2026-11-15. NOTHING else may be used on that page: every other tone is a color-mix() or an alpha of these four, declared in frontend/src/features/landing/brand/landing-brand.module.css. Not for product UI, which keeps consuming the semantic tokens.",
     "primitives": {
       "landing-navy": {
         "value": "#071A2D",

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { ISSUE_FIELD, addressDraftSchema, type SavedAddress } from "@/features/marketplace-addresses/address-model";
+import { ISSUE_FIELD, addressDraftSchema, type SavedAddress } from "@/features/marketplace/addresses/address-model";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 /**

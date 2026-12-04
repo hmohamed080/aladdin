@@ -12,7 +12,7 @@ import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { CHOICES_BY_KEY } from "@/lib/onboarding/account-types";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { createPhoneSignUpUser, deleteCraftsmanPasswordUser, isCanonicalPhoneTaken } from "@/lib/supabase/admin-server";
-import { displayNameSchema, passwordWithContextSchema } from "@/features/auth-password-preview/password-policy";
+import { displayNameSchema, passwordWithContextSchema } from "@/features/auth/password-preview/password-policy";
 import { phoneAuthLimit } from "@/server/auth/phone-auth-limit";
 import { captchaTokenFrom, isCaptchaFailure } from "@/server/auth/captcha";
 import { clientIpFrom, turnstileHostnamesFrom, verifyTurnstileToken } from "@/server/auth/turnstile";

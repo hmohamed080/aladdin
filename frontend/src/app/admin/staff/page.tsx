@@ -22,9 +22,9 @@ import {
   setStaffDisabledAction,
   unassignRoleAction,
 } from "@/server/actions/admin-rbac";
-import { assignableRoles, canEditRole, canManageMember } from "@/features/admin-rbac/eligibility";
-import { RoleEditor } from "@/features/admin-rbac/role-editor";
-import type { Messages, StaffMessages } from "@/features/admin-rbac/types";
+import { assignableRoles, canEditRole, canManageMember } from "@/features/admin/rbac/eligibility";
+import { RoleEditor } from "@/features/admin/rbac/role-editor";
+import type { Messages, StaffMessages } from "@/features/admin/rbac/types";
 import { AdminHeader } from "@/features/admin/parts";
 import { Badge, Card, StatePanel } from "@/components/ui/primitives";
 import { DataTable, RecordCell, Monogram, type Column } from "@/components/ui/data-table";
@@ -33,11 +33,11 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ButtonLink } from "@/components/ui/controls";
 import { createTranslator } from "@/lib/i18n/translate";
 import { listStaffInvitations } from "@/server/queries/staff-invitations";
-import { StaffInvitationsPanel } from "@/features/admin-staff-invitations/invitations-panel";
+import { StaffInvitationsPanel } from "@/features/admin/staff-invitations/invitations-panel";
 import { LabeledField, Input, Select } from "@/components/ui/controls";
-import { AutoFilters } from "@/features/admin-preview/auto-filters";
-import { TablePagination } from "@/features/admin-preview/table-pagination";
-import { clampPageSize, paginate } from "@/features/admin-preview/table-state";
+import { AutoFilters } from "@/features/admin/preview/auto-filters";
+import { TablePagination } from "@/features/admin/preview/table-pagination";
+import { clampPageSize, paginate } from "@/features/admin/preview/table-state";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,7 @@ type TabKey = "staff" | "invitations" | "roles" | "permissions";
  * `admin_permissions`. Every control is a REAL mutation through a server action
  * → RPC that re-checks the permission, the rank/permission ceilings, the
  * no-self-management and last-Super-Admin rules, and writes the audit trail.
- * Controls are drawn only when the caller is eligible (features/admin-rbac/
+ * Controls are drawn only when the caller is eligible (features/admin/rbac/
  * eligibility.ts) — presentation only; the RPC is the boundary.
  *
  * Still Preview: "Invite Admin Staff" (onboarding a person with no Admin history

@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { parseSellerError, type SellerActionError } from "@/features/marketplace-seller/errors";
+import { parseSellerError, type SellerActionError } from "@/features/marketplace/seller/errors";
 import { isMarketplaceProofKey, MARKETPLACE_IMAGE_ALLOWED_TYPES } from "@/lib/storage/marketplace-images";
 import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, verifyPendingMedia } from "@/server/storage/media";
 import { imageMaxBytes } from "@/server/media/limits";
-import type { CheckoutConfirmed, CheckoutPrepared, CheckoutPrepareInput } from "@/features/marketplace-checkout/checkout-model";
+import type { CheckoutConfirmed, CheckoutPrepared, CheckoutPrepareInput } from "@/features/marketplace/checkout/checkout-model";
 import type { Json } from "@/types/database.types";
 
 /**

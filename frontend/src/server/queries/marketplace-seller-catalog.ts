@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
-import { DELIVERY_MISSING_CODES, type AttributeDataType, type ProductTypeSchema, type StoreSetup } from "@/features/marketplace-seller/form-model";
+import { DELIVERY_MISSING_CODES, type AttributeDataType, type ProductTypeSchema, type StoreSetup } from "@/features/marketplace/seller/form-model";
 
 type Client = SupabaseClient<Database>;
 

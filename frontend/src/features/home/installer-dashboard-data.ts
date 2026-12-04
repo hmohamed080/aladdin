@@ -2,14 +2,14 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";
 import { tradeLabel } from "@/lib/i18n/trade-label";
 import { formatNumber, formatRelativeTime } from "@/lib/ui/format";
-import type { Bi } from "@/features/installer-dashboard-preview/localized";
+import type { Bi } from "@/features/installer/dashboard-preview/localized";
 import type {
   InstallerNeedsActionItemVM,
   InstallerOpportunityVM,
   InstallerProfileCompletionVM,
   InstallerRewardsVM,
   InstallerWelcomeVM,
-} from "@/features/installer-dashboard-preview/view-model";
+} from "@/features/installer/dashboard-preview/view-model";
 import { toPointsEntryView, type PointsEntrySource } from "@/features/points/view-model";
 import { derivePointsLevel } from "@/lib/network/points-level";
 import type { MyAssignmentRow } from "@/server/queries/job-assignments";

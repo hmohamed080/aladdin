@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AudiencePage } from "@/features/audience-pages/audience-page";
-import { AUDIENCE_PAGES } from "@/features/landing-brand/landing-sections";
+import { AUDIENCE_PAGES } from "@/features/landing/brand/landing-sections";
 import { AUDIENCE_SLUGS, isAudienceSlug } from "@/lib/taxonomy/audiences";
 import { getSessionIdentity } from "@/server/auth/session";
 

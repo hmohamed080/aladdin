@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import type { AuthState } from "@/server/actions/auth";
 import { Input, LabeledField, SubmitButton, Button, Checkbox, ResendButton } from "@/components/ui/controls";
 import { OtpInput } from "@/components/ui/otp-input";
-import { TurnstileWidget } from "@/features/auth-password-preview/turnstile-widget";
+import { TurnstileWidget } from "@/features/auth/password-preview/turnstile-widget";
 
 const initial: AuthState = { ok: false };
 const RESEND_COOLDOWN_SECONDS = 30;

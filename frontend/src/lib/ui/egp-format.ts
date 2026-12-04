@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/i18n/locales";
  *
  * Job amounts are `numeric(12,2)` and the poster form accepts piastres, so rounding
  * would misstate what was actually offered. The dashboard cards keep their own
- * (prefix, Intl currency) formatter in `features/installer-dashboard-preview/format.ts`;
+ * (prefix, Intl currency) formatter in `features/installer/dashboard-preview/format.ts`;
  * aligning that style is a separate follow-up.
  */
 const formats = new Map<string, Intl.NumberFormat>();

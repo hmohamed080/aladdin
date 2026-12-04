@@ -1,6 +1,6 @@
 "use client";
 
-import { RecentlyViewedTracker } from "../../marketplace-home/recently-viewed";
+import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, CheckIcon, Storefro
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
 import { DeliveryBlock } from "./delivery-block";
-import { RETURNABILITY_COPY } from "@/features/marketplace-returns/copy";
+import { RETURNABILITY_COPY } from "@/features/marketplace/returns/copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { OfficialBadge } from "./product-card";
 import { useIsOwnShowroom } from "./viewer-context";

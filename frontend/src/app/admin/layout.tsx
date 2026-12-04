@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/primitives";
 import { AdminSidebar, AdminTopNav } from "@/components/admin/admin-nav";
 import { contentColumnClass } from "@/components/layout/content-column";
 import { cn } from "@/lib/ui/cn";
-import { PreviewShell } from "@/features/admin-preview/preview-shell";
+import { PreviewShell } from "@/features/admin/preview/preview-shell";
 import { loadAdminPaletteItems } from "@/server/queries/admin-palette";
 
 export const dynamic = "force-dynamic";

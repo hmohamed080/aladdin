@@ -133,7 +133,7 @@ import {
   completeMigration,
   changePassword,
 } from "./auth-password-preview";
-import { PASSWORD_MIN_LENGTH } from "@/features/auth-password-preview/password-policy";
+import { PASSWORD_MIN_LENGTH } from "@/features/auth/password-preview/password-policy";
 import { REGISTRATION_RESPONSE_FLOOR_MS } from "@/server/auth/signup-guards";
 
 // Genuinely strong: long, varied, no dictionary word, no repeated/sequential run, unrelated to any test email.

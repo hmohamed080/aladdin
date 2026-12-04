@@ -9,7 +9,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { StatePanel } from "@/components/ui/primitives";
 import { GaugeIcon } from "@/components/ui/icons";
 import { NoProfessionalProfile } from "@/features/profile/no-professional-profile";
-import { InstallerPointsHistory } from "@/features/installer-points/installer-points-history";
+import { InstallerPointsHistory } from "@/features/installer/points/installer-points-history";
 import { toPointsEntryViews } from "@/features/points/view-model";
 import { getPointsOverview, listPointsHistoryPage, resolveEntryOrganizationNames } from "@/server/queries/points";
 import { loadPointsHistoryAction } from "@/server/actions/points-history";

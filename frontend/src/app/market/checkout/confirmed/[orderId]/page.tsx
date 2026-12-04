@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
-import { ConfirmedView } from "@/features/marketplace-checkout/confirmed-view";
+import { ConfirmedView } from "@/features/marketplace/checkout/confirmed-view";
 import { isMarketplaceOrderingEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";

@@ -5,7 +5,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { loadOrganizationDetail, loadOrganizationRegistration } from "@/server/queries/admin-directory";
 import { describeLocation } from "@/lib/location/describe-location";
 import { previewSubjectAudit } from "@/server/queries/admin-preview";
-import { localizedName } from "@/features/admin-preview/directory-mappers";
+import { localizedName } from "@/features/admin/preview/directory-mappers";
 import { can, meets } from "@/lib/permissions/admin";
 import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
@@ -17,12 +17,12 @@ import { TabLinks } from "@/components/ui/stat-tiles";
 import { UserVerificationControls } from "@/features/admin/user-verification-controls";
 import { VerificationHistory } from "@/features/admin/verification-history";
 import { isOpenVerificationStatus } from "@/lib/admin/verification-status";
-import { RowActionsMenu, type RowAction } from "@/features/admin-preview/row-actions-menu";
+import { RowActionsMenu, type RowAction } from "@/features/admin/preview/row-actions-menu";
 import { ButtonLink } from "@/components/ui/controls";
 import { requireAdminRoute } from "@/server/authorization/admin";
 import { loadNotes, loadOrganizationDuplicates, loadSuspension, loadTimeline } from "@/server/queries/admin-operations";
-import { SuspensionAction, SuspensionBanner } from "@/features/admin-ops/suspension";
-import { DuplicatesPanel, NotesPanel, TimelineList } from "@/features/admin-ops/panels";
+import { SuspensionAction, SuspensionBanner } from "@/features/admin/ops/suspension";
+import { DuplicatesPanel, NotesPanel, TimelineList } from "@/features/admin/ops/panels";
 
 export const dynamic = "force-dynamic";
 

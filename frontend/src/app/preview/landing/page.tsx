@@ -3,10 +3,10 @@ import { cookies } from "next/headers";
 import { LOCALE_COOKIE, resolveLocale, directionFor } from "@/lib/i18n/config";
 import { I18nMessagesProvider } from "@/lib/i18n/context";
 import { pickMessages } from "@/lib/i18n/translate";
-import { LandingHero } from "@/features/landing-preview/landing-hero";
-import { LandingEcosystem } from "@/features/landing-preview/landing-ecosystem";
-import { LandingMotion } from "@/features/landing-preview/landing-motion";
-import { LANDING_MESSAGE_NAMESPACES } from "@/features/landing-preview/landing-messages";
+import { LandingHero } from "@/features/landing/preview/landing-hero";
+import { LandingEcosystem } from "@/features/landing/preview/landing-ecosystem";
+import { LandingMotion } from "@/features/landing/preview/landing-motion";
+import { LANDING_MESSAGE_NAMESPACES } from "@/features/landing/preview/landing-messages";
 
 export const dynamic = "force-dynamic";
 

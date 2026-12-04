@@ -1,7 +1,7 @@
 import "server-only";
-import { demoCategories, demoFlashCards, demoHomeContent, demoRecentCards } from "@/features/marketplace-home/demo-content";
-import { toHomeCard, type HomeCategory, type HomeRow, type MarketplaceHomeData as HomeView } from "@/features/marketplace-home/home-types";
-import { DEFAULT_MARKETPLACE_HOME, type MarketplaceHomeContent } from "@/features/marketplace-home/marketplace-sections";
+import { demoCategories, demoFlashCards, demoHomeContent, demoRecentCards } from "@/features/marketplace/home/demo-content";
+import { toHomeCard, type HomeCategory, type HomeRow, type MarketplaceHomeData as HomeView } from "@/features/marketplace/home/home-types";
+import { DEFAULT_MARKETPLACE_HOME, type MarketplaceHomeContent } from "@/features/marketplace/home/marketplace-sections";
 import type { Facets, PublicCard } from "@/features/marketplace/live/public-contract";
 import { typeCover } from "@/features/marketplace/live/type-covers";
 import { loadPublicCatalogPage } from "./marketplace-public";

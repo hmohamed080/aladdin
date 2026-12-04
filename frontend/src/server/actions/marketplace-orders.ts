@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { parseSellerError, type SellerActionError } from "@/features/marketplace-seller/errors";
+import { parseSellerError, type SellerActionError } from "@/features/marketplace/seller/errors";
 import {
   SELLER_ACTIONS,
   SELLER_ACTIONS_V2,
@@ -10,7 +10,7 @@ import {
   type PaymentSettings,
   type SellerAction,
   type SellerActionV2,
-} from "@/features/marketplace-orders/contract";
+} from "@/features/marketplace/orders/contract";
 import { isMarketplaceProofKey, MARKETPLACE_IMAGE_ALLOWED_TYPES } from "@/lib/storage/marketplace-images";
 import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, verifyPendingMedia } from "@/server/storage/media";

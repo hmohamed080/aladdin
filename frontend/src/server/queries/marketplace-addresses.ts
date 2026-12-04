@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { SavedAddress } from "@/features/marketplace-addresses/address-model";
+import type { SavedAddress } from "@/features/marketplace/addresses/address-model";
 import { getServerSupabase } from "@/lib/supabase/server";
 
 /**

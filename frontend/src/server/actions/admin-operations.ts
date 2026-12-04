@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
 import type { FormState } from "@/server/actions/sales-forms";
 import { mapOperationsError } from "@/server/actions/admin-operations-errors";
-import { FOLLOW_UP_TYPES, type FollowUpType } from "@/features/admin-preview/operations-mappers";
-import { parseDueAt } from "@/features/admin-preview/due-at";
+import { FOLLOW_UP_TYPES, type FollowUpType } from "@/features/admin/preview/operations-mappers";
+import { parseDueAt } from "@/features/admin/preview/due-at";
 
 /**
  * Admin Core Phase 1B-B mutations — suspension, Admin Notes, Follow-ups,

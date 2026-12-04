@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getRegistrationState, hasAppAccess } from "@/server/queries/registration";
 import { loadPersonalHome } from "@/server/queries/personal-home";
 import { listMyReviewsPage, loadMyReviewMonthly, loadMyReviewSummary } from "@/server/queries/reviews";
-import { InstallerReviews } from "@/features/installer-reviews/installer-reviews";
+import { InstallerReviews } from "@/features/installer/reviews/installer-reviews";
 import { loadInstallerReviewsAction } from "@/server/actions/review-list";
 import { createTranslator } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";

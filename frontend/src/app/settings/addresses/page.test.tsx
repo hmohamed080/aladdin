@@ -23,7 +23,7 @@ vi.mock("@/server/queries/registration", () => ({
   hasAppAccess: (s: string) => s === "active_personal" || s === "access_ready",
 }));
 vi.mock("@/server/queries/marketplace-addresses", () => ({ loadBuyerAddresses: vi.fn() }));
-vi.mock("@/features/marketplace-addresses/addresses-view", () => ({ AddressesView: () => <div data-testid="view-stub" /> }));
+vi.mock("@/features/marketplace/addresses/addresses-view", () => ({ AddressesView: () => <div data-testid="view-stub" /> }));
 
 import AddressesSettingsPage from "./page";
 import { loadBuyerAddresses } from "@/server/queries/marketplace-addresses";

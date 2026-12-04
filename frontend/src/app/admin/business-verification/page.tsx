@@ -5,7 +5,7 @@ import { createTranslator, getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { formatDate } from "@/lib/ui/format";
 import { AdminHeader, TableScroll } from "@/features/admin/parts";
-import { localizedName } from "@/features/admin-preview/directory-mappers";
+import { localizedName } from "@/features/admin/preview/directory-mappers";
 import { StatePanel } from "@/components/ui/primitives";
 import { Input, Select } from "@/components/ui/controls";
 import { requireAdminRoute } from "@/server/authorization/admin";

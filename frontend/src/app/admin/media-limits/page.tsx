@@ -8,8 +8,8 @@ import { requireAdminRoute } from "@/server/authorization/admin";
 import { IMAGE_PLACES, MEDIA_LIMIT_CEILING, MEDIA_LIMIT_FLOOR, VIDEO_PLACES, formatLimit, parseLimitRows, type MediaKind } from "@/lib/media/limits";
 import { AdminHeader } from "@/features/admin/parts";
 import { Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
-import { MediaLimitRow } from "@/features/admin-ops/media-limit-row";
-import { UploadAllowances } from "@/features/admin-ops/upload-allowances";
+import { MediaLimitRow } from "@/features/admin/ops/media-limit-row";
+import { UploadAllowances } from "@/features/admin/ops/upload-allowances";
 import { parseUploadLimits } from "@/lib/media/upload-allowances";
 
 export const dynamic = "force-dynamic";

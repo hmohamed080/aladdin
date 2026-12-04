@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { parseSellerError, type SellerActionError } from "@/features/marketplace-seller/errors";
-import { removeImageLifecycle, type RemovalResult } from "@/features/marketplace-seller/image-removal";
+import { parseSellerError, type SellerActionError } from "@/features/marketplace/seller/errors";
+import { removeImageLifecycle, type RemovalResult } from "@/features/marketplace/seller/image-removal";
 import { isMarketplaceImageKey } from "@/lib/storage/marketplace-images";
 import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, removeMedia, resolveMedia, verifyPendingMedia } from "@/server/storage/media";

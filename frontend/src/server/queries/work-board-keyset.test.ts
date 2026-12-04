@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { createTranslator } from "@/lib/i18n/translate";
 import { DEFAULT_WORK_STATE } from "@/lib/installer/work-board-params";
-import type { WorkSearchState } from "@/features/installer-my-work-preview/view-model";
+import type { WorkSearchState } from "@/features/installer/my-work-preview/view-model";
 import { InvalidCursorError, WORK_CURSOR_SORTS, type WorkCursorSort } from "@/server/pagination/cursor";
 import { loadWorkBoardPage } from "./work-board-page";
 

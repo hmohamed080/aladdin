@@ -1,4 +1,4 @@
-import { PasswordSignInForm } from "@/features/auth-password-preview/sign-in-form";
+import { PasswordSignInForm } from "@/features/auth/password-preview/sign-in-form";
 import { oauthAvailability } from "@/server/auth/entry-oauth";
 import { sanitizeNext } from "@/server/auth/next";
 import { signInPrefillIdentifier } from "@/server/actions/auth-password-preview";

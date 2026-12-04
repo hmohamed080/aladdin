@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AUDIENCE_CARDS, AUDIENCE_PAGES, HERO_ACCORDION } from "@/features/landing-brand/landing-sections";
+import { AUDIENCE_CARDS, AUDIENCE_PAGES, HERO_ACCORDION } from "@/features/landing/brand/landing-sections";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
 import { pickSection } from "./resolve";
 import { validatePage } from "./schema";

@@ -2,7 +2,7 @@
 
 import { Suspense, useState, type ReactNode } from "react";
 import type { SidebarMode } from "@/lib/ui/sidebar-mode";
-import { INSTALLER_CONTENT_FRAME_CLASS, INSTALLER_SHELL_GUTTER_CLASS } from "@/features/installer-dashboard-preview/installer-layout";
+import { INSTALLER_CONTENT_FRAME_CLASS, INSTALLER_SHELL_GUTTER_CLASS } from "@/features/installer/dashboard-preview/installer-layout";
 import { ShowroomSidebar } from "./sidebar";
 import { ShowroomTopbar } from "./topbar";
 

@@ -1,8 +1,8 @@
 import { getMessages } from "@/lib/i18n/translate";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { UploadIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { ImportWizard, type RecentJob } from "@/features/marketplace-seller/import-wizard";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { ImportWizard, type RecentJob } from "@/features/marketplace/seller/import-wizard";
 
 export const dynamic = "force-dynamic";
 
