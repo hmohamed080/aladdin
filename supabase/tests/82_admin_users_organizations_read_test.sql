@@ -254,7 +254,7 @@ select is(pg_temp.ul($$null, null, null, null, null, 'registered:desc', 0, 10$$)
 select is(pg_temp.ul($$null, 'deleted', null, null, null, 'registered:desc', 1, 10$$) ->> 'sqlstate', '22023', 'unknown status tab refused');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(pg_temp.ul($$'Zeta Probe 01', null, null, null, null, 'registered:desc', 1, 10$$) -> 'rows' -> 0) k),
-  array['account_type','city','completion','created_at','display_name','display_name_ar','display_name_en','email',
+  array['account_type','city','city_custom_name','completion','created_at','display_name','display_name_ar','display_name_en','email',
         'flags','governorate','id','is_verified','latest_verification_status','organization','organization_count',
         'phone','profile_id','public_profile_available','registered_account','registration_state','status','verification_state'],
   'a directory row carries exactly the approved fields — no auth metadata');

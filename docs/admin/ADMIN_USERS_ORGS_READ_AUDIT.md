@@ -31,7 +31,7 @@ Permission for the whole directory: **`users.read` at platform scope** (F2, opti
 | Phone | fixture | `profiles.phone_e164` (F4) | users.read | column; digit-normalized prefix/contains match | REAL |
 | WhatsApp | link built from fixture phone | same `phone_e164` | users.read | derived link, no extra data | DERIVED |
 | Organization | active memberships (real) | `memberships` (status active) → `organizations.name`; count | users.read | lateral subquery: first active org by `memberships.created_at, id` + count | REAL |
-| City | `previewCityFor()` **fixture** | `individual_onboarding` governorate (+ city when present) (F5) | users.read | coalesce(prof_*, consumer_*) | REAL (partial coverage — `—` when never given) |
+| City | `previewCityFor()` **fixture** | `individual_onboarding` governorate (+ city when present) (F5) | users.read | coalesce(prof_*, consumer_*), else the first located branch of the first active membership (20261205090001) | REAL (partial coverage — `—` when never given) |
 | Verification | latest user verification (real) + `users.is_verified` | `users.is_verified` + latest `verifications` row (subject user) | users.read | lateral latest-by `submitted_at desc, id desc` | DERIVED |
 | Registered | `previewRegisteredAt()` **shifted fixture date** | `users.created_at` | users.read | column; sort key | REAL |
 | Status | `users.status` | `users.status` | users.read | column; filter | REAL |
