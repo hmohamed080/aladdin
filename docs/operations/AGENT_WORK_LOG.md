@@ -1,3 +1,9 @@
+## 2026-12-05 - One storefront frame on every Marketplace page
+
+- Branch `feat/marketplace-unified-style`. Owner request: the style of `/market` and its category pages on all Marketplace pages. Seller, cart, checkout, confirmation, orders, order detail, invoice, returns, product, closed states and search results now share `loadMarketFrame` (`features/marketplace/home/market-frame.tsx`): the storefront header and footer, and on inner pages the home's surfaces and navy actions. `MarketplaceShell` no longer falls back to the landing header and footer. New branded `app/market/not-found.tsx`.
+- Guest trial on localhost (Chrome, plus 375px in the built-in browser): product, add to cart, cart, governorate, checkout sign-in prompt, seller, search, 404, English. Signed-in checkout, orders, invoice and returns were NOT tried.
+- Open: with sample content on, `?type=` pages hide real products and sample cards never reach a product page. `/settings/addresses` keeps the account frame.
+
 ## 2026-12-05 - Landing page in English with a navbar language switch
 
 - Branch `feat/landing-language-switch`. `/` stays Arabic by default; the navbar switch (desktop and mobile) stores the locale cookie and renders the page in English, left to right. English copy: `landing-brand-content.en.ts`, `landing-sections.en.ts` and the string map in `landing-brand-mobile.tsx`. The English wording was written by the agent and needs an owner review.

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import styles from "@/features/marketplace/marketplace-cart.module.css";
 import { ReturnDetail } from "@/features/marketplace/returns/return-view";
@@ -26,9 +27,10 @@ export default async function BuyerReturnRoute({ params }: { params: Promise<{ i
   if (!data) notFound();
   const doc = ((data as { return?: ReturnDocument }).return ?? data) as ReturnDocument;
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         <div className={styles.page}>
           <ReturnDetail doc={doc} role="buyer" locale={locale} />
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { InvoiceView } from "@/features/marketplace/orders/print-views";
 import { ordersCopy } from "@/features/marketplace/orders/orders-copy";
@@ -24,9 +25,10 @@ export default async function MarketplaceBuyerInvoiceRoute({ params }: { params:
   await requireUser(`/market/orders/${orderId}/invoice`);
   const invoice = await loadOrderInvoice(await getServerSupabase(), orderId);
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         {invoice ? (
           <InvoiceView invoice={invoice} backHref={`/market/orders/${orderId}`} />
         ) : (

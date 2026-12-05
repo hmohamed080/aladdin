@@ -43,7 +43,7 @@
 .tabActive { background: var(--lumen); border-color: var(--lumen); color: var(--on-accent); box-shadow: 0 0 0 1px var(--accent-edge); }
 
 .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
-.panel { position: sticky; inset-block-start: 16px; padding: 16px; border: 1px solid var(--quartz-line); border-radius: 12px; background: var(--quartz-raised); }
+.panel { position: sticky; inset-block-start: 16px; padding: 16px; border: 1px solid var(--quartz-line); border-radius: var(--brand-radius-lg, 20px); background: var(--quartz-raised); }
 .panelToggle { display: none; width: 100%; min-height: 44px; border: 1px solid var(--quartz-line-strong); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .panelBody { display: grid; gap: 14px; }
 .group { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
@@ -62,7 +62,7 @@
 .resultsHead p { margin: 0; font-size: .875rem; color: var(--stone); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
 .chips button { padding: 4px 10px; border: 1px solid var(--quartz-line-strong); border-radius: 999px; background: var(--quartz-raised); color: var(--ink); font: inherit; font-size: .8125rem; cursor: pointer; }
-.empty { padding: 48px 16px; text-align: center; border: 1px dashed var(--quartz-line-strong); border-radius: 12px; }
+.empty { padding: 48px 16px; text-align: center; border-radius: var(--brand-radius-lg, 20px); background: var(--quartz-raised); }
 .empty h2 { margin: 0 0 6px; font-size: 1.125rem; }
 .empty p { margin: 0; color: var(--stone); }
 
@@ -169,8 +169,6 @@
 .gridList .cardMedia { width: 220px; flex: none; aspect-ratio: 4 / 3; }
 .gridList .cardBody { flex: 1; }
 @media (max-width: 767px) { .gridList .cardMedia { width: 120px; } .grid.gridList { grid-template-columns: 1fr; } }
-.headerSlot { padding-block: 12px 0; }
-.headerBand { padding-inline: 5px; }
 .galleryNav { position: absolute; inset-block-start: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .92); color: var(--shell-deep); box-shadow: 0 2px 8px rgb(0 0 0 / .2); cursor: pointer; }
 .galleryNavLeft { left: 10px; }
 .galleryNavRight { right: 10px; }
