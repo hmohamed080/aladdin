@@ -18,17 +18,11 @@
 # sets them once on the Worker with `wrangler secret put --env preview` (the guide lists them).
 
 # The Supabase URL and anon key default to the isolated acceptance project (both are public values).
-#
-# Runs on pushes to the migration branch as well as manually: GitHub only offers the manual button for
-# workflows on the default branch, and this one stays off `main` until the migration is accepted.
 
 name: Cloudflare frontend preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/cloudflare-workers-2ibvgs]
-    paths: ["frontend/**", ".github/workflows/cloudflare-frontend-preview.yml"]
 
 concurrency:
   group: cloudflare-frontend-preview
@@ -47,6 +41,8 @@ jobs:
       # Marketplace ordering (cart, checkout, orders, returns) is ON on this isolated preview only (owner approval 2026-11-28).
       # Client components read it, so it must be set at BUILD time; frontend/wrangler.jsonc carries the same value for the server.
       NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"
+      # SAMPLE Marketplace offers and category pages for design review, on this preview only.
+      NEXT_PUBLIC_MARKETPLACE_DEMO: "true"
       # aladdin-r2-acceptance (nxossqhdfltcqdwvbewi) unless the environment overrides it.
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://nxossqhdfltcqdwvbewi.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54b3NzcWhkZmx0Y3Fkd3ZiZXdpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3MjYxMjMsImV4cCI6MjEwNzMwMjEyM30.bhRRGiQK3astY9HTAUKlQBtPKuqKvPGbOycoVo9QT64' }}

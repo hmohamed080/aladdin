@@ -9,7 +9,7 @@ import { IdentityCard } from "@/features/settings/identity-card";
 import { ProfessionalProfileEditor } from "@/features/profile/professional-profile-editor";
 import { EngineerAvailability } from "@/features/engineer/availability";
 import { loadUnavailablePeriods } from "@/server/actions/unavailable-periods";
-import { PortfolioProjects } from "@/features/installer-account/portfolio-projects";
+import { PortfolioProjects } from "@/features/installer/account/portfolio-projects";
 import { EngineerProfileCompletion } from "@/features/engineer/profile-completion";
 import { EngineerProfileHero } from "@/features/engineer/profile-hero";
 

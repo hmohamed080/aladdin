@@ -14,7 +14,7 @@ import { loadPointsPage } from "@/features/points/points-page";
 import { PointsBalance } from "@/features/points/points-balance";
 import { PointsHistory } from "@/features/points/points-history";
 import { NoProfessionalProfile } from "@/features/profile/no-professional-profile";
-import { InstallerPoints } from "@/features/installer-points/installer-points";
+import { InstallerPoints } from "@/features/installer/points/installer-points";
 import { toPointsEntryViews } from "@/features/points/view-model";
 import { getPointsOverview, listPointsEntries, resolveEntryOrganizationNames } from "@/server/queries/points";
 

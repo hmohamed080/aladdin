@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/ui/cn";
 import { CommandIcon, EnterKeyIcon, SearchIcon, XIcon } from "@/components/ui/icons";
-import { pick } from "@/features/installer-dashboard-preview/localized";
+import { pick } from "@/features/installer/dashboard-preview/localized";
 import { showroomNavigation, type ShowroomNavGroup } from "./navigation";
-import type { InstallerNavItem } from "@/features/installer-dashboard-preview/installer-nav";
-import type { InstallerOpportunityVM } from "@/features/installer-dashboard-preview/view-model";
-import styles from "@/features/installer-dashboard-preview/installer-search.module.css";
+import type { InstallerNavItem } from "@/features/installer/dashboard-preview/installer-nav";
+import type { InstallerOpportunityVM } from "@/features/installer/dashboard-preview/view-model";
+import styles from "@/features/installer/dashboard-preview/installer-search.module.css";
 
 type Hit = {
   id: string;

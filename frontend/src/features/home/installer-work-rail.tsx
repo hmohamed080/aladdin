@@ -3,7 +3,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";
 import { formatCount } from "@/lib/ui/format";
 import type { JobAssignmentStatus } from "@/lib/work/assignment-state";
-import { RailAside, RailCard, RailLink, RailRow } from "@/features/installer-my-work-preview/installer-my-work-view";
+import { RailAside, RailCard, RailLink, RailRow } from "@/features/installer/my-work-preview/installer-my-work-view";
 
 /**
  * The right-hand rail of the real My Work page, in the approved rail's visual

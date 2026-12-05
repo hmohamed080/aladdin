@@ -13,9 +13,9 @@ import { fetchUsage, type FailureWindow } from "@/server/whatsapp-otp/worker-adm
 import { resolveWorkerTransport } from "@/server/whatsapp-otp/worker-binding";
 import { AdminHeader, StatTile } from "@/features/admin/parts";
 import { Badge, Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
-import { WhatsappOtpSettingsForm } from "@/features/admin-ops/whatsapp-otp-settings-form";
-import { WhatsappOtpNotifyCheck } from "@/features/admin-ops/whatsapp-otp-notify-check";
-import { WhatsappOtpDeliverySwitch } from "@/features/admin-ops/whatsapp-otp-delivery-switch";
+import { WhatsappOtpSettingsForm } from "@/features/admin/ops/whatsapp-otp-settings-form";
+import { WhatsappOtpNotifyCheck } from "@/features/admin/ops/whatsapp-otp-notify-check";
+import { WhatsappOtpDeliverySwitch } from "@/features/admin/ops/whatsapp-otp-delivery-switch";
 
 export const dynamic = "force-dynamic";
 

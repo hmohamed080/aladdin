@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getRegistrationState } from "@/server/queries/registration";
 import { activeLandingPath } from "@/server/queries/landing";
-import { FinishRegistrationScreen } from "@/features/auth-password-preview/finish-registration-screen";
+import { FinishRegistrationScreen } from "@/features/auth/password-preview/finish-registration-screen";
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { requireRecoverySession } from "@/server/actions/auth-password-preview";
-import { RecoveryResetForm } from "@/features/auth-password-preview/recovery-reset-form";
+import { RecoveryResetForm } from "@/features/auth/password-preview/recovery-reset-form";
 
 export const dynamic = "force-dynamic";
 

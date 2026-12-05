@@ -1,4 +1,4 @@
-import type { WorkSearchState } from "@/features/installer-my-work-preview/view-model";
+import type { WorkSearchState } from "@/features/installer/my-work-preview/view-model";
 import { ASSIGNMENT_STATUSES, CURRENT_STATUSES, type JobAssignmentStatus } from "@/lib/work/assignment-state";
 
 /**

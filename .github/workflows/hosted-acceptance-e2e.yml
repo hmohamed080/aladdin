@@ -11,15 +11,12 @@
 #            authorised only for the aladdin-frontend-preview application; the preview is behind Access)
 # Without all five the run stops at the first step and tests nothing.
 #
-# Runs on pushes to its branch: GitHub only offers the manual button for workflows on the default branch.
+# Manual only.
 
 name: Hosted acceptance E2E
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-ytjg02]
-    paths: ["frontend/e2e-acceptance/**", "frontend/playwright.acceptance.config.ts", ".github/workflows/hosted-acceptance-e2e.yml"]
 
 concurrency:
   group: hosted-acceptance-e2e

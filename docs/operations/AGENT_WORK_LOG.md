@@ -1,3 +1,80 @@
+## 2026-12-05 - One storefront frame on every Marketplace page
+
+- Branch `feat/marketplace-unified-style`. Owner request: the style of `/market` and its category pages on all Marketplace pages. Seller, cart, checkout, confirmation, orders, order detail, invoice, returns, product, closed states and search results now share `loadMarketFrame` (`features/marketplace/home/market-frame.tsx`): the storefront header and footer, and on inner pages the home's surfaces and navy actions. `MarketplaceShell` no longer falls back to the landing header and footer. New branded `app/market/not-found.tsx`.
+- Guest trial on localhost (Chrome, plus 375px in the built-in browser): product, add to cart, cart, governorate, checkout sign-in prompt, seller, search, 404, English. Signed-in checkout, orders, invoice and returns were NOT tried.
+- Open: with sample content on, `?type=` pages hide real products and sample cards never reach a product page. `/settings/addresses` keeps the account frame.
+
+## 2026-12-05 - Landing page in English with a navbar language switch
+
+- Branch `feat/landing-language-switch`. `/` stays Arabic by default; the navbar switch (desktop and mobile) stores the locale cookie and renders the page in English, left to right. English copy: `landing-brand-content.en.ts`, `landing-sections.en.ts` and the string map in `landing-brand-mobile.tsx`. The English wording was written by the agent and needs an owner review.
+- The anonymous edge cache skips requests with cookies, so it only ever holds the Arabic page.
+- Still Arabic only: the `/for/*` audience pages.
+- Checks: typecheck passed; lint 0 errors on the touched files. Full Vitest: 5698 passed, 54 skipped, 5 failed in `own-products-ui.test.tsx`, which passed 56/56 when run alone. Edge run on the local dev server at 1440, 1100, 390 and 360 px: no horizontal overflow, no page errors.
+
+## 2026-12-05 - Landing footer: legal links bar with Data deletion
+
+- Branch `feat/footer-legal-bar`. Privacy, Terms and the new Data deletion link (`/legal/data-deletion`) moved out of the footer columns into a bottom bar beside the rights line (`landing-brand-legal-bar.tsx`), stacked and centred on phones.
+- Checks: typecheck passed; Vitest `src/features/landing src/app/page` 75 passed. Full suite not run; not checked in a browser.
+
+## 2026-12-05 - Marketplace sample content on the preview
+
+- Branch `feat/preview-marketplace-demo`. Owner request: review on the preview the same `/market` design seen locally. `NEXT_PUBLIC_MARKETPLACE_DEMO="true"` is now honoured on builds with `NEXT_PUBLIC_APP_ENV=staging` as well as in development; never in Production. Set in `wrangler.jsonc` (preview), the preview workflow, and as a build variable of the preview Worker.
+- Consequence on the preview: `/market` and `/market?type=...` show sample content instead of the Acceptance catalog; use `/market?view=all` or search for real products.
+- Open: the offers and category-page design has no real data source; Production shows none of it.
+
+## 2026-12-05 - Admin Users: location falls back to the organization
+
+- Branch `fix/admin-users-org-governorate`. Owner request: the Users governorate filter and City column read personal onboarding only, so business owners were missing. Migration `20261205090001` uses the first located branch of the first active membership when the person has no governorate; the filter now offers every governorate.
+- Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/app/admin src/features/admin src/lib/admin src/lib/location` and migration policy passed. pgTAP (`82`, new `143`) NOT run locally (no Docker); relies on CI.
+- Unfinished: the migration is not applied to any hosted database. The user detail page still shows the person's own location only.
+
+## 2026-12-05 - Admin dashboard distributions match the directory tabs
+
+- Branch `fix/admin-dashboard-status-counts`. Owner request: the Users / Organizations by status panels on `/admin` showed lifecycle values (for example 32 "Pending verification" against 1 in the Users Pending tab). Both now use the directory tab counts, plus one remainder row (no verification request; draft or archived).
+- Checks: typecheck passed; lint passed on the touched files; Vitest `src/lib/admin src/lib/i18n src/features/admin` 341 passed. Full suite and E2E not run.
+
+## 2026-12-05 - Admin header: language switch and theme menu
+
+- Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.
+- Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/components src/app/admin src/app/home` 306 passed. The updated `theme-switch-roles` E2E was not run; full suite not run; not checked in a browser.
+
+## 2026-12-05 - Preview slots removed, stale workflow triggers cleaned
+
+- Branch `chore/remove-preview-slots`. Owner request after a workflow review. Removed the never-enabled PR preview slots (two workflows, `scripts/preview-slots.mjs` and its test, `PREVIEW_SLOTS.md`): Workers Builds preview links serve that purpose. The earlier log entry that describes them is history.
+- Push triggers on old branches removed from the Cloudflare backend preview, Cloudflare frontend preview, Hosted acceptance E2E, Auth CAPTCHA E2E and Phone sign-up security workflows (the last also loses its trigger for pull requests into `claude/registration-resume`); one missing spec path removed from Auth CAPTCHA E2E. These remain dispatchable by hand.
+- Earlier the same day: PR #331 merged (`b3a3c4bb`); the first production Workers Build with the narrow token succeeded (upload only). On the owner's approval `BACKUP_GITHUB_TOKEN` was removed from `aladdin-frontend-preview` and deployed (`1daf4f70`, which also moved the preview to current `main` code), and the GitHub token believed to be its value, `aladdin-console-backup`, was deleted. The token mapping is inferred from last-use dates. Backup dispatch from the Acceptance Admin console is off until a new token is set.
+- Open: not verified that Production Admin backup dispatch still works. Hosted acceptance E2E and Phone sign-up security last failed on manual runs and were not investigated.
+- Local `/market` differs from hosted sites because `NEXT_PUBLIC_MARKETPLACE_DEMO` shows sample content in non-production builds only.
+
+## 2026-12-05 - Cloudflare Workers Builds connected
+
+- Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
+- Read-only check: Access requires login on all preview URLs.
+- First preview build (`4a6d954b`) succeeded.
+- Hosted changes: the owner added `bstalent9.workers.dev` to the Acceptance Turnstile widget; on the owner's request, `localhost:3000` and per-version preview callback and password-reset URLs were added to the Acceptance Supabase redirect URLs.
+- Owner request: both Workers' builds now use a new token, `aladdin-workers-builds-narrow` (account Workers Scripts Edit and Account Settings Read, plus user read). The preview build of `3f724a5a` succeeded with it. The earlier token was then deleted with the owner's confirmation.
+- Not checked: Google/Facebook sign-in, password reset and the CAPTCHA on a per-version URL.
+
+## 2026-12-05 - Local development against Acceptance without Docker
+
+- Branch `docs/local-dev-acceptance`. Documentation only: the setup is described in `docs/guides/supabase-setup.md`. The local stack remains the repository default and CI is unchanged.
+- On one developer machine (owner request): local env file pointed at Acceptance; all local Docker data (containers, volumes, images, build cache) deleted and the Docker disk compacted. Docker Desktop stays installed.
+- Hosted change made by the owner: `localhost` added to the hostnames of the Acceptance Turnstile widget.
+- Checked: `/market` showed Acceptance data from the local server; the service key was accepted (HTTP 200); the Turnstile challenge passed on `localhost` sign-in in Chrome. The in-app browser showed error `110200` earlier and was not retried.
+- Not checked: password sign-in, Google/Facebook sign-in, sign-up.
+
+## 2026-12-05 - Landing mobile menu: "المتجر" opened the footer
+
+- Branch `fix/mobile-menu-market-link`. The mobile header sent every link that was not a known section anchor, `/market` included, to `#m-footer`. Only section anchors are mapped now; added a menu test.
+- Checks: typecheck passed; Vitest `src/features/landing src/app/page` 74 passed. Full suite and lint not run; not checked in a browser.
+
+## 2026-12-04 - Group feature folders by domain
+
+- Branch `refactor/group-feature-folders`. 31 folders in `frontend/src/features` moved under `admin/`, `auth/`, `installer/`, `landing/` and `marketplace/`; folder and file names inside are unchanged, so only paths differ. Layout and rules: `frontend/src/features/README.md`.
+- Open branches that touch a moved folder will need their paths updated when they merge or rebase.
+- Not done: renaming the misleading `*-preview` folders; removing the README-only placeholder folders.
+- Older history documents keep the old paths.
+
 ## 2026-12-04 - Remove unused frontend code
 
 - Branch `chore/remove-unused-code`. Removed `features/landing-v2` with `public/landing-v2`, and source files that nothing imported (old landing sections, the superseded passwordless sign-up form, old dashboard/installer components, two unused query modules). Updated the image `localPatterns`, its test, and stale comments.
@@ -8659,4 +8736,22 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-12-05 - Engineer PR #296: main (through #328) merged
 - `main` added no migration, so no renumber and no contract change.
 - `main` removed `landing-preview/landing-audience.tsx` and `landing-v2/landing-v2-audience.tsx` as unused; this branch had only flipped Engineer to open in them, so the deletion is kept.
+- No hosted change.
+
+## 2026-12-05 - Removed the unfiltered catalog route `/market?view=all`
+
+- Why: owner request. Removed the `view` catalog parameter and every link to it (footer "All products", home "See all" on recently viewed and new arrivals, the default "All products" shortcut and its icon id). Sample campaign links now go to the offers banner or a category page. The old URL shows the Marketplace home.
+- Consequence: there is no page listing all published products; they are reached by search, category pages and the home rows.
+- Added `docs/frontend/marketplace-demo-data.md`: what on `/market` is sample content.
+- Not removed: the hero and pill-bar branch of `LiveCatalog` (`bare=false`) has no caller; it predates this change.
+
+## 2026-12-05 - Gated Production plan prod-admin-users-location (271 -> 272)
+
+- On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
+- Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
+- Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
+
+## 2026-12-05 - Engineer PR #296: main (through #341) merged, migrations renumbered
+- `main` added `20261205090001`, so the Engineer migrations are now `20261205150001`-`150008` (never applied anywhere); contracts and retired-versions follow.
+- Followed #329's feature folder grouping in the conflicting and Engineer files.
 - No hosted change.

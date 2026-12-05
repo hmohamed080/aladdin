@@ -7,13 +7,13 @@ import type {
   OrderInvoice,
   OrderWaybill,
   SellerOrdersPageV2,
-} from "@/features/marketplace-orders/order-types";
+} from "@/features/marketplace/orders/order-types";
 import {
   BUYER_PAGE_SIZE,
   SELLER_PAGE_SIZE,
   type BuyerOrdersQuery,
   type SellerOrdersQuery,
-} from "@/features/marketplace-orders/order-model";
+} from "@/features/marketplace/orders/order-model";
 
 /**
  * Reads of the buyer and seller order pages (PR 13). Every function runs under the caller's own session:

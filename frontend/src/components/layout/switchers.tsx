@@ -5,33 +5,55 @@ import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/ui/cn";
 import { setLocale, setTheme } from "@/server/actions/preferences";
 import { Button } from "@/components/ui/controls";
-import { SunIcon, MoonIcon } from "@/components/ui/icons";
+import { SunIcon, MoonIcon, GlobeIcon } from "@/components/ui/icons";
 import { applyThemePreference } from "@/lib/theme/config";
 import { useThemeState } from "@/lib/theme/use-theme";
 
 /** Toggle Arabic <-> English (cookie-backed; reloads so the root layout re-renders). */
-export function LanguageSwitch() {
+export function LanguageSwitch({
+  compact = false,
+}: {
+  /** Header density: a 28px globe + target-language control, shown from `tablet` up. */
+  compact?: boolean;
+}) {
   const { locale, t } = useI18n();
   const [pending, start] = useTransition();
   const next = locale === "ar" ? "en" : "ar";
+  const toggle = () =>
+    start(async () => {
+      await setLocale(next);
+      // See `ProfileMenu.chooseLocale`: the root layout owns `<html lang>`
+      // and `<html dir>` and is not reliably re-rendered for the current
+      // page by a revalidation, so a language switch reloads the document
+      // rather than leaving an RTL shell full of English strings.
+      window.location.reload();
+    });
+  const target = locale === "ar" ? "EN" : "ع";
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        aria-label={t("nav.language")}
+        title={t("nav.language")}
+        data-testid="language-switch"
+        disabled={pending}
+        onClick={toggle}
+        className={cn(
+          "hidden h-7 shrink-0 items-center gap-1 rounded-sm px-1.5 text-label font-medium text-fg-muted transition-colors tablet:inline-flex",
+          "hover:bg-surface-hover hover:text-fg disabled:opacity-60",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface",
+        )}
+      >
+        <GlobeIcon size={16} />
+        <span>{target}</span>
+      </button>
+    );
+  }
+
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      aria-label={t("nav.language")}
-      disabled={pending}
-      onClick={() =>
-        start(async () => {
-          await setLocale(next);
-          // See `ProfileMenu.chooseLocale`: the root layout owns `<html lang>`
-          // and `<html dir>` and is not reliably re-rendered for the current
-          // page by a revalidation, so a language switch reloads the document
-          // rather than leaving an RTL shell full of English strings.
-          window.location.reload();
-        })
-      }
-    >
-      <span className="min-w-5 text-center font-medium">{locale === "ar" ? "EN" : "ع"}</span>
+    <Button variant="ghost" size="sm" aria-label={t("nav.language")} disabled={pending} onClick={toggle}>
+      <span className="min-w-5 text-center font-medium">{target}</span>
     </Button>
   );
 }

@@ -18,7 +18,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { ProfileHub } from "@/features/profile/profile-hub";
 import { NoProfessionalProfile } from "@/features/profile/no-professional-profile";
 
-import { InstallerProfilePage } from "@/features/installer-account/installer-profile-page";
+import { InstallerProfilePage } from "@/features/installer/account/installer-profile-page";
 import { getIndividualOnboardingData } from "@/server/queries/onboarding";
 import { loadMyPortfolioProjects, PORTFOLIO_MAX_PROJECT_MEDIA, PORTFOLIO_MAX_PROJECTS } from "@/server/queries/portfolio-projects";
 import { videoEnabled } from "@/server/video/playback";

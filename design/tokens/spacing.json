@@ -12,6 +12,10 @@
     "xl": { "value": "32px", "usage": "Section separation within a surface." },
     "section": { "value": "104px", "usage": "Rhythm between major page bands." }
   },
+  "storefront": {
+    "container": { "value": "1440px", "usage": "Marketplace storefront: widest column of the header, footer and page body (--market-container)." },
+    "gutter": { "value": "clamp(12px, 2.4vw, 40px)", "usage": "Side padding of that column (--market-gutter)." }
+  },
   "rules": {
     "grouping": "Spacing, not dividers, is the first grouping tool: tight within a group, generous between groups.",
     "heading": "More space sits above a heading than below it.",

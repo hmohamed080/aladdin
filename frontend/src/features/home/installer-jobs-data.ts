@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";
 import { tradeLabel } from "@/lib/i18n/trade-label";
 import { formatRelativeTime } from "@/lib/ui/format";
-import type { JobCardVM } from "@/features/installer-job-opportunities-preview/view-model";
+import type { JobCardVM } from "@/features/installer/job-opportunities-preview/view-model";
 import { toMatchBreakdown, type MatchColumns } from "@/lib/installer/overall-match";
 import type { OpportunityRow } from "@/server/queries/job-opportunities";
 import { placeLabel } from "@/lib/installer/opportunity-location";

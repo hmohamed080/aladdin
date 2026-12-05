@@ -9,8 +9,8 @@ import { PUBLIC_PAGE_SIZE } from "./public-contract";
 import type { Locale } from "../marketplace-types";
 import { fmtNum, liveCopy } from "./live-copy";
 import { HERO_TYPES, typeCover } from "./type-covers";
-import { CategoryIcon } from "@/features/landing-marketplace/landing-marketplace-icons";
-import { categoryOrder, type CategoryFilter } from "@/features/landing-marketplace/landing-marketplace-content";
+import { CategoryIcon } from "@/features/landing/marketplace/landing-marketplace-icons";
+import { categoryOrder, type CategoryFilter } from "@/features/landing/marketplace/landing-marketplace-content";
 import { deliveryCopy } from "./live-delivery-copy";
 import { PlacePicker } from "./place-picker";
 import { ProductCard } from "./product-card";
@@ -34,8 +34,6 @@ export type CatalogParams = {
   place: BuyerPlace | null;
   /** attribute key → option keys */
   attrs: Record<string, string[]>;
-  /** "all" keeps an unfiltered catalog on the catalog: plain `/market` is the storefront home */
-  view?: "all";
 };
 
 export function catalogHref(p: CatalogParams, patch: Partial<CatalogParams> = {}) {
@@ -56,8 +54,7 @@ export function catalogHref(p: CatalogParams, patch: Partial<CatalogParams> = {}
   for (const [k, v] of Object.entries(n.attrs)) if (v.length) sp.set(`f.${k}`, v.join(","));
   if (n.page > 1) sp.set("page", String(n.page));
   const s = sp.toString();
-  if (s) return `/market?${s}`;
-  return n.view ? `/market?view=${n.view}` : "/market";
+  return s ? `/market?${s}` : "/market";
 }
 
 const name = (o: { name_ar: string; name_en: string }, locale: Locale) => (locale === "ar" ? o.name_ar : o.name_en) || o.name_ar || o.name_en;
@@ -320,7 +317,7 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
             </label>
 
             <div className={store.sideActions}>
-              <button type="button" className={store.resetBtn} disabled={!filtered} onClick={() => router.push(params.view ? `${pathname}?view=${params.view}` : pathname, { scroll: false })}>
+              <button type="button" className={store.resetBtn} disabled={!filtered} onClick={() => router.push(pathname, { scroll: false })}>
                 {t.reset}
               </button>
             </div>

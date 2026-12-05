@@ -38,7 +38,7 @@ describe("My Work pages from the database, not from a capped read", () => {
   });
 
   it("the View does not filter or slice in server-driven mode", () => {
-    const view = read("features/installer-my-work-preview/installer-my-work-view.tsx");
+    const view = read("features/installer/my-work-preview/installer-my-work-view.tsx");
     // The one memo that filters starts by returning the rows untouched when the route drives.
     expect(view).toMatch(/if \(remote\) return rows;/);
     expect(view).toMatch(/const paginatedRows = remote \? filteredRows : filteredRows\.slice\(0, visibleCount\)/);

@@ -24,7 +24,7 @@ import { SidebarShell } from "@/components/layout/sidebar-shell";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { SIDEBAR_MODE_COOKIE, resolveSidebarMode } from "@/lib/ui/sidebar-mode";
 import { THEME_COOKIE, resolveTheme, resolveThemePreference } from "@/lib/theme/config";
-import { InstallerDashboardShell } from "@/features/installer-dashboard-preview/installer-dashboard-shell";
+import { InstallerDashboardShell } from "@/features/installer/dashboard-preview/installer-dashboard-shell";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { listJobOpportunities } from "@/server/queries/job-opportunities";
 import { toOpportunityVMs } from "@/features/home/installer-dashboard-data";

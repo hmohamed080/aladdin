@@ -8,8 +8,8 @@ Written 2026-11-29, required by the owner before merge. It covers what to do fir
 2. A fresh Production snapshot with a passing restore test.
 3. Copy the current hosted text and subject of every email template that will be edited, and the current values of any Auth setting that will be touched.
 4. Write and test locally the two restore files under `scripts/hosted-db/forward-fix/`. **Neither exists yet.**
-   - Registration gate: `app.coming_soon_account_types()` returns `['end_consumer', 'engineer', 'contractor']` again (reverses `20261130150007`).
-   - Completion steps: drop the new `app.profile_completion(uuid)` and rename `app.profile_completion_before_engineer_steps(uuid)` back (reverses `20261130150005`). This changes the function permission inventory, so the file is tested against the permission gate too.
+   - Registration gate: `app.coming_soon_account_types()` returns `['end_consumer', 'engineer', 'contractor']` again (reverses `20261205150007`).
+   - Completion steps: drop the new `app.profile_completion(uuid)` and rename `app.profile_completion_before_engineer_steps(uuid)` back (reverses `20261205150005`). This changes the function permission inventory, so the file is tested against the permission gate too.
 
 ## First step, by what failed
 

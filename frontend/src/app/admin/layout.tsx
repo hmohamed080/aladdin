@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/primitives";
 import { AdminSidebar, AdminTopNav } from "@/components/admin/admin-nav";
 import { contentColumnClass } from "@/components/layout/content-column";
 import { cn } from "@/lib/ui/cn";
-import { PreviewShell } from "@/features/admin-preview/preview-shell";
+import { PreviewShell } from "@/features/admin/preview/preview-shell";
 import { loadAdminPaletteItems } from "@/server/queries/admin-palette";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +50,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
              header search opens the Admin Command Palette (lib/admin/palette-bridge),
              indexed below from the same RLS-scoped reads the pages use. */
           hasWorkspace={false}
+          headerPreferences
           workspaceLabel={m.admin.title}
           context={roleLabel ? <Badge tone="accent">{roleLabel}</Badge> : null}
         />

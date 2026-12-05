@@ -1384,8 +1384,10 @@ export const en = {
         attentionFixtureNote: "Preview fixture — no completeness/suspension data exists yet to compute this for real.",
         viewAll: "View all",
         usersByStatus: "Users by status",
-        orgsByStatus: "Organizations by lifecycle status",
-        statusDistributionNote: "Real counts. Every status Aladdin supports is listed, including those with no records yet. Lifecycle status is separate from approval: a rejected application stays \"Pending verification\" here until its owner abandons it.",
+        orgsByStatus: "Organizations by status",
+        usersWithoutRequest: "No verification request",
+        orgsDraftOrArchived: "Draft or archived",
+        statusDistributionNote: "Same counts as the status tabs on the Users and Organizations pages.",
       },
       users: {
         title: "Users",

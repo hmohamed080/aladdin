@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { InstallerNetworkPreview } from "@/features/installer-network-preview/installer-network-preview";
+import { InstallerNetworkPreview } from "@/features/installer/network-preview/installer-network-preview";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { directionFor, LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { THEME_COOKIE, resolveTheme, resolveThemePreference } from "@/lib/theme/config";

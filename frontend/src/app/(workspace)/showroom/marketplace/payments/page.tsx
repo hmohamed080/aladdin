@@ -1,9 +1,9 @@
 import { getMessages } from "@/lib/i18n/translate";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { MoneyIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { PaymentSettingsEditor } from "@/features/marketplace-orders/payment-settings-editor";
-import type { PaymentSettings } from "@/features/marketplace-orders/contract";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { PaymentSettingsEditor } from "@/features/marketplace/orders/payment-settings-editor";
+import type { PaymentSettings } from "@/features/marketplace/orders/contract";
 
 export const dynamic = "force-dynamic";
 

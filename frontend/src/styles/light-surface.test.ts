@@ -29,7 +29,7 @@ describe("fixed-light surfaces in dark mode", () => {
   });
 
   it("marks the Marketplace pages as a light surface", () => {
-    for (const file of ["features/marketplace/marketplace-shell.tsx", "features/landing-marketplace/marketplace-coming-soon.tsx"]) {
+    for (const file of ["features/marketplace/marketplace-shell.tsx", "features/landing/marketplace/marketplace-coming-soon.tsx"]) {
       expect(read(file)).toContain("data-light-surface");
     }
   });

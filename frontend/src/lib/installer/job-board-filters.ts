@@ -4,7 +4,7 @@ import {
   type BoardFilters,
   type BoardSort,
   type DurationFilter,
-} from "@/features/installer-job-opportunities-preview/view-model";
+} from "@/features/installer/job-opportunities-preview/view-model";
 import { CITIES_BY_GOVERNORATE } from "@/lib/installer/location-data";
 import { resolveGovernorateKey } from "@/lib/installer/opportunity-location";
 import type { OpportunityFilters } from "@/server/queries/job-opportunities";

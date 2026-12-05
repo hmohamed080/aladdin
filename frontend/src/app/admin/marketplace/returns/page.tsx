@@ -4,9 +4,9 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { AdminHeader } from "@/features/admin/parts";
 import { StatePanel } from "@/components/ui/primitives";
 import { requireAdminRoute } from "@/server/authorization/admin";
-import { RETURN_COPY } from "@/features/marketplace-returns/copy";
-import { ReturnList } from "@/features/marketplace-returns/return-view";
-import type { AdminReturnsPage } from "@/features/marketplace-returns/contract";
+import { RETURN_COPY } from "@/features/marketplace/returns/copy";
+import { ReturnList } from "@/features/marketplace/returns/return-view";
+import type { AdminReturnsPage } from "@/features/marketplace/returns/contract";
 
 export const dynamic = "force-dynamic";
 

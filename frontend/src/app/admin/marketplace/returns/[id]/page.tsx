@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { requireAdminRoute } from "@/server/authorization/admin";
-import { ReturnDetail } from "@/features/marketplace-returns/return-view";
-import type { ReturnDocument } from "@/features/marketplace-returns/contract";
+import { ReturnDetail } from "@/features/marketplace/returns/return-view";
+import type { ReturnDocument } from "@/features/marketplace/returns/contract";
 
 export const dynamic = "force-dynamic";
 

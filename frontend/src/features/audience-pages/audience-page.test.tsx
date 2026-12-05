@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { REGISTRATION_ORDER } from "@/lib/taxonomy/accounts";
 import { AUDIENCE_SLUGS, AUDIENCES, audienceSignUpHref } from "@/lib/taxonomy/audiences";
-import { AUDIENCE_PAGES } from "../landing-brand/landing-sections";
+import { AUDIENCE_PAGES } from "../landing/brand/landing-sections";
 import { AudiencePage } from "./audience-page";
 
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", className: "font-cls" }) }));

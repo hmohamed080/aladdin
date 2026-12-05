@@ -5,8 +5,8 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { AdminHeader } from "@/features/admin/parts";
 import { StatePanel } from "@/components/ui/primitives";
 import { requireAdminRoute } from "@/server/authorization/admin";
-import { ComplaintsQueue } from "@/features/marketplace-admin-complaints/complaints-queue";
-import { isComplaintState, type ComplaintList } from "@/features/marketplace-admin-complaints/model";
+import { ComplaintsQueue } from "@/features/marketplace/admin-complaints/complaints-queue";
+import { isComplaintState, type ComplaintList } from "@/features/marketplace/admin-complaints/model";
 
 export const dynamic = "force-dynamic";
 

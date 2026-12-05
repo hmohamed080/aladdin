@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { parseSellerError } from "@/features/marketplace-seller/errors";
+import { parseSellerError } from "@/features/marketplace/seller/errors";
 import { readMarketplaceImageBytes } from "@/server/media/marketplace-image-bytes";
 import { validateImageBytes } from "@/server/media/validate-image";
 

@@ -1,4 +1,4 @@
-import { ForgotPasswordForm } from "@/features/auth-password-preview/forgot-password-form";
+import { ForgotPasswordForm } from "@/features/auth/password-preview/forgot-password-form";
 
 export const dynamic = "force-dynamic";
 

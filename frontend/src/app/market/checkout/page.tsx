@@ -2,9 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
-import { CheckoutPage } from "@/features/marketplace-checkout/checkout-page";
-import { buyerCopy } from "@/features/marketplace-orders/buyer-copy";
+import { CheckoutPage } from "@/features/marketplace/checkout/checkout-page";
+import { buyerCopy } from "@/features/marketplace/orders/buyer-copy";
 import styles from "@/features/marketplace/marketplace-cart.module.css";
 import { isMarketplaceOrderingEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
@@ -35,9 +36,10 @@ export default async function MarketplaceCheckoutRoute() {
   const identity = user ? await loadMyIdentity() : null;
   const next = encodeURIComponent("/market/checkout");
 
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         {user ? (
           <CheckoutPage
             addresses={addressState?.addresses ?? []}

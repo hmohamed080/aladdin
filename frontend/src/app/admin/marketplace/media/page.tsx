@@ -6,7 +6,7 @@ import { AdminHeader } from "@/features/admin/parts";
 import { StatePanel } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/controls";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
-import { ProductReview, type ReviewCounts, type ReviewPreset, type ReviewProduct, type ReviewTab } from "@/features/admin-marketplace/product-review";
+import { ProductReview, type ReviewCounts, type ReviewPreset, type ReviewProduct, type ReviewTab } from "@/features/admin/marketplace/product-review";
 import { requireAdminRoute } from "@/server/authorization/admin";
 
 export const dynamic = "force-dynamic";

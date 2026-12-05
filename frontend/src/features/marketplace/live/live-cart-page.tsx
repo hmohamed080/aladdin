@@ -10,7 +10,7 @@ import {
   ShieldIcon, ShoppingBagIcon, StorefrontIcon, TrashIcon, TruckIcon,
 } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/context";
-import { placeLabel, toBuyerPlace, type SavedAddress } from "@/features/marketplace-addresses/address-model";
+import { placeLabel, toBuyerPlace, type SavedAddress } from "@/features/marketplace/addresses/address-model";
 
 import { CITIES_BY_GOVERNORATE, GOVERNORATE_OPTIONS } from "@/lib/installer/location-data";
 import { quoteMarketplaceCartAction } from "@/server/actions/marketplace-cart";

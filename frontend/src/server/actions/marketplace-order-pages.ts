@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { getServerSupabase } from "@/lib/supabase/server";
-import { parseSellerError, type SellerActionError } from "@/features/marketplace-seller/errors";
+import { parseSellerError, type SellerActionError } from "@/features/marketplace/seller/errors";
 import { isMarketplaceProofKey, MARKETPLACE_IMAGE_ALLOWED_TYPES } from "@/lib/storage/marketplace-images";
 import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, verifyPendingMedia } from "@/server/storage/media";
 import { imageMaxBytes } from "@/server/media/limits";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
-import type { OrderDocumentV2, ReasonAction, ReasonPreset } from "@/features/marketplace-orders/order-types";
-import { isValidCarrier, isValidTracking, SELLER_ORDER_ACTIONS, type SellerActionPayload, type SellerOrderActionName } from "@/features/marketplace-orders/order-model";
+import type { OrderDocumentV2, ReasonAction, ReasonPreset } from "@/features/marketplace/orders/order-types";
+import { isValidCarrier, isValidTracking, SELLER_ORDER_ACTIONS, type SellerActionPayload, type SellerOrderActionName } from "@/features/marketplace/orders/order-model";
 
 /**
  * Writers of the buyer and seller order pages (PR 13). They are thin wrappers over the state-changing RPCs

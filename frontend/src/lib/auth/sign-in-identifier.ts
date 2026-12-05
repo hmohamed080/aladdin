@@ -1,5 +1,5 @@
 import { toAsciiDigits } from "@/lib/contact/phone";
-import { parsePhone } from "@/features/installer-phone-auth/validation";
+import { parsePhone } from "@/features/installer/phone-auth/validation";
 import type { CanonicalPhone } from "@/lib/contact/phone";
 
 /**

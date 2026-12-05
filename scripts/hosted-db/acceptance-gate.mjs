@@ -52,6 +52,9 @@
  *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
  *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
  *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
+ *   prod-admin-users-location  PRODUCTION: 20261205090001 (Admin users directory shows an organization's location), 271 -> 272, on top of Production at 271 / 20261130090001. 1 function replaced
+ *             (same signature and grants); pinned "admin-users-location" forward-fix; needs a restore-verified PRODUCTION snapshot taken at >= 271 migrations.
+ *             See docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md.
  *   prod-catchup PRODUCTION: the single plan 210 -> 237 (27 migrations, 20261114090001 .. 20261122090002, plus PC_LATER). Needs a restore-verified PRODUCTION snapshot (none pinned).
  *   m3a       after `m1` is applied (Acceptance and Production are both at 209 today): only 20261112090001 (P1 M3a) is pending. 209 -> 210.
  *
@@ -121,6 +124,8 @@ export const BACKUP_CONSOLE_PENDING = ["20261129130001"];
 export const EXCHANGE_NOTICE_PENDING = ["20261129170001"];
 // marketplace-return-notes: F30, F34 and F41 of the Acceptance test log (PR #314).
 export const RETURN_NOTES_PENDING = ["20261130090001"];
+// admin-users-location: the Admin users directory falls back to the organization location (PR #336).
+export const ADMIN_USERS_LOCATION_PENDING = ["20261205090001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -1061,6 +1066,12 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
   pending: [...EXCHANGE_NOTICE_PENDING, ...RETURN_NOTES_PENDING], postContract: PLANS["marketplace-return-notes"].postContract,
   changed: [...new Set([...PLANS["marketplace-exchange-notice"].changed, ...PLANS["marketplace-return-notes"].changed])] };
 
+// prod-admin-users-location: PRODUCTION, 271 -> 272. One CREATE OR REPLACE of public.admin_users_directory (same signature and grants, so the permission contract does not move); no table, data or
+// grant change. "changed" was NOT measured on a scratch database: it follows from that single statement, and a read of Production (271) and Acceptance (272) on 2026-12-05 found every other function
+// of public and app equal apart from whitespace, with equal grants. catalog-diff.mjs enforces it after the push.
+PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
+  pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
@@ -1093,6 +1104,9 @@ export const RESTORE_VERIFIED_SNAPSHOTS = {
 };
 /** Restore-verified PRODUCTION snapshots (label must start with aladdin-production-). A label is pinned here only after its restore test reported RESULT: PASS; every other Production label is refused. */
 export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
+  // 2026-12-05: taken (daily backup run 47471592621) and restore-tested (restore run 47527345113: RESULT PASS, sha256 6fdc6e5723ea770280dd937e23ede8dc1ea2aca494df81f751437315559310b6,
+  // schema fingerprint exact, 234 tables / 34346 rows exact, R2 media inventory exact: 1380 files, 21 of 21 sampled restored) with Production at 271 migrations (latest 20261130090001). The snapshot the prod-admin-users-location plan needs.
+  "aladdin-production-20261205T030940Z": { backupRun: "47471592621", restoreRun: "47527345113", tables: 234, rows: 34346, migrations: 271 },
   // 2026-11-23: taken (backup run 45194259216, complete coverage verified, ledger succeeded) and restore-tested (restore run 45199513364: RESULT PASS,
   // sha256 e030c87a32873a200dd55066d039a5fd0dfb1c746e7d033b5eaf9aebbaa354ff, schema fingerprint exact, 172 tables / 32355 rows exact, R2 media inventory exact: 1313 files,
   // 21 of 21 sampled restored with the recorded sha256) with Production at 210 migrations (latest 20261112090001). The snapshot the prod-catchup plan needs.
@@ -1111,6 +1125,8 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   "aladdin-production-20261130T155446Z": { backupRun: "46455578128", restoreRun: "46457408419", tables: 234, rows: 34065, migrations: 269 },
 };
 export const FORWARD_FIX = {
+  // admin-users-location: restores public.admin_users_directory to its 20261122090001 definition. Refuses (RAISE, nothing changed) after a later migration.
+  "admin-users-location": { file: "forward-fix/admin-users-location-restore-previous.sql", sha256: "a2bcbc14fafd61fbaaba7820b4ace834c29621dd4839e8ac9472fa86a198fc47" },
   // marketplace-exchange-notice-with-return-notes: the exchange-notice fix for a database that took both migrations in one push (plan prod-return-notes). Same SQL,
   // except that the return notes migration does not count as "later". Proved by return-notes-prod-scratch-proof.mjs.
   "marketplace-exchange-notice-with-return-notes": { file: "forward-fix/marketplace-exchange-notice-restore-previous-with-return-notes.sql", sha256: "605055879ac5de6fc457d7df9ec6a388a1b12593628595a5b7719697d25a1345" },

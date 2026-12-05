@@ -11,7 +11,7 @@ import { createTranslator } from "@/lib/i18n/translate";
 import { specializationLabel, tradeLabel } from "@/lib/i18n/trade-label";
 import { summarizeReviews } from "@/lib/reviews/summary";
 import { I18nProvider } from "@/lib/i18n/provider";
-import { LandingHeader } from "@/features/landing-preview/landing-header";
+import { LandingHeader } from "@/features/landing/preview/landing-header";
 import { BriefcaseIcon, StarIcon, MapPinIcon, BuildingIcon, PencilIcon, PackageIcon, HomeIcon, MonitorIcon, ArrowUpRightIcon } from "@/components/ui/icons";
 import { PublicShare } from "./public-share";
 import { portfolioSampleContent } from "./public-portfolio-samples";

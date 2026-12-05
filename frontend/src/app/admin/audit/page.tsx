@@ -6,9 +6,9 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { formatAdminDateTime } from "@/lib/ui/format";
 import { auditActionKey } from "@/lib/admin/audit-actions";
 import { AdminHeader } from "@/features/admin/parts";
-import { AutoFilters } from "@/features/admin-preview/auto-filters";
-import { AuditResults, type AuditRow } from "@/features/admin-preview/audit-results";
-import { describeAuditMetadata, summarizeAuditDetails } from "@/features/admin-preview/audit-details";
+import { AutoFilters } from "@/features/admin/preview/auto-filters";
+import { AuditResults, type AuditRow } from "@/features/admin/preview/audit-results";
+import { describeAuditMetadata, summarizeAuditDetails } from "@/features/admin/preview/audit-details";
 import { requireAdminRoute } from "@/server/authorization/admin";
 
 export const dynamic = "force-dynamic";

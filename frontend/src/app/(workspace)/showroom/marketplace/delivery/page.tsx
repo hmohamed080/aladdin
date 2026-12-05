@@ -2,9 +2,9 @@ import { getMessages } from "@/lib/i18n/translate";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { ButtonLink } from "@/components/ui/controls";
 import { ChevronLeftIcon, ChevronRightIcon, TruckIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { DeliveryEditor } from "@/features/marketplace-seller/delivery-editor";
-import { EMPTY_SETTINGS, type StoredRate, type StoredSettings } from "@/features/marketplace-seller/delivery-model";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { DeliveryEditor } from "@/features/marketplace/seller/delivery-editor";
+import { EMPTY_SETTINGS, type StoredRate, type StoredSettings } from "@/features/marketplace/seller/delivery-model";
 
 export const dynamic = "force-dynamic";
 

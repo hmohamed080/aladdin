@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { ReturnDetail } from "@/features/marketplace-returns/return-view";
-import type { ReturnDocument } from "@/features/marketplace-returns/contract";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { ReturnDetail } from "@/features/marketplace/returns/return-view";
+import type { ReturnDocument } from "@/features/marketplace/returns/contract";
 
 export const dynamic = "force-dynamic";
 

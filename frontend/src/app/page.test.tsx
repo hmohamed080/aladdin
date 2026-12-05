@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RootPage from "./page";
 
-const state = vi.hoisted(() => ({ open: false, ordering: false, signedIn: false, items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ open: false, ordering: false, signedIn: false, items: [] as unknown[], locale: undefined as string | undefined }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (state.locale ? { value: state.locale } : undefined) }) }));
+vi.mock("@/server/actions/preferences", () => ({ setLocale: vi.fn(), setTheme: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth/session", () => ({ getSessionIdentity: async () => (state.signedIn ? { id: "u1" } : null) }));
 vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceDemoEnabled: () => false, isMarketplaceOrderingEnabled: () => state.ordering }));
@@ -12,13 +14,27 @@ vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({}) })
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", className: "font-cls" }) }));
 
 describe("homepage: one canonical Landing", () => {
-  it("renders the brand Landing sections in Arabic, with no language switch", async () => {
+  it("renders the brand Landing sections in Arabic by default, with a switch to English", async () => {
     const { container } = render(await RootPage());
     for (const id of ["top", "roles", "services", "market", "how", "why", "experience", "faq", "footer"]) {
       expect(container.querySelector(`#${id}`), id).not.toBeNull();
     }
     expect(screen.getAllByRole("heading", { level: 1 })[0]).toHaveTextContent("علاء الدين");
-    expect(container.textContent).not.toMatch(/English|\bEN\b/);
+    expect(container.querySelector("#top")).toHaveAttribute("dir", "rtl");
+    expect(screen.getAllByRole("button", { name: "Switch to English" }).length).toBeGreaterThan(0);
+  });
+
+  it("renders the page in English, left to right, when the visitor chose English", async () => {
+    state.locale = "en";
+    const { container } = render(await RootPage());
+    expect(container.querySelector("#top")).toHaveAttribute("dir", "ltr");
+    expect(screen.getAllByRole("link", { name: "Market" })[0]).toHaveAttribute("href", "/market");
+    expect(screen.getAllByRole("link", { name: "Data deletion" })[0]).toHaveAttribute("href", "/legal/data-deletion");
+    // No Arabic is left on the page, apart from the switch back to Arabic and the Arabic half of the logo's name.
+    const copy = container.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('[data-testid="landing-language"]').forEach((el) => el.remove());
+    expect(copy.textContent).not.toMatch(/[\u0600-\u06FF]/);
+    state.locale = undefined;
   });
 
   it("hero is a five-panel accordion with exactly one panel open", async () => {

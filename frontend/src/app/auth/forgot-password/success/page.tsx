@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { consumeRecoverySuccess } from "@/server/actions/auth-password-preview";
-import { RecoverySuccess } from "@/features/auth-password-preview/recovery-success";
+import { RecoverySuccess } from "@/features/auth/password-preview/recovery-success";
 
 export const dynamic = "force-dynamic";
 

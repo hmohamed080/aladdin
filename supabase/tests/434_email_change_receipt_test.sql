@@ -1,4 +1,4 @@
--- pgTAP: the 'email.change' password receipt (20261130150008).
+-- pgTAP: the 'email.change' password receipt (20261205150008).
 --
 -- The app confirms the current password with public.account_password_confirm(…, 'email.change', new address) before it
 -- asks Auth to start a change. The migration adds that operation only: it puts NOTHING in the path of Auth's own writes

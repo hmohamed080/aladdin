@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { WaybillView } from "@/features/marketplace-orders/print-views";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { WaybillView } from "@/features/marketplace/orders/print-views";
 import { loadOrderWaybill } from "@/server/queries/marketplace-orders-v2";
 
 export const dynamic = "force-dynamic";

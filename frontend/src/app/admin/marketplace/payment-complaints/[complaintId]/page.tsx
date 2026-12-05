@@ -8,8 +8,8 @@ import { ButtonLink } from "@/components/ui/controls";
 import { StatePanel } from "@/components/ui/primitives";
 import { requireAdminRoute } from "@/server/authorization/admin";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
-import { ComplaintDetailView } from "@/features/marketplace-admin-complaints/complaint-detail";
-import type { ComplaintDetail } from "@/features/marketplace-admin-complaints/model";
+import { ComplaintDetailView } from "@/features/marketplace/admin-complaints/complaint-detail";
+import type { ComplaintDetail } from "@/features/marketplace/admin-complaints/model";
 
 export const dynamic = "force-dynamic";
 

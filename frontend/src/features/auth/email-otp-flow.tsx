@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import type { AuthState } from "@/server/actions/auth";
 import { Input, LabeledField, SubmitButton, Button, Checkbox, ResendButton } from "@/components/ui/controls";
 import { OtpInput } from "@/components/ui/otp-input";
-import { TurnstileWidget } from "@/features/auth-password-preview/turnstile-widget";
+import { TurnstileWidget } from "@/features/auth/password-preview/turnstile-widget";
 
 const initial: AuthState = { ok: false };
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -14,7 +14,7 @@ type SendAction = (prev: AuthState, formData: FormData) => Promise<AuthState>;
 
 /**
  * The shared Email-OTP flow used by Recovery (Forgot Password). Sign-in and
- * sign-up with a password live in `features/auth-password-preview`. Two SIBLING forms (never nested — nested <form> is invalid HTML): a
+ * sign-up with a password live in `features/auth/password-preview`. Two SIBLING forms (never nested — nested <form> is invalid HTML): a
  * send form and a verify form, with a plain "use a different email" button and a
  * cooldown-gated resend. Sign Up additionally renders the required consent block
  * inside the send form and gates sending on all three boxes being checked; that

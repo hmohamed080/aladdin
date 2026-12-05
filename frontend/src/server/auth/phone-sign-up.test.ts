@@ -47,7 +47,7 @@ vi.mock("@/lib/supabase/admin-server", () => ({
 }));
 
 import { requestPhoneSignUp, resendPhoneSignUpCode, verifyPhoneSignUp } from "./phone-sign-up";
-import { parsePhone } from "@/features/installer-phone-auth/validation";
+import { parsePhone } from "@/features/installer/phone-auth/validation";
 
 const PHONE = (parsePhone("01012345678") as { ok: true; value: Parameters<typeof requestPhoneSignUp>[1] }).value;
 const GOOD_PASSWORD = "a-long-and-unusual-passphrase";

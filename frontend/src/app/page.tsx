@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
+import { directionFor, LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { I18nMessagesProvider } from "@/lib/i18n/context";
-import { LandingBrand } from "@/features/landing-brand/landing-brand";
-import { landingMessages } from "@/features/landing-preview/landing-messages";
+import { LandingBrand } from "@/features/landing/brand/landing-brand";
+import { landingMessages } from "@/features/landing/preview/landing-messages";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getSessionIdentity } from "@/server/auth/session";
@@ -19,16 +21,17 @@ export const dynamic = "force-dynamic";
  * components stay in the repo as reference only and are no longer mounted anywhere.
  */
 export default async function RootPage() {
-  // The landing page is Arabic-only: no language switch, no locale cookie lookup. The session is read only so the header
-  // offers sign-in to guests alone (the anonymous edge cache skips every request that carries a cookie).
+  // Arabic by default; the navbar switch stores English in the locale cookie. The session is read only so the header offers
+  // sign-in to guests alone. The anonymous edge cache skips every request that carries a cookie, so it only holds Arabic.
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   // While the Marketplace is open (release flag) the header shows the cart and the product section shows the newest
   // real products with a working "Add to cart". Closed: the sample cards and no cart, and nothing is read.
   const open = isMarketplacePreviewEnabled();
   const live = open ? ((await loadPublicCatalogPage({ sort: "newest", page: 1 }))?.items ?? []).slice(0, 8) : [];
   const images = live.length > 0 ? await marketplacePublicImageUrls(await getServerSupabase(), live.map((item) => item.image_id)) : {};
   return (
-    <I18nMessagesProvider locale="ar" dir="rtl" messages={landingMessages("ar")}>
-      <LandingBrand market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
+    <I18nMessagesProvider locale={locale} dir={directionFor(locale)} messages={landingMessages(locale)}>
+      <LandingBrand locale={locale} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
     </I18nMessagesProvider>
   );
 }

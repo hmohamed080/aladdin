@@ -6,7 +6,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/translate";
 import { WORK_PAGE_STEP, parseWorkBoardParams } from "@/lib/installer/work-board-params";
 import { loadWorkBoardPage } from "@/server/queries/work-board-page";
-import type { WorkRowVM } from "@/features/installer-my-work-preview/view-model";
+import type { WorkRowVM } from "@/features/installer/my-work-preview/view-model";
 
 /**
  * "Show more" on My Work: the NEXT page of the same question, by CURSOR. The client sends the board's

@@ -10,7 +10,7 @@ import {
   mapPeople,
   mapSuspension,
   mapTimeline,
-} from "@/features/admin-preview/operations-mappers";
+} from "@/features/admin/preview/operations-mappers";
 
 /**
  * Admin Core Phase 1B-B — reads for the operational workflows. Each loader is

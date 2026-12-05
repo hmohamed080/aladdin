@@ -14,7 +14,7 @@ const files = [
   "app/auth/staff-invitation/[token]/route.ts",
   "features/staff-invitation/staff-invitation-entry.tsx",
   "features/staff-invitation/staff-register-form.tsx",
-  "features/admin-staff-invitations/invitations-panel.tsx",
+  "features/admin/staff-invitations/invitations-panel.tsx",
 ];
 const strip = (s: string) => s.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
 

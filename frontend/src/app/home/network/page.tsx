@@ -21,7 +21,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { tradeLabel } from "@/lib/i18n/trade-label";
 import { NoProfessionalProfile } from "@/features/profile/no-professional-profile";
 import { NetworkPage } from "@/features/network/network-page";
-import { InstallerNetwork, type InstallerNetworkRow } from "@/features/installer-network/installer-network";
+import { InstallerNetwork, type InstallerNetworkRow } from "@/features/installer/network/installer-network";
 import { describeLocation } from "@/lib/location/describe-location";
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { migrationEligibility } from "@/server/actions/auth-password-preview";
-import { ChangePasswordForm } from "@/features/auth-password-preview/change-password-form";
+import { ChangePasswordForm } from "@/features/auth/password-preview/change-password-form";
 
 export const dynamic = "force-dynamic";
 

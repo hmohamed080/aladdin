@@ -1,3 +1,34 @@
+## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
+
+- [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).
+- Read-only on 2026-12-05: Production 271, Acceptance 272; the other functions of `public` and `app` are equal apart from whitespace, with equal grants.
+
+## Production read - 2026-12-05 (after 13:34Z)
+
+- Read only: `aladdin-frontend-production` version `bc0b381b-d438-44bc-8341-36948ede50bf` (uploaded 13:10Z) is at 100%, promoted 13:34Z. Production database: 271 migrations, latest `20261130090001`; one Marketplace product, unpublished.
+
+## Acceptance migration `20261205090001` and preview deploy - 2026-12-05
+
+- `20261205090001_admin_users_directory_org_location` applied to Acceptance through the Supabase connector in one guarded transaction (history 271 -> 272), not through `acceptance-apply.sh`. Not applied to Production.
+- Stable preview deployed from `main` `767b7b9a` (version `bd04fbd0-7c77-42ce-9126-389315efb3f1`), smoke passed.
+
+## Preview backup dispatch off, preview slots removed - 2026-12-05
+
+- `aladdin-frontend-preview` no longer has `BACKUP_GITHUB_TOKEN` (live version `1daf4f70`, current `main` code), so Acceptance Admin backup dispatch refuses as not configured. The Production Worker's secret was not changed.
+- Per-PR previews come from Workers Builds; the preview-slot workflows are removed.
+
+## Cloudflare Workers Builds connected - 2026-12-05
+
+- `aladdin-frontend-preview` (all branches) and `aladdin-frontend-production` (`main`) are connected to this repository and only upload versions. No traffic moved; production release stays manual. [Settings](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
+
+## Preview Worker build variable for Marketplace sample content - 2026-12-05
+
+- `NEXT_PUBLIC_MARKETPLACE_DEMO=true` was added to the build variables of `aladdin-frontend-preview` on the owner's request. It has an effect only on code that honours it for `staging` builds (branch `feat/preview-marketplace-demo` until merged). Production was not changed.
+
+## Local development against Acceptance (one machine) - 2026-12-05
+
+- The Acceptance Turnstile widget now also allows `localhost`. One developer machine runs the web app against Acceptance without Docker, so Acceptance data can change from local use. No deploy, migration or Production change.
+
 ## PR #317 merged (`7e03a318`) - 2026-11-30 16:47Z
 
 - Owner approval; all 7 checks passed on `645dd5e6`, which contained the latest `main`. Plan `prod-return-notes` is on `main`; **not applied**, nothing deployed.
@@ -206,8 +237,8 @@ Supersedes, for Production, the "not applied" and "not deployed" lines in the en
 
 ## Email change: a code from each address (PR #296; nothing hosted changed) - 2026-11-29
 
-- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261130150008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
-- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261130150008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
+- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261205150008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
+- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261205150008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
 - **Hosted secure email change is ON on both projects and stays ON.**
 - Local real-Auth check: `scripts/verify-email-change-two-codes.mjs` (loopback only). No hosted email change has been tried.
 - Before merge (owner, 2026-11-29): [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md) is written; its two restore files are not.
@@ -265,9 +296,9 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261130150001`-`20261130150007`; permission contracts `20261130150001`-`20261130150006`. `main` through #328 is merged in; the Engineer migrations run after `20261130090001`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261205150001`-`20261205150008`; permission contracts `20261205150001`-`20261205150006` and `20261205150008`. `main` through #341 is merged in; the Engineer migrations run after `20261205090001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
-- When released: apply the migrations, then promote the app immediately (see the review marker in `20261130150005`).
+- When released: apply the migrations, then promote the app immediately (see the review marker in `20261205150005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
 

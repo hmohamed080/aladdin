@@ -23,20 +23,20 @@ vi.mock("@/server/actions/auth-password-preview", () => ({
 
 // The canonical pages are thin route boundaries over the tested password
 // components; stand-ins keep this test about ROUTING, not form rendering.
-vi.mock("@/features/auth-password-preview/sign-up-form", () => ({ PasswordSignUpForm: () => null }));
-vi.mock("@/features/auth-password-preview/sign-in-form", () => ({ PasswordSignInForm: () => null }));
+vi.mock("@/features/auth/password-preview/sign-up-form", () => ({ PasswordSignUpForm: () => null }));
+vi.mock("@/features/auth/password-preview/sign-in-form", () => ({ PasswordSignInForm: () => null }));
 vi.mock("@/server/auth/entry-oauth", () => ({ oauthAvailability: async () => ({ google: true, facebook: false }) }));
-vi.mock("@/features/auth-password-preview/forgot-password-form", () => ({ ForgotPasswordForm: () => null }));
-vi.mock("@/features/auth-password-preview/recovery-verify-form", () => ({ RecoveryVerifyForm: () => null }));
-vi.mock("@/features/auth-password-preview/recovery-reset-form", () => ({ RecoveryResetForm: () => null }));
-vi.mock("@/features/auth-password-preview/recovery-success", () => ({ RecoverySuccess: () => null }));
+vi.mock("@/features/auth/password-preview/forgot-password-form", () => ({ ForgotPasswordForm: () => null }));
+vi.mock("@/features/auth/password-preview/recovery-verify-form", () => ({ RecoveryVerifyForm: () => null }));
+vi.mock("@/features/auth/password-preview/recovery-reset-form", () => ({ RecoveryResetForm: () => null }));
+vi.mock("@/features/auth/password-preview/recovery-success", () => ({ RecoverySuccess: () => null }));
 
-import { PasswordSignUpForm } from "@/features/auth-password-preview/sign-up-form";
-import { PasswordSignInForm } from "@/features/auth-password-preview/sign-in-form";
-import { ForgotPasswordForm } from "@/features/auth-password-preview/forgot-password-form";
-import { RecoveryVerifyForm } from "@/features/auth-password-preview/recovery-verify-form";
-import { RecoveryResetForm } from "@/features/auth-password-preview/recovery-reset-form";
-import { RecoverySuccess } from "@/features/auth-password-preview/recovery-success";
+import { PasswordSignUpForm } from "@/features/auth/password-preview/sign-up-form";
+import { PasswordSignInForm } from "@/features/auth/password-preview/sign-in-form";
+import { ForgotPasswordForm } from "@/features/auth/password-preview/forgot-password-form";
+import { RecoveryVerifyForm } from "@/features/auth/password-preview/recovery-verify-form";
+import { RecoveryResetForm } from "@/features/auth/password-preview/recovery-reset-form";
+import { RecoverySuccess } from "@/features/auth/password-preview/recovery-success";
 
 import SignUpPage from "./sign-up/page";
 import SignInPage from "./sign-in/page";

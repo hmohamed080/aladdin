@@ -4,7 +4,7 @@ import { LOCALE_COOKIE, resolveLocale, directionFor } from "@/lib/i18n/config";
 import { THEME_COOKIE } from "@/lib/theme/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { LanguageSwitch, ThemeSwitch } from "@/components/layout/switchers";
-import { AuthStage } from "@/features/entry-auth/auth-stage";
+import { AuthStage } from "@/features/auth/entry/auth-stage";
 
 /**
  * Auth chrome: the same composition as the showroom sign-in page (photo beside a

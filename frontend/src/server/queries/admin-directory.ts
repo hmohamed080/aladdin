@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { OPEN_VERIFICATION_STATUSES } from "@/lib/admin/verification-status";
-import type { OrgsDirectoryParams, UsersDirectoryParams } from "@/features/admin-preview/directory-params";
+import type { OrgsDirectoryParams, UsersDirectoryParams } from "@/features/admin/preview/directory-params";
 import {
   mapOrgDetail,
   mapOrgsPage,
@@ -11,7 +11,7 @@ import {
   mapUsersPage,
   type AdminOrgDetail,
   type AdminUserDetail,
-} from "@/features/admin-preview/directory-mappers";
+} from "@/features/admin/preview/directory-mappers";
 
 /**
  * Admin Core Phase 1B-A — the canonical Users / Organizations read surface.

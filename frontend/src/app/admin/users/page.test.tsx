@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { render, cleanup, screen, within } from "@testing-library/react";
 import { ADMIN_PERMISSIONS, type AdminAccess } from "@/lib/permissions/admin";
 import { I18nProvider } from "@/lib/i18n/provider";
-import type { AdminDirectoryUser } from "@/features/admin-preview/directory-mappers";
+import type { AdminDirectoryUser } from "@/features/admin/preview/directory-mappers";
 
 /**
  * Phase 1B-A — the Users directory page against its server read:
@@ -123,6 +123,13 @@ describe("Users directory page", () => {
     const cells = (text: string) => screen.getAllByText(text).filter((el) => el.tagName !== "OPTION");
     expect(cells("Craftsmen").length).toBeGreaterThan(0);
     expect(cells("Not selected yet").length).toBeGreaterThan(0);
+  });
+
+  it("shows an organization branch location with its typed city", async () => {
+    loadUsersDirectory.mockResolvedValue(okPage([user({ governorate: "aswan", cityCustomName: "Probe Town" })]));
+    await renderPage({ governorate: "aswan" });
+    expect(screen.getAllByText("Aswan - Probe Town").length).toBeGreaterThan(0);
+    expect(loadUsersDirectory.mock.calls[0]?.[1]).toMatchObject({ governorate: "aswan" });
   });
 
   it("links View on Platform to the profile id, never the user id", async () => {

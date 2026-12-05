@@ -21,13 +21,16 @@ import { signIn, IDENTITIES } from "./helpers/auth";
  * So each account below presses it TWICE and requires the theme to come back.
  * A single press proves nothing: the first one always appeared to work, because
  * `applyThemePreference` writes the document before persistence is attempted.
+ *
+ * The Admin console carries a three-choice theme menu instead of the one-press
+ * toggle (from `tablet` up), so it chooses from that menu; the checks are the same.
  */
 
 const ACCOUNTS = [
   { name: "supplier · fady (importer)", email: IDENTITIES.importer, landing: /\/b2b(\/|$)/ },
   { name: "supplier · a-owner", email: IDENTITIES.manager, landing: /\/b2b(\/|$)/ },
   { name: "buyer · hana (showroom)", email: IDENTITIES.showroom, landing: /\/b2b(\/|$)/ },
-  { name: "admin console", email: IDENTITIES.admin, landing: /\/admin(\/|$)/ },
+  { name: "admin console", email: IDENTITIES.admin, landing: /\/admin(\/|$)/, menu: true },
   { name: "consumer · personal", email: IDENTITIES.consumer, landing: /\/home(\/|$)/ },
 ] as const;
 
@@ -45,13 +48,18 @@ for (const account of ACCOUNTS) {
     await signIn(page, request, account.email, account.landing);
 
     const html = page.locator("html");
-    const themeSwitch = page.getByTestId("theme-switch");
+    const menu = "menu" in account;
+    const themeSwitch = page.getByTestId(menu ? "theme-menu-trigger" : "theme-switch");
+    const press = async (next: "light" | "dark") => {
+      await themeSwitch.click();
+      if (menu) await page.getByTestId(`header-theme-${next}`).click();
+    };
     await expect(themeSwitch).toBeVisible();
     await expect(html).not.toHaveClass(/dark/);
 
     // --- light -> dark ---------------------------------------------------
     await expect(themeSwitch).toBeEnabled();
-    await themeSwitch.click();
+    await press("dark");
     await expect(html).toHaveClass(/dark/);
     await expect(html).toHaveAttribute("data-theme-pref", "dark");
 
@@ -60,13 +68,13 @@ for (const account of ACCOUNTS) {
     await expect(themeSwitch).toBeEnabled();
 
     // --- dark -> light, same page, no reload ------------------------------
-    await themeSwitch.click();
+    await press("light");
     await expect(html).not.toHaveClass(/dark/);
     await expect(html).toHaveAttribute("data-theme-pref", "light");
     await expect(themeSwitch).toBeEnabled();
 
     // --- and a third press, because "works twice" is not "does not latch" ---
-    await themeSwitch.click();
+    await press("dark");
     await expect(html).toHaveClass(/dark/);
     await expect(themeSwitch).toBeEnabled();
 

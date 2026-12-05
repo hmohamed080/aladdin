@@ -43,10 +43,10 @@ describe("Grid is the default wherever Grid and List both exist", () => {
 
   it("the audit finds exactly the known views", () => {
     expect(withToggle.map((f) => f.rel).sort()).toEqual([
-      "features/installer-job-opportunities-preview/installer-job-opportunities-view.tsx",
-      "features/installer-my-work-preview/installer-my-work-view.tsx",
-      "features/installer-reviews-preview/installer-reviews-preview.tsx",
-      "features/installer-reviews/installer-reviews.tsx",
+      "features/installer/job-opportunities-preview/installer-job-opportunities-view.tsx",
+      "features/installer/my-work-preview/installer-my-work-view.tsx",
+      "features/installer/reviews-preview/installer-reviews-preview.tsx",
+      "features/installer/reviews/installer-reviews.tsx",
     ]);
   });
 
@@ -57,7 +57,7 @@ describe("Grid is the default wherever Grid and List both exist", () => {
   });
 
   it("the toggle offers Grid first and names it 'Grid view' / 'عرض الشبكة' in both languages", () => {
-    for (const rel of ["features/installer-my-work-preview/installer-my-work-view.tsx", "features/installer-reviews-preview/installer-reviews-preview.tsx"]) {
+    for (const rel of ["features/installer/my-work-preview/installer-my-work-view.tsx", "features/installer/reviews-preview/installer-reviews-preview.tsx"]) {
       const text = files.find((f) => f.rel === rel)!.text;
       expect(text, rel).toContain("عرض الشبكة");
       expect(text, rel).toContain("Grid view");

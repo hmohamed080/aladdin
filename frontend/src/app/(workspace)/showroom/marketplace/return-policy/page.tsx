@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { ReceiptIcon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/workspace-layout";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { RETURN_POLICY_COPY } from "@/features/marketplace-returns/copy";
-import { ReturnPolicyForm } from "@/features/marketplace-returns/return-policy-form";
-import type { ReturnSettings } from "@/features/marketplace-returns/contract";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { RETURN_POLICY_COPY } from "@/features/marketplace/returns/copy";
+import { ReturnPolicyForm } from "@/features/marketplace/returns/return-policy-form";
+import type { ReturnSettings } from "@/features/marketplace/returns/contract";
 
 export const dynamic = "force-dynamic";
 

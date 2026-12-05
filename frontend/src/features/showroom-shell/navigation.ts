@@ -1,5 +1,5 @@
 import { HomeIcon, ClipboardIcon, StorefrontIcon, UserIcon, UsersIcon, BriefcaseIcon, GiftIcon, SettingsIcon, StarIcon, ScrollIcon, TagIcon, BarChartIcon, ActivityIcon, LayersIcon, BadgeCheckIcon, MapPinIcon, TruckIcon, MoneyIcon, ReceiptIcon } from "@/components/ui/icons";
-import type { InstallerNavItem } from "@/features/installer-dashboard-preview/installer-nav";
+import type { InstallerNavItem } from "@/features/installer/dashboard-preview/installer-nav";
 import { MARKETPLACE_REQUEST_ENTITLEMENT, MARKETPLACE_SELL_ENTITLEMENT, NAV_CAPS } from "@/lib/nav/modules";
 
 export const SHOWROOM_ROOT = "/showroom";

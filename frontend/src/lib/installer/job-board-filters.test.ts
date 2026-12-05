@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BOARD_FILTERS } from "@/features/installer-job-opportunities-preview/view-model";
+import { DEFAULT_BOARD_FILTERS } from "@/features/installer/job-opportunities-preview/view-model";
 import { parseJobBoardParams, toJobBoardSearch, toOpportunityQuery } from "./job-board-filters";
 
 describe("job board URL state", () => {

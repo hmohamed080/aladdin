@@ -28,22 +28,19 @@ name: Auth CAPTCHA E2E (Turnstile test keys)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/cloudflare-workers-2ibvgs]
   pull_request:
     branches: [main]
     paths:
       - "frontend/src/server/auth/**"
       - "frontend/src/server/actions/auth*.ts"
       - "frontend/src/features/auth/**"
-      - "frontend/src/features/auth-password-preview/**"
-      - "frontend/src/features/entry-auth/**"
-      - "frontend/src/features/installer-phone-auth/**"
+      - "frontend/src/features/auth/password-preview/**"
+      - "frontend/src/features/auth/entry/**"
+      - "frontend/src/features/installer/phone-auth/**"
       - "frontend/src/lib/env/**"
       - "frontend/src/middleware.ts"
       - "frontend/e2e/auth-password-preview.spec.ts"
       - "frontend/e2e/profile-completion.spec.ts"
-      - "frontend/e2e/installer-phone-auth.spec.ts"
       - "frontend/e2e/recovery-replay.spec.ts"
       - "frontend/e2e/helpers/**"
       - "frontend/e2e/global-setup.ts"

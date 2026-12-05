@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { migrationEligibility } from "@/server/actions/auth-password-preview";
-import { ChangePasswordForm } from "@/features/auth-password-preview/change-password-form";
+import { ChangePasswordForm } from "@/features/auth/password-preview/change-password-form";
 import { isSettingsSectionId } from "@/features/engineer/settings-sections";
 import { ContactPageShell, loadContactPageFrame } from "../_contact-page";
 

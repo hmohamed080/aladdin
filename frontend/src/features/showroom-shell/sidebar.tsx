@@ -21,7 +21,7 @@ import {
   PanelIcon,
   XIcon,
 } from "@/components/ui/icons";
-import { pick } from "@/features/installer-dashboard-preview/localized";
+import { pick } from "@/features/installer/dashboard-preview/localized";
 import { activeShowroomItem, showroomNavigation, type ShowroomNavGroup, type ShowroomNavItem } from "./navigation";
 import { useMobileNav } from "./mobile-nav-context";
 import { signOut } from "@/server/actions/auth";

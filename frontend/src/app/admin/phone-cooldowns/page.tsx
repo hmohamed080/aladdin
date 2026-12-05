@@ -9,7 +9,7 @@ import { AdminHeader } from "@/features/admin/parts";
 import { Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
 import { Input, LabeledField, Button } from "@/components/ui/controls";
 import { PhoneIcon } from "@/components/ui/icons";
-import { PhoneCooldownOverride } from "@/features/admin-ops/phone-cooldown-override";
+import { PhoneCooldownOverride } from "@/features/admin/ops/phone-cooldown-override";
 
 export const dynamic = "force-dynamic";
 

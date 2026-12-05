@@ -54,6 +54,7 @@ export function ProfileMenu({
   preferencesHref,
   /** SSR seed for the appearance radio. Corrected from the DOM after mount. */
   themePreference,
+  preferencesInHeader = false,
 }: {
   displayName: string | null;
   contact: string | null;
@@ -62,6 +63,8 @@ export function ProfileMenu({
   profileHref?: string;
   preferencesHref?: string;
   themePreference: ThemePreference;
+  /** The header already carries language and appearance from `tablet` up, so the menu keeps them for smaller screens only. */
+  preferencesInHeader?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
@@ -193,7 +196,7 @@ export function ProfileMenu({
             </div>
           ) : null}
 
-          <div className="border-b px-3 py-2.5">
+          <div className={cn("border-b px-3 py-2.5", preferencesInHeader && "tablet:hidden")}>
             <p className={cn(menuSectionLabelClass, "mb-1.5 flex items-center gap-1.5")}>
               <GlobeIcon size={13} />
               {t("account.language")}
@@ -212,7 +215,7 @@ export function ProfileMenu({
             </SegmentedGroup>
           </div>
 
-          <div className="border-b px-3 py-2.5">
+          <div className={cn("border-b px-3 py-2.5", preferencesInHeader && "tablet:hidden")}>
             <p className={cn(menuSectionLabelClass, "mb-1.5")}>
               {t("account.appearance")}
             </p>

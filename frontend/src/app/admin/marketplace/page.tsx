@@ -4,9 +4,9 @@ import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { AdminHeader } from "@/features/admin/parts";
 import { StatePanel } from "@/components/ui/primitives";
-import { PlatformSwitch, type PlatformStatus } from "@/features/admin-marketplace/platform-switch";
-import { SellersTable, type SellerRow } from "@/features/admin-marketplace/sellers-table";
-import type { PresetRow } from "@/features/admin-marketplace/seller-model";
+import { PlatformSwitch, type PlatformStatus } from "@/features/admin/marketplace/platform-switch";
+import { SellersTable, type SellerRow } from "@/features/admin/marketplace/sellers-table";
+import type { PresetRow } from "@/features/admin/marketplace/seller-model";
 import { requireAdminRoute } from "@/server/authorization/admin";
 
 export const dynamic = "force-dynamic";

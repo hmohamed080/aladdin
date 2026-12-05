@@ -4,22 +4,23 @@ import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-im
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LiveCatalog, type CatalogParams } from "@/features/marketplace/live/live-catalog";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
-import { MarketplaceComingSoonPage } from "@/features/landing-marketplace/marketplace-coming-soon-page";
+import { MarketplaceComingSoonPage } from "@/features/landing/marketplace/marketplace-coming-soon-page";
 import { isMarketplaceDemoEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ClosedState } from "@/features/marketplace/live/closed-state";
 import { placeFromParams } from "@/features/marketplace/live/delivery-model";
-import { MarketplaceHome } from "@/features/marketplace-home/marketplace-home";
-import { DemoCategoryPage } from "@/features/marketplace-home/demo-category-page";
-import { demoMenus } from "@/features/marketplace-home/demo-catalog";
-import { demoCategories, demoHomeContent } from "@/features/marketplace-home/demo-content";
-import { MarketHeader } from "@/features/marketplace-home/market-header";
-import { MarketFooter } from "@/features/marketplace-home/market-footer";
-import { bukra, hurme } from "@/features/landing-brand/landing-brand-fonts";
-import frame from "@/features/marketplace-home/market-frame.module.css";
-import { headerCategories, loadMarketplaceHomeData } from "@/server/queries/marketplace-home";
+import { MarketplaceHome } from "@/features/marketplace/home/marketplace-home";
+import { DemoCategoryPage } from "@/features/marketplace/home/demo-category-page";
+import { demoMenus } from "@/features/marketplace/home/demo-catalog";
+import { demoCategories, demoHomeContent } from "@/features/marketplace/home/demo-content";
+import { MarketHeader } from "@/features/marketplace/home/market-header";
+import { MarketFooter } from "@/features/marketplace/home/market-footer";
+import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
+import frame from "@/features/marketplace/home/market-frame.module.css";
+import { headerCategories, loadMarketplaceHomeContent, loadMarketplaceHomeData } from "@/server/queries/marketplace-home";
 import { PUBLIC_SORTS, loadPublicCatalogPage, loadPublicFacets, type PublicSort } from "@/server/queries/marketplace-public";
 
 export const dynamic = "force-dynamic";
@@ -85,17 +86,17 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const store = await cookies();
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const dir = directionFor(locale);
-  // The storefront home is the unfiltered first page; any search, filter, sort, page change or "view=all" is the catalog.
+  // The storefront home is the unfiltered first page; any search, filter, sort or page change is the catalog.
   const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
   const demo = isMarketplaceDemoEnabled();
   const anyPublished = facets.categories.some((c) => c.count > 0);
-  const showHome = isHome && sp.view !== "all" && page?.open !== false && (demo || anyPublished);
+  const showHome = isHome && page?.open !== false && (demo || anyPublished);
   const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo) : null;
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
   if (page?.open === false) {
     return (
       <I18nProvider locale={locale} dir={dir}>
-        <MarketplaceShell>
+        <MarketplaceShell {...(await loadMarketFrame(locale))}>
           <ClosedState locale={locale} />
         </MarketplaceShell>
       </I18nProvider>
@@ -104,12 +105,15 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   // The local demo has its own category list and its own category pages.
   const demoCategory = demo && params.type && !params.q ? demoCategories.find((c) => c.key === params.type) : undefined;
   const categories = demo ? demoCategories : (home?.categories ?? headerCategories(facets));
+  // Search, filters, sorting and later pages: the results list, with the inner pages' surfaces and actions.
+  const results = !demoCategory && !home;
+  const dealsBar = home?.content.dealsBar ?? (demo ? demoHomeContent(new Date()).dealsBar : (await loadMarketplaceHomeContent()).dealsBar);
   const hasOffers = demo || Boolean(home && (home.content.flash || home.content.percentBanner));
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell
-        className={`${frame.ds} ${hurme.variable} ${bukra.variable}`}
-        header={<MarketHeader locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={home?.content.dealsBar ?? (demoCategory ? demoHomeContent(new Date()).dealsBar : null)} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
+        className={`${frame.ds} ${results ? frame.inner : ""} ${hurme.variable} ${bukra.variable}`}
+        header={<MarketHeader locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={dealsBar} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
         footer={<MarketFooter locale={locale} categories={categories} />}
       >
         <MarketplaceImagesProvider images={images}>
@@ -119,7 +123,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             ) : home ? (
               <MarketplaceHome locale={locale} content={home.content} categories={home.categories} recentSample={home.recentSample} newest={home.newest} rows={home.rows} flashItems={home.flashItems} showrooms={home.showrooms} demo={home.demo} />
             ) : (
-              <LiveCatalog bare locale={locale} dir={dir} params={{ ...params, view: "all" }} page={page} facets={facets} />
+              <LiveCatalog bare locale={locale} dir={dir} params={params} page={page} facets={facets} />
             )}
           </div>
         </MarketplaceImagesProvider>

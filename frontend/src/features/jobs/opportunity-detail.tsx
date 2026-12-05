@@ -8,7 +8,7 @@ import { MapPinIcon, BriefcaseIcon, ShieldIcon } from "@/components/ui/icons";
 import { tradeLabel } from "@/lib/i18n/trade-label";
 import { formatMoney, formatDate, EMPTY } from "@/lib/ui/format";
 import type { Locale } from "@/lib/i18n/locales";
-import { MatchBreakdownBody } from "@/features/installer-job-opportunities-preview/match-badge";
+import { MatchBreakdownBody } from "@/features/installer/job-opportunities-preview/match-badge";
 import { MATCH_TITLE, type MatchBreakdown } from "@/lib/installer/overall-match";
 import { ApplicationStatusBadge, JobStatusBadge, DecisionReason } from "./badges";
 import { applyToJobAction, withdrawApplicationAction } from "@/server/actions/application-forms";

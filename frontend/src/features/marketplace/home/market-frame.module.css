@@ -1,0 +1,133 @@
+/* Marketplace storefront header and footer, on the Aladdin Design System. */
+
+/* Brand type for the whole page: Hurme for Latin glyphs and digits, 29LT Bukra for Arabic. Re-pointing the app's font
+   variables reaches every rule below this element; the doubled class outranks the shell's Reem Kufi / Archivo headings. */
+.ds.ds { --market-sunk: #e8dcc3; --font-readex: var(--font-hurme), var(--font-bukra); --font-archivo: var(--font-hurme), var(--font-bukra); --font-reem-kufi: var(--font-hurme), var(--font-bukra); font-family: var(--font-hurme), var(--font-bukra), system-ui, sans-serif; }
+div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: var(--font-hurme), var(--font-bukra), system-ui, sans-serif; }
+.ds[dir="rtl"] { line-height: 1.9; letter-spacing: 0; }
+
+.header { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; color: var(--landing-navy); }
+.dealsBar { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: 44px; overflow: hidden; padding-block: 4px; padding-inline: 11.5% 16px; background: var(--landing-navy); color: var(--landing-cream); font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; }
+.top, .categories { width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); padding-block-start: var(--space-1); }
+.logo { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: inherit; font-family: var(--font-archivo), var(--font-readex), sans-serif; font-size: 24px; font-weight: 700; text-decoration: none; }
+.logo img { width: auto; height: 52px; }
+.search { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding-inline-start: 16px; border: 1px solid var(--landing-control-border); border-radius: 999px; background: var(--landing-raised); }
+.search:focus-within { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+.search input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; }
+.search button { align-self: stretch; min-width: 108px; border: 0; border-radius: 999px; background: var(--landing-navy); color: var(--landing-cream); font: inherit; font-weight: 700; cursor: pointer; }
+.actions { display: flex; align-items: center; gap: var(--space-4); }
+.dealsBar strong { color: var(--landing-sand); font-size: 18px; }
+.dealsBar > svg { width: 28px; height: 28px; }
+/* Decorative photo near the end of the strip, opening with an arch like the campaign hero. */
+.dealsBar::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 9%; width: 25%; background: url("/assets/pages/marketplace/home/hero-lounge.webp") center 58% / cover; border-start-start-radius: 76px 100%; box-shadow: -6px 0 0 var(--landing-cream); }
+:global([dir="rtl"]) .dealsBar::after { box-shadow: 6px 0 0 var(--landing-cream); }
+.twoTone { color: var(--landing-terra); }
+.dealsBar .twoTone [opacity] { fill: var(--landing-terra); opacity: 1; }
+.dealsBar i { width: 1px; height: 20px; background: currentColor; opacity: .6; }
+.menu { position: relative; }
+.menu summary { cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu ul { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 20; display: grid; min-width: 180px; margin: 0; padding: var(--space-2); border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-md); background: var(--landing-raised); box-shadow: 0 8px 24px color-mix(in srgb, var(--landing-navy) 12%, transparent); list-style: none; }
+.menu ul a { display: flex; align-items: center; min-height: 40px; padding-inline: var(--space-3); border-radius: var(--brand-radius-sm); color: var(--landing-navy); font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: none; }
+.menu ul a:hover { background: var(--landing-sand); }
+.menu ul button { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 40px; padding-inline: var(--space-3); border: 0; border-block-start: 1px solid var(--landing-sand); background: none; color: var(--danger); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.menu ul button:hover { background: var(--landing-sand); }
+.action { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-size: 13px; font-weight: 700; text-decoration: none; }
+.cart { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
+.cart span { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; border-radius: 999px; background: var(--landing-accent-text); color: var(--landing-cream); font-size: 11px; font-weight: 700; }
+.language { display: inline-flex; align-items: center; }
+/* Bukra's regular "ع" is too faint to read as a letter at the switch's default size and muted colour. */
+.language button { color: var(--landing-navy); font-size: 18px; font-weight: 700; }
+.categories { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); overflow-x: auto; padding-block: 2px 0; scrollbar-width: none; }
+.category { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 40px; padding-inline: 8px; border-radius: 999px; color: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.category svg { width: 24px; height: 24px; }
+.brand { display: flex; align-items: center; gap: var(--space-2); }
+/* Category pages: every type behind one button. */
+.drawer { position: relative; }
+.drawer summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--brand-radius-sm); cursor: pointer; list-style: none; }
+.drawer summary::-webkit-details-marker { display: none; }
+.drawer summary:hover { background: var(--landing-sand); }
+.drawer summary:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+.drawer ul { position: absolute; inset-block-start: 100%; inset-inline-start: 0; z-index: 40; width: 260px; max-height: 70vh; margin: 0; padding: var(--space-2); overflow-y: auto; border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-md); background: var(--landing-raised); box-shadow: 0 16px 32px color-mix(in srgb, var(--landing-navy) 16%, transparent); list-style: none; }
+.drawer li a { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-inline: var(--space-3); border-radius: var(--brand-radius-sm); color: var(--landing-navy); font-size: 14px; font-weight: 600; text-decoration: none; }
+.drawer li a:hover, .drawer li a[aria-current="page"] { background: var(--landing-sand); }
+
+/* The bar holds every product type: it scrolls between two arrows. The row itself stays unpositioned for `.mega`. */
+.barRow { display: flex; align-items: center; gap: var(--space-2); width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
+.barRow > .categories { flex: 1; justify-content: flex-start; gap: var(--space-3); min-width: 0; margin: 0; padding-inline: 0; }
+.barArrow { display: grid; flex: none; place-items: center; width: 32px; height: 32px; margin-block-end: 6px; padding: 0; border: 1px solid var(--landing-sand); border-radius: 50%; background: var(--landing-raised); color: var(--landing-navy); cursor: pointer; }
+.barArrow:hover { background: var(--landing-sand); }
+.barArrow:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+:global([dir="rtl"]) .flip { transform: scaleX(-1); }
+/* Category hover panel, spanning the header. `.header` (not the scrolling bar) is its containing block. */
+.navItem { display: flex; flex: none; padding-block-end: 6px; }
+.categories > .category { margin-block-end: 6px; }
+.mega { position: absolute; inset-block-start: 100%; inset-inline: 0; z-index: 30; visibility: hidden; opacity: 0; max-height: 70vh; overflow-y: auto; border-block-start: 1px solid var(--landing-sand); background: var(--landing-raised); box-shadow: 0 16px 32px color-mix(in srgb, var(--landing-navy) 16%, transparent); transition: opacity .15s ease, visibility 0s linear .15s; }
+.navItem:hover > .mega, .navItem:focus-within > .mega { visibility: visible; opacity: 1; transition-delay: .12s, .12s; }
+.navItem:hover > .category { background: var(--landing-sand); }
+.megaColumns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); width: 100%; max-width: 1200px; margin-inline: auto; padding: var(--space-5) var(--space-5) var(--space-6); }
+.megaColumns p { margin: 0 0 var(--space-2); font-size: 15px; font-weight: 700; }
+.megaColumns ul { margin: 0; padding: 0; list-style: none; }
+.megaColumns li { border-block-end: 1px solid color-mix(in srgb, var(--landing-sand) 60%, transparent); }
+.megaColumns a { display: flex; align-items: center; min-height: 46px; color: var(--landing-navy); font-size: 14px; text-decoration: none; }
+.megaColumns a:hover { color: var(--landing-accent-text); }
+@media (hover: none), (max-width: 900px) { .mega { display: none; } }
+@media (max-width: 900px) { .barArrow { display: none; } }
+.menu summary svg:last-child { color: var(--landing-accent-text); }
+.category:hover { background: var(--landing-sand); }
+.category[aria-current="page"] { background: var(--landing-navy); color: var(--landing-cream); }
+.header a:focus-visible, .search button:focus-visible, .footer a:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+
+.footer { width: 100%; max-width: var(--market-container); margin-inline: auto; padding: var(--space-2) var(--market-gutter) var(--space-5); }
+.footerPanel { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: var(--space-5); padding: var(--space-6) var(--space-5); border-radius: var(--brand-radius-lg); background: var(--landing-navy); color: var(--landing-cream); font-size: 13px; }
+.footerPanel nav { border-inline-start: 1px solid color-mix(in srgb, var(--landing-sand) 35%, transparent); padding-inline-start: var(--space-5); }
+.footerPanel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.footerPanel ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.footerPanel a { display: inline-flex; align-items: center; min-height: 28px; color: inherit; text-decoration: none; }
+.footerPanel a:hover { text-decoration: underline; }
+.footerBrand { display: grid; align-content: start; gap: var(--space-3); }
+.social { display: flex; gap: var(--space-2); }
+.footerPanel .social a { justify-content: center; width: 40px; height: 44px; }
+.footerPanel .social a:hover { color: var(--landing-sand); }
+.footerBrand p:last-child { max-width: 280px; margin: 0; line-height: 1.8; }
+
+/* Eight entries on one line at tablet and small desktop widths. */
+@media (min-width: 901px) and (max-width: 1200px) {
+  .categories { gap: 0; padding-inline: 12px; }
+  .category { gap: 4px; padding-inline: 6px; font-size: 12px; }
+  .category svg { width: 16px; height: 16px; }
+}
+
+@media (max-width: 900px) {
+  .top { grid-template-columns: auto auto; justify-content: space-between; gap: var(--space-3); }
+  .search { grid-column: 1 / -1; grid-row: 2; }
+  .actions { gap: var(--space-2); }
+  .action { justify-content: center; min-width: 40px; }
+  .action span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .action svg:last-child { display: none; }
+  .menu ul { position: fixed; inset-block-start: auto; inset-inline: var(--space-3); }
+  .categories { justify-content: flex-start; }
+  .footerPanel { grid-template-columns: 1fr 1fr; }
+  .footerBrand { grid-column: 1 / -1; }
+  .footerPanel nav { padding-inline-start: 0; border: 0; }
+  .footerPanel a { min-height: 44px; }
+}
+@media (max-width: 480px) { .dealsBar { flex-wrap: wrap; justify-content: center; font-size: 13px; } .dealsBar::after { display: none; } .dealsBar strong { font-size: 13px; } .dealsBar i { display: none; } .logo span { font-size: 18px; } .logo img { height: 40px; } .search button { min-width: 76px; } }
+
+/* Product page: header, content and footer share one centred 1520px column. */
+div.contained.contained { --landing-preview-container-max: 1520px; --landing-preview-gutter: clamp(24px, 4vw, 48px); }
+.contained .top, .contained .barRow, .contained .footer { max-width: var(--landing-preview-container-max); padding-inline: var(--landing-preview-gutter); }
+@media (max-width: 767px) { div.contained.contained { --landing-preview-gutter: 16px; } }
+
+/* Inner pages (seller, cart, checkout, orders, returns): the home's column, surfaces and actions. The page modules and
+   the shared controls read these tokens, so they follow the storefront without a second set of rules. */
+.inner.inner {
+  --quartz-raised: var(--landing-raised); --surface: var(--landing-raised);
+  --quartz-line: color-mix(in srgb, var(--landing-sand) 60%, var(--landing-cream)); --border: var(--quartz-line);
+  --quartz-line-strong: var(--landing-sand); --border-strong: var(--landing-sand);
+  --lumen: var(--landing-navy); --lumen-deep: var(--landing-navy); --lumen-ink: var(--landing-accent-text);
+  --accent-solid: var(--landing-navy); --accent: var(--landing-accent-text); --on-accent: var(--landing-cream);
+  --accent-edge: var(--landing-navy); --focus: var(--landing-accent-text);
+}
+.inner.inner > main { max-width: var(--market-container); padding-inline: var(--market-gutter); padding-block: var(--space-3) var(--space-5); color: var(--landing-navy); }

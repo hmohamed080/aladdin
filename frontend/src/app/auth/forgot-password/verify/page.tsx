@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { recoveryFlowEmail } from "@/server/actions/auth-password-preview";
-import { RecoveryVerifyForm } from "@/features/auth-password-preview/recovery-verify-form";
+import { RecoveryVerifyForm } from "@/features/auth/password-preview/recovery-verify-form";
 
 export const dynamic = "force-dynamic";
 
