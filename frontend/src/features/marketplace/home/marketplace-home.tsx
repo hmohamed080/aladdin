@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightIcon, ArrowUUpLeftIcon, DresserIcon, EnvelopeSimpleIcon, HandshakeIcon, HouseLineIcon, LightningIcon, MegaphoneIcon, PackageIcon, SealPercentIcon, ShoppingBagIcon, SquaresFourIcon, StarIcon, TagIcon, TicketIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, ArrowUUpLeftIcon, DresserIcon, EnvelopeSimpleIcon, HandshakeIcon, HouseLineIcon, LightningIcon, MegaphoneIcon, PackageIcon, SealPercentIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState, type ComponentType } from "react";
@@ -32,7 +32,6 @@ const SHORTCUT_ICONS: Record<ShortcutIcon, ComponentType<{ size?: number; weight
   voucher: TicketIcon,
   reward: StarIcon,
   pros: HandshakeIcon,
-  all: SquaresFourIcon,
   cart: ShoppingBagIcon,
   orders: PackageIcon,
   returns: ArrowUUpLeftIcon,
@@ -214,7 +213,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
 
       {recent.length > 0 ? (
         <section className={styles.block} aria-labelledby="mh-recent">
-          {head("mh-recent", t.recent, "/market?view=all")}
+          {head("mh-recent", t.recent)}
           {rail(recent, t.recent)}
         </section>
       ) : null}
@@ -261,7 +260,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
 
       {newest.length > 0 ? (
         <section className={styles.block} aria-labelledby="mh-new">
-          {head("mh-new", t.newest, "/market?view=all")}
+          {head("mh-new", t.newest)}
           {catalogRail(newest, t.newest)}
         </section>
       ) : null}

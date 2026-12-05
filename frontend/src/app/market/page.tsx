@@ -85,11 +85,11 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const store = await cookies();
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const dir = directionFor(locale);
-  // The storefront home is the unfiltered first page; any search, filter, sort, page change or "view=all" is the catalog.
+  // The storefront home is the unfiltered first page; any search, filter, sort or page change is the catalog.
   const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
   const demo = isMarketplaceDemoEnabled();
   const anyPublished = facets.categories.some((c) => c.count > 0);
-  const showHome = isHome && sp.view !== "all" && page?.open !== false && (demo || anyPublished);
+  const showHome = isHome && page?.open !== false && (demo || anyPublished);
   const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo) : null;
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
   if (page?.open === false) {
@@ -119,7 +119,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             ) : home ? (
               <MarketplaceHome locale={locale} content={home.content} categories={home.categories} recentSample={home.recentSample} newest={home.newest} rows={home.rows} flashItems={home.flashItems} showrooms={home.showrooms} demo={home.demo} />
             ) : (
-              <LiveCatalog bare locale={locale} dir={dir} params={{ ...params, view: "all" }} page={page} facets={facets} />
+              <LiveCatalog bare locale={locale} dir={dir} params={params} page={page} facets={facets} />
             )}
           </div>
         </MarketplaceImagesProvider>
