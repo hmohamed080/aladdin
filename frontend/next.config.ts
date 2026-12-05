@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 import { SECURITY_HEADERS } from "./src/lib/security/response-headers";
+import { IMAGE_DIRECTORIES } from "./src/lib/site-content/image-directories";
 
 // Set by open-next.config.ts `buildCommand` for the Cloudflare Workers build only.
 // That build swaps the image engine (sharp cannot load in workerd) so the Worker
@@ -11,7 +12,7 @@ const IMAGE_RUNTIME = /[\\/]server[\\/]storage[\\/]image-processing[\\/]runtime\
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Revocable media must never enter the optimizer cache, even through a crafted URL.
-  images: { qualities: [65, 75], localPatterns: ["assets", "brand", "demo", "images", "installer-auth", "landing-brand", "preview", "_next/static/media"]
+  images: { qualities: [65, 75], localPatterns: IMAGE_DIRECTORIES
     .map((directory) => ({ pathname: `/${directory}/**`, search: "" })) },
   // App Router is the default in Next 15. No Vite, no custom SPA routing.
   webpack(config, { webpack, isServer }) {

@@ -5,7 +5,7 @@ import { headerCategories, loadMarketplaceHomeContent } from "@/server/queries/m
 import { loadPublicFacets } from "@/server/queries/marketplace-public";
 import type { Locale } from "../marketplace-types";
 import { demoMenus } from "./demo-catalog";
-import { demoCategories, demoHomeContent } from "./demo-content";
+import { demoCategories } from "./demo-content";
 import { MarketFooter } from "./market-footer";
 import { MarketHeader } from "./market-header";
 import styles from "./market-frame.module.css";
@@ -17,10 +17,7 @@ import styles from "./market-frame.module.css";
  */
 export async function loadMarketFrame(locale: Locale, { activeType = "", contained = false }: { activeType?: string; contained?: boolean } = {}) {
   const demo = isMarketplaceDemoEnabled();
-  const [facets, content] = await Promise.all([
-    loadPublicFacets(null),
-    demo ? Promise.resolve(demoHomeContent(new Date())) : loadMarketplaceHomeContent(),
-  ]);
+  const [facets, { content }] = await Promise.all([loadPublicFacets(null), loadMarketplaceHomeContent(demo)]);
   const categories = demo ? demoCategories : headerCategories(facets);
   return {
     className: `${styles.ds} ${contained ? styles.contained : styles.inner} ${hurme.variable} ${bukra.variable}`,

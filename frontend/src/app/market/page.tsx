@@ -15,7 +15,7 @@ import { placeFromParams } from "@/features/marketplace/live/delivery-model";
 import { MarketplaceHome } from "@/features/marketplace/home/marketplace-home";
 import { DemoCategoryPage } from "@/features/marketplace/home/demo-category-page";
 import { demoMenus } from "@/features/marketplace/home/demo-catalog";
-import { demoCategories, demoHomeContent } from "@/features/marketplace/home/demo-content";
+import { demoCategories } from "@/features/marketplace/home/demo-content";
 import { MarketHeader } from "@/features/marketplace/home/market-header";
 import { MarketFooter } from "@/features/marketplace/home/market-footer";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
@@ -90,8 +90,10 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
   const demo = isMarketplaceDemoEnabled();
   const anyPublished = facets.categories.some((c) => c.count > 0);
-  const showHome = isHome && page?.open !== false && (demo || anyPublished);
-  const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo) : null;
+  // `?draft=1` previews the saved Admin draft; anyone without the permission sees the normal page.
+  const site = await loadMarketplaceHomeContent(demo, sp.draft === "1");
+  const showHome = isHome && page?.open !== false && (demo || anyPublished || site.source !== "shipped");
+  const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo, site) : null;
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
   if (page?.open === false) {
     return (
@@ -107,7 +109,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const categories = demo ? demoCategories : (home?.categories ?? headerCategories(facets));
   // Search, filters, sorting and later pages: the results list, with the inner pages' surfaces and actions.
   const results = !demoCategory && !home;
-  const dealsBar = home?.content.dealsBar ?? (demo ? demoHomeContent(new Date()).dealsBar : (await loadMarketplaceHomeContent()).dealsBar);
+  const dealsBar = site.content.dealsBar;
   const hasOffers = demo || Boolean(home && (home.content.flash || home.content.percentBanner));
   return (
     <I18nProvider locale={locale} dir={dir}>

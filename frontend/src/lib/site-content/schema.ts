@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
+import { isRenderableImage } from "./image-directories";
 
 /**
  * Validated shapes of the editable site content (Change Proposal §13). One schema per section type; a page is an ordered
@@ -11,10 +12,12 @@ import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
  */
 const text = (max: number) => z.string().trim().min(1).max(max);
 const href = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^#[\w-]+$/.test(v) || /^https:\/\//.test(v), "Link must be a site path, an anchor or an https URL");
-const imageSrc = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^https:\/\//.test(v), "Image must be a site path or an https URL");
+const imageSrc = z.string().trim().max(300).refine(isRenderableImage, "Image must be a path in the site's image folders, for example /assets/photo.webp");
 const image = z.object({ src: imageSrc, alt: text(200) });
 const iso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date");
 const localized = z.object({ ar: text(400), en: text(400) });
+/** A line the design may leave blank (both languages are still present). */
+const optionalLine = z.object({ ar: z.string().trim().max(400), en: z.string().trim().max(400) });
 
 export const heroPanelSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), title: text(40), headline: text(120), body: text(300), cta: z.object({ label: text(40), href }), image });
 export const heroAccordionSchema = z.object({
@@ -62,10 +65,15 @@ const refineWindow = <T extends { startsAt?: string; endsAt?: string }>(v: T) =>
 const windowMessage = { message: "endsAt must be after startsAt", path: ["endsAt"] };
 
 export const dealsBarSchema = z.object({ type: z.literal("deals_bar"), text: localized, href, ...schedule }).refine(refineWindow, windowMessage);
-export const campaignHeroSchema = z.object({ type: z.literal("campaign_hero"), eyebrow: localized, title: localized, body: localized, cta: localized, href, image: z.object({ src: imageSrc, alt: localized }), ...schedule }).refine(refineWindow, windowMessage);
-export const shortcutsSchema = z.object({ type: z.literal("shortcuts"), items: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]{1,30}$/), label: localized, href })).max(8) });
-export const flashSchema = z.object({ type: z.literal("flash_window"), title: localized, categoryKey: z.string().regex(/^[a-z0-9_]{1,64}$/), startsAt: iso.optional(), endsAt: iso }).refine(refineWindow, windowMessage);
+const sideOffer = z.object({ id: z.string().regex(/^[a-z0-9-]{1,30}$/), title: localized, body: localized, href, icon: z.enum(["stock", "home"]).optional() });
+export const campaignHeroSchema = z.object({ type: z.literal("campaign_hero"), eyebrow: localized, title: localized, body: optionalLine, cta: localized, href, image: z.object({ src: imageSrc, alt: localized }), offers: z.array(sideOffer).max(4).optional(), timed: z.boolean().optional(), ...schedule }).refine(refineWindow, windowMessage);
+export const SHORTCUT_ICONS = ["deals", "flash", "discount", "play", "voucher", "reward", "pros", "cart", "orders", "returns"] as const;
+export const shortcutsSchema = z.object({ type: z.literal("shortcuts"), items: z.array(z.object({ id: z.enum(SHORTCUT_ICONS), label: localized, href })).max(8) });
+export const flashSchema = z.object({ type: z.literal("flash_window"), title: localized, body: localized.optional(), categoryKey: z.string().regex(/^[a-z0-9_]{1,64}$/), startsAt: iso.optional(), endsAt: iso }).refine(refineWindow, windowMessage);
 export const collectionBannerSchema = z.object({ type: z.literal("collection_banner"), title: localized, body: localized, cta: localized, href, image: z.object({ src: imageSrc, alt: localized }), ...schedule }).refine(refineWindow, windowMessage);
+
+export const percentBannerSchema = z.object({ type: z.literal("percent_banner"), lead: localized, percent: z.number().int().min(1).max(99), off: localized, body: localized, cta: localized, href, images: z.array(imageSrc).max(6), ...schedule }).refine(refineWindow, windowMessage);
+export const newsletterSchema = z.object({ type: z.literal("newsletter"), title: localized, body: localized });
 
 export const SECTION_SCHEMAS = {
   hero_accordion: heroAccordionSchema,
@@ -76,6 +84,8 @@ export const SECTION_SCHEMAS = {
   shortcuts: shortcutsSchema,
   flash_window: flashSchema,
   collection_banner: collectionBannerSchema,
+  percent_banner: percentBannerSchema,
+  newsletter: newsletterSchema,
 } as const;
 export type SectionType = keyof typeof SECTION_SCHEMAS;
 export const SECTION_TYPES = Object.keys(SECTION_SCHEMAS) as SectionType[];
@@ -84,11 +94,18 @@ export const SECTION_TYPES = Object.keys(SECTION_SCHEMAS) as SectionType[];
 export const PAGE_KINDS = {
   landing: ["hero_accordion", "audience_cards"],
   audience: ["audience_page"],
-  marketplace_home: ["deals_bar", "campaign_hero", "shortcuts", "flash_window", "collection_banner"],
+  marketplace_home: ["deals_bar", "campaign_hero", "shortcuts", "flash_window", "collection_banner", "percent_banner", "newsletter"],
 } as const satisfies Record<string, readonly SectionType[]>;
 export type PageKind = keyof typeof PAGE_KINDS;
 
-export type Section = { id: string; data: unknown };
+export type Section = { id: string; data: unknown; hidden?: boolean };
+
+/** What a page's draft and published versions hold (docs/database/site-content.md). */
+export type PageContent = { schema: 1; sections: Section[] };
+export const pageContentSchema = z.object({
+  schema: z.literal(1),
+  sections: z.array(z.object({ id: z.string().regex(/^[a-z0-9_-]{1,40}$/), hidden: z.boolean().optional(), data: z.record(z.string(), z.unknown()) })).max(40),
+});
 
 export type ValidationIssue = { sectionId: string; message: string };
 
