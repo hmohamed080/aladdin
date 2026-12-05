@@ -5,16 +5,11 @@
 # Supabase stack with phone verification switched on ONLY in that stack. Nothing is sent: delivery is the local outbox. No hosted project, no
 # repository secret; Cloudflare's PUBLIC Turnstile test keys with the E2E stub (like showroom-rc2-e2e.yml).
 #
-# Triggers: the existing workflows only react to pull requests that target `main`, so a stacked branch needs its own. Manual, push to the R2
-# integration branch, and pull requests into the registration branch. Remove the branch filter (or retarget) when R2 is merged.
+# Manual only: dispatch it on the branch to test.
 name: Phone sign-up security (R2)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [integration/unified-registration-r2-20261031, integration/whatsapp-otp-worker-r2-20261031]
-  pull_request:
-    branches: [claude/registration-resume]
 
 concurrency:
   group: phone-signup-security-${{ github.ref }}
