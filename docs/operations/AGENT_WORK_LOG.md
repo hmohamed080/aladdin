@@ -8479,3 +8479,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Applied `20261206090001` to Acceptance (details in RUNTIME_STATE.md).
 - Evidence: the public read answers through the API with null; localhost `/market` shows the built-in design.
 - Not verified: the Admin editor in a browser (needs the owner's admin sign-in). Nothing is published.
+
+## 2026-12-05 - Site content editor tried on the branch preview
+
+- With the owner's approval, signed in as the Acceptance Super Admin test account on the Workers Builds branch preview of PR #345.
+- Passed: start a draft from the current design, edit the Arabic deals-bar text, save, draft preview at desktop and mobile widths showed the edit, public `/market` did not, the draft survived a reload, discard with a reason.
+- Left on Acceptance: no draft, no published version, one `discard` event.
+- Not tried: publish, restore, unpublish, hiding a section, image fields, export and import.
