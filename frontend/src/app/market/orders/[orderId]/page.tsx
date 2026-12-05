@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { BuyerOrderDetail } from "@/features/marketplace/orders/buyer-order-detail";
 import { isMarketplaceOrderingEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
@@ -23,9 +24,10 @@ export default async function MarketplaceOrderRoute({ params }: { params: Promis
   const order = await loadBuyerOrder(orderId);
   if (!order) notFound();
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         <BuyerOrderDetail initial={order} />
       </MarketplaceShell>
     </I18nProvider>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import styles from "@/features/marketplace/marketplace-cart.module.css";
 import { ReturnRequest } from "@/features/marketplace/returns/return-request";
@@ -33,9 +34,10 @@ export default async function NewReturnRoute({ searchParams }: { searchParams: P
   if (eligibility.active_return_id) redirect(`/market/returns/${eligibility.active_return_id}`);
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const c = RETURN_REQUEST_COPY[locale];
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         <div className={styles.page}>
           <header className={styles.head}>
             <div>

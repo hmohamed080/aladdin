@@ -1,3 +1,17 @@
+## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
+
+- [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).
+- Read-only on 2026-12-05: Production 271, Acceptance 272; the other functions of `public` and `app` are equal apart from whitespace, with equal grants.
+
+## Production read - 2026-12-05 (after 13:34Z)
+
+- Read only: `aladdin-frontend-production` version `bc0b381b-d438-44bc-8341-36948ede50bf` (uploaded 13:10Z) is at 100%, promoted 13:34Z. Production database: 271 migrations, latest `20261130090001`; one Marketplace product, unpublished.
+
+## Acceptance migration `20261205090001` and preview deploy - 2026-12-05
+
+- `20261205090001_admin_users_directory_org_location` applied to Acceptance through the Supabase connector in one guarded transaction (history 271 -> 272), not through `acceptance-apply.sh`. Not applied to Production.
+- Stable preview deployed from `main` `767b7b9a` (version `bd04fbd0-7c77-42ce-9126-389315efb3f1`), smoke passed.
+
 ## Preview backup dispatch off, preview slots removed - 2026-12-05
 
 - `aladdin-frontend-preview` no longer has `BACKUP_GITHUB_TOKEN` (live version `1daf4f70`, current `main` code), so Acceptance Admin backup dispatch refuses as not configured. The Production Worker's secret was not changed.

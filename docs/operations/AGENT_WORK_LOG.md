@@ -10,6 +10,12 @@
 - Checks: typecheck passed; text contrast >= 4.5:1 on 31 pairs per theme; full Vitest had 3 failures: one theme rule (fixed), two load flakes that passed when re-run. Admin dashboard and Users checked in a browser, light and dark.
 - Unfinished: not pushed. Not adopted: React Aria rebuild, Phosphor everywhere, Chart.js, new logos. `installer-theme.css` still scopes the older mapping. `accent-solid` indicators are under 3:1 on navy in dark.
 
+## 2026-12-05 - One storefront frame on every Marketplace page
+
+- Branch `feat/marketplace-unified-style`. Owner request: the style of `/market` and its category pages on all Marketplace pages. Seller, cart, checkout, confirmation, orders, order detail, invoice, returns, product, closed states and search results now share `loadMarketFrame` (`features/marketplace/home/market-frame.tsx`): the storefront header and footer, and on inner pages the home's surfaces and navy actions. `MarketplaceShell` no longer falls back to the landing header and footer. New branded `app/market/not-found.tsx`.
+- Guest trial on localhost (Chrome, plus 375px in the built-in browser): product, add to cart, cart, governorate, checkout sign-in prompt, seller, search, 404, English. Signed-in checkout, orders, invoice and returns were NOT tried.
+- Open: with sample content on, `?type=` pages hide real products and sample cards never reach a product page. `/settings/addresses` keeps the account frame.
+
 ## 2026-12-05 - Landing page in English with a navbar language switch
 
 - Branch `feat/landing-language-switch`. `/` stays Arabic by default; the navbar switch (desktop and mobile) stores the locale cookie and renders the page in English, left to right. English copy: `landing-brand-content.en.ts`, `landing-sections.en.ts` and the string map in `landing-brand-mobile.tsx`. The English wording was written by the agent and needs an owner review.
@@ -8443,3 +8449,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Consequence: there is no page listing all published products; they are reached by search, category pages and the home rows.
 - Added `docs/frontend/marketplace-demo-data.md`: what on `/market` is sample content.
 - Not removed: the hero and pill-bar branch of `LiveCatalog` (`bare=false`) has no caller; it predates this change.
+
+## 2026-12-05 - Gated Production plan prod-admin-users-location (271 -> 272)
+
+- On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
+- Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
+- Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
