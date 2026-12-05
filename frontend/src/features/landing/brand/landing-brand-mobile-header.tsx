@@ -8,11 +8,14 @@ import { brandContent } from "./landing-brand-content";
 
 const link = { padding: "13px 4px", fontSize: "16px", color: "var(--lb-cream)", borderBottom: "1px solid color-mix(in srgb, var(--lb-cream) 10%, transparent)" } as const;
 
+/** The nav anchors point at desktop sections; the mobile layout has its own ids. Anything else (a real route like `/market`) is kept. */
+const MOBILE_ANCHORS: Record<string, string> = { "#roles": "#m-roles", "#why": "#m-why", "#footer": "#m-footer" };
+
 /** Mobile header from the approved mockup: logo at the inline start, burger at the end, links and the account buttons in the opened menu (sign up and sign in are for a guest only). */
 export function LandingBrandMobileHeader({ showCart = false, signedIn = false }: { showCart?: boolean; signedIn?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const t = brandContent.nav;
-  const items: [string, string][] = t.items.map(([label, href]) => [label, href === "#top" ? "#top" : href === "#market" ? "#market" : href === "#roles" ? "#m-roles" : href === "#why" ? "#m-why" : "#m-footer"]);
+  const items: [string, string][] = t.items.map(([label, href]) => [label, MOBILE_ANCHORS[href] ?? href]);
   return (
     <>
       <header style={{ background: "var(--lb-navy-2)", minHeight: "58px", padding: "0 8px 0 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexDirection: "row-reverse" }}>

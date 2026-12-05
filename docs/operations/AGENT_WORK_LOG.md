@@ -1,3 +1,8 @@
+## 2026-12-05 - Landing mobile menu: "المتجر" opened the footer
+
+- Branch `fix/mobile-menu-market-link`. The mobile header sent every link that was not a known section anchor, `/market` included, to `#m-footer`. Only section anchors are mapped now; added a menu test.
+- Checks: typecheck passed; Vitest `src/features/landing src/app/page` 74 passed. Full suite and lint not run; not checked in a browser.
+
 ## 2026-12-04 - Group feature folders by domain
 
 - Branch `refactor/group-feature-folders`. 31 folders in `frontend/src/features` moved under `admin/`, `auth/`, `installer/`, `landing/` and `marketplace/`; folder and file names inside are unchanged, so only paths differ. Layout and rules: `frontend/src/features/README.md`.
