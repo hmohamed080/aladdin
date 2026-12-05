@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { directionFor, LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { I18nMessagesProvider } from "@/lib/i18n/context";
+import { resolveThemePreference, THEME_COOKIE } from "@/lib/theme/config";
 import { LandingBrand } from "@/features/landing/brand/landing-brand";
 import { landingMessages } from "@/features/landing/preview/landing-messages";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
@@ -23,7 +24,9 @@ export const dynamic = "force-dynamic";
 export default async function RootPage() {
   // Arabic by default; the navbar switch stores English in the locale cookie. The session is read only so the header offers
   // sign-in to guests alone. The anonymous edge cache skips every request that carries a cookie, so it only holds Arabic.
-  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const store = await cookies();
+  const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
+  const theme = resolveThemePreference(store.get(THEME_COOKIE)?.value);
   // While the Marketplace is open (release flag) the header shows the cart and the product section shows the newest
   // real products with a working "Add to cart". Closed: the sample cards and no cart, and nothing is read.
   const open = isMarketplacePreviewEnabled();
@@ -31,7 +34,7 @@ export default async function RootPage() {
   const images = live.length > 0 ? await marketplacePublicImageUrls(await getServerSupabase(), live.map((item) => item.image_id)) : {};
   return (
     <I18nMessagesProvider locale={locale} dir={directionFor(locale)} messages={landingMessages(locale)}>
-      <LandingBrand locale={locale} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
+      <LandingBrand locale={locale} theme={theme} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
     </I18nMessagesProvider>
   );
 }

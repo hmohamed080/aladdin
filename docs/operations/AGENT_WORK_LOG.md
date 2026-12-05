@@ -1,3 +1,15 @@
+## 2026-12-05 - Landing page light and dark with a navbar day/night switch
+
+- Branch `feat/landing-theme`. `/` is light by default and turns dark only on an explicit choice. A day/night switch (owner-supplied design, no System option) sits in the desktop and phone navbars; landing surfaces follow `--lb-*` variables. Admin keeps System / Light / Dark.
+- Checks: typecheck passed; lint 0 errors; full Vitest 5698 passed, 54 skipped, 6 failed under load in 4 files, which passed 122/122 when re-run alone. Phone header checked at 320/360/390 px in Arabic and English, light and dark, before the Design System 2.0 commit.
+- Unfinished: `/for/*` audience pages were not covered.
+
+## 2026-12-05 - Aladdin Design System 2.0 applied to light and dark
+
+- Branch `feat/landing-theme` (owner: do not switch). Source: the "Aladdin Design System" artifact. Semantic tokens in `tokens.css`, `design/tokens/colors.json` and `radii.json`, `DESIGN.md`, changelog 2.0.0; whole app now on Hurme + Bukra; radii sm 8, lg 20.
+- Checks: typecheck passed; text contrast >= 4.5:1 on 31 pairs per theme; full Vitest had 3 failures: one theme rule (fixed), two load flakes that passed when re-run. Admin dashboard and Users checked in a browser, light and dark.
+- Unfinished: not pushed. Not adopted: React Aria rebuild, Phosphor everywhere, Chart.js, new logos. `installer-theme.css` still scopes the older mapping. `accent-solid` indicators are under 3:1 on navy in dark.
+
 ## 2026-12-05 - One storefront frame on every Marketplace page
 
 - Branch `feat/marketplace-unified-style`. Owner request: the style of `/market` and its category pages on all Marketplace pages. Seller, cart, checkout, confirmation, orders, order detail, invoice, returns, product, closed states and search results now share `loadMarketFrame` (`features/marketplace/home/market-frame.tsx`): the storefront header and footer, and on inner pages the home's surfaces and navy actions. `MarketplaceShell` no longer falls back to the landing header and footer. New branded `app/market/not-found.tsx`.

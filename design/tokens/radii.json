@@ -1,13 +1,14 @@
 {
   "name": "aladdin.radii",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Canonical corner-radius scale. Gently rounded, chamfer-adjacent — never soft/pill-heavy except seals and tags.",
   "maintenance": "Manually maintained. Edit here first, then DESIGN.md frontmatter (rounded) and frontend/tailwind.config.ts (theme.extend.borderRadius).",
   "scale": {
     "xs": { "value": "8px", "usage": "Chips, tags, small inline controls." },
-    "sm": { "value": "10px", "usage": "Buttons, inputs." },
-    "md": { "value": "12px", "usage": "Nested surfaces, medium containers." },
-    "lg": { "value": "14px", "usage": "Cards and primary containers." },
+    "sm": { "value": "8px", "usage": "Inputs, small buttons." },
+    "md": { "value": "12px", "usage": "Buttons, cards." },
+    "lg": { "value": "20px", "usage": "Large cards, media." },
+    "hero": { "value": "32px", "usage": "Hero panels, arch-top shapes." },
     "pill": { "value": "999px", "usage": "Verification seals and status pills only." }
   },
   "rules": {

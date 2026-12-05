@@ -2,30 +2,30 @@
 name: Aladdin
 description: The AI operating system that brings light to a decision — for Egypt's finishing, construction & design sector.
 colors:
-  basalt: "#0E1113"
-  basalt-2: "#1B2226"
-  basalt-3: "#232B30"
+  basalt: "#071A2D"
+  basalt-2: "#0F2A44"
+  basalt-3: "#16385A"
   # ---- The SHELL, i.e. the sidebar's own material ----
   # An architectural blue, NOT an enterprise navy. `navy` (#001537) is hue 217°
   # at 100% saturation — a colour sampled off a rendered concept, which matches
   # an image and does not own a colour: nothing in this system can say what it
   # is a shade of. The shell ramp below is the approved one; `navy-air` survives
   # from the old family only as a TINT SOURCE (see below), never as a surface.
-  shell: "#24384D"
-  shell-lit: "#32506A"
-  shell-deep: "#182636"
-  shell-pool: "#345070"
+  shell: "#071A2D"
+  shell-lit: "#16385A"
+  shell-deep: "#04111F"
+  shell-pool: "#16385A"
   # The carved active row is a WASH OF THE SHELL ITSELF (white 14% into
   # shell-lit), not the page's ground. A near-white pill on this material reads
   # as an object pasted onto it rather than a row lifted out of it.
   shell-active: "white 14% + shell-lit"
-  navy-text: "#F2F5FA"
-  navy-text-secondary: "#CCD6E4"
-  navy-text-muted: "#7E90AB"
+  navy-text: "#F2E9D8"
+  navy-text-secondary: "#D8C7A6"
+  navy-text-muted: "#C4BBA8"
   # Navy at PAGE lightness. Never paint a surface with it — it is the pigment
   # the workspace's cool pools are mixed from, because tinting a light ground
   # toward a near-black navy produces grey, not blue.
-  navy-air: "#5986CF"
+  navy-air: "#D8C7A6"
   # ---- The WORKSPACE, i.e. what the sidebar stands beside ----
   # TWO MATERIALS, DELIBERATELY DIFFERENT LIGHTNESS, and the direction matters:
   # the SIDEBAR carries the saturated dark colour and the WORKSPACE is light.
@@ -35,54 +35,54 @@ colors:
   # restrained pools), not a flat fill; its seam pool borrows the shell's own
   # hue, which is the entire mechanism behind the sidebar reading as integrated
   # with the room rather than pasted beside it.
-  workspace-mesh: "#E6EBF2"
-  workspace-mesh-lit: "#EEF2F8"
+  workspace-mesh: "#E8DCC3"
+  workspace-mesh-lit: "#F2E9D8"
   workspace-pool-cool: "navy-air"
   workspace-pool-cool-2: "#153860"
   workspace-pool-warm: "lumen"
   # The operational surface the cards are drawn on. Panels stay `surface`.
-  workspace: "#FBFCFE"
+  workspace: "#F2E9D8"
   # Brand-landing scope (public landing `/` only): the ONLY four colours on that page.
   landing-navy: "#071A2D"
   landing-sand: "#D8C7A6"
   landing-terra: "#B96F52"
   landing-cream: "#F2E9D8"
-  limestone: "#F4F1EA"
-  plaster: "#FBF9F4"
-  sand: "#EAE5DB"
-  quartz: "#F4F3F0"
-  quartz-raised: "#FDFCFB"
-  quartz-sunk: "#ECEAE6"
-  quartz-hover: "#F3F1EE"
-  quartz-line: "#DBD8D5"
-  quartz-line-strong: "#C2BFBB"
-  ink: "#17191A"
-  lumen: "#F3AB3E"
-  lumen-deep: "#C77F1C"
-  lumen-ink: "#855A15"
-  lumen-soft: "#F7C674"
-  bronze: "#C79A5E"
-  bronze-deep: "#96703F"
-  bronze-ink: "#6E5230"
-  lapis: "#2F6088"
-  lapis-bright: "#6FA8D2"
-  verdigris: "#2F7D5B"
-  verdigris-deep: "#205A42"
-  ochre: "#B26B12"
-  ochre-deep: "#6E4810"
-  oxide: "#B23A22"
-  stone: "#5C6066"
-  stone-muted: "#676B70"
-  graphite: "#39444B"
-  line-dark: "#262E33"
-  line-light: "#DED8CC"
-  line-light-strong: "#C7BEAE"
-  on-dark: "#F2EFE9"
-  on-dark-secondary: "#B8BEC2"
-  on-dark-muted: "#828A90"
-  verdigris-bright: "#58C08E"
-  ochre-bright: "#E0A54A"
-  oxide-bright: "#E27159"
+  limestone: "#F2E9D8"
+  plaster: "#FBF6EC"
+  sand: "#D8C7A6"
+  quartz: "#F2E9D8"
+  quartz-raised: "#FBF6EC"
+  quartz-sunk: "#E8DCC3"
+  quartz-hover: "#E8DCC3"
+  quartz-line: "#D8C7A6"
+  quartz-line-strong: "#8F7F63"
+  ink: "#071A2D"
+  lumen: "#B96F52"
+  lumen-deep: "#8E4A31"
+  lumen-ink: "#8E4A31"
+  lumen-soft: "#DC9A7C"
+  bronze: "#B96F52"
+  bronze-deep: "#8E4A31"
+  bronze-ink: "#8E4A31"
+  lapis: "#16385A"
+  lapis-bright: "#D8C7A6"
+  verdigris: "#265A42"
+  verdigris-deep: "#265A42"
+  ochre: "#7A4F0E"
+  ochre-deep: "#7A4F0E"
+  oxide: "#A8321F"
+  stone: "#4F5F72"
+  stone-muted: "#4F5F72"
+  graphite: "#16385A"
+  line-dark: "#16385A"
+  line-light: "#D8C7A6"
+  line-light-strong: "#8F7F63"
+  on-dark: "#F2E9D8"
+  on-dark-secondary: "#D8C7A6"
+  on-dark-muted: "#C4BBA8"
+  verdigris-bright: "#6FC39A"
+  ochre-bright: "#E0B062"
+  oxide-bright: "#EF8A76"
 typography:
   display:
     fontFamily: "Archivo, system-ui, sans-serif"
@@ -243,6 +243,24 @@ No lower source may contradict a higher one; on conflict, reconcile downward.
 - **Semantic versioning:** MAJOR = breaking visual/component-contract change · MINOR = new tokens/components/states/theme behavior · PATCH = non-breaking corrections, docs, contrast fixes. Policy in [`design/GOVERNANCE.md`](design/GOVERNANCE.md#versioning).
 - `1.0.0` is the first approved, hardened foundation. **No product components are implemented yet** — the token contract and `.dark` override are ready for the first product feature to consume.
 - Themes: Light + Dark are both first-class; `.dark` class on `<html>` (`darkMode: "class"`). Both AA-verified.
+
+## Design System 2.0.0 (current)
+
+Values follow the **Aladdin Design System** artifact (https://claude.ai/artifact/Qem4naQuP5TmkcA51LWNGr). Where the prose
+below still names an Aperture colour (basalt, limestone, lumen...), font or radius, this section wins.
+
+| Role (token) | Light | Dark |
+| --- | --- | --- |
+| Page (`canvas`) | cream `#F2E9D8` | navy `#071A2D` |
+| Card (`surface`) | `#FBF6EC` | `#0F2A44` |
+| Primary action (`primary`) | navy, cream text | sand, navy text |
+| Accent action (`accent-solid`) | `#8E4A31`, cream text | same |
+| Text (`fg` / `fg-muted`) | `#071A2D` / `#4F5F72` | `#F2E9D8` / `#C4BBA8` |
+| Accent text, focus | `#8E4A31`, `#8E4A31` | `#DC9A7C`, sand |
+
+Type is Hurme Geometric Sans (Latin) with 29LT Bukra (Arabic) in one stack; radii are 8 / 12 / 20 / 32. The older token
+names stay and carry these values by role. **Not yet adopted:** Phosphor everywhere, React Aria Components, Chart.js,
+the artifact's logo files and its component reference.
 
 ## Overview
 

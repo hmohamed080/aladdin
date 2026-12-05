@@ -9,6 +9,19 @@ Each entry uses: Added · Changed · Fixed · Deprecated · Removed · Migration
 
 ---
 
+## 2.0.0 — 2026-12-05 — Aladdin Design System palette, type and shape across the app
+
+### Changed
+- Light and dark values follow the "Aladdin Design System" artifact: Deep Navy, Warm Sand, Muted Terracotta, Soft Cream and its derived surface, text, status, chart and shadow tones. Legacy token names carry them by role.
+- Primary action is navy (light) / sand (dark). `accent-solid` is deep terracotta with cream text in both themes, as the artifact's accent button. Open: as a non-text indicator on navy it is under 3:1.
+- The whole app uses Hurme Geometric Sans + 29LT Bukra (was Readex Pro, Archivo, Reem Kufi). Radii: sm 8, lg 20, new `hero` 32.
+
+### Migration notes
+- Not adopted in this change: component rebuild on React Aria, Phosphor everywhere, Chart.js, new logo files.
+- `frontend/src/styles/installer-theme.css` still scopes the earlier four-colour mapping to installer screens.
+
+---
+
 ## 1.2.1 — 2026-12-01 — Storefront icon exception
 
 ### Changed

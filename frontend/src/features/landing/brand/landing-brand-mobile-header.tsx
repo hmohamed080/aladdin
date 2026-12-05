@@ -7,6 +7,9 @@ import { LandingBrandCart } from "./landing-brand-cart";
 import type { Locale } from "@/lib/i18n/locales";
 import { brandCopy } from "./landing-brand-content";
 import { LandingBrandLanguage } from "./landing-brand-language";
+import { LandingBrandTheme } from "./landing-brand-theme";
+import styles from "./landing-brand.module.css";
+import type { ThemePreference } from "@/lib/theme/config";
 
 const link = { padding: "13px 4px", fontSize: "16px", color: "var(--lb-cream)", borderBottom: "1px solid color-mix(in srgb, var(--lb-cream) 10%, transparent)" } as const;
 
@@ -14,22 +17,23 @@ const link = { padding: "13px 4px", fontSize: "16px", color: "var(--lb-cream)", 
 const MOBILE_ANCHORS: Record<string, string> = { "#roles": "#m-roles", "#why": "#m-why", "#footer": "#m-footer" };
 
 /** Mobile header from the approved mockup: logo at the inline start, burger at the end, links and the account buttons in the opened menu (sign up and sign in are for a guest only). */
-export function LandingBrandMobileHeader({ showCart = false, signedIn = false, locale = "ar" }: { showCart?: boolean; signedIn?: boolean; locale?: Locale } = {}) {
+export function LandingBrandMobileHeader({ showCart = false, signedIn = false, locale = "ar", theme = "system" }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference } = {}) {
   const [open, setOpen] = useState(false);
   const copy = brandCopy(locale);
   const t = copy.nav;
   const items: [string, string][] = t.items.map(([label, href]) => [label, MOBILE_ANCHORS[href] ?? href]);
   return (
     <>
-      <header style={{ background: "var(--lb-navy-2)", minHeight: "58px", padding: "0 8px 0 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px", flexDirection: "row-reverse" }}>
-        <button type="button" onClick={() => setOpen(!open)} aria-label={t.menu} aria-expanded={open} aria-controls="m-nav" style={{ width: "48px", height: "48px", border: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+      <header style={{ background: "var(--lb-navy-2)", minHeight: "58px", padding: "0 6px 0 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px", flexDirection: "row-reverse" }}>
+        <button type="button" onClick={() => setOpen(!open)} aria-label={t.menu} aria-expanded={open} aria-controls="m-nav" style={{ width: "40px", height: "48px", border: 0, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--lb-cream)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d={open ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"}></path></svg>
         </button>
-        <LandingBrandLanguage locale={locale} />
+        <LandingBrandTheme current={theme} locale={locale} small />
+        <LandingBrandLanguage locale={locale} compact />
         {showCart ? <LandingBrandCart locale={locale} /> : null}
-        <a href="#top" style={{ display: "flex", alignItems: "center", gap: "8px", flex: "none", marginInlineEnd: "auto", whiteSpace: "nowrap", color: "inherit", textDecoration: "none" }}>
-          <Image src="/landing-brand/mark-cream.png" width={340} height={525} sizes="34px" priority alt="" style={{ height: "44px", width: "auto", flex: "none", display: "block" }} />
-          <span style={{ fontWeight: 800, fontSize: "24px", color: "var(--lb-cream)" }}>{copy.brand}</span>
+        <a href="#top" style={{ display: "flex", alignItems: "center", gap: "6px", flex: "none", marginInlineEnd: "auto", whiteSpace: "nowrap", color: "inherit", textDecoration: "none" }}>
+          <Image src="/landing-brand/mark-cream.png" width={340} height={525} sizes="34px" priority alt="" style={{ height: "34px", width: "auto", flex: "none", display: "block" }} />
+          <span className={styles.mBrandText} style={{ fontWeight: 800, fontSize: "18px", color: "var(--lb-cream)" }}>{copy.brand}</span>
         </a>
       </header>
       {open ? (

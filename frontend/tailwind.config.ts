@@ -193,11 +193,9 @@ export default {
         DEFAULT: alpha("--focus"),
       },
       fontFamily: {
-        // Readex Pro — bilingual (AR + EN) product UI workhorse; the default.
+        // Design system 2.0: all three families resolve to Hurme + Bukra (src/styles/tokens.css).
         sans: ["var(--font-readex)", "system-ui", "sans-serif"],
-        // Archivo — Latin brand & display.
         display: ["var(--font-archivo)", "system-ui", "sans-serif"],
-        // Reem Kufi — Arabic brand & display.
         "display-ar": ["var(--font-reem-kufi)", "sans-serif"],
         // JetBrains Mono — EGP figures, RFQ/quote codes, quantities.
         mono: ["var(--font-jetbrains-mono)", "ui-monospace", "monospace"],
@@ -254,9 +252,10 @@ export default {
       },
       borderRadius: {
         xs: "8px",
-        sm: "10px",
+        sm: "8px",
         md: "12px",
-        lg: "14px",
+        lg: "20px",
+        hero: "32px",
         pill: "999px",
       },
       spacing: {
@@ -280,8 +279,8 @@ export default {
         sm: "var(--shadow-raised)",
         card: "var(--shadow-card)",
         lg: "var(--shadow-overlay)",
-        // Lumen bloom — the aperture's focal glow and AI moments only.
-        glow: "0 0 60px rgba(243,171,62,0.18)",
+        // Terracotta bloom — the aperture's focal glow and AI moments only.
+        glow: "0 0 60px rgba(185,111,82,0.18)",
       },
       transitionTimingFunction: {
         standard: "var(--ease-standard)",
