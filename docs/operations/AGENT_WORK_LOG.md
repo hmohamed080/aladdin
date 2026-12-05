@@ -8771,3 +8771,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-12-05 - Engineer release: restore files written
 - Added the two forward-fix files the rollback plan names, with static checks. Not run against any database; no hosted change.
 - Owner decisions the same day: no email provider plan or hosted email limit change for this release; admin control of email limits (editable when the plan is upgraded) comes after PR #296.
+
+## 2026-12-05 - Engineer Acceptance apply plan drafted
+- [Draft plan](ENGINEER_ACCEPTANCE_PLAN_20261205.md), 272 -> 280. Read only on Acceptance: 272 / `20261205090001`.
+- Blocked on: a place to measure and rehearse without local Docker, the gate entry and smoke, the merge, and a restore-verified snapshot. Nothing applied.
+
+## 2026-12-05 - Engineer measurement and forward-fix rehearsal moved to GitHub
+- Owner decision: no local Docker. Added a temporary workflow and scratch-proof script; locally only syntax-checked, first real run is on the PR.
