@@ -1,3 +1,20 @@
+## 2026-12-05 - Cloudflare Workers Builds connected
+
+- Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
+- Read-only check: Access requires login on all preview URLs.
+- First preview build (`4a6d954b`) succeeded.
+- Hosted changes: the owner added `bstalent9.workers.dev` to the Acceptance Turnstile widget; on the owner's request, `localhost:3000` and per-version preview callback and password-reset URLs were added to the Acceptance Supabase redirect URLs.
+- Owner request: both Workers' builds now use a new token, `aladdin-workers-builds-narrow` (account Workers Scripts Edit and Account Settings Read, plus user read). The preview build of `3f724a5a` succeeded with it. The earlier token was then deleted with the owner's confirmation.
+- Not checked: Google/Facebook sign-in, password reset and the CAPTCHA on a per-version URL.
+
+## 2026-12-05 - Local development against Acceptance without Docker
+
+- Branch `docs/local-dev-acceptance`. Documentation only: the setup is described in `docs/guides/supabase-setup.md`. The local stack remains the repository default and CI is unchanged.
+- On one developer machine (owner request): local env file pointed at Acceptance; all local Docker data (containers, volumes, images, build cache) deleted and the Docker disk compacted. Docker Desktop stays installed.
+- Hosted change made by the owner: `localhost` added to the hostnames of the Acceptance Turnstile widget.
+- Checked: `/market` showed Acceptance data from the local server; the service key was accepted (HTTP 200); the Turnstile challenge passed on `localhost` sign-in in Chrome. The in-app browser showed error `110200` earlier and was not retried.
+- Not checked: password sign-in, Google/Facebook sign-in, sign-up.
+
 ## 2026-12-05 - Landing mobile menu: "المتجر" opened the footer
 
 - Branch `fix/mobile-menu-market-link`. The mobile header sent every link that was not a known section anchor, `/market` included, to `#m-footer`. Only section anchors are mapped now; added a menu test.
