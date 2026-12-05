@@ -1,5 +1,8 @@
 /**
- * Aladdin design tokens — extracted from DESIGN.md ("The Aperture").
+ * Aladdin design tokens — design system 2.0.0 (Deep Navy, Warm Sand, Muted Terracotta, Soft Cream).
+ * Source: the "Aladdin Design System" artifact, mirrored in design/tokens/colors.json.
+ * The primitive names below are the older ones (basalt, limestone, lumen, carbon, quartz...); they now
+ * carry the 2.0 colours BY ROLE, so the comments further down that describe their old hues are history.
  *
  * Two layers:
  *   1. Primitives  — fixed hex, identical in both themes. Exposed in Tailwind as `brand.*`
@@ -13,9 +16,9 @@
 
 :root {
   /* ---- Primitives (fixed in both themes) ---- */
-  --basalt: #0e1113;
-  --basalt-2: #1b2226;
-  --basalt-3: #232b30;
+  --basalt: #071a2d;
+  --basalt-2: #0f2a44;
+  --basalt-3: #16385a;
 
   /* ---- Navy ramp — WHAT SURVIVES OF IT, AND WHAT DOES NOT ----
    * This was the shell's ground: `--navy` #001537 and two neighbours, sampled
@@ -45,11 +48,11 @@
    *
    *   on-shell text  19.1:1   secondary  12.2:1   muted  5.3:1   (all AA+)
    */
-  --navy-edge: #153860;
-  --navy-air: #5986cf;
-  --navy-text: #f2f5fa;
-  --navy-text-secondary: #ccd6e4;
-  --navy-text-muted: #7e90ab;
+  --navy-edge: #16385a;
+  --navy-air: #d8c7a6;
+  --navy-text: #f2e9d8;
+  --navy-text-secondary: #d8c7a6;
+  --navy-text-muted: #c4bba8;
 
   /* ---- Carbon ramp — the DARK-THEME ground ----
    * Basalt is a BRAND colour: a cool, blue-black stone, right for the Aperture
@@ -74,19 +77,19 @@
    *
    * Basalt itself does not move — nothing about the brand changes here.
    */
-  --carbon: #131415;
-  --carbon-2: #1a1c1d;
-  --carbon-3: #212425;
-  --carbon-4: #282c2d;
-  --carbon-line: #272a2b;
-  --carbon-line-strong: #343839;
-  --carbon-text: #ededec;
-  --carbon-text-secondary: #a3a8a9;
-  --carbon-text-muted: #838889;
+  --carbon: #071a2d;
+  --carbon-2: #0f2a44;
+  --carbon-3: #16385a;
+  --carbon-4: #16385a;
+  --carbon-line: #16385a;
+  --carbon-line-strong: #5b7a99;
+  --carbon-text: #f2e9d8;
+  --carbon-text-secondary: #c4bba8;
+  --carbon-text-muted: #c4bba8;
 
-  --limestone: #f4f1ea;
-  --plaster: #fbf9f4;
-  --sand: #eae5db;
+  --limestone: #f2e9d8;
+  --plaster: #fbf6ec;
+  --sand: #d8c7a6;
 
   /* ---- Quartz ramp — the LIGHT-THEME ground ----
    * The exact argument the Carbon ramp makes below, one theme over, and it was
@@ -163,22 +166,22 @@
   --brand-badge-pending-bg: color-mix(in srgb, var(--landing-warning) 14%, var(--landing-cream)); --brand-badge-pending-fg: var(--landing-warning);
   --brand-badge-rejected-bg: color-mix(in srgb, var(--landing-danger) 12%, var(--landing-cream)); --brand-badge-rejected-fg: var(--landing-danger);
 
-  --quartz: #f4f3f0;
-  --quartz-raised: #fdfcfb;
-  --quartz-sunk: #eceae6;
-  --quartz-hover: #f3f1ee;
-  --quartz-line: #dbd8d5;
-  --quartz-line-strong: #c2bfbb;
-  --ink: #17191a;
-  --lumen: #f3ab3e;
-  --lumen-deep: #c77f1c;
-  --lumen-ink: #855a15;
-  --lumen-soft: #f7c674;
-  --bronze: #c79a5e;
-  --bronze-deep: #96703f;
-  --bronze-ink: #6e5230;
-  --lapis: #2f6088;
-  --lapis-bright: #6fa8d2;
+  --quartz: #f2e9d8;
+  --quartz-raised: #fbf6ec;
+  --quartz-sunk: #e8dcc3;
+  --quartz-hover: #e8dcc3;
+  --quartz-line: #d8c7a6;
+  --quartz-line-strong: #8f7f63;
+  --ink: #071a2d;
+  --lumen: #b96f52;
+  --lumen-deep: #8e4a31;
+  --lumen-ink: #8e4a31;
+  --lumen-soft: #dc9a7c;
+  --bronze: #b96f52;
+  --bronze-deep: #8e4a31;
+  --bronze-ink: #8e4a31;
+  --lapis: #16385a;
+  --lapis-bright: #d8c7a6;
 
   /* ---- Iris ramp — the ANALYTIC accent ----
    * Lumen is the brand's ACTION colour: it means "this is the thing to press",
@@ -203,27 +206,34 @@
    * is the only test that matters — a token that passes on paper and fails on
    * the surface it is used on is a token that has not been checked.
    */
-  --iris: #5b4ad9;
-  --iris-deep: #4a3ab8;
-  --iris-ink: #4334a8;
-  --iris-bright: #9b8cf5;
-  --verdigris: #2f7d5b;
-  --verdigris-deep: #205a42;
-  --ochre: #b26b12;
-  --ochre-deep: #6e4810;
-  --oxide: #b23a22;
-  --stone: #5c6066;
-  --stone-muted: #676b70;
-  --graphite: #39444b;
-  --line-dark: #262e33;
-  --line-light: #ded8cc;
-  --line-light-strong: #c7beae;
-  --on-dark: #f2efe9;
-  --on-dark-secondary: #b8bec2;
-  --on-dark-muted: #828a90;
-  --verdigris-bright: #58c08e;
-  --ochre-bright: #e0a54a;
-  --oxide-bright: #e27159;
+  --iris: #16385a;
+  --iris-deep: #0f2a44;
+  --iris-ink: #4f5f72;
+  --iris-bright: #c4bba8;
+  --verdigris: #265a42;
+  --verdigris-deep: #265a42;
+  --ochre: #7a4f0e;
+  --ochre-deep: #7a4f0e;
+  --oxide: #a8321f;
+  --stone: #4f5f72;
+  --stone-muted: #4f5f72;
+  --graphite: #16385a;
+  --line-dark: #16385a;
+  --line-light: #d8c7a6;
+  --line-light-strong: #8f7f63;
+  --on-dark: #f2e9d8;
+  --on-dark-secondary: #d8c7a6;
+  --on-dark-muted: #c4bba8;
+  --verdigris-bright: #6fc39a;
+  --ochre-bright: #e0b062;
+  --oxide-bright: #ef8a76;
+
+  /* ---- Type families (design system 2.0) ----
+   * One stack: Latin glyphs from Hurme, Arabic falls through to Bukra. The older family names keep working. */
+  --font-brand: var(--font-hurme), var(--font-bukra);
+  --font-readex: var(--font-brand);
+  --font-archivo: var(--font-brand);
+  --font-reem-kufi: var(--font-brand);
 
   /* ---- Motion (theme-independent) ---- */
   --duration-instant: 100ms;
@@ -302,14 +312,14 @@
   --primary-foreground: var(--limestone);
 
   --accent: var(--lumen-ink); /* AA-safe Lumen tone for text/strokes */
-  --accent-solid: var(--lumen); /* the light itself — glows & fills */
+  --accent-solid: var(--lumen-deep); /* the light itself — glows & fills */
   /* THE INK THAT GOES ON `--accent-solid`, and the reason it is a token.
      Lumen is a bright amber: it takes DARK ink, in both themes, which is why
      this is one value here rather than a light/dark pair. Before it existed,
      three components picked `--basalt` (#0e1113) and two picked `--lumen-ink`
      (#855a15) for the same fill — a visible difference nobody chose. Any
      foreground on an accent fill uses this and nothing else. */
-  --on-accent: var(--basalt);
+  --on-accent: var(--limestone);
 
   --bronze-sem: var(--bronze-ink);
   --lapis-sem: var(--lapis);
@@ -340,12 +350,12 @@
    * Charts must always label their series — colour is a second channel, never the
    * only one. Consumed via Tailwind as `series-1 … series-6`.
    */
-  --series-1: var(--lumen-deep);
-  --series-2: var(--lapis);
-  --series-3: var(--verdigris-deep);
-  --series-4: var(--bronze-deep);
-  --series-5: var(--oxide);
-  --series-6: var(--stone);
+  --series-1: #071a2d;
+  --series-2: #b96f52;
+  --series-3: #8a9aab;
+  --series-4: #d8c7a6;
+  --series-5: #8e4a31;
+  --series-6: #4f5f72;
   /* Grid lines and axis rules — one step softer than a border. */
   /* ---- Scrollbars (LIGHT) ----
    * One treatment for every scroll container in the product (see globals.css).
@@ -359,8 +369,8 @@
      scrollbar is exactly as findable as it was and simply stops being tan.
      These carried the highest chroma in the entire light theme — spread 24 and
      27 — on a control that is pure chrome. */
-  --scrollbar-thumb: #b6b2ae;
-  --scrollbar-thumb-hover: #97938e;
+  --scrollbar-thumb: #d8c7a6;
+  --scrollbar-thumb-hover: #8f7f63;
   --chart-grid: var(--quartz-line);
 
   /* ---- Elevation (LIGHT) ----
@@ -376,9 +386,9 @@
    * casting warm onto the ground the rest of this change just cooled. Opacities
    * and geometry are untouched; only the hue moved.
    */
-  --shadow-raised: 0 1px 2px rgba(16, 16, 18, 0.06);
-  --shadow-card: 0 1px 2px rgba(16, 16, 18, 0.04), 0 8px 24px rgba(16, 16, 18, 0.05);
-  --shadow-overlay: 0 10px 30px rgba(16, 16, 18, 0.1), 0 2px 8px rgba(16, 16, 18, 0.06);
+  --shadow-raised: 0 1px 2px rgba(7, 26, 45, 0.08);
+  --shadow-card: 0 1px 2px rgba(7, 26, 45, 0.08);
+  --shadow-overlay: 0 8px 24px rgba(7, 26, 45, 0.12);
 
   /* ---- Form fields · LIGHT ----
    * A COMMAND FIELD IS NOT A BLOCK OF PROSE, and this family exists because it
@@ -411,12 +421,12 @@
    *                        and still correct for everything that is not sitting
    *                        inside a floating header card.
    */
-  --field: var(--quartz);
-  --field-line: #e5e2de;
+  --field: var(--quartz-sunk);
+  --field-line: var(--quartz-line-strong);
   --field-fg: var(--ink);
-  --field-placeholder: #747574;
-  --field-hint: #919190;
-  --field-focus: rgba(243, 171, 62, 0.38);
+  --field-placeholder: var(--stone);
+  --field-hint: var(--stone);
+  --field-focus: rgba(142, 74, 49, 0.38);
 
   /* ---- Shell · LIGHT ----
    * The chrome semantics. `shell` is the sidebar ground; `shell-2` is anything
@@ -441,11 +451,11 @@
    * still holding `--shell-fg`'s contrast and staying clearly the darker of the
    * two materials beside the workspace's light field.
    */
-  --shell: #24384d;
-  --shell-lit: #32506a;
-  --shell-deep: #182636;
-  --shell-2: rgba(255, 255, 255, 0.055);
-  --shell-line: rgba(255, 255, 255, 0.09);
+  --shell: #071a2d;
+  --shell-lit: #16385a;
+  --shell-deep: #04111f;
+  --shell-2: rgba(242, 233, 216, 0.06);
+  --shell-line: rgba(242, 233, 216, 0.1);
   --shell-fg: var(--navy-text);
   --shell-fg-secondary: var(--navy-text-secondary);
   --shell-fg-muted: var(--navy-text-muted);
@@ -457,7 +467,7 @@
      Mixing a little white into the sidebar's own lit tone keeps the active row
      in the SAME colour family as the rest of the rail — close enough in hue and
      lightness to read as "this row lifted slightly". */
-  --shell-active: color-mix(in srgb, white 14%, var(--shell-lit));
+  --shell-active: color-mix(in srgb, #f2e9d8 10%, var(--shell-lit));
   /* Follows the surface it sits on. `--navy` was tuned for a near-white active
      pill (dark ink on light); against a translucent wash of the shell itself
      that ink is close to invisible, so the active label stays the same light
@@ -468,12 +478,12 @@
      mark and the primary action use, spent here as a line rather than a fill.
      Pulled back from 0.55/0.14: the same alpha over a lighter shell reads
      louder, and the gold is meant to be the one warm note on the rail. */
-  --shell-gold: rgba(243, 171, 62, 0.5);
-  --shell-gold-soft: rgba(243, 171, 62, 0.12);
+  --shell-gold: rgba(185, 111, 82, 0.7);
+  --shell-gold-soft: rgba(185, 111, 82, 0.18);
   /* The tonal pools in `ShellAtmosphere`. A SEMANTIC name because the component
      was reaching for `--navy-edge` directly — a raw palette entry — which meant
      the shell's material could not be re-grounded without editing a component. */
-  --shell-pool: #345070;
+  --shell-pool: #16385a;
 
   /* THE BODY'S ALPHA RAMP IS GONE TOO (`--body-veil`, `--body-veil-mid`,
      `--body-solid`). It made the body surface barely present at its top edge and
@@ -533,15 +543,12 @@
      The concept measures #fbfdfe / #fdfdfd across the body's open ground: a
      light surface, with all of its colour coming from the corner wash above and
      none from the fill. Panels stay `--surface`, one step lighter again. */
-  --workspace: #fbfcfe;
-  --workspace-line: rgba(0, 21, 55, 0.06);
+  --workspace: var(--quartz);
+  --workspace-line: rgba(7, 26, 45, 0.08);
   /* The body's edge treatment. It floats, so it casts: a wide ambient drop plus
      a tight contact shadow, both tinted navy rather than black — a neutral
      shadow on a blue frame reads as dirt. */
-  --workspace-shadow:
-    0 1px 2px rgba(0, 21, 55, 0.05),
-    0 12px 32px -12px rgba(0, 21, 55, 0.16),
-    0 2px 8px -4px rgba(0, 21, 55, 0.08);
+  --workspace-shadow: 0 1px 2px rgba(7, 26, 45, 0.08), 0 12px 32px -12px rgba(7, 26, 45, 0.16);
 
   /* ---- Workspace ATMOSPHERE · LIGHT ----
    * The field the workspace is actually composed on, and it is a MESH, not a
@@ -559,8 +566,8 @@
    * are mixed TOWARD (mixing toward white instead produces a spotlight, which is
    * not what a room looks like).
    */
-  --workspace-mesh: #e6ebf2;
-  --workspace-mesh-lit: #eef2f8;
+  --workspace-mesh: #e8dcc3;
+  --workspace-mesh-lit: #f2e9d8;
   /* THE SEAM POOL's hue, and it is the mechanism behind "the sidebar is
      integrated with the environment rather than pasted beside it": the
      workspace's lightest, most saturated blue is the sidebar's own hue. */
@@ -588,7 +595,7 @@
   --surface-2: var(--carbon-3);
   /* Same step, same reason, on the dark ground: between `surface` and
      `surface-2` so hover whispers and the current row still speaks. */
-  --surface-hover: #1e2122;
+  --surface-hover: #16385a;
 
   --fg: var(--carbon-text);
   --fg-secondary: var(--carbon-text-secondary);
@@ -599,27 +606,27 @@
   --border: var(--carbon-line);
   --border-strong: var(--carbon-line-strong);
 
-  --primary: var(--carbon-text);
-  --primary-foreground: var(--carbon);
+  --primary: var(--sand);
+  --primary-foreground: var(--basalt);
 
-  --accent: var(--lumen); /* bright Lumen reads fine on Basalt */
-  --accent-solid: var(--lumen);
+  --accent: var(--lumen-soft); /* bright Lumen reads fine on Basalt */
+  --accent-solid: var(--lumen-deep);
 
-  --bronze-sem: var(--bronze);
+  --bronze-sem: var(--lumen-soft);
   --lapis-sem: var(--lapis-bright);
 
   /* On Carbon the ink tone disappears, so both roles move up the ramp: the text
      tone becomes the bright one, and the fill lifts to a mid violet that still
      reads as a FILL against #1a1c1d rather than as a dark patch. */
   --iris-sem: var(--iris-bright);
-  --iris-solid: #7a68ec;
+  --iris-solid: #6a88a8;
 
   --success: var(--verdigris-bright);
   --warning: var(--ochre-bright);
   --danger: var(--oxide-bright);
   --info: var(--lapis-bright);
 
-  --focus: var(--lumen);
+  --focus: var(--sand);
 
   /* ---- Data-visualisation series (DARK) ----
    * Same six hues in the same order, swapped to the brighter primitive of each
@@ -627,12 +634,12 @@
    * into it. Series N is the same hue in both themes: a chart does not change
    * meaning when the user flips the theme.
    */
-  --series-1: var(--lumen);
-  --series-2: var(--lapis-bright);
-  --series-3: var(--verdigris-bright);
-  --series-4: var(--bronze);
-  --series-5: var(--oxide-bright);
-  --series-6: var(--carbon-text-muted);
+  --series-1: #f2e9d8;
+  --series-2: #c9825f;
+  --series-3: #6a88a8;
+  --series-4: #3a5878;
+  --series-5: #dc9a7c;
+  --series-6: #c4bba8;
   /* ---- Scrollbars (DARK) ----
    * The whole reason this block exists: with no rule, Windows Chrome paints its
    * NATIVE light scrollbar beside a dark sidebar — a white gutter down the side
@@ -640,8 +647,8 @@
    * gutter behind it is transparent, so nothing stripes the edge of a dark
    * panel. The thumb stays a neutral clear of every dark ground it can land on.
    */
-  --scrollbar-thumb: #343a3b;
-  --scrollbar-thumb-hover: #4b5253;
+  --scrollbar-thumb: #16385a;
+  --scrollbar-thumb-hover: #5b7a99;
   --chart-grid: var(--carbon-4);
 
   /* ---- Elevation (DARK) ----
@@ -651,9 +658,9 @@
    * but a tighter spread: enough to seat a menu above the page, not enough to
    * smear a halo around every card in a dense table view.
    */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.32);
-  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-overlay: 0 8px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   /* ---- Shell · DARK ----
    * The navy does NOT carry over unchanged. In light theme the sidebar is the
@@ -678,14 +685,14 @@
      mode keeps the large gap; dark mode deliberately does not. Both stay clear
      of pure black — the brief rules out giant near-black zones, and a dense
      operational workspace is looked at for hours. */
-  --shell: #0b131c;
-  --shell-lit: #131f2a;
-  --shell-deep: #070d13;
-  --shell-2: rgba(255, 255, 255, 0.045);
-  --shell-line: rgba(255, 255, 255, 0.07);
+  --shell: #04111f;
+  --shell-lit: #0f2a44;
+  --shell-deep: #04111f;
+  --shell-2: rgba(242, 233, 216, 0.05);
+  --shell-line: rgba(242, 233, 216, 0.08);
   --shell-fg: var(--carbon-text);
-  --shell-fg-secondary: #9aa6ba;
-  --shell-fg-muted: #78849a;
+  --shell-fg-secondary: #d8c7a6;
+  --shell-fg-muted: #c4bba8;
   /* THE ACTIVE WASH AND THE GOLD ARE THE SAME IN BOTH THEMES, ON PURPOSE.
      Each is stated here anyway rather than left to inherit, because what they
      must equal is a MEASURED value from the approved build, and an inherited
@@ -698,11 +705,11 @@
      top of an already-re-derived base double-counts the theme — tried at 9% and
      it visibly flattened the active row against the rail. Same for the gold:
      it is a fixed-alpha Lumen line, and the ground beneath it is what differs. */
-  --shell-active: color-mix(in srgb, white 14%, var(--shell-lit));
+  --shell-active: color-mix(in srgb, #f2e9d8 10%, var(--shell-lit));
   --shell-active-fg: var(--shell-fg);
-  --shell-gold: rgba(243, 171, 62, 0.5);
-  --shell-gold-soft: rgba(243, 171, 62, 0.12);
-  --shell-pool: #16222e;
+  --shell-gold: rgba(185, 111, 82, 0.7);
+  --shell-gold-soft: rgba(185, 111, 82, 0.18);
+  --shell-pool: #0f2a44;
 
   /* ---- Form fields · DARK ----
    * The same relationship re-derived, not re-tinted: the field is a step SUNK
@@ -712,16 +719,16 @@
    * focus wash is Lumen again — brighter, because 38% of a warm gold over
    * near-black is nothing at all.
    */
-  --field: #16181c;
-  --field-line: rgba(255, 255, 255, 0.09);
+  --field: #04111f;
+  --field-line: var(--carbon-line-strong);
   --field-fg: var(--carbon-text);
-  --field-placeholder: #8d9199;
-  --field-hint: #6f747c;
-  --field-focus: rgba(243, 171, 62, 0.5);
+  --field-placeholder: #c4bba8;
+  --field-hint: #c4bba8;
+  --field-focus: rgba(216, 199, 166, 0.45);
 
 
   --workspace: var(--carbon);
-  --workspace-line: rgba(255, 255, 255, 0.05);
+  --workspace-line: rgba(242, 233, 216, 0.06);
   /* Dark surfaces do not cast believable shadows onto darker ones, so the body
      floats on a light hairline instead — the same job done by the one cue that
      still works at this end of the scale. */
@@ -741,8 +748,8 @@
    * glow. Nothing about the mesh's structure is theme-conditional — only the two
    * grounds it is composed from.
    */
-  --workspace-mesh: #111a24;
-  --workspace-mesh-lit: #1b2836;
+  --workspace-mesh: #071a2d;
+  --workspace-mesh-lit: #0f2a44;
 }
 
 /* ---- Fixed-light public surfaces ----
@@ -764,7 +771,7 @@ html.dark:has([data-light-surface]) {
   --primary: var(--ink);
   --primary-foreground: var(--limestone);
   --accent: var(--lumen-ink);
-  --accent-solid: var(--lumen);
+  --accent-solid: var(--lumen-deep);
   --bronze-sem: var(--bronze-ink);
   --lapis-sem: var(--lapis);
   --iris-sem: var(--iris-ink);
@@ -774,42 +781,42 @@ html.dark:has([data-light-surface]) {
   --danger: var(--oxide);
   --info: var(--lapis);
   --focus: var(--lumen-ink);
-  --series-1: var(--lumen-deep);
-  --series-2: var(--lapis);
-  --series-3: var(--verdigris-deep);
-  --series-4: var(--bronze-deep);
-  --series-5: var(--oxide);
-  --series-6: var(--stone);
-  --scrollbar-thumb: #b6b2ae;
-  --scrollbar-thumb-hover: #97938e;
+  --series-1: #071a2d;
+  --series-2: #b96f52;
+  --series-3: #8a9aab;
+  --series-4: #d8c7a6;
+  --series-5: #8e4a31;
+  --series-6: #4f5f72;
+  --scrollbar-thumb: #d8c7a6;
+  --scrollbar-thumb-hover: #8f7f63;
   --chart-grid: var(--quartz-line);
-  --shadow-card: 0 1px 2px rgba(16, 16, 18, 0.04), 0 8px 24px rgba(16, 16, 18, 0.05);
-  --shadow-raised: 0 1px 2px rgba(16, 16, 18, 0.06);
-  --shadow-overlay: 0 10px 30px rgba(16, 16, 18, 0.1), 0 2px 8px rgba(16, 16, 18, 0.06);
-  --shell: #24384d;
-  --shell-lit: #32506a;
-  --shell-deep: #182636;
-  --shell-2: rgba(255, 255, 255, 0.055);
-  --shell-line: rgba(255, 255, 255, 0.09);
+  --shadow-card: 0 1px 2px rgba(7, 26, 45, 0.08);
+  --shadow-raised: 0 1px 2px rgba(7, 26, 45, 0.08);
+  --shadow-overlay: 0 8px 24px rgba(7, 26, 45, 0.12);
+  --shell: #071a2d;
+  --shell-lit: #16385a;
+  --shell-deep: #04111f;
+  --shell-2: rgba(242, 233, 216, 0.06);
+  --shell-line: rgba(242, 233, 216, 0.1);
   --shell-fg: var(--navy-text);
   --shell-fg-secondary: var(--navy-text-secondary);
   --shell-fg-muted: var(--navy-text-muted);
-  --shell-active: color-mix(in srgb, white 14%, var(--shell-lit));
+  --shell-active: color-mix(in srgb, #f2e9d8 10%, var(--shell-lit));
   --shell-active-fg: var(--shell-fg);
-  --shell-gold: rgba(243, 171, 62, 0.5);
-  --shell-gold-soft: rgba(243, 171, 62, 0.12);
-  --shell-pool: #345070;
-  --field: var(--quartz);
-  --field-line: #e5e2de;
+  --shell-gold: rgba(185, 111, 82, 0.7);
+  --shell-gold-soft: rgba(185, 111, 82, 0.18);
+  --shell-pool: #16385a;
+  --field: var(--quartz-sunk);
+  --field-line: var(--quartz-line-strong);
   --field-fg: var(--ink);
-  --field-placeholder: #747574;
-  --field-hint: #919190;
-  --field-focus: rgba(243, 171, 62, 0.38);
-  --workspace: #fbfcfe;
-  --workspace-line: rgba(0, 21, 55, 0.06);
-  --workspace-shadow: 0 1px 2px rgba(0, 21, 55, 0.05), 0 12px 32px -12px rgba(0, 21, 55, 0.16), 0 2px 8px -4px rgba(0, 21, 55, 0.08);
-  --workspace-mesh: #e6ebf2;
-  --workspace-mesh-lit: #eef2f8;
+  --field-placeholder: var(--stone);
+  --field-hint: var(--stone);
+  --field-focus: rgba(142, 74, 49, 0.38);
+  --workspace: var(--quartz);
+  --workspace-line: rgba(7, 26, 45, 0.08);
+  --workspace-shadow: 0 1px 2px rgba(7, 26, 45, 0.08), 0 12px 32px -12px rgba(7, 26, 45, 0.16);
+  --workspace-mesh: #e8dcc3;
+  --workspace-mesh-lit: #f2e9d8;
 }
 
 /* ---- Header height, at tablet and above ----

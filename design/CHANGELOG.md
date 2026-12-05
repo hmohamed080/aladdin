@@ -24,6 +24,21 @@ flow and private saved-item images are preserved. JPEG/PNG/WebP only, two images
 per item, 5 MB each; PDF and pre-save uploading remain unsupported. No token,
 shared-shell, schema or deployment change belongs to this entry. TypeScript, focused lint and six composer tests pass; this is not a release-readiness claim.
 
+---
+
+## 2.0.0 — 2026-12-05 — Aladdin Design System palette, type and shape across the app
+
+### Changed
+- Light and dark values follow the "Aladdin Design System" artifact: Deep Navy, Warm Sand, Muted Terracotta, Soft Cream and its derived surface, text, status, chart and shadow tones. Legacy token names carry them by role.
+- Primary action is navy (light) / sand (dark). `accent-solid` is deep terracotta with cream text in both themes, as the artifact's accent button. Open: as a non-text indicator on navy it is under 3:1.
+- The whole app uses Hurme Geometric Sans + 29LT Bukra (was Readex Pro, Archivo, Reem Kufi). Radii: sm 8, lg 20, new `hero` 32.
+
+### Migration notes
+- Not adopted in this change: component rebuild on React Aria, Phosphor everywhere, Chart.js, new logo files.
+- `frontend/src/styles/installer-theme.css` still scopes the earlier four-colour mapping to installer screens.
+
+---
+
 ## 1.3.0 — 2026-11-28 — Engineer account theme (authored 2026-10-19)
 
 Added: owner-approved engineer palette in `tokens/engineer.json` and its scoped semantic CSS mapping. The colors are sand `#D8C7A6`, terracotta `#B96F52`, cream `#F2E9D8`, and navy `#071A2D`.
