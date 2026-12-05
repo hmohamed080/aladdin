@@ -1,3 +1,8 @@
+## 2026-12-05 - Admin dashboard distributions match the directory tabs
+
+- Branch `fix/admin-dashboard-status-counts`. Owner request: the Users / Organizations by status panels on `/admin` showed lifecycle values (for example 32 "Pending verification" against 1 in the Users Pending tab). Both now use the directory tab counts, plus one remainder row (no verification request; draft or archived).
+- Checks: typecheck passed; lint passed on the touched files; Vitest `src/lib/admin src/lib/i18n src/features/admin` 341 passed. Full suite and E2E not run.
+
 ## 2026-12-05 - Admin header: language switch and theme menu
 
 - Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.
