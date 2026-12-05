@@ -26,7 +26,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
 
   if (isLocalized(value)) {
     return (
-      <fieldset className="grid gap-sm md:grid-cols-2">
+      <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
         <Input dir="rtl" lang="ar" aria-label={`${label} (عربي)`} value={value.ar} disabled={disabled} onChange={(e) => onChange({ ...value, ar: e.target.value })} />
         <Input dir="ltr" lang="en" aria-label={`${label} (English)`} value={value.en} disabled={disabled} onChange={(e) => onChange({ ...value, en: e.target.value })} />

@@ -20,6 +20,23 @@ environment that holds it, and the owner changes it from Admin without a code ch
 - Moving a design between environments is **export a file, import it as a draft**, then preview and publish. No environment holds
   credentials for another, and products, users and orders are never part of the file.
 
+## Page builder (Marketplace home, phase 1)
+
+Approved 2026-12-05. `/admin/site-content` arranges the draft by drag and drop (or arrows), shows, hides, copies, deletes and
+adds sections, edits the section picked in the list or in the live preview, and has undo and redo. The preview is
+`/market?builder=1` in a frame: it redraws from messages of the same-origin Admin window, never navigates, and turns on only
+when the viewer may read the draft.
+
+The content gained optional keys. A page without them draws the built-in design exactly, and the database check needed no change:
+
+- `order`: block ids from top to bottom. Blocks are the sections (except the deals bar, which stays in the header) and the
+  catalog blocks `catalog-recent`, `catalog-categories`, `catalog-new`, `catalog-rows`, `catalog-showrooms`.
+- `catalog`: `{ "<catalog block id>": { "hidden"?, "style"? } }`. Catalog blocks can be moved, hidden and styled, not deleted.
+- `style` on a section: background and text colour from the brand colours, corner radius (0, 8, 12, 20, 32), shadow,
+  alignment, spacing, title size, width and `hideOn` per device. Anything else is refused by `lib/site-content/schema.ts`.
+
+Free positioning of elements inside a section is not offered.
+
 ## Rationale
 
 - Publishing nothing in the migration is what keeps the current design unchanged until the owner chooses otherwise.
@@ -53,7 +70,7 @@ A write with a stale `expected_draft_version` is refused (`22023`, message `stal
 ## What is deferred
 
 - Media library and uploads. An image is a path already shipped with the code, in the folders `next/image` may serve (`lib/site-content/image-directories.ts`); remote URLs are refused.
-- Page builder for new pages, templates, global styles and animations.
+- The builder for the landing and audience pages, new pages, templates, saved components, global styles and animations.
 - Scheduled publishing of a version (sections carry their own `startsAt` / `endsAt`).
 
 ## Consequences

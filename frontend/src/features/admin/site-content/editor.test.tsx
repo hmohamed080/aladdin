@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { demoHomeContent } from "@/features/marketplace/home/demo-content";
 import { directionFor } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { fromMarketplaceHome } from "@/lib/site-content/marketplace-home";
 import { SiteContentEditor, type SitePageState } from "./editor";
+import { blockList } from "./sections";
 
 vi.mock("@/server/actions/site-content", () => ({
   saveSiteDraftAction: vi.fn(),
@@ -34,10 +35,29 @@ describe("site content editor", () => {
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
   });
 
-  it.each(["ar", "en"] as const)("names every section and field of a draft (%s)", (locale) => {
+  it.each(["ar", "en"] as const)("names every block, field and design control of a draft (%s)", (locale) => {
     const { container } = show({ ...empty, draftVersion: 1, draft: current }, true, locale);
-    expect(container.querySelectorAll("details")).toHaveLength(current.sections.length);
-    expect(container.textContent).not.toContain("siteContent.");
+    const list = screen.getByTestId("site-block-list");
+    expect(list.children).toHaveLength(blockList(current).length);
+    for (const id of blockList(current)) {
+      fireEvent.click(within(screen.getByTestId(`site-block-${id}`)).getAllByRole("button")[0]!);
+      const tabs = within(within(screen.getByTestId("site-inspector")).getAllByRole("group")[0]!).getAllByRole("button");
+      expect(container.textContent).not.toContain("siteContent.");
+      fireEvent.click(tabs[1]!);
+      expect(container.textContent).not.toContain("siteContent.");
+      fireEvent.click(tabs[0]!);
+    }
+  });
+
+  it("saves only after a change, and undo takes the change back", () => {
+    show({ ...empty, draftVersion: 1, draft: current }, true, "en");
+    const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
+    expect(save().disabled).toBe(true);
+    fireEvent.click(within(screen.getByTestId("site-block-shortcuts")).getByRole("button", { name: "Shortcuts" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide: Shortcuts" }));
+    expect(save().disabled).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(save().disabled).toBe(true);
   });
 
   it("gives a viewer no way to change anything", () => {

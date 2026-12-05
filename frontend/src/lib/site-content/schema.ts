@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ALIGNS, DEVICES, INKS, RADII, RANGES, SHADOWS, SURFACES, type BlockStyle } from "@/features/marketplace/home/block-style";
+import { CATALOG_BLOCKS } from "@/features/marketplace/home/blocks";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
 import { isRenderableImage } from "./image-directories";
 
@@ -98,13 +100,41 @@ export const PAGE_KINDS = {
 } as const satisfies Record<string, readonly SectionType[]>;
 export type PageKind = keyof typeof PAGE_KINDS;
 
-export type Section = { id: string; data: unknown; hidden?: boolean };
+const range = ([min, max]: readonly [number, number]) => z.number().int().min(min).max(max).optional();
+export const blockStyleSchema = z
+  .object({
+    background: z.enum(SURFACES).optional(),
+    color: z.enum(INKS).optional(),
+    radius: z.union([z.literal(RADII[0]), z.literal(RADII[1]), z.literal(RADII[2]), z.literal(RADII[3]), z.literal(RADII[4])]).optional(),
+    shadow: z.enum(SHADOWS).optional(),
+    align: z.enum(ALIGNS).optional(),
+    paddingY: range(RANGES.paddingY),
+    paddingX: range(RANGES.paddingX),
+    spaceBefore: range(RANGES.spaceBefore),
+    spaceAfter: range(RANGES.spaceAfter),
+    titleSize: range(RANGES.titleSize),
+    width: range(RANGES.width),
+    hideOn: z.array(z.enum(DEVICES)).max(3).optional(),
+  })
+  .strict();
+
+export type Section = { id: string; data: unknown; hidden?: boolean; style?: BlockStyle };
+export type CatalogSettings = Partial<Record<(typeof CATALOG_BLOCKS)[number], { hidden?: boolean; style?: BlockStyle }>>;
 
 /** What a page's draft and published versions hold (docs/database/site-content.md). */
-export type PageContent = { schema: 1; sections: Section[] };
+export type PageContent = {
+  schema: 1;
+  sections: Section[];
+  /** ids of sections and catalog blocks, top to bottom; absent = the built-in order */
+  order?: string[];
+  /** settings of the blocks filled from the catalog */
+  catalog?: CatalogSettings;
+};
 export const pageContentSchema = z.object({
   schema: z.literal(1),
-  sections: z.array(z.object({ id: z.string().regex(/^[a-z0-9_-]{1,40}$/), hidden: z.boolean().optional(), data: z.record(z.string(), z.unknown()) })).max(40),
+  sections: z.array(z.object({ id: z.string().regex(/^(?!catalog-)[a-z0-9_-]{1,40}$/), hidden: z.boolean().optional(), style: blockStyleSchema.optional(), data: z.record(z.string(), z.unknown()) })).max(40),
+  order: z.array(z.string().regex(/^[a-z0-9_-]{1,40}$/)).max(60).optional(),
+  catalog: z.record(z.enum(CATALOG_BLOCKS), z.object({ hidden: z.boolean().optional(), style: blockStyleSchema.optional() })).optional(),
 });
 
 export type ValidationIssue = { sectionId: string; message: string };
