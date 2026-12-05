@@ -9,7 +9,8 @@ import { CartAddButton } from "../../marketplace/live/cart-add-button";
 import { useMarketplaceImageSrc } from "../../marketplace/live/image-urls";
 import { fmtEgp, liveCopy } from "../../marketplace/live/live-copy";
 import type { PublicCard } from "../../marketplace/live/public-contract";
-import { brandContent } from "./landing-brand-content";
+import type { Locale } from "@/lib/i18n/locales";
+import { brandCopy } from "./landing-brand-content";
 import { BrandIcon } from "./landing-brand-icons";
 import styles from "./landing-brand.module.css";
 
@@ -23,10 +24,10 @@ const storeHref = (key: CategoryFilter) =>
  * A real Marketplace product (shown while the Marketplace is open): name, price and stock come from the public
  * catalogue, "Add to cart" fills the browser cart the header counts, and the card opens the product page.
  */
-function LiveCard({ item }: { item: PublicCard }) {
+function LiveCard({ item, locale }: { item: PublicCard; locale: Locale }) {
   const imageSrc = useMarketplaceImageSrc();
-  const t = liveCopy.ar;
-  const title = item.name_ar || item.name_en;
+  const t = liveCopy[locale];
+  const title = locale === "en" ? item.name_en || item.name_ar : item.name_ar || item.name_en;
   const href = `/market/products/${item.slug}`;
   return (
     <li className={`${styles.card} ${styles.cardLive}`}>
@@ -39,7 +40,7 @@ function LiveCard({ item }: { item: PublicCard }) {
       <div className={styles.cardBody}>
         <div>
           <strong><a href={href}>{title}</a></strong>
-          <span>{item.from_price_egp === null ? "—" : `${item.variant_count > 1 ? `${t.from} ` : ""}${fmtEgp(Number(item.from_price_egp), "ar")}`}</span>
+          <span>{item.from_price_egp === null ? "—" : `${item.variant_count > 1 ? `${t.from} ` : ""}${fmtEgp(Number(item.from_price_egp), locale)}`}</span>
           <span className={styles.cardSeller}>{t.soldBy(item.seller_name)}</span>
         </div>
         {isMarketplaceOrderingEnabled() ? <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={styles.cartAdd} doneClassName={styles.cartAddDone} /> : null}
@@ -49,10 +50,10 @@ function LiveCard({ item }: { item: PublicCard }) {
 }
 
 /** Category chips + a horizontally scrolling row of at most six preview products; real products replace both while the Marketplace is open. */
-export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) {
+export function LandingBrandMarket({ live = [], locale = "ar" }: { live?: PublicCard[]; locale?: Locale } = {}) {
   const showLive = live.length > 0;
-  const t = brandContent.market;
-  const cat = landingMarketplaceContent.ar;
+  const t = brandCopy(locale).market;
+  const cat = landingMarketplaceContent[locale];
   const [favs, setFavs] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<CategoryFilter>("all");
   const products = (filter === "all" ? previewProducts.filter((p) => p.featured) : previewProducts.filter((p) => p.type === filter)).slice(0, MAX_CARDS);
@@ -63,7 +64,7 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
     const el = row.current;
     if (!el) return;
     const card = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 240;
-    el.scrollBy({ left: dir * -1 * (card + 20), behavior: "smooth" });
+    el.scrollBy({ left: dir * (locale === "ar" ? -1 : 1) * (card + 20), behavior: "smooth" });
   };
   const nf = new Intl.NumberFormat("en-US");
 
@@ -77,10 +78,10 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
         ))}
       </nav>
       <div className={styles.carousel}>
-      <button type="button" className={styles.arrow} aria-label="السابق" onClick={() => step(-1)}><BrandIcon name="chevron" size={18} className={styles.chevPrev} /></button>
+      <button type="button" className={styles.arrow} aria-label={locale === "en" ? "Previous" : "السابق"} onClick={() => step(-1)}><BrandIcon name="chevron" size={18} className={styles.chevPrev} /></button>
       <ul className={styles.cards} ref={row}>
-        {showLive ? liveShown.map((item) => <LiveCard key={item.slug} item={item} />) : products.map((p) => {
-          const copy = p.copy.ar;
+        {showLive ? liveShown.map((item) => <LiveCard key={item.slug} item={item} locale={locale} />) : products.map((p) => {
+          const copy = p.copy[locale];
           const on = !!favs[p.id];
           return (
             <li key={p.id} className={styles.card}>
@@ -100,7 +101,7 @@ export function LandingBrandMarket({ live = [] }: { live?: PublicCard[] } = {}) 
         })}
       </ul>
       {(showLive ? liveShown.length : products.length) === 0 ? <p role="status">{cat.empty}</p> : null}
-      <button type="button" className={styles.arrow} aria-label="التالي" onClick={() => step(1)}><BrandIcon name="chevron" size={18} className={styles.chevNext} /></button>
+      <button type="button" className={styles.arrow} aria-label={locale === "en" ? "Next" : "التالي"} onClick={() => step(1)}><BrandIcon name="chevron" size={18} className={styles.chevNext} /></button>
       </div>
     </>
   );
