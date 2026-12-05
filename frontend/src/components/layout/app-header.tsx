@@ -7,7 +7,8 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { Brand } from "@/components/layout/brand";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { ProfileMenu } from "@/components/layout/profile-menu";
-import { ThemeSwitch } from "@/components/layout/switchers";
+import { LanguageSwitch, ThemeSwitch } from "@/components/layout/switchers";
+import { ThemeMenu } from "@/components/layout/theme-menu";
 import { loadAccountIdentity, initialsOf } from "@/server/queries/identity";
 import { canSearchAdmin } from "@/server/actions/search";
 import { THEME_COOKIE, resolveTheme, resolveThemePreference } from "@/lib/theme/config";
@@ -102,6 +103,7 @@ export async function AppHeader({
   preferencesHref,
   orgId,
   variant = "bar",
+  headerPreferences = false,
 }: {
   appName: string;
   /**
@@ -151,6 +153,8 @@ export async function AppHeader({
    * widen it. A personal surface passes nothing and gets the whole inbox.
    */
   orgId?: string | null;
+  /** Puts language and appearance in the top bar from `tablet` up; phones keep them in the account menu. */
+  headerPreferences?: boolean;
 }) {
   const supabase = await getServerSupabase();
   const [identity, canAdmin, store, notificationRows, unreadCount, conversationRows, chatUnread] =
@@ -370,9 +374,22 @@ export async function AppHeader({
             <HelpIcon size={16} />
           </Link>
 
+          {headerPreferences ? <LanguageSwitch compact /> : null}
+
           {/* One icon, one press. See `ThemeSwitch` — this is the product's
               existing binary switch, not a new species of control. */}
-          <ThemeSwitch current={resolveTheme(themePreference)} compact />
+          {headerPreferences ? (
+            <>
+              <span className="hidden tablet:inline-flex">
+                <ThemeMenu current={themePreference} />
+              </span>
+              <span className="inline-flex tablet:hidden">
+                <ThemeSwitch current={resolveTheme(themePreference)} compact />
+              </span>
+            </>
+          ) : (
+            <ThemeSwitch current={resolveTheme(themePreference)} compact />
+          )}
 
           <ProfileMenu
             displayName={identity?.displayName ?? null}
@@ -382,6 +399,7 @@ export async function AppHeader({
             profileHref="/onboarding/profile"
             preferencesHref={preferencesHref}
             themePreference={themePreference}
+            preferencesInHeader={headerPreferences}
           />
         </div>
       </div>

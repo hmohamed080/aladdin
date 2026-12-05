@@ -1,3 +1,8 @@
+## 2026-12-05 - Admin header: language switch and theme menu
+
+- Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.
+- Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/components src/app/admin src/app/home` 306 passed. The updated `theme-switch-roles` E2E was not run; full suite not run; not checked in a browser.
+
 ## 2026-12-05 - Cloudflare Workers Builds connected
 
 - Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
