@@ -100,7 +100,7 @@ test("both smokes refuse a plan name they do not know", () => {
 });
 test("production scripts accept the plan and run both smokes before and after the push; the Acceptance scripts do not know it", () => {
   const apply = read("./production-apply.sh"), preflight = read("./production-preflight.sh");
-  for (const sh of [apply, preflight]) assert.ok(sh.includes(`|${NAME}|prod-return-notes)$`));
+  for (const sh of [apply, preflight]) assert.ok(sh.includes(`|${NAME}|prod-return-notes|prod-admin-users-location)$`));
   const push = apply.indexOf('STEP="push"');
   for (const [script, tmp] of [["marketplace-notes", "mn"], ["backup-console", "bc"]]) {
     const pre = apply.indexOf(`${script}-smoke.mjs facts pre "$OUT/${tmp}-pre.json" --plan "$PLAN"`);

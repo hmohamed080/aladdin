@@ -13,9 +13,11 @@
 # Plan: prod-return-notes = 20261129170001 (buyer told the replacement was handed over) and 20261130090001 (return decision messages and notices), 269 -> 271, one plain push, on top of Production at 269. Recovery:
 # the pinned forward-fixes marketplace-return-notes-restore-previous.sql THEN marketplace-exchange-notice-restore-previous-with-return-notes.sql; needs a restore-verified PRODUCTION snapshot taken at >= 269
 # migrations; runs the read-only marketplace-exchange-notice-smoke.sql and marketplace-return-notes-smoke.sql before and after the push. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
+# Plan: prod-admin-users-location = 20261205090001 (Admin users directory shows an organization's location), 271 -> 272, one plain push, on top of Production at 271. Recovery: the pinned forward-fix
+# admin-users-location-restore-previous.sql; needs a restore-verified PRODUCTION snapshot taken at >= 271 migrations. See docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md.
 # See docs/operations/MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md, docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md and docs/operations/PRODUCTION_CATCHUP_PLAN_20261123.md and acceptance-gate.mjs (the plan is marked target "production").
 # NOT to be run without the owner's separate explicit GO for Production. Acceptance is refused. Never uses --include-all, repair or reset.
-#   bash scripts/hosted-db/production-apply.sh --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
+#   bash scripts/hosted-db/production-apply.sh --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
 # Any Production step needs a restore-verified PRODUCTION snapshot taken at 210 migrations or later, pinned in
 # PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS (acceptance-gate.mjs) after its restore test passed. Pinned: aladdin-production-20261123T142725Z (restore PASS); this script REFUSES to reach the
 # password prompt with any other label. Recovery = three pinned forward-fixes, run in this order: media-notify-remove.sql, marketplace-remove.sql, prod-catchup-restore-previous.sql (sha256-checked; they restore functions, constraints and
@@ -32,8 +34,8 @@ ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 export GATE_TARGET=production
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes)$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
-[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes --sha <40-char sha> --backup-label <label>"; exit 2; }
+[[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location)$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <40-char sha> --backup-label <label>"; exit 2; }
 [[ "$LABEL" =~ ^aladdin-production-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label (required) must look like aladdin-production-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # Plan facts come from acceptance-gate.mjs (single source): PRE_CONTRACT POST_CONTRACT N_PENDING POST_APPLIED LATEST EXPECT_CHANGED PENDING_VERSIONS
@@ -160,6 +162,9 @@ if [ "$PLAN" = "prod-return-notes" ]; then
   run "post: marketplace-return-notes facts" "$OUT/rn-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-return-notes-smoke.sql
   run "post: marketplace-return-notes smoke" "$OUT/rn-post.out" -- node scripts/hosted-db/marketplace-return-notes-smoke.mjs facts post "$OUT/rn-post.json" --plan "$PLAN"; cat "$OUT/rn-post.out"
   echo "NEXT (owner): deploy the matching frontend (same commit) upload-only, check it at 0%, then promote by hand; do not edit ready messages before that  (docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md)"
+fi
+if [ "$PLAN" = "prod-admin-users-location" ]; then
+  echo "NEXT (owner): deploy the matching frontend (same commit) upload-only, check it at 0%, then promote by hand  (docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md)"
 fi
 STEP="done"; PUSHED=0
 echo "PASS: plan $PLAN applied to Production $PROD; history $POST_APPLIED, permissions match $POST_CONTRACT, catalog diff limited to the plan's functions, media/storage counts verified."
