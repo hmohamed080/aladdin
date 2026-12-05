@@ -4,6 +4,13 @@
 - Guest trial on localhost (Chrome, plus 375px in the built-in browser): product, add to cart, cart, governorate, checkout sign-in prompt, seller, search, 404, English. Signed-in checkout, orders, invoice and returns were NOT tried.
 - Open: with sample content on, `?type=` pages hide real products and sample cards never reach a product page. `/settings/addresses` keeps the account frame.
 
+## 2026-12-05 - Landing page in English with a navbar language switch
+
+- Branch `feat/landing-language-switch`. `/` stays Arabic by default; the navbar switch (desktop and mobile) stores the locale cookie and renders the page in English, left to right. English copy: `landing-brand-content.en.ts`, `landing-sections.en.ts` and the string map in `landing-brand-mobile.tsx`. The English wording was written by the agent and needs an owner review.
+- The anonymous edge cache skips requests with cookies, so it only ever holds the Arabic page.
+- Still Arabic only: the `/for/*` audience pages.
+- Checks: typecheck passed; lint 0 errors on the touched files. Full Vitest: 5698 passed, 54 skipped, 5 failed in `own-products-ui.test.tsx`, which passed 56/56 when run alone. Edge run on the local dev server at 1440, 1100, 390 and 360 px: no horizontal overflow, no page errors.
+
 ## 2026-12-05 - Landing footer: legal links bar with Data deletion
 
 - Branch `feat/footer-legal-bar`. Privacy, Terms and the new Data deletion link (`/legal/data-deletion`) moved out of the footer columns into a bottom bar beside the rights line (`landing-brand-legal-bar.tsx`), stacked and centred on phones.
