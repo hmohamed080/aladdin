@@ -1,3 +1,8 @@
+## 2026-12-05 - Landing footer: legal links bar with Data deletion
+
+- Branch `feat/footer-legal-bar`. Privacy, Terms and the new Data deletion link (`/legal/data-deletion`) moved out of the footer columns into a bottom bar beside the rights line (`landing-brand-legal-bar.tsx`), stacked and centred on phones.
+- Checks: typecheck passed; Vitest `src/features/landing src/app/page` 75 passed. Full suite not run; not checked in a browser.
+
 ## 2026-12-05 - Marketplace sample content on the preview
 
 - Branch `feat/preview-marketplace-demo`. Owner request: review on the preview the same `/market` design seen locally. `NEXT_PUBLIC_MARKETPLACE_DEMO="true"` is now honoured on builds with `NEXT_PUBLIC_APP_ENV=staging` as well as in development; never in Production. Set in `wrangler.jsonc` (preview), the preview workflow, and as a build variable of the preview Worker.

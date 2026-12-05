@@ -15,7 +15,7 @@ type Copy = {
   partners: { title: string; body: string };
   faq: { title: string; body: string; items: [string, string][] };
   cta: { title: string; accent: string; body: string; discover: string; create: string };
-  footer: { tagline: string; about: string; quick: string; platform: string; support: string; follow: string; rights: string; quickLinks: string[]; platformLinks: string[]; supportLinks: string[] };
+  footer: { tagline: string; about: string; quick: string; platform: string; support: string; follow: string; rights: string; quickLinks: string[]; platformLinks: string[]; supportLinks: string[]; legalLinks: string[] };
 };
 
 export const brandContent: Copy = {
@@ -54,7 +54,7 @@ export const brandContent: Copy = {
     ["هل التواصل مع الشركات والمحترفين يتم من خلال المنصة؟", "نعم، من صفحة أي منتج أو شركة يمكنك مراسلة صاحبها مباشرة وطلب عرض سعر، وتتابع الرد من حسابك دون الحاجة لوسيط."],
   ] },
   cta: { title: "ابدأ مشروعك الآن مع", accent: "علاء الدين", body: "اكتشف المنتجات، وتواصل مع الشركات والمحترفين، وحوّل أفكارك إلى واقع.", discover: "اكتشف المنتجات", create: "أنشئ حسابك مجانًا" },
-  footer: { tagline: "منصة التشطيبات والديكور", about: "منصة متكاملة تجمع بين المنتجات، الشركات، والمحترفين في عالم التشطيبات والديكور.", quick: "روابط سريعة", platform: "عن المنصة", support: "الدعم", follow: "تابعنا على", rights: "© 2026 منصة علاء الدين. جميع الحقوق محفوظة", quickLinks: ["الرئيسية", "المتجر", "الشركات والمعارض", "المحترفون"], platformLinks: ["عن علاء الدين", "مزايا المنصة", "كيف تعمل المنصة", "الأسئلة الشائعة"], supportLinks: ["تواصل معنا", "مركز المساعدة", "سياسة الخصوصية", "شروط الاستخدام"] },
+  footer: { tagline: "منصة التشطيبات والديكور", about: "منصة متكاملة تجمع بين المنتجات، الشركات، والمحترفين في عالم التشطيبات والديكور.", quick: "روابط سريعة", platform: "عن المنصة", support: "الدعم", follow: "تابعنا على", rights: "© 2026 منصة علاء الدين. جميع الحقوق محفوظة", quickLinks: ["الرئيسية", "المتجر", "الشركات والمعارض", "المحترفون"], platformLinks: ["عن علاء الدين", "مزايا المنصة", "كيف تعمل المنصة", "الأسئلة الشائعة"], supportLinks: ["تواصل معنا", "مركز المساعدة"], legalLinks: ["سياسة الخصوصية", "شروط الاستخدام", "حذف البيانات"] },
 };
 
 export type PartnerBrand = {
