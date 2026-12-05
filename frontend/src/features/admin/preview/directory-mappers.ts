@@ -87,6 +87,8 @@ export type AdminDirectoryUser = {
   verificationState: UserVerificationState;
   governorate: string | null;
   city: string | null;
+  /** Typed city of an organization branch; null for a person's own location. */
+  cityCustomName?: string | null;
   completion: number;
   organization: ({ id: string } & LocalizedName) | null;
   organizationCount: number;
@@ -133,6 +135,7 @@ export function mapDirectoryUser(raw: unknown): AdminDirectoryUser | null {
     verificationState: verificationState(o.verification_state),
     governorate: str(o.governorate),
     city: str(o.city),
+    cityCustomName: str(o.city_custom_name),
     completion: Math.min(100, Math.max(0, num(o.completion) ?? 0)),
     organization: org && orgId ? { id: orgId, name: str(org.name) ?? "", nameAr: str(org.name_ar), nameEn: str(org.name_en) } : null,
     organizationCount: num(o.organization_count) ?? 0,

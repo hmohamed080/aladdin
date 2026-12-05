@@ -1,3 +1,9 @@
+## 2026-12-05 - Admin Users: location falls back to the organization
+
+- Branch `fix/admin-users-org-governorate`. Owner request: the Users governorate filter and City column read personal onboarding only, so business owners were missing. Migration `20261205090001` uses the first located branch of the first active membership when the person has no governorate; the filter now offers every governorate.
+- Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/app/admin src/features/admin src/lib/admin src/lib/location` and migration policy passed. pgTAP (`82`, new `143`) NOT run locally (no Docker); relies on CI.
+- Unfinished: the migration is not applied to any hosted database. The user detail page still shows the person's own location only.
+
 ## 2026-12-05 - Admin dashboard distributions match the directory tabs
 
 - Branch `fix/admin-dashboard-status-counts`. Owner request: the Users / Organizations by status panels on `/admin` showed lifecycle values (for example 32 "Pending verification" against 1 in the Users Pending tab). Both now use the directory tab counts, plus one remainder row (no verification request; draft or archived).

@@ -10,7 +10,7 @@
  * filter value is dropped (never reinterpreted as a different filter).
  */
 import { clampPageSize, type PageSize } from "@/features/admin/preview/table-state";
-import { GOVERNORATES } from "@/lib/onboarding/persona-fields";
+import { GOVERNORATE_OPTIONS } from "@/lib/installer/location-data";
 import { Constants, type Database } from "@/types/database.types";
 import { PUBLIC_ACCOUNTS } from "@/lib/taxonomy/accounts";
 
@@ -88,7 +88,7 @@ export function parseUsersDirectoryParams(sp: Record<string, Raw>): UsersDirecto
     status: oneOf(sp.status, USER_STATUS_TABS),
     accountType: oneOf(sp.type, USER_ACCOUNT_TYPES),
     verification: oneOf(sp.verification, USER_VERIFICATION_STATES),
-    governorate: oneOf(sp.governorate, GOVERNORATES),
+    governorate: oneOf(sp.governorate, GOVERNORATE_OPTIONS.map((g) => g.value)),
     sort: oneOf(sp.sort, USER_SORTS) ?? "registered:desc",
     page: parsePage(sp.page),
     pageSize: clampPageSize(first(sp.pageSize)),
