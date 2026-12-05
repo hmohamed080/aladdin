@@ -1,3 +1,8 @@
+## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
+
+- [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).
+- Read-only on 2026-12-05: Production 271, Acceptance 272; the other functions of `public` and `app` are equal apart from whitespace, with equal grants.
+
 ## Production read - 2026-12-05 (after 13:34Z)
 
 - Read only: `aladdin-frontend-production` version `bc0b381b-d438-44bc-8341-36948ede50bf` (uploaded 13:10Z) is at 100%, promoted 13:34Z. Production database: 271 migrations, latest `20261130090001`; one Marketplace product, unpublished.

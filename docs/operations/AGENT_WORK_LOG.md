@@ -8437,3 +8437,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Consequence: there is no page listing all published products; they are reached by search, category pages and the home rows.
 - Added `docs/frontend/marketplace-demo-data.md`: what on `/market` is sample content.
 - Not removed: the hero and pill-bar branch of `LiveCatalog` (`bare=false`) has no caller; it predates this change.
+
+## 2026-12-05 - Gated Production plan prod-admin-users-location (271 -> 272)
+
+- On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
+- Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
+- Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
