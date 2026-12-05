@@ -8455,3 +8455,20 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
 - Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
 - Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
+
+## 2026-12-05 - Test products on Acceptance through the real seller flow
+
+- On the owner's request to see the full picture with real products instead of sample ones: 11 products (`TEST-*` codes) bulk-imported as drafts into one approved Acceptance test seller, one image each uploaded on the preview, images approved in Admin product review, all 11 published.
+- Evidence: database shows the 11 published; on the preview a search lists all 11, one product page opened, and the home row "وصل حديثًا" shows them. Acceptance only; Production untouched.
+- Note: the unfiltered `/market` campaigns and `?type=` pages on the preview still use sample content. Not checked locally in this step (local has no R2 keys, so product images would not load).
+- Observed, not investigated: on the seller product list, the "published" message covers the next row's publish button and a click there did nothing.
+- Branch `feat/market-real-content` (removal of the sample content mode, reverted at the owner's request) is not pushed.
+
+## 2026-12-05 - Admin-managed Marketplace home (site content, first slice)
+
+- Owner approved phases 1 and 2 with the current colours, no code editor and direct publishing.
+- Built: migration `20261206090001` (pages, immutable versions, events, `site_content.view` / `.manage`), pgTAP `460`, the Marketplace home reading the published page, `/admin/site-content` (start from the current design, edit texts, links, image paths and dates, hide sections, draft preview at `/market?draft=1` in desktop and mobile widths, publish, restore, return to the built-in design, export and import a design file). Nothing is published by the migration, so no page changes.
+- Evidence: frontend typecheck passed; full frontend tests passed except four in this change that were then fixed and rerun; localhost `/market` looked as before with the migration not applied.
+- Not verified: pgTAP (CI only, no local database); the Admin screens in a browser (the migration is not applied to Acceptance).
+- Not built: editing the landing and audience pages, media uploads, section reordering, new pages. Marketplace categories, hover menus and sample category pages are still code.
+- Pending: a gated Acceptance apply plan for `20261206090001`.
