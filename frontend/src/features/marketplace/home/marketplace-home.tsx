@@ -43,11 +43,11 @@ function Arrow({ size = 20 }: { size?: number }) {
 }
 
 /** The campaign title in two tones: the first word, then the rest in the accent with the hourglass beside it. */
-function HeroTitle({ text }: { text: string }) {
+function HeroTitle({ text, timed }: { text: string; timed?: boolean }) {
   const [first, ...rest] = text.split(" ");
   return (
     <>
-      <span>{first} <HourglassSparkIcon className={styles.hourglass} /></span>
+      <span>{first}{timed ? <> <HourglassSparkIcon className={styles.hourglass} /></> : null}</span>
       {rest.length > 0 ? <> <em>{rest.join(" ")}</em></> : null}
     </>
   );
@@ -108,8 +108,8 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
   const t = copy[locale];
   const now = useNow();
   const viewed = useRecentlyViewed();
-  // Campaign surfaces depend on the clock, so they appear after hydration (never a server/client mismatch).
-  const live = <S extends Schedule>(s: S | null): S | null => (s && now && isActive(s, now) ? s : null);
+  // A scheduled surface depends on the clock, so it appears after hydration (never a server/client mismatch); one with no schedule is in the server HTML.
+  const live = <S extends Schedule>(s: S | null): S | null => (s && ((!s.startsAt && !s.endsAt) || (now && isActive(s, now))) ? s : null);
   const hero = live(content.campaignHero);
   const percent = live(content.percentBanner);
   const banner = live(content.collectionBanner);
@@ -144,7 +144,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
               <h2>
-                <HeroTitle text={label(hero.title, locale)} />
+                <HeroTitle text={label(hero.title, locale)} timed={hero.timed} />
               </h2>
               <p>{label(hero.eyebrow, locale)}</p>
               {label(hero.body, locale) ? <p className={styles.heroBody}>{label(hero.body, locale)}</p> : null}
