@@ -1,3 +1,8 @@
+## Preview backup dispatch off, preview slots removed - 2026-12-05
+
+- `aladdin-frontend-preview` no longer has `BACKUP_GITHUB_TOKEN` (live version `1daf4f70`, current `main` code), so Acceptance Admin backup dispatch refuses as not configured. The Production Worker's secret was not changed.
+- Per-PR previews come from Workers Builds; the preview-slot workflows are removed.
+
 ## Cloudflare Workers Builds connected - 2026-12-05
 
 - `aladdin-frontend-preview` (all branches) and `aladdin-frontend-production` (`main`) are connected to this repository and only upload versions. No traffic moved; production release stays manual. [Settings](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).

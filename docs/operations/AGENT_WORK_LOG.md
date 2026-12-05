@@ -1,3 +1,11 @@
+## 2026-12-05 - Preview slots removed, stale workflow triggers cleaned
+
+- Branch `chore/remove-preview-slots`. Owner request after a workflow review. Removed the never-enabled PR preview slots (two workflows, `scripts/preview-slots.mjs` and its test, `PREVIEW_SLOTS.md`): Workers Builds preview links serve that purpose. The earlier log entry that describes them is history.
+- Push triggers on old branches removed from the Cloudflare backend preview, Cloudflare frontend preview, Hosted acceptance E2E, Auth CAPTCHA E2E and Phone sign-up security workflows (the last also loses its trigger for pull requests into `claude/registration-resume`); one missing spec path removed from Auth CAPTCHA E2E. These remain dispatchable by hand.
+- Earlier the same day: PR #331 merged (`b3a3c4bb`); the first production Workers Build with the narrow token succeeded (upload only). On the owner's approval `BACKUP_GITHUB_TOKEN` was removed from `aladdin-frontend-preview` and deployed (`1daf4f70`, which also moved the preview to current `main` code), and the GitHub token believed to be its value, `aladdin-console-backup`, was deleted. The token mapping is inferred from last-use dates. Backup dispatch from the Acceptance Admin console is off until a new token is set.
+- Open: not verified that Production Admin backup dispatch still works. Hosted acceptance E2E and Phone sign-up security last failed on manual runs and were not investigated.
+- Local `/market` differs from hosted sites because `NEXT_PUBLIC_MARKETPLACE_DEMO` shows sample content in non-production builds only.
+
 ## 2026-12-05 - Cloudflare Workers Builds connected
 
 - Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).

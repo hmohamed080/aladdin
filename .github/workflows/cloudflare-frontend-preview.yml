@@ -18,17 +18,11 @@
 # sets them once on the Worker with `wrangler secret put --env preview` (the guide lists them).
 
 # The Supabase URL and anon key default to the isolated acceptance project (both are public values).
-#
-# Runs on pushes to the migration branch as well as manually: GitHub only offers the manual button for
-# workflows on the default branch, and this one stays off `main` until the migration is accepted.
 
 name: Cloudflare frontend preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/cloudflare-workers-2ibvgs]
-    paths: ["frontend/**", ".github/workflows/cloudflare-frontend-preview.yml"]
 
 concurrency:
   group: cloudflare-frontend-preview
