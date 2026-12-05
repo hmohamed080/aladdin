@@ -1,3 +1,9 @@
+## 2026-12-05 - Marketplace sample content on the preview
+
+- Branch `feat/preview-marketplace-demo`. Owner request: review on the preview the same `/market` design seen locally. `NEXT_PUBLIC_MARKETPLACE_DEMO="true"` is now honoured on builds with `NEXT_PUBLIC_APP_ENV=staging` as well as in development; never in Production. Set in `wrangler.jsonc` (preview), the preview workflow, and as a build variable of the preview Worker.
+- Consequence on the preview: `/market` and `/market?type=...` show sample content instead of the Acceptance catalog; use `/market?view=all` or search for real products.
+- Open: the offers and category-page design has no real data source; Production shows none of it.
+
 ## 2026-12-05 - Admin header: language switch and theme menu
 
 - Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.

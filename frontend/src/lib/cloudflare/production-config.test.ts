@@ -68,6 +68,15 @@ describe("Cloudflare production config (committed Wrangler files)", () => {
     expect(workflow("cloudflare-production.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_ORDERING: "true"');
   });
 
+  it("turns the Marketplace sample content on for the preview only, never for Production", () => {
+    const { env } = frontendConfig() as unknown as { env: Record<"preview" | "production", { vars: Record<string, string> }> };
+    expect(env.preview.vars.NEXT_PUBLIC_MARKETPLACE_DEMO).toBe("true");
+    expect(env.production.vars.NEXT_PUBLIC_MARKETPLACE_DEMO).toBeUndefined();
+    const workflow = (name: string) => readFileSync(join(FRONTEND, "..", ".github", "workflows", name), "utf8");
+    expect(workflow("cloudflare-frontend-preview.yml")).toContain('      NEXT_PUBLIC_MARKETPLACE_DEMO: "true"');
+    expect(workflow("cloudflare-production.yml")).not.toContain("NEXT_PUBLIC_MARKETPLACE_DEMO");
+  });
+
   it("refuses a frontend with no BACKEND binding", () => {
     const config = frontendConfig();
     config.env.production.services = config.env.production.services.filter((s) => s.binding !== "BACKEND");
