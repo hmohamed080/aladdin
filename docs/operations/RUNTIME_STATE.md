@@ -1,3 +1,8 @@
+## Acceptance migration `20261206090001` (site content) - 2026-12-05
+
+- With the owner's approval, after the checks of PR #345 passed: `20261206090001_site_content` applied to Acceptance through the Supabase connector in one guarded transaction (history 272 -> 273), not through `acceptance-apply.sh`. The stored statement is identical to the migration file. Not applied to Production.
+- Read back: 7 pages, no draft, no published version, no event; the three tables have RLS and no client grant; the 13 functions have the reviewed grants; the public read returns null, so every page still shows the built-in design.
+
 ## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
 
 - [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).

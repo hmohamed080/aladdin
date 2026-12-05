@@ -8472,3 +8472,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Not verified: pgTAP (CI only, no local database); the Admin screens in a browser (the migration is not applied to Acceptance).
 - Not built: editing the landing and audience pages, media uploads, section reordering, new pages. Marketplace categories, hover menus and sample category pages are still code.
 - Pending: a gated Acceptance apply plan for `20261206090001`.
+
+## 2026-12-05 - Site content applied to Acceptance
+
+- Fixed on PR #345: added the permission contract `20261206090001`; content images are limited to the folders `next/image` serves; "Add item" works on an emptied list. All PR checks passed, including the database tests.
+- Applied `20261206090001` to Acceptance (details in RUNTIME_STATE.md).
+- Evidence: the public read answers through the API with null; localhost `/market` shows the built-in design.
+- Not verified: the Admin editor in a browser (needs the owner's admin sign-in). Nothing is published.
