@@ -1,6 +1,6 @@
 # Admin users directory location: gated PRODUCTION plan (271 -> 272) - 2026-12-05
 
-Status: **prepared, not applied. Nothing on Production has changed.** Production (`kkpkgjrweysgvhvkhzun`) is at 271. Every step below that writes needs the owner's own GO.
+Status: **applied on 2026-12-05** (history 272) and frontend `667c183a` promoted to 100% the same day; see [Runtime State](RUNTIME_STATE.md). The text below is the plan as prepared. Testing a 0% version also needs it added to the deployment at 0% (`wrangler versions deploy LIVE@100% NEW@0% --env production`).
 
 ## Purpose
 

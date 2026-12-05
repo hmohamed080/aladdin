@@ -1,3 +1,11 @@
+## Production migration `20261205090001` applied; frontend `667c183a` at 100% - 2026-12-05
+
+- The owner ran `production-apply.sh --plan prod-admin-users-location`: PASS, history 272, permissions `20261129130001`, catalog diff limited to `public.admin_users_directory`.
+- Workflow run `47531782056` (`frontend-upload`, `match-live`, `ca29a2d0`) uploaded `667c183a-bed8-48ab-ac73-860fbdc255e5`. At 14:46Z it was added to the deployment at 0%; `bc0b381b` stays at 100%.
+- With the version override header: public Marketplace pages (market, cart, checkout prompt, unavailable seller, missing product) render at 1366px and 375px with no overflow or server error. Signed-in and Admin pages were not tried.
+- Promoted to 100% on the owner's approval (about 14:50Z). After it: `/api/health`, `/`, `www`, `/market`, cart, checkout and sign-in answer 200, and the same page checks pass. No backup at 272 has been taken yet.
+- Rollback: `wrangler rollback bc0b381b-d438-44bc-8341-36948ede50bf --env production`.
+
 ## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
 
 - [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).
