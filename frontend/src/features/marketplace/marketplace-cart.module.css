@@ -14,7 +14,7 @@
   --surface: var(--quartz-raised); --surface-2: var(--quartz-sunk, var(--sand)); --surface-hover: var(--sand); --fg: var(--ink); --fg-secondary: var(--stone); --fg-muted: var(--stone);
   --border: var(--quartz-line); --border-strong: var(--quartz-line-strong); }
 .side { position: sticky; inset-block-start: 16px; display: grid; gap: 16px; }
-.card { padding: 20px; border: 1px solid var(--quartz-line); border-radius: 16px; background: var(--quartz-raised); }
+.card { padding: 20px; border: 1px solid var(--quartz-line); border-radius: var(--brand-radius-lg); background: var(--quartz-raised); }
 .cardTitle { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 1.125rem; color: var(--shell-deep); }
 .cardTitle svg { color: var(--lumen); }
 
@@ -97,13 +97,13 @@
 .hint { margin: 0; min-height: 1.2em; font-size: .8125rem; color: var(--stone); }
 .warn { margin: 0; font-size: .8125rem; color: var(--lumen-deep); font-weight: 600; }
 .actions { display: grid; gap: 10px; }
-.checkout, .secondary, .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 8px 22px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.checkout, .secondary, .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 8px 22px; border-radius: var(--brand-radius-md); font: inherit; font-weight: 700; cursor: pointer; }
 .checkout, .primary { border: 0; background: var(--lumen); color: var(--on-accent); box-shadow: 0 0 0 1px var(--accent-edge); }
 .checkout:disabled { background: var(--sand); color: var(--stone); cursor: not-allowed; }
 .secondary { border: 1px solid var(--lumen); background: transparent; color: var(--lumen-deep); }
 .checkout:focus-visible, .secondary:focus-visible, .primary:focus-visible { outline: 2px solid var(--shell-deep); outline-offset: 2px; }
 .previewNote { margin: 0; font-size: .75rem; color: var(--stone); }
-.empty { display: grid; justify-items: center; gap: 10px; padding: 56px 20px; border: 1px dashed var(--quartz-line-strong); border-radius: 16px; text-align: center; background: var(--quartz-raised); }
+.empty { display: grid; justify-items: center; gap: 10px; padding: 56px 20px; border-radius: var(--brand-radius-lg); text-align: center; background: var(--quartz-raised); }
 .empty h2 { margin: 0; }
 .empty p { margin: 0; color: var(--stone); }
 

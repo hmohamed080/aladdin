@@ -119,3 +119,15 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 div.contained.contained { --landing-preview-container-max: 1520px; --landing-preview-gutter: clamp(24px, 4vw, 48px); }
 .contained .top, .contained .barRow, .contained .footer { max-width: var(--landing-preview-container-max); padding-inline: var(--landing-preview-gutter); }
 @media (max-width: 767px) { div.contained.contained { --landing-preview-gutter: 16px; } }
+
+/* Inner pages (seller, cart, checkout, orders, returns): the home's column, surfaces and actions. The page modules and
+   the shared controls read these tokens, so they follow the storefront without a second set of rules. */
+.inner.inner {
+  --quartz-raised: var(--landing-raised); --surface: var(--landing-raised);
+  --quartz-line: color-mix(in srgb, var(--landing-sand) 60%, var(--landing-cream)); --border: var(--quartz-line);
+  --quartz-line-strong: var(--landing-sand); --border-strong: var(--landing-sand);
+  --lumen: var(--landing-navy); --lumen-deep: var(--landing-navy); --lumen-ink: var(--landing-accent-text);
+  --accent-solid: var(--landing-navy); --accent: var(--landing-accent-text); --on-accent: var(--landing-cream);
+  --accent-edge: var(--landing-navy); --focus: var(--landing-accent-text);
+}
+.inner.inner > main { max-width: 1440px; padding-inline: clamp(12px, 2.4vw, 40px); padding-block: var(--space-3) var(--space-5); color: var(--landing-navy); }

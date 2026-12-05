@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { ConfirmedView } from "@/features/marketplace/checkout/confirmed-view";
 import { isMarketplaceOrderingEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
@@ -24,9 +25,10 @@ export default async function MarketplaceCheckoutConfirmedRoute({ params }: { pa
   const order = await loadBuyerOrder(orderId);
   if (!order) notFound();
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const frame = await loadMarketFrame(locale);
   return (
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <MarketplaceShell showTitle={false}>
+      <MarketplaceShell {...frame}>
         <ConfirmedView order={order} />
       </MarketplaceShell>
     </I18nProvider>

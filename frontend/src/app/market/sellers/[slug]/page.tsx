@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ClosedState } from "@/features/marketplace/live/closed-state";
 import { SellerStorefront } from "@/features/marketplace/live/seller-storefront";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
@@ -27,9 +28,10 @@ export default async function MarketplaceSellerPage({ params, searchParams }: { 
   const store = await cookies();
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const dir = directionFor(locale);
+  const marketFrame = await loadMarketFrame(locale);
   const frame = (child: React.ReactNode) => (
     <I18nProvider locale={locale} dir={dir}>
-      <MarketplaceShell showTitle={false}>{child}</MarketplaceShell>
+      <MarketplaceShell {...marketFrame}>{child}</MarketplaceShell>
     </I18nProvider>
   );
   if (!(await loadPublicOpen())) return frame(<ClosedState locale={locale} />);

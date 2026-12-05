@@ -53,7 +53,7 @@ a.official:hover { text-decoration: underline; }
 .storeCount { margin: 4px 0 0; color: var(--stone); font-size: .9375rem; }
 
 /* closed state */
-.closed { display: grid; justify-items: center; gap: 8px; padding: 64px 16px; margin-block: 32px; text-align: center; border: 1px dashed var(--quartz-line-strong); border-radius: 16px; }
+.closed { display: grid; justify-items: center; gap: 8px; padding: 64px 16px; margin-block: 32px; text-align: center; border-radius: var(--brand-radius-lg); background: var(--quartz-raised); }
 .closed h1 { margin: 0; font-size: 1.5rem; }
 .closed p { margin: 0; color: var(--stone); }
 

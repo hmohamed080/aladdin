@@ -4,6 +4,7 @@ import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-im
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LiveCatalog, type CatalogParams } from "@/features/marketplace/live/live-catalog";
+import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { MarketplaceComingSoonPage } from "@/features/landing/marketplace/marketplace-coming-soon-page";
 import { isMarketplaceDemoEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
@@ -19,7 +20,7 @@ import { MarketHeader } from "@/features/marketplace/home/market-header";
 import { MarketFooter } from "@/features/marketplace/home/market-footer";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
 import frame from "@/features/marketplace/home/market-frame.module.css";
-import { headerCategories, loadMarketplaceHomeData } from "@/server/queries/marketplace-home";
+import { headerCategories, loadMarketplaceHomeContent, loadMarketplaceHomeData } from "@/server/queries/marketplace-home";
 import { PUBLIC_SORTS, loadPublicCatalogPage, loadPublicFacets, type PublicSort } from "@/server/queries/marketplace-public";
 
 export const dynamic = "force-dynamic";
@@ -95,7 +96,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   if (page?.open === false) {
     return (
       <I18nProvider locale={locale} dir={dir}>
-        <MarketplaceShell>
+        <MarketplaceShell {...(await loadMarketFrame(locale))}>
           <ClosedState locale={locale} />
         </MarketplaceShell>
       </I18nProvider>
@@ -104,12 +105,15 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   // The local demo has its own category list and its own category pages.
   const demoCategory = demo && params.type && !params.q ? demoCategories.find((c) => c.key === params.type) : undefined;
   const categories = demo ? demoCategories : (home?.categories ?? headerCategories(facets));
+  // Search, filters, sorting and later pages: the results list, with the inner pages' surfaces and actions.
+  const results = !demoCategory && !home;
+  const dealsBar = home?.content.dealsBar ?? (demo ? demoHomeContent(new Date()).dealsBar : (await loadMarketplaceHomeContent()).dealsBar);
   const hasOffers = demo || Boolean(home && (home.content.flash || home.content.percentBanner));
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell
-        className={`${frame.ds} ${hurme.variable} ${bukra.variable}`}
-        header={<MarketHeader locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={home?.content.dealsBar ?? (demoCategory ? demoHomeContent(new Date()).dealsBar : null)} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
+        className={`${frame.ds} ${results ? frame.inner : ""} ${hurme.variable} ${bukra.variable}`}
+        header={<MarketHeader locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={dealsBar} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
         footer={<MarketFooter locale={locale} categories={categories} />}
       >
         <MarketplaceImagesProvider images={images}>
