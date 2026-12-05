@@ -1,3 +1,9 @@
+## 2026-12-05 - Aladdin Design System 2.0 applied to light and dark
+
+- Branch `feat/landing-theme` (owner: do not switch). Source: the "Aladdin Design System" artifact. Semantic tokens in `tokens.css`, `design/tokens/colors.json` and `radii.json`, `DESIGN.md`, changelog 2.0.0; whole app now on Hurme + Bukra; radii sm 8, lg 20.
+- Checks: typecheck passed; text contrast >= 4.5:1 on 31 pairs per theme; full Vitest had 3 failures: one theme rule (fixed), two load flakes that passed when re-run. Admin dashboard and Users checked in a browser, light and dark.
+- Unfinished: not pushed. Not adopted: React Aria rebuild, Phosphor everywhere, Chart.js, new logos. `installer-theme.css` still scopes the older mapping. `accent-solid` indicators are under 3:1 on navy in dark.
+
 ## 2026-12-05 - Landing page in English with a navbar language switch
 
 - Branch `feat/landing-language-switch`. `/` stays Arabic by default; the navbar switch (desktop and mobile) stores the locale cookie and renders the page in English, left to right. English copy: `landing-brand-content.en.ts`, `landing-sections.en.ts` and the string map in `landing-brand-mobile.tsx`. The English wording was written by the agent and needs an owner review.
