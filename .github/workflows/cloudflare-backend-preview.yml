@@ -18,16 +18,12 @@
 # Rollback: remove the BACKEND binding from frontend/wrangler.jsonc and redeploy the frontend preview, then
 # `pnpm --dir edge/backend-worker exec wrangler delete --env preview`. Neither touches data.
 #
-# Runs on pushes to the PR #98 branch: GitHub only offers the manual button for workflows on the default
-# branch, and this one stays off `main` until the preview is accepted.
+# Manual only.
 
 name: Cloudflare backend preview
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-ea9qxg]
-    paths: ["backend/**", "edge/backend-worker/**", ".github/workflows/cloudflare-backend-preview.yml"]
 
 concurrency:
   group: cloudflare-backend-preview

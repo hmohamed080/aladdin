@@ -4,12 +4,13 @@ import { adminSummary } from "@/server/queries/admin";
 import { loadOrganizationsDirectory, loadUsersDirectory } from "@/server/queries/admin-directory";
 import { dashboardUserCards } from "@/lib/admin/dashboard-user-counts";
 import { dashboardOrgCards } from "@/lib/admin/dashboard-org-counts";
+import { dashboardStatusBreakdown, type StatusTabCounts } from "@/lib/admin/dashboard-status-breakdown";
 import { previewDashboardExtras } from "@/server/queries/admin-preview";
 import { createTranslator, getMessages } from "@/lib/i18n/translate";
 import { formatCount } from "@/lib/ui/format";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { AdminHeader, DistList } from "@/features/admin/parts";
-import { Card, SectionTitle } from "@/components/ui/primitives";
+import { Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
 import { StatTiles, type Tile } from "@/components/ui/stat-tiles";
 import {
   UsersIcon,
@@ -35,8 +36,8 @@ export const dynamic = "force-dynamic";
  * KPI card is a real count and behaves as a filter link into the surface that
  * owns that data — never a dead number.
  *
- * Phase 0D: the two distributions are Users by status and Organizations by
- * status (only states Aladdin supports, zeros included).
+ * The two distributions are Users by status and Organizations by status, counted
+ * the same way as the directory tabs (zeros included).
  *
  * Two things this page deliberately does NOT have, both explicit Product
  * Owner direction: the large Recent Activity list (Audit/each subject's own
@@ -67,8 +68,7 @@ export default async function AdminPreviewDashboardPage() {
   const verifiedUsers = userCards.verified;
   const pendingUsers = userCards.pending;
   const suspendedUsers = s.usersByStatus.suspended ?? 0;
-  // Organization APPROVAL cards are the directory's own tab counts (a dash when that read fails); the lifecycle distribution
-  // below keeps showing the actual organizations.status values.
+  // Organization APPROVAL cards are the directory's own tab counts (a dash when that read fails).
   const orgCards = dashboardOrgCards(orgTabs);
   // `orgsTotal` counts every stored organization, archived ones included; the Organizations directory
   // lists non-archived ones only. Say so on the tile instead of leaving the two numbers to disagree.
@@ -156,15 +156,14 @@ export default async function AdminPreviewDashboardPage() {
     },
   ];
 
-  // Every status Aladdin actually supports (the `user_status` / `org_status`
-  // enums), in lifecycle order, INCLUDING those with no records yet — an absent
-  // state reads as a real zero rather than a state that does not exist. Nothing
-  // Aladdin does not model (no "Rejected" or "Blocked" account status) is invented.
-  const statusLabels = m.admin.status as Record<string, string>;
-  const USER_STATUSES = ["pending_verification", "active", "suspended", "deactivated"] as const;
-  const ORG_STATUSES = ["draft", "pending_verification", "active", "suspended", "archived"] as const;
-  const userStatusEntries = USER_STATUSES.map((k) => ({ label: statusLabels[k] ?? k, value: s.usersByStatus[k] ?? 0 }));
-  const orgStatusEntries = ORG_STATUSES.map((k) => ({ label: statusLabels[k] ?? k, value: s.orgsByStatus[k] ?? 0 }));
+  // The distributions use the directory tab counts too, never the raw `users.status` / `organizations.status`
+  // lifecycle values, which count differently from the tabs of the same name.
+  const dash = m.admin.preview.dashboard;
+  const tabLabels = m.admin.preview.users.statusTabs;
+  const distribution = (counts: StatusTabCounts, otherLabel: string) =>
+    dashboardStatusBreakdown(counts).map((r) => ({ label: r.key === "other" ? otherLabel : tabLabels[r.key], value: r.value }));
+  const userStatusEntries = tabs.ok ? distribution(tabs.data.counts, dash.usersWithoutRequest) : null;
+  const orgStatusEntries = orgTabs.ok ? distribution(orgTabs.data.counts, dash.orgsDraftOrArchived) : null;
 
   return (
     <div className="flex flex-col gap-xl">
@@ -175,11 +174,11 @@ export default async function AdminPreviewDashboardPage() {
       <section className="grid gap-lg tablet:grid-cols-2">
         <Card className="flex flex-col gap-md">
           <SectionTitle>{m.admin.preview.dashboard.usersByStatus}</SectionTitle>
-          <DistList locale={locale} entries={userStatusEntries} />
+          {userStatusEntries ? <DistList locale={locale} entries={userStatusEntries} /> : <StatePanel title={m.admin.preview.directory.loadError} />}
         </Card>
         <Card className="flex flex-col gap-md">
           <SectionTitle>{m.admin.preview.dashboard.orgsByStatus}</SectionTitle>
-          <DistList locale={locale} entries={orgStatusEntries} />
+          {orgStatusEntries ? <DistList locale={locale} entries={orgStatusEntries} /> : <StatePanel title={m.admin.preview.directory.loadError} />}
         </Card>
       </section>
       <p className="text-label text-fg-muted">{m.admin.preview.dashboard.statusDistributionNote}</p>

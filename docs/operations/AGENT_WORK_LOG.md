@@ -4,10 +4,23 @@
 - Consequence on the preview: `/market` and `/market?type=...` show sample content instead of the Acceptance catalog; use `/market?view=all` or search for real products.
 - Open: the offers and category-page design has no real data source; Production shows none of it.
 
+## 2026-12-05 - Admin dashboard distributions match the directory tabs
+
+- Branch `fix/admin-dashboard-status-counts`. Owner request: the Users / Organizations by status panels on `/admin` showed lifecycle values (for example 32 "Pending verification" against 1 in the Users Pending tab). Both now use the directory tab counts, plus one remainder row (no verification request; draft or archived).
+- Checks: typecheck passed; lint passed on the touched files; Vitest `src/lib/admin src/lib/i18n src/features/admin` 341 passed. Full suite and E2E not run.
+
 ## 2026-12-05 - Admin header: language switch and theme menu
 
 - Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.
 - Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/components src/app/admin src/app/home` 306 passed. The updated `theme-switch-roles` E2E was not run; full suite not run; not checked in a browser.
+
+## 2026-12-05 - Preview slots removed, stale workflow triggers cleaned
+
+- Branch `chore/remove-preview-slots`. Owner request after a workflow review. Removed the never-enabled PR preview slots (two workflows, `scripts/preview-slots.mjs` and its test, `PREVIEW_SLOTS.md`): Workers Builds preview links serve that purpose. The earlier log entry that describes them is history.
+- Push triggers on old branches removed from the Cloudflare backend preview, Cloudflare frontend preview, Hosted acceptance E2E, Auth CAPTCHA E2E and Phone sign-up security workflows (the last also loses its trigger for pull requests into `claude/registration-resume`); one missing spec path removed from Auth CAPTCHA E2E. These remain dispatchable by hand.
+- Earlier the same day: PR #331 merged (`b3a3c4bb`); the first production Workers Build with the narrow token succeeded (upload only). On the owner's approval `BACKUP_GITHUB_TOKEN` was removed from `aladdin-frontend-preview` and deployed (`1daf4f70`, which also moved the preview to current `main` code), and the GitHub token believed to be its value, `aladdin-console-backup`, was deleted. The token mapping is inferred from last-use dates. Backup dispatch from the Acceptance Admin console is off until a new token is set.
+- Open: not verified that Production Admin backup dispatch still works. Hosted acceptance E2E and Phone sign-up security last failed on manual runs and were not investigated.
+- Local `/market` differs from hosted sites because `NEXT_PUBLIC_MARKETPLACE_DEMO` shows sample content in non-production builds only.
 
 ## 2026-12-05 - Cloudflare Workers Builds connected
 
