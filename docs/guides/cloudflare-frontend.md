@@ -20,7 +20,20 @@ How the Next.js frontend is built and run on Cloudflare Workers ([ADR-0021](../d
 |---|---|---|---|
 | (top level) | `aladdin-frontend` | `wrangler dev` only | local Supabase stack |
 | `preview` | `aladdin-frontend-preview` | `aladdin-frontend-preview.<account>.workers.dev` | **aladdin-r2-acceptance only** (`nxossqhdfltcqdwvbewi`), acceptance R2 buckets |
-| `production` | `aladdin-frontend-production` | none until cutover | live project, after owner approval only. Binds `BACKEND` → `aladdin-backend-production` (deploy the backend first). Deployed only by the manual `Cloudflare production` workflow (`.github/workflows/cloudflare-production.yml`), whose values are checked by `frontend/scripts/check-cloudflare-production.mjs`. |
+| `production` | `aladdin-frontend-production` | none until cutover | live project, after owner approval only. Binds `BACKEND` → `aladdin-backend-production` (deploy the backend first). Released only by the manual `Cloudflare production` workflow (`.github/workflows/cloudflare-production.yml`; Workers Builds below only uploads versions), whose values are checked by `frontend/scripts/check-cloudflare-production.mjs`. |
+
+## Workers Builds (Cloudflare's Git connection)
+
+Connected in the dashboard on 2026-12-05 at the owner's request; this replaces the 2026-10-24 decision that GitHub Actions is the only path. Both connections use this repository, branch `main`, root `/`, build command `pnpm --filter frontend cf:build`, and **upload a version only** (`wrangler versions upload`), so neither moves live traffic. A release is still a separate, owner-approved step.
+
+| Worker | Builds on | Upload command (after `pnpm --filter frontend exec`) |
+|---|---|---|
+| `aladdin-frontend-preview` | `main` and every other branch | `wrangler versions upload --env preview` with `--var` for the Acceptance Supabase URL, publishable key and `R2_ACCOUNT_ID` |
+| `aladdin-frontend-production` | `main` only | `wrangler versions upload --env production` with `--var` for the Production Supabase URL and publishable key |
+
+- Build variables, set per Worker in the dashboard: `NODE_VERSION=22`, `PNPM_VERSION=9.0.0`, `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; preview also sets `NEXT_PUBLIC_MARKETPLACE_PREVIEW=true` and `NEXT_PUBLIC_MARKETPLACE_ORDERING=true`.
+- Do not promote a production version uploaded by Builds: it does not run the value guards of the manual `Cloudflare production` workflow and passes fewer runtime values. Release with that workflow.
+- Preview URLs sit behind Cloudflare Access. For the CAPTCHA, Google/Facebook sign-in and password reset to work on them, the Acceptance Turnstile hostnames and Supabase redirect URLs must cover the per-version hostnames.
 
 ## Variables and secrets per environment
 

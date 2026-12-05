@@ -4,6 +4,8 @@ The owner brief's section 14 report for the frontend, R2, credentials/CI, Redis,
 
 **Production: NO-GO.** Nothing in Production, DNS, billing or Vercel has been changed.
 
+> Later change (2026-12-05): the two Workers Builds rows below are superseded. The owner connected Workers Builds again, upload-only ([guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection)). This report is otherwise left as written.
+
 ## 1. Verified state
 
 | Item | State | Evidence |

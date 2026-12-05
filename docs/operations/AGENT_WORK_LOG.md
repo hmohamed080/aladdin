@@ -1,3 +1,9 @@
+## 2026-12-05 - Cloudflare Workers Builds connected
+
+- Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
+- Read-only check: Access requires login on all preview URLs.
+- Open: add the per-version preview hostnames to the Acceptance Turnstile widget, and those plus `localhost` to the Acceptance Supabase redirect URLs; review the API token the builds use. First build not yet verified.
+
 ## 2026-12-05 - Local development against Acceptance without Docker
 
 - Branch `docs/local-dev-acceptance`. Documentation only: the setup is described in `docs/guides/supabase-setup.md`. The local stack remains the repository default and CI is unchanged.

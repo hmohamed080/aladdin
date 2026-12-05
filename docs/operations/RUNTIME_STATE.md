@@ -1,3 +1,7 @@
+## Cloudflare Workers Builds connected - 2026-12-05
+
+- `aladdin-frontend-preview` (all branches) and `aladdin-frontend-production` (`main`) are connected to this repository and only upload versions. No traffic moved; production release stays manual. [Settings](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
+
 ## Local development against Acceptance (one machine) - 2026-12-05
 
 - The Acceptance Turnstile widget now also allows `localhost`. One developer machine runs the web app against Acceptance without Docker, so Acceptance data can change from local use. No deploy, migration or Production change.
