@@ -1,4 +1,5 @@
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./landing-brand-links";
+import { LandingBrandLegalBar } from "./landing-brand-legal-bar";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import Image from "next/image";
 import { brandContent, PARTNER_BRANDS, type PartnerBrand } from "./landing-brand-content";
@@ -185,7 +186,7 @@ export function LandingBrand({ market = { open: false, live: [], images: {} }, s
             </div>
           </div>
         </div>
-        <span className={styles.rights}>{c.footer.rights}</span>
+        <LandingBrandLegalBar />
       </footer>
       </div>
       <div className={styles.onlyMobile}><MobileFooter /></div>

@@ -221,7 +221,12 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-cream) 60%, trans
 .footCol a:hover { color: var(--lb-terra); }
 .social { display: flex; gap: 8px; }
 .social a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--lb-sand); border-radius: 12px; background: var(--lb-cream); color: var(--lb-ink); }
-.rights { padding-top: 16px; border-top: 1px solid var(--lb-sand-line); font-size: 13px; color: var(--lb-ink-2); }
+.legalBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 16px; border-top: 1px solid var(--lb-sand-line); font-size: 13px; color: var(--lb-ink-2); }
+.legalLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+.legalLinks a { text-decoration: underline; text-underline-offset: 3px; }
+.legalLinks a:hover { color: var(--lb-terra); }
+.legalBarStacked { flex-direction: column; text-align: center; }
+.legalBarStacked .legalLinks a { padding-block: 4px; }
 
 /* ---- mobile ---- */
 /* ---- tablet / small laptop (desktop tree, 701-1100) ---- */

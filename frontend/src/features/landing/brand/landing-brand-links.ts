@@ -12,6 +12,7 @@ export const FOOTER_LINKS: Record<string, string> = {
   "مركز المساعدة": "/auth/support",
   "سياسة الخصوصية": "/legal/privacy",
   "شروط الاستخدام": "/legal/terms",
+  "حذف البيانات": "/legal/data-deletion",
 };
 
 export const SOCIAL_LINKS = {
