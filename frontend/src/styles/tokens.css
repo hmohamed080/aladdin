@@ -146,6 +146,8 @@
   --landing-control-border: #8f7f63;
   /* Spacing scale (§16): 4, 8, 12, 16, 24, 32, 48, 64, 96 px. */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  /* Marketplace storefront column (design/tokens/spacing.json -> storefront): header, footer and page body share it. */
+  --market-container: 1440px; --market-gutter: clamp(12px, 2.4vw, 40px);
   /* Shape (§16): radii 8 / 12 / 20 / 32 and the arch-top motif (used sparingly). */
   --brand-radius-sm: 8px; --brand-radius-md: 12px; --brand-radius-lg: 20px; --brand-radius-xl: 32px; --brand-radius-arch: 999px 999px 12px 12px;
   /* Type scale (§16), size / line-height. Arabic body uses line-height 1.9. */

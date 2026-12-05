@@ -8,7 +8,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 
 .header { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; color: var(--landing-navy); }
 .dealsBar { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: 44px; overflow: hidden; padding-block: 4px; padding-inline: 11.5% 16px; background: var(--landing-navy); color: var(--landing-cream); font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; }
-.top, .categories { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(12px, 2.4vw, 40px); }
+.top, .categories { width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); padding-block-start: var(--space-1); }
 .logo { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: inherit; font-family: var(--font-archivo), var(--font-readex), sans-serif; font-size: 24px; font-weight: 700; text-decoration: none; }
 .logo img { width: auto; height: 52px; }
@@ -54,7 +54,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .drawer li a:hover, .drawer li a[aria-current="page"] { background: var(--landing-sand); }
 
 /* The bar holds every product type: it scrolls between two arrows. The row itself stays unpositioned for `.mega`. */
-.barRow { display: flex; align-items: center; gap: var(--space-2); width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(12px, 2.4vw, 40px); }
+.barRow { display: flex; align-items: center; gap: var(--space-2); width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
 .barRow > .categories { flex: 1; justify-content: flex-start; gap: var(--space-3); min-width: 0; margin: 0; padding-inline: 0; }
 .barArrow { display: grid; flex: none; place-items: center; width: 32px; height: 32px; margin-block-end: 6px; padding: 0; border: 1px solid var(--landing-sand); border-radius: 50%; background: var(--landing-raised); color: var(--landing-navy); cursor: pointer; }
 .barArrow:hover { background: var(--landing-sand); }
@@ -79,7 +79,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .category[aria-current="page"] { background: var(--landing-navy); color: var(--landing-cream); }
 .header a:focus-visible, .search button:focus-visible, .footer a:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 
-.footer { width: 100%; max-width: 1440px; margin-inline: auto; padding: var(--space-2) clamp(12px, 2.4vw, 40px) var(--space-5); }
+.footer { width: 100%; max-width: var(--market-container); margin-inline: auto; padding: var(--space-2) var(--market-gutter) var(--space-5); }
 .footerPanel { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: var(--space-5); padding: var(--space-6) var(--space-5); border-radius: var(--brand-radius-lg); background: var(--landing-navy); color: var(--landing-cream); font-size: 13px; }
 .footerPanel nav { border-inline-start: 1px solid color-mix(in srgb, var(--landing-sand) 35%, transparent); padding-inline-start: var(--space-5); }
 .footerPanel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
@@ -130,4 +130,4 @@ div.contained.contained { --landing-preview-container-max: 1520px; --landing-pre
   --accent-solid: var(--landing-navy); --accent: var(--landing-accent-text); --on-accent: var(--landing-cream);
   --accent-edge: var(--landing-navy); --focus: var(--landing-accent-text);
 }
-.inner.inner > main { max-width: 1440px; padding-inline: clamp(12px, 2.4vw, 40px); padding-block: var(--space-3) var(--space-5); color: var(--landing-navy); }
+.inner.inner > main { max-width: var(--market-container); padding-inline: var(--market-gutter); padding-block: var(--space-3) var(--space-5); color: var(--landing-navy); }
