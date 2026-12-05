@@ -20,6 +20,7 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
   return {
     dealsBar: { text: l("Aladdin Deals | Catch the offers now!", "عروض علاء الدين | الحق العروض دلوقتي!"), href: OFFERS },
     campaignHero: {
+      timed: true,
       eyebrow: l(`${when("en-GB")} at 12:00 PM`, `${when("ar-EG-u-nu-latn")} الساعة 12:00 م`),
       title: l("Last Chance", "الفرصة الأخيرة"),
       body: l("", ""),

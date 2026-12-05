@@ -8443,3 +8443,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
 - Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
 - Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
+
+## 2026-12-05 - Marketplace home shows with no published products
+
+- Why: on Production `/market` showed the empty results view, unlike local and the preview, which use sample content.
+- The home now shows on the unfiltered first page even with nothing published, with an evergreen introduction (no price, discount, date or countdown), shortcuts and the catalog categories. Sample content is unchanged and still never runs on Production.
+- Evidence: marketplace tests and typecheck passed; viewed locally with sample content off at 1366px and 375px. Not seen against an empty catalog.

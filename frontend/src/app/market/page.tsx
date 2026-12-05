@@ -89,8 +89,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   // The storefront home is the unfiltered first page; any search, filter, sort or page change is the catalog.
   const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
   const demo = isMarketplaceDemoEnabled();
-  const anyPublished = facets.categories.some((c) => c.count > 0);
-  const showHome = isHome && page?.open !== false && (demo || anyPublished);
+  // The home shows even with nothing published yet; a failed read falls through to the results view and its error state.
+  const showHome = isHome && (page ? page.open !== false : demo);
   const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo) : null;
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
   if (page?.open === false) {

@@ -18,7 +18,9 @@ describe("marketplace home schedule", () => {
   });
   it("ships with no fixed campaign: every campaign surface is absent until content is published", () => {
     expect(DEFAULT_MARKETPLACE_HOME.dealsBar).toBeNull();
-    expect(DEFAULT_MARKETPLACE_HOME.campaignHero).toBeNull();
+    const hero = DEFAULT_MARKETPLACE_HOME.campaignHero!;
+    expect([hero.startsAt, hero.endsAt, hero.timed]).toEqual([undefined, undefined, undefined]);
+    expect(JSON.stringify(hero)).not.toMatch(/%|EGP|ج\.م|\d/);
     expect(DEFAULT_MARKETPLACE_HOME.flash).toBeNull();
     expect(DEFAULT_MARKETPLACE_HOME.collectionBanner).toBeNull();
     expect(DEFAULT_MARKETPLACE_HOME.percentBanner).toBeNull();
