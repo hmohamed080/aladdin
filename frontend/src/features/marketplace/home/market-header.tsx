@@ -13,6 +13,8 @@ import type { Locale } from "../marketplace-types";
 import type { MenuColumn } from "./demo-catalog";
 import { label, type HomeCategory } from "./home-types";
 import { CorniceIcon, CurtainIcon, MarbleSwatchIcon, SkirtingIcon, WoodSwatchIcon } from "./market-icons";
+import { BlockFrame } from "./block-frame";
+import type { BlockStyle } from "./block-style";
 import { isActive, type DealsBar } from "./marketplace-sections";
 import { useNow } from "./use-now";
 import styles from "./market-frame.module.css";
@@ -72,7 +74,7 @@ function Menu({ icon: Glyph, title, links, signOutLabel }: { icon: Icon; title: 
 }
 
 /** The Marketplace storefront header: deals strip (only while published), logo, search, account, help, cart, categories. */
-export function MarketHeader({ locale, q, categories, activeType, hasOffers, dealsBar, menus, drawer = false }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; hasOffers: boolean; dealsBar: DealsBar | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean }) {
+export function MarketHeader({ locale, q, categories, activeType, hasOffers, dealsBar, dealsBarStyle, dealsBarId = "deals-bar", selected, menus, drawer = false }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; hasOffers: boolean; dealsBar: DealsBar | null; dealsBarStyle?: BlockStyle; /** builder preview only */ dealsBarId?: string; selected?: string | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean }) {
   const t = copy[locale];
   const now = useNow();
   const cart = useLiveCart();
@@ -86,8 +88,10 @@ export function MarketHeader({ locale, q, categories, activeType, hasOffers, dea
   const helpLinks: [string, string][] = [[t.support, "/auth/support"], [t.privacy, "/legal/privacy"], [t.terms, "/legal/terms"]];
   return (
     <header className={styles.header}>
-      {dealsBar && now && isActive(dealsBar, now) ? (
-        <Link href={dealsBar.href} className={styles.dealsBar}><TagIcon className={styles.twoTone} size={30} weight="duotone" aria-hidden="true" /><DealsText text={label(dealsBar.text, locale)} /></Link>
+      {dealsBar && (selected !== undefined || (now && isActive(dealsBar, now))) ? (
+        <BlockFrame id={dealsBarId} style={dealsBarStyle} selected={selected}>
+          <Link href={dealsBar.href} className={styles.dealsBar} data-surface=""><TagIcon className={styles.twoTone} size={30} weight="duotone" aria-hidden="true" /><DealsText text={label(dealsBar.text, locale)} /></Link>
+        </BlockFrame>
       ) : null}
       <div className={styles.top}>
         <div className={styles.brand}>

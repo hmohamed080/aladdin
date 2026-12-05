@@ -8486,3 +8486,12 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Passed: start a draft from the current design, edit the Arabic deals-bar text, save, draft preview at desktop and mobile widths showed the edit, public `/market` did not, the draft survived a reload, discard with a reason.
 - Left on Acceptance: no draft, no published version, one `discard` event.
 - Not tried: publish, restore, unpublish, hiding a section, image fields, export and import.
+
+## 2026-12-05 - Page builder, phase 1 (Marketplace home)
+
+- The owner asked for a WordPress/Shopify-style drag-and-drop builder with detailed control and approved phase 1.
+- Built on `feat/page-builder` (stacked on PR #345): section list with drag and drop and arrows, show, hide, copy, delete, add, undo and redo; live preview at desktop, tablet and mobile widths where a click picks a section; content and design tabs. No migration. Content shape in `docs/database/site-content.md`.
+- Behaviour change inside the unreleased editor: a newly added section is now shown, not hidden; visitors still see it only after publish.
+- Evidence: typecheck clean, lint 0 errors, 5727 tests passed (54 skipped). Tried locally through a temporary page without sign-in (removed): click to select, drag reorder, design changes, copy, mobile width. Localhost `/market` unchanged and `?builder=1` does nothing for a signed-out visitor.
+- Not verified: the builder behind the real Admin sign-in, saving and publishing from it, real pointer drag (drag events were dispatched by script), light/dark Admin theme.
+- Pending: landing and audience pages in the builder; later phases (pages and media, components and templates, global styles, animations, review and publish).

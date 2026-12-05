@@ -49,20 +49,21 @@ export default async function SiteContentPage() {
   }
   const raw = data as unknown as Raw;
   const [live, facets] = await Promise.all([loadMarketplaceHomeContent(isMarketplaceDemoEnabled()), loadPublicFacets(null)]);
+  // the published document itself, so that a new draft keeps its order and design settings
+  const published = raw.published ? content(raw.published.content) : null;
   const state: SitePageState = {
     draftVersion: raw.draft_version,
     draft: content(raw.draft),
-    published: raw.published ? { number: raw.published.number, publishedAt: raw.published.published_at, content: content(raw.published.content) } : null,
+    published: raw.published ? { number: raw.published.number, publishedAt: raw.published.published_at, content: published } : null,
     versions: raw.versions.map((v) => ({ number: v.number, publishedAt: v.published_at })),
     events: raw.events.map((e) => ({ at: e.at, action: e.action, number: e.version_number, reason: e.reason })),
-    current: fromMarketplaceHome(live.content),
+    current: published ?? fromMarketplaceHome(live.content),
   };
   return (
     <div className="flex flex-col gap-lg" data-testid="admin-site-content">
       {header}
       {can(access, "site_content.manage") ? null : <StatePanel tone="neutral" title={t("siteContent.viewOnly")} />}
       <SiteContentEditor
-        key={state.draftVersion}
         state={state}
         canManage={can(access, "site_content.manage")}
         categories={(facets?.categories ?? []).map((c) => ({ key: c.key, name: locale === "ar" ? c.name_ar : c.name_en }))}
