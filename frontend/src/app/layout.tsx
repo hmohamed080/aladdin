@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/toast";
 import { createTranslator } from "@/lib/i18n/translate";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
 import "./globals.css";
+import "@/styles/engineer-palette.css";
 
 // Design system 2.0: Hurme Geometric Sans (Latin) and 29LT Bukra (Arabic), self-hosted, for the whole app; the stacks
 // are declared in src/styles/tokens.css. Bukra is preloaded, Hurme swaps in (see landing-brand-fonts).
