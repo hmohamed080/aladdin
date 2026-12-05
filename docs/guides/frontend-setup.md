@@ -21,6 +21,8 @@ cp frontend/.env.example frontend/.env.local
 # fill in local Supabase values (see docs/guides/supabase-setup.md)
 ```
 
+No Docker? See [run the web app against Acceptance](supabase-setup.md#without-docker-run-the-web-app-against-acceptance).
+
 Only `NEXT_PUBLIC_`-prefixed variables reach the browser. All config is read through the validated module in `frontend/src/lib/env/` — never `process.env` directly.
 
 ## Run

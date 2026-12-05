@@ -1,3 +1,7 @@
+## Local development against Acceptance (one machine) - 2026-12-05
+
+- The Acceptance Turnstile widget now also allows `localhost`. One developer machine runs the web app against Acceptance without Docker, so Acceptance data can change from local use. No deploy, migration or Production change.
+
 ## PR #317 merged (`7e03a318`) - 2026-11-30 16:47Z
 
 - Owner approval; all 7 checks passed on `645dd5e6`, which contained the latest `main`. Plan `prod-return-notes` is on `main`; **not applied**, nothing deployed.
