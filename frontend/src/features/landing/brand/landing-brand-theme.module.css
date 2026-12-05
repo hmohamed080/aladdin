@@ -1,0 +1,25 @@
+/* Day / night pill. Landing palette only: every tone is navy, sand, terracotta, cream or a mix of them. */
+.switch { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.track { position: relative; display: block; width: 64px; height: 30px; overflow: hidden; border-radius: 999px; border: 2px solid var(--landing-cream); box-sizing: content-box; box-shadow: 0 6px 14px color-mix(in srgb, var(--landing-navy) 40%, transparent); }
+.day, .night { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.45s ease, transform 0.45s ease; }
+.day { background: var(--landing-sand); }
+.night { background: var(--landing-navy); opacity: 0; transform: translateY(6px); }
+.day .sun { fill: var(--landing-terra); }
+.day .cloud { fill: var(--landing-raised); }
+.day .far { fill: color-mix(in srgb, var(--landing-terra) 55%, var(--landing-cream)); }
+.day .near { fill: var(--landing-terra); }
+.night .moon, .night .stars { fill: var(--landing-cream); }
+.night .far { fill: color-mix(in srgb, var(--landing-navy) 66%, var(--landing-cream)); }
+.night .near { fill: color-mix(in srgb, var(--landing-navy) 80%, var(--landing-cream)); }
+/* The knob is cream (#f2e9d8) in both modes: on the right by day, sliding left as the night rises. The shadow keeps it apart from the pale day sky. */
+.knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--landing-cream); box-shadow: 0 1px 5px color-mix(in srgb, var(--landing-navy) 55%, transparent); transform: translateX(34px); transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1); }
+.switch[aria-checked="true"] .knob { transform: translateX(0); }
+.switch[aria-checked="true"] .day { opacity: 0; transform: translateY(-6px); }
+.switch[aria-checked="true"] .night { opacity: 1; transform: none; }
+.switch:focus-visible .track { outline: 3px solid var(--landing-terra); outline-offset: 2px; }
+/* Phone top bar: the same picture in a shorter pill; the 44px touch height stays. */
+.small { min-width: 48px; }
+.small .track { width: 44px; height: 22px; }
+.small .knob { width: 18px; height: 18px; top: 2px; left: 2px; transform: translateX(22px); }
+.small[aria-checked="true"] .knob { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) { .day, .night, .knob { transition: none; } }

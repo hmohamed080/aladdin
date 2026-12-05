@@ -4,6 +4,7 @@ import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import Image from "next/image";
 import { directionFor } from "@/lib/i18n/config";
 import type { Locale } from "@/lib/i18n/locales";
+import type { ThemePreference } from "@/lib/theme/config";
 import { brandCopy, PARTNER_BRANDS, type PartnerBrand } from "./landing-brand-content";
 import { bukra, hurme } from "./landing-brand-fonts";
 import { LandingBrandFaq } from "./landing-brand-faq";
@@ -25,7 +26,7 @@ import styles from "./landing-brand.module.css";
 /** `market.open` shows the cart in the header; `market.live` (newest real products) replaces the sample cards in the product section. */
 export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap };
 
-export function LandingBrand({ market = { open: false, live: [], images: {} }, signedIn = false, partners = PARTNER_BRANDS, locale = "ar" }: { market?: LandingMarket; signedIn?: boolean; partners?: readonly PartnerBrand[]; locale?: Locale }) {
+export function LandingBrand({ market = { open: false, live: [], images: {} }, signedIn = false, partners = PARTNER_BRANDS, locale = "ar", theme = "system" }: { theme?: ThemePreference; market?: LandingMarket; signedIn?: boolean; partners?: readonly PartnerBrand[]; locale?: Locale }) {
   const c = brandCopy(locale);
   const dir = directionFor(locale);
   const audienceCards = locale === "en" ? AUDIENCE_CARDS_EN : AUDIENCE_CARDS;
@@ -34,17 +35,17 @@ export function LandingBrand({ market = { open: false, live: [], images: {} }, s
   const joinHref = signedIn ? "/home" : "/auth/sign-up";
 
   return (
-    <div id="top" lang={locale} dir={dir} className={`${styles.page} ${hurme.variable} ${bukra.variable}`}>
+    <div id="top" lang={locale} dir={dir} className={`${styles.page} ${styles.themed} ${hurme.variable} ${bukra.variable}`}>
       <h1 className={styles.srOnly}>{c.hero.title} {c.hero.accent} {c.hero.titleTail}</h1>
       <div className={styles.onlyDesktop}>
       <section className={styles.heroWrap}>
         <div className={styles.hero}>
-          <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} />
+          <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} theme={theme} />
           <HeroAccordion content={hero} priorityImage />
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} /></div>
+      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} theme={theme} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="roles" className={styles.section}>
@@ -178,7 +179,7 @@ export function LandingBrand({ market = { open: false, live: [], images: {} }, s
       <footer id="footer" className={styles.footer}>
         <div className={styles.footerGrid}>
           <div className={styles.footBrand}>
-            <a href="#top" className={styles.footLogo}><Image src="/landing-brand/mark-navy.png" alt="" width={34} height={52} /><span>{c.brand}</span></a>
+            <a href="#top" className={styles.footLogo}><Image className={styles.markLight} src="/landing-brand/mark-navy.png" alt="" width={34} height={52} /><Image className={styles.markDark} src="/landing-brand/mark-cream.png" alt="" width={34} height={52} /><span>{c.brand}</span></a>
             <small>{c.footer.tagline}</small>
           </div>
           <p>{c.footer.about}</p>

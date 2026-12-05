@@ -1,3 +1,9 @@
+## 2026-12-05 - Landing page light and dark with a navbar day/night switch
+
+- Branch `feat/landing-theme`. `/` is light by default and turns dark only on an explicit choice. A day/night switch (owner-supplied design, no System option) sits in the desktop and phone navbars; landing surfaces follow `--lb-*` variables. Admin keeps System / Light / Dark.
+- Checks: typecheck passed; lint 0 errors; full Vitest 5698 passed, 54 skipped, 6 failed under load in 4 files, which passed 122/122 when re-run alone. Phone header checked at 320/360/390 px in Arabic and English, light and dark, before the Design System 2.0 commit.
+- Unfinished: `/for/*` audience pages were not covered.
+
 ## 2026-12-05 - Aladdin Design System 2.0 applied to light and dark
 
 - Branch `feat/landing-theme` (owner: do not switch). Source: the "Aladdin Design System" artifact. Semantic tokens in `tokens.css`, `design/tokens/colors.json` and `radii.json`, `DESIGN.md`, changelog 2.0.0; whole app now on Hurme + Bukra; radii sm 8, lg 20.

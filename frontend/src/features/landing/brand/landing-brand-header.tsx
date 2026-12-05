@@ -8,6 +8,8 @@ import { useI18n } from "@/lib/i18n/context";
 import { CHOICES_BY_KEY, REGISTRATION_CHOICE_ORDER } from "@/lib/onboarding/account-types";
 import { brandCopy } from "./landing-brand-content";
 import { LandingBrandLanguage } from "./landing-brand-language";
+import { LandingBrandTheme } from "./landing-brand-theme";
+import type { ThemePreference } from "@/lib/theme/config";
 import { LandingBrandCart } from "./landing-brand-cart";
 import { BrandIcon } from "./landing-brand-icons";
 import styles from "./landing-brand.module.css";
@@ -16,7 +18,7 @@ import styles from "./landing-brand.module.css";
  * Brand header: logo and anchor navigation, then for a guest sign in and the account-type dropdown (opens under its button),
  * and for a signed-in caller their account (and orders, when the cart is on).
  */
-export function LandingBrandHeader({ showCart = false, signedIn = false }: { showCart?: boolean; signedIn?: boolean } = {}) {
+export function LandingBrandHeader({ showCart = false, signedIn = false, theme = "system" }: { showCart?: boolean; signedIn?: boolean; theme?: ThemePreference } = {}) {
   const { dir, locale, t: tr } = useI18n();
   const copy = brandCopy(locale);
   const t = copy.nav;
@@ -57,6 +59,7 @@ export function LandingBrandHeader({ showCart = false, signedIn = false }: { sho
       </nav>
       <div className={styles.actions}>
         <LandingBrandLanguage locale={locale} />
+        <LandingBrandTheme current={theme} locale={locale} />
         {showCart ? <LandingBrandCart locale={locale} /> : null}
         {signedIn ? (
           <>
@@ -66,7 +69,7 @@ export function LandingBrandHeader({ showCart = false, signedIn = false }: { sho
         ) : (
           <>
             <div className={styles.registerWrap} ref={wrap}>
-              <button ref={trigger} type="button" className={styles.register} aria-haspopup="true" aria-expanded={signupOpen} aria-controls="brand-register" onClick={() => setSignupOpen(!signupOpen)}>
+              <button ref={trigger} type="button" className={styles.register} aria-label={t.register} aria-haspopup="true" aria-expanded={signupOpen} aria-controls="brand-register" onClick={() => setSignupOpen(!signupOpen)}>
                 <BrandIcon name="user-plus" size={18} /><span>{t.register}</span>
               </button>
               {signupOpen ? (
