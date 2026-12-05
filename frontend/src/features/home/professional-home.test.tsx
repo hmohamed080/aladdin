@@ -206,7 +206,7 @@ describe("ProfessionalHome", () => {
 /**
  * `installer_technician` delegates to `InstallerHome`, which renders the SAME
  * approved presentation components as `/preview/installer-dashboard`
- * (`features/installer-dashboard-preview/*`) — see that component's own doc
+ * (`features/installer/dashboard-preview/*`) — see that component's own doc
  * comment. These tests pin the real-data contract: no mock content reaches
  * this path, no fabricated field (match %, distance, points level) appears,
  * and a module with no real backend source yet renders its approved empty

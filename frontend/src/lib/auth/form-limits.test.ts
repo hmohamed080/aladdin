@@ -1,11 +1,11 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { listPhoneCountries } from "@/lib/contact/phone";
-import { strengthOf } from "@/features/auth-password-preview/password-policy";
+import { strengthOf } from "@/features/auth/password-preview/password-policy";
 import { describe, it, expect } from "vitest";
 import { authFormWithinLimit } from "./form-limits";
-import { loginPasswordSchema, passwordSchema, passwordByteLength, registrationSchema, resetPasswordSchema } from "@/features/auth-password-preview/password-policy";
-import { parsePhone, checkNewPassword } from "@/features/installer-phone-auth/validation";
+import { loginPasswordSchema, passwordSchema, passwordByteLength, registrationSchema, resetPasswordSchema } from "@/features/auth/password-preview/password-policy";
+import { parsePhone, checkNewPassword } from "@/features/installer/phone-auth/validation";
 describe("shared authentication boundaries", () => {
     it.each(["x", "short", " spaces "])("permits an existing password without strength checks: %s", value => expect(loginPasswordSchema.safeParse(value).success).toBe(true));
     it.each([null, undefined, 42, "", "x".repeat(73), "ب".repeat(37), "😀".repeat(19)])("rejects unsupported login input", value => expect(loginPasswordSchema.safeParse(value).success).toBe(false));

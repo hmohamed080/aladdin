@@ -92,13 +92,13 @@ describe("production installer routes have no transitive dependency on preview f
 
   it("does reach the shared presentation modules, so a guard failure would be meaningful", () => {
     const jobs = [...reach(path.join(SRC, "app/home/jobs/page.tsx")).keys()].map(rel);
-    expect(jobs).toContain("features/installer-job-opportunities-preview/installer-job-opportunities-view.tsx");
+    expect(jobs).toContain("features/installer/job-opportunities-preview/installer-job-opportunities-view.tsx");
     const work = [...reach(path.join(SRC, "app/home/work/page.tsx")).keys()].map(rel);
-    expect(work).toContain("features/installer-my-work-preview/installer-my-work-view.tsx");
+    expect(work).toContain("features/installer/my-work-preview/installer-my-work-view.tsx");
   });
 
   it("the detector itself flags a preview import (it is not blind)", () => {
-    const wrapper = path.join(SRC, "features/installer-my-work-preview/installer-my-work-preview.tsx");
+    const wrapper = path.join(SRC, "features/installer/my-work-preview/installer-my-work-preview.tsx");
     expect(violations(wrapper).length).toBeGreaterThan(0);
     const previewRoute = path.join(SRC, "app/preview/installer-job-opportunities/page.tsx");
     expect(violations(previewRoute).length).toBeGreaterThan(0);

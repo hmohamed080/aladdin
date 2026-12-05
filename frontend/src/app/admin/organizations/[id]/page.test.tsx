@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { render, cleanup, screen } from "@testing-library/react";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ADMIN_PERMISSIONS, type AdminAccess } from "@/lib/permissions/admin";
-import type { AdminOrgDetail } from "@/features/admin-preview/directory-mappers";
+import type { AdminOrgDetail } from "@/features/admin/preview/directory-mappers";
 
 /**
  * Organization details: ONE guard decides every Verify / Reject control (the header buttons and the Overview "Available actions"
@@ -28,7 +28,7 @@ vi.mock("@/server/queries/admin-operations", () => ({
   loadSuspension: vi.fn(async () => null),
   loadTimeline: vi.fn(async () => null),
 }));
-vi.mock("@/features/admin-ops/suspension", () => ({ SuspensionAction: () => null, SuspensionBanner: () => null }));
+vi.mock("@/features/admin/ops/suspension", () => ({ SuspensionAction: () => null, SuspensionBanner: () => null }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: vi.fn(async () => ({})) }));
 vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ value: "en" }) })) }));
 vi.mock("next/navigation", () => ({

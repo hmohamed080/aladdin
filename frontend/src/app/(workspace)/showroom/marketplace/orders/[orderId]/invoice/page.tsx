@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { InvoiceView } from "@/features/marketplace-orders/print-views";
-import { ordersCopy } from "@/features/marketplace-orders/orders-copy";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { InvoiceView } from "@/features/marketplace/orders/print-views";
+import { ordersCopy } from "@/features/marketplace/orders/orders-copy";
 import { loadOrderInvoice } from "@/server/queries/marketplace-orders-v2";
 
 export const dynamic = "force-dynamic";

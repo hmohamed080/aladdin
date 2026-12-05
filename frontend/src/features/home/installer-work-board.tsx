@@ -3,7 +3,7 @@
 import { useMemo, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/context";
-import { InstallerMyWorkView } from "@/features/installer-my-work-preview/installer-my-work-view";
+import { InstallerMyWorkView } from "@/features/installer/my-work-preview/installer-my-work-view";
 import type {
   ActiveWorkVM,
   SavedSearchStore,
@@ -13,7 +13,7 @@ import type {
   WorkSearchState,
   WorkSort,
   WorkTabVM,
-} from "@/features/installer-my-work-preview/view-model";
+} from "@/features/installer/my-work-preview/view-model";
 import { ALL_TAB, sanitizeWorkState, toWorkBoardSearch } from "@/lib/installer/work-board-params";
 import { loadMoreWorkAction } from "@/server/actions/work-board";
 import {

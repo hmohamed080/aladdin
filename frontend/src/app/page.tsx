@@ -1,6 +1,6 @@
 import { I18nMessagesProvider } from "@/lib/i18n/context";
-import { LandingBrand } from "@/features/landing-brand/landing-brand";
-import { landingMessages } from "@/features/landing-preview/landing-messages";
+import { LandingBrand } from "@/features/landing/brand/landing-brand";
+import { landingMessages } from "@/features/landing/preview/landing-messages";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getSessionIdentity } from "@/server/auth/session";

@@ -7,7 +7,7 @@ import {
   PREVIEW_TOP_EVENTS,
   previewVisitorRows,
   type PreviewVisitorRow,
-} from "@/features/admin-preview/fixtures";
+} from "@/features/admin/preview/fixtures";
 import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { formatAdminDate, formatAdminDateTime, formatNumber } from "@/lib/ui/format";
@@ -16,11 +16,11 @@ import { Card, SectionTitle, StatePanel, Badge } from "@/components/ui/primitive
 import { StatTiles, type Tile } from "@/components/ui/stat-tiles";
 import { DonutSplit, RankedBars } from "@/components/ui/charts";
 import { DataTable, RecordCell, Monogram, type Column } from "@/components/ui/data-table";
-import { AutoFilters } from "@/features/admin-preview/auto-filters";
-import { AnalyticsRange, type RangePreset } from "@/features/admin-preview/analytics-range";
-import { InteractiveTrendChart } from "@/features/admin-preview/interactive-trend-chart";
-import { PreviewLegend, PREVIEW_MARK } from "@/features/admin-preview/preview-legend";
-import { canonicalRoute } from "@/features/admin-preview/table-state";
+import { AutoFilters } from "@/features/admin/preview/auto-filters";
+import { AnalyticsRange, type RangePreset } from "@/features/admin/preview/analytics-range";
+import { InteractiveTrendChart } from "@/features/admin/preview/interactive-trend-chart";
+import { PreviewLegend, PREVIEW_MARK } from "@/features/admin/preview/preview-legend";
+import { canonicalRoute } from "@/features/admin/preview/table-state";
 import { EyeIcon, LogOutIcon, TrendingUpIcon, UsersIcon, ClockIcon } from "@/components/ui/icons";
 import { requireAdminRoute } from "@/server/authorization/admin";
 

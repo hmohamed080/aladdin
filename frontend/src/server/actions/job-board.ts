@@ -6,7 +6,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/translate";
 import { JOB_PAGE_STEP, parseJobBoardParams } from "@/lib/installer/job-board-filters";
 import { loadJobBoardPage } from "@/server/queries/job-board-page";
-import type { JobCardVM } from "@/features/installer-job-opportunities-preview/view-model";
+import type { JobCardVM } from "@/features/installer/job-opportunities-preview/view-model";
 
 /**
  * "Show more" on the opportunity board: the NEXT page of the same question, by CURSOR.

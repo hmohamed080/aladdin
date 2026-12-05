@@ -8,7 +8,7 @@ import { createTranslator } from "@/lib/i18n/translate";
 import type { PersonalHomeData } from "@/server/queries/personal-home";
 import type { OpportunityRow } from "@/server/queries/job-opportunities";
 import type { MatchedOpportunityRow } from "./installer-dashboard-data";
-import type { InstallerOpportunityVM } from "@/features/installer-dashboard-preview/view-model";
+import type { InstallerOpportunityVM } from "@/features/installer/dashboard-preview/view-model";
 import { dashboardChoiceFor, dashboardModeFor } from "@/lib/installer/dashboard-opportunities";
 import { toOpportunityVM } from "./installer-dashboard-data";
 import { ProfessionalHome } from "./professional-home";
@@ -93,7 +93,7 @@ describe("installer dashboard — SECTION ORDER is the approved preview's, top t
       .map((entry) => entry.tag);
 
   it("production lists the same modules in the same order as /preview/installer-dashboard", () => {
-    const preview = order(read("features/installer-dashboard-preview/installer-dashboard-preview.tsx"), [
+    const preview = order(read("features/installer/dashboard-preview/installer-dashboard-preview.tsx"), [
       "ProfileCompletionBanner", "InstallerWelcome", "JobOpportunitiesSection", "RewardsCard", "LearningSection", "BrandEcosystemSection", "NeedsAttentionSection",
     ]);
     const production = order(read("features/home/installer-home.tsx"), [
@@ -105,7 +105,7 @@ describe("installer dashboard — SECTION ORDER is the approved preview's, top t
 
   it("and the lower module row has the preview's own column proportions", () => {
     const grid = /className="(grid min-h-0 items-stretch gap-4[^"]*)"/;
-    const preview = read("features/installer-dashboard-preview/installer-dashboard-preview.tsx").match(grid)?.[1];
+    const preview = read("features/installer/dashboard-preview/installer-dashboard-preview.tsx").match(grid)?.[1];
     const production = read("features/home/installer-home.tsx").match(grid)?.[1];
     expect(preview).toContain("desktop:grid-cols-[minmax(0,0.95fr)_minmax(0,0.95fr)_minmax(0,1.55fr)_minmax(0,0.95fr)]");
     expect(production).toBe(preview);

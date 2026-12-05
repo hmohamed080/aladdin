@@ -5,7 +5,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import {
   COMPLAINT_DECISIONS, COMPLAINT_REASONS, complaintErrorCode, noteIsValid,
   type ComplaintDecision, type ComplaintReason,
-} from "@/features/marketplace-admin-complaints/model";
+} from "@/features/marketplace/admin-complaints/model";
 
 /**
  * Payment-complaint writers. Each runs under the caller's OWN session and calls a SECURITY DEFINER RPC that re-checks who the

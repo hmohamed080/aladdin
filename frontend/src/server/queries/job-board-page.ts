@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
-import type { JobCardVM, BoardFilters } from "@/features/installer-job-opportunities-preview/view-model";
+import type { JobCardVM, BoardFilters } from "@/features/installer/job-opportunities-preview/view-model";
 import { toJobCardVMs } from "@/features/home/installer-jobs-data";
 import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";

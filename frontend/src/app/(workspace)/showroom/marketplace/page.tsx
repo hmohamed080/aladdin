@@ -6,7 +6,7 @@ import { loadMarketplaceSellerStanding } from "@/server/queries/marketplace-sell
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { ButtonLink } from "@/components/ui/controls";
 import { StorefrontIcon } from "@/components/ui/icons";
-import { SellerStandingPanel } from "@/features/marketplace-seller/standing-panel";
+import { SellerStandingPanel } from "@/features/marketplace/seller/standing-panel";
 
 export const dynamic = "force-dynamic";
 

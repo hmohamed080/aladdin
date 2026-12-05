@@ -8,9 +8,9 @@ import { formatAdminDate } from "@/lib/ui/format";
 import { AdminHeader, StatusBadge } from "@/features/admin/parts";
 import { Card, Badge, StatePanel } from "@/components/ui/primitives";
 import { TabLinks } from "@/components/ui/stat-tiles";
-import { AutoFilters } from "@/features/admin-preview/auto-filters";
-import { TablePagination } from "@/features/admin-preview/table-pagination";
-import { clampPageSize, paginate } from "@/features/admin-preview/table-state";
+import { AutoFilters } from "@/features/admin/preview/auto-filters";
+import { TablePagination } from "@/features/admin/preview/table-pagination";
+import { clampPageSize, paginate } from "@/features/admin/preview/table-state";
 import { cn } from "@/lib/ui/cn";
 import { requireAdminRoute } from "@/server/authorization/admin";
 

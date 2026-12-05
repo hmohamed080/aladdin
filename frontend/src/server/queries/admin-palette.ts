@@ -5,7 +5,7 @@ import { listUsers, listOrganizations } from "@/server/queries/admin";
 import { previewReviewQueue } from "@/server/queries/admin-preview";
 import { listAdminStaff } from "@/server/queries/admin-rbac";
 import { can, meets, type AdminAccess } from "@/lib/permissions/admin";
-import type { PaletteItem } from "@/features/admin-preview/command-palette-search";
+import type { PaletteItem } from "@/features/admin/preview/command-palette-search";
 import type { Messages } from "@/lib/i18n/messages/en";
 
 /**

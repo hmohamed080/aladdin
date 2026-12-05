@@ -6,9 +6,9 @@ import { useI18n } from "@/lib/i18n/context";
 import { AuthCard } from "@/features/auth/auth-card";
 import { Input, SubmitButton } from "@/components/ui/controls";
 import { OtpInput } from "@/components/ui/otp-input";
-import { PasswordInput } from "@/features/auth-password-preview/password-input";
-import { TurnstileWidget } from "@/features/auth-password-preview/turnstile-widget";
-import { DISPLAY_NAME_MAX_LENGTH } from "@/features/auth-password-preview/password-policy";
+import { PasswordInput } from "@/features/auth/password-preview/password-input";
+import { TurnstileWidget } from "@/features/auth/password-preview/turnstile-widget";
+import { DISPLAY_NAME_MAX_LENGTH } from "@/features/auth/password-preview/password-policy";
 import { requestStaffSignUp, verifyStaffSignUp, type StaffInvitationState } from "@/server/actions/staff-invitation";
 
 const CONSENT_TYPES = ["terms", "privacy", "pilot"] as const;

@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { render, cleanup, screen, within } from "@testing-library/react";
 import { ADMIN_PERMISSIONS, type AdminAccess } from "@/lib/permissions/admin";
 import { I18nProvider } from "@/lib/i18n/provider";
-import type { AdminDirectoryOrg } from "@/features/admin-preview/directory-mappers";
+import type { AdminDirectoryOrg } from "@/features/admin/preview/directory-mappers";
 
 /**
  * Organizations directory page: the Organization approval column and the Rejected tab come from the database's approval
@@ -25,7 +25,7 @@ vi.mock("@/server/queries/admin-directory", () => ({
   loadPendingOrganizationVerifications: (...a: unknown[]) => loadPendingOrganizationVerifications(...a),
 }));
 vi.mock("@/server/actions/admin-forms", () => ({ approveVerificationAction: vi.fn(), rejectVerificationAction: vi.fn(), adminInitiateVerificationAction: vi.fn() }));
-vi.mock("@/features/admin-ops/suspension", () => ({ SuspensionAction: () => null }));
+vi.mock("@/features/admin/ops/suspension", () => ({ SuspensionAction: () => null }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => "/admin/organizations",

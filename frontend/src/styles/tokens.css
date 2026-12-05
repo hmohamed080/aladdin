@@ -129,7 +129,7 @@
    */
   /* ---- Brand-landing scope (public landing `/` only) ----
    * Owner-approved four-colour palette (design/tokens/colors.json -> brandLanding).
-   * Consumed only by features/landing-brand; every other tone there is a mix or
+   * Consumed only by features/landing/brand; every other tone there is a mix or
    * an alpha of these four. Product UI keeps using the semantic tokens. */
   --landing-navy: #071a2d;
   --landing-sand: #d8c7a6;

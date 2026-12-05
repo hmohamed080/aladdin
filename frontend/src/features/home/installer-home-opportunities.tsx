@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
-import { JobOpportunitiesSection } from "@/features/installer-dashboard-preview/job-opportunities-section";
-import type { InstallerOpportunityVM } from "@/features/installer-dashboard-preview/view-model";
+import { JobOpportunitiesSection } from "@/features/installer/dashboard-preview/job-opportunities-section";
+import type { InstallerOpportunityVM } from "@/features/installer/dashboard-preview/view-model";
 import {
   DEFAULT_DASHBOARD_DATE_ORDER,
   DEFAULT_DASHBOARD_SORT,

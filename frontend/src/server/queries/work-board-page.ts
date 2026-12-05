@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
-import type { WorkRowVM, WorkSearchState } from "@/features/installer-my-work-preview/view-model";
+import type { WorkRowVM, WorkSearchState } from "@/features/installer/my-work-preview/view-model";
 import { contactsOf, toWorkRowVMs } from "@/features/home/installer-work-data";
 import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";

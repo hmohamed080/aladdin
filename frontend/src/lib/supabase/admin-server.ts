@@ -60,7 +60,7 @@ const REGISTERED_STATUSES = ["pending_verification", "active"] as const;
 
 /**
  * The Landing page's public platform counts (registered accounts, businesses, published products). Service-role, read-only,
- * `head` count queries on three tables, called only by `features/landing-brand/landing-brand-stats.ts`. It returns bare
+ * `head` count queries on three tables, called only by `features/landing/brand/landing-brand-stats.ts`. It returns bare
  * integers — no rows, no identifiers. Use it for nothing else.
  *
  * "Users" = every account that is registered (pending its first sign-in, or active). It is NOT `status = 'active'`, which only

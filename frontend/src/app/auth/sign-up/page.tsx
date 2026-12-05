@@ -1,4 +1,4 @@
-import { PasswordSignUpForm } from "@/features/auth-password-preview/sign-up-form";
+import { PasswordSignUpForm } from "@/features/auth/password-preview/sign-up-form";
 import { CHOICES_BY_KEY, REGISTRATION_CHOICE_ORDER } from "@/lib/onboarding/account-types";
 import { sanitizeNext } from "@/server/auth/next";
 import { oauthAvailability } from "@/server/auth/entry-oauth";

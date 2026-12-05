@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { Button, Input, LabeledField, SubmitButton } from "@/components/ui/controls";
 import { CheckIcon, MailIcon } from "@/components/ui/icons";
 import { InlineError, InlineSuccess } from "@/components/ui/primitives";
-import { PasswordInput } from "@/features/auth-password-preview/password-input";
+import { PasswordInput } from "@/features/auth/password-preview/password-input";
 import { useI18n } from "@/lib/i18n/context";
 import { removeContactEmailAction, startContactEmailAction, type ContactEmailState } from "@/server/actions/contact-email";
 import type { ContactEmailStatus } from "@/server/identity/contact-email";

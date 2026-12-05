@@ -1,9 +1,9 @@
-import { InstallerWelcome } from "@/features/installer-dashboard-preview/installer-welcome";
-import { ProfileCompletionBanner } from "@/features/installer-dashboard-preview/profile-completion-banner";
-import { NeedsAttentionSection } from "@/features/installer-dashboard-preview/needs-attention-section";
-import { BrandEcosystemSection } from "@/features/installer-dashboard-preview/brand-ecosystem-section";
-import { LearningSection } from "@/features/installer-dashboard-preview/learning-section";
-import { RewardsCard } from "@/features/installer-dashboard-preview/rewards-card";
+import { InstallerWelcome } from "@/features/installer/dashboard-preview/installer-welcome";
+import { ProfileCompletionBanner } from "@/features/installer/dashboard-preview/profile-completion-banner";
+import { NeedsAttentionSection } from "@/features/installer/dashboard-preview/needs-attention-section";
+import { BrandEcosystemSection } from "@/features/installer/dashboard-preview/brand-ecosystem-section";
+import { LearningSection } from "@/features/installer/dashboard-preview/learning-section";
+import { RewardsCard } from "@/features/installer/dashboard-preview/rewards-card";
 import { InstallerHomeOpportunities } from "./installer-home-opportunities";
 import type { TranslateFn } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/locales";
@@ -55,7 +55,7 @@ type Props = {
  * own production data through the adapter in `./installer-dashboard-data.ts`.
  *
  * Every section below is the SAME component the preview renders (imported
- * from `features/installer-dashboard-preview/*`, never re-implemented here),
+ * from `features/installer/dashboard-preview/*`, never re-implemented here),
  * so the two routes cannot drift into two different dashboard designs again.
  * A module with no real backend source yet (the brand ecosystem, learning)
  * renders that component's own approved empty state rather than the preview's

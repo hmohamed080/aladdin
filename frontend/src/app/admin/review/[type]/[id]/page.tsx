@@ -8,9 +8,9 @@ import {
   listAdminNetworkReferrals,
   previewSubjectAudit,
 } from "@/server/queries/admin-preview";
-import { PREVIEW_REASON_CODES } from "@/features/admin-preview/fixtures";
+import { PREVIEW_REASON_CODES } from "@/features/admin/preview/fixtures";
 import { loadNotes, loadTimeline } from "@/server/queries/admin-operations";
-import { NotesPanel, TimelineList } from "@/features/admin-ops/panels";
+import { NotesPanel, TimelineList } from "@/features/admin/ops/panels";
 import { can } from "@/lib/permissions/admin";
 import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
@@ -18,7 +18,7 @@ import { formatAdminDate, formatDateTime } from "@/lib/ui/format";
 import { auditActionKey } from "@/lib/admin/audit-actions";
 import { AdminHeader } from "@/features/admin/parts";
 import { Card, Badge, Field, SectionTitle, StatePanel } from "@/components/ui/primitives";
-import { PreviewActionDialog } from "@/features/admin-preview/preview-action-dialog";
+import { PreviewActionDialog } from "@/features/admin/preview/preview-action-dialog";
 import { UserVerificationControls } from "@/features/admin/user-verification-controls";
 import { isOpenVerificationStatus } from "@/lib/admin/verification-status";
 import { LabeledField, Select, Textarea } from "@/components/ui/controls";

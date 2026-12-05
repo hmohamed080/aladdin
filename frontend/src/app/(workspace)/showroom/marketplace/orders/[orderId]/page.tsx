@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { ButtonLink } from "@/components/ui/controls";
 import { ChevronLeftIcon, ChevronRightIcon, ReceiptIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { SellerOrderDetail } from "@/features/marketplace-orders/seller-order-detail";
-import { ordersCopy } from "@/features/marketplace-orders/orders-copy";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { SellerOrderDetail } from "@/features/marketplace/orders/seller-order-detail";
+import { ordersCopy } from "@/features/marketplace/orders/orders-copy";
 import { loadSellerOrder } from "@/server/queries/marketplace-orders-v2";
 
 export const dynamic = "force-dynamic";

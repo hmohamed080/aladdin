@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n/context";
-import { AuthStageCard, AuthStageHeader, AuthStageLinks } from "@/features/entry-auth/auth-stage";
+import { AuthStageCard, AuthStageHeader, AuthStageLinks } from "@/features/auth/entry/auth-stage";
 
 /**
  * The shared header + body + links block for every account-access surface (Sign In,

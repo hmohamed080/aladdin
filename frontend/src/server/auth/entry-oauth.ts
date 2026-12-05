@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readPublicEnv } from "@/lib/env";
 import { CHOICES_BY_KEY } from "@/lib/onboarding/account-types";
-import { displayNameSchema } from "@/features/auth-password-preview/password-policy";
+import { displayNameSchema } from "@/features/auth/password-preview/password-policy";
 import { sanitizeNext } from "@/server/auth/next";
 import { entryLandingPath } from "@/server/auth/landing-path";
 import type { Database } from "@/types/database.types";

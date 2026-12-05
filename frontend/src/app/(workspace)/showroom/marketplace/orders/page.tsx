@@ -1,9 +1,9 @@
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { ReceiptIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { SellerOrdersList } from "@/features/marketplace-orders/seller-orders-list";
-import { parseSellerOrdersQuery } from "@/features/marketplace-orders/order-model";
-import { ordersCopy } from "@/features/marketplace-orders/orders-copy";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { SellerOrdersList } from "@/features/marketplace/orders/seller-orders-list";
+import { parseSellerOrdersQuery } from "@/features/marketplace/orders/order-model";
+import { ordersCopy } from "@/features/marketplace/orders/orders-copy";
 import { loadSellerOrders } from "@/server/queries/marketplace-orders-v2";
 
 export const dynamic = "force-dynamic";

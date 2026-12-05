@@ -1,10 +1,10 @@
 import { ButtonLink } from "@/components/ui/controls";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { ReceiptIcon } from "@/components/ui/icons";
-import { requireApprovedSeller } from "@/features/marketplace-seller/seller-gate";
-import { RETURN_COPY, RETURN_POLICY_COPY } from "@/features/marketplace-returns/copy";
-import { ReturnList } from "@/features/marketplace-returns/return-view";
-import type { SellerReturnsPage } from "@/features/marketplace-returns/contract";
+import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
+import { RETURN_COPY, RETURN_POLICY_COPY } from "@/features/marketplace/returns/copy";
+import { ReturnList } from "@/features/marketplace/returns/return-view";
+import type { SellerReturnsPage } from "@/features/marketplace/returns/contract";
 
 export const dynamic = "force-dynamic";
 

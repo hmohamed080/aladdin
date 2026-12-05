@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 vi.mock("@/server/queries/registration", () => ({ getRegistrationState: vi.fn() }));
 vi.mock("@/server/queries/landing", () => ({ activeLandingPath: vi.fn(async () => "/home") }));
-vi.mock("@/features/auth-password-preview/finish-registration-screen", () => ({
+vi.mock("@/features/auth/password-preview/finish-registration-screen", () => ({
   FinishRegistrationScreen: () => "screen",
 }));
 

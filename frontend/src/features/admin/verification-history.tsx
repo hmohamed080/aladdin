@@ -1,5 +1,5 @@
 import { formatDateTime } from "@/lib/ui/format";
-import type { AdminVerificationEvent } from "@/features/admin-preview/directory-mappers";
+import type { AdminVerificationEvent } from "@/features/admin/preview/directory-mappers";
 
 export type VerificationHistoryLabels = {
   admin_initiated: string;

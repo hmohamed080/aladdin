@@ -4,7 +4,7 @@ import Link from "next/link";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "@/test/render";
 import { createTranslator } from "@/lib/i18n/translate";
-import type { SavedWorkSearch, WorkSearchState } from "@/features/installer-my-work-preview/view-model";
+import type { SavedWorkSearch, WorkSearchState } from "@/features/installer/my-work-preview/view-model";
 import type { MyAssignmentRow } from "@/server/queries/job-assignments";
 import { countAssignmentsByStatus } from "@/lib/work/assignment-state";
 import { DEFAULT_WORK_STATE, WORK_PAGE_STEP, statesForTab, toWorkBoardSearch } from "@/lib/installer/work-board-params";

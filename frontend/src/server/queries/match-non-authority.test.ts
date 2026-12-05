@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { toOpportunityQuery } from "@/lib/installer/job-board-filters";
-import { DEFAULT_BOARD_FILTERS } from "@/features/installer-job-opportunities-preview/view-model";
+import { DEFAULT_BOARD_FILTERS } from "@/features/installer/job-opportunities-preview/view-model";
 
 /**
  * THE OVERALL MATCH IS PRESENTATION / RECOMMENDATION ONLY.

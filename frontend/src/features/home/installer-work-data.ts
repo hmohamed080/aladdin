@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import type { TranslateFn } from "@/lib/i18n/translate";
 import { formatDate, formatRelativeTime } from "@/lib/ui/format";
 import { formatEgp } from "@/lib/ui/egp-format";
-import type { ActiveWorkVM, WorkRowVM, WorkSearchState, WorkTabVM, WorkTone } from "@/features/installer-my-work-preview/view-model";
+import type { ActiveWorkVM, WorkRowVM, WorkSearchState, WorkTabVM, WorkTone } from "@/features/installer/my-work-preview/view-model";
 import {
   CURRENT_STATUSES,
   canReportProgress,

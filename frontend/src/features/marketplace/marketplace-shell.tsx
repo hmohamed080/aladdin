@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { LandingFooter } from "@/features/landing-preview/landing-footer";
-import { LandingHeader } from "@/features/landing-preview/landing-header";
+import { LandingFooter } from "@/features/landing/preview/landing-footer";
+import { LandingHeader } from "@/features/landing/preview/landing-header";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
 import { useLiveCart } from "./live/live-cart-store";

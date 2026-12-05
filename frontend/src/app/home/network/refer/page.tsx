@@ -10,7 +10,7 @@ import { createTranslator } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { NoProfessionalProfile } from "@/features/profile/no-professional-profile";
 import { NetworkReferralForm } from "@/features/network/referral-form";
-import { ShowroomReferralBody, referralSaveErrorText } from "@/features/installer-network-preview/installer-showroom-referral-preview";
+import { ShowroomReferralBody, referralSaveErrorText } from "@/features/installer/network-preview/installer-showroom-referral-preview";
 import { InlineError } from "@/components/ui/primitives";
 import { createNewReferral } from "@/server/actions/network-referrals";
 

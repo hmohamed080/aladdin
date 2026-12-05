@@ -6,7 +6,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/translate";
 import { DASHBOARD_OPPORTUNITY_COUNT, dashboardModeFor, type DashboardDateOrder, type DashboardSort } from "@/lib/installer/dashboard-opportunities";
 import { toOpportunityVMs } from "@/features/home/installer-dashboard-data";
-import type { InstallerOpportunityVM } from "@/features/installer-dashboard-preview/view-model";
+import type { InstallerOpportunityVM } from "@/features/installer/dashboard-preview/view-model";
 import { listDashboardOpportunities } from "@/server/queries/job-opportunities";
 
 /**

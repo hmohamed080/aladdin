@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCES, audienceSignUpHref, isChoiceComingSoon, signUpHref, type AudienceSlug } from "@/lib/taxonomy/audiences";
-import { bukra, hurme } from "../landing-brand/landing-brand-fonts";
-import landing from "../landing-brand/landing-brand.module.css";
-import { AUDIENCE_PAGES, type AudiencePageContent } from "../landing-brand/landing-sections";
+import { bukra, hurme } from "../landing/brand/landing-brand-fonts";
+import landing from "../landing/brand/landing-brand.module.css";
+import { AUDIENCE_PAGES, type AudiencePageContent } from "../landing/brand/landing-sections";
 import styles from "./audience-page.module.css";
 
 /**

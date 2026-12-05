@@ -13,11 +13,11 @@ vi.mock("@/server/actions/staff-invitation", () => ({
   requestStaffSignUp: vi.fn(),
   verifyStaffSignUp: vi.fn(),
 }));
-vi.mock("@/features/auth-password-preview/turnstile-widget", () => ({ TurnstileWidget: () => null }));
+vi.mock("@/features/auth/password-preview/turnstile-widget", () => ({ TurnstileWidget: () => null }));
 
 import { StaffInvitationEntry } from "./staff-invitation-entry";
 import { StaffRegisterForm } from "./staff-register-form";
-import { StaffInvitationsPanel } from "@/features/admin-staff-invitations/invitations-panel";
+import { StaffInvitationsPanel } from "@/features/admin/staff-invitations/invitations-panel";
 
 const pending = { status: "pending", roleName: "Administrator", emailMasked: "q•••@•••.", matchesCaller: false, consentComplete: false } as const;
 

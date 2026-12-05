@@ -7,7 +7,7 @@ import { verifyEmailOtp, requestEmailOtp, type AuthState } from "@/server/action
 import { AuthCard } from "@/features/auth/auth-card";
 import { Input, LabeledField, SubmitButton, ResendButton } from "@/components/ui/controls";
 import { OtpInput } from "@/components/ui/otp-input";
-import { TurnstileWidget } from "@/features/auth-password-preview/turnstile-widget";
+import { TurnstileWidget } from "@/features/auth/password-preview/turnstile-widget";
 
 const initial: AuthState = { ok: false };
 const RESEND_COOLDOWN_SECONDS = 30;

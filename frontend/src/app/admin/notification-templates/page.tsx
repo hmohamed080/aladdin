@@ -7,8 +7,8 @@ import { can } from "@/lib/permissions/admin";
 import { requireAdminRoute } from "@/server/authorization/admin";
 import { AdminHeader } from "@/features/admin/parts";
 import { Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
-import { NotificationTemplateEditor } from "@/features/admin-ops/notification-template-editor";
-import { SellerPresetEditor } from "@/features/admin-ops/seller-preset-editor";
+import { NotificationTemplateEditor } from "@/features/admin/ops/notification-template-editor";
+import { SellerPresetEditor } from "@/features/admin/ops/seller-preset-editor";
 
 export const dynamic = "force-dynamic";
 

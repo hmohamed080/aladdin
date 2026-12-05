@@ -1,3 +1,10 @@
+## 2026-12-04 - Group feature folders by domain
+
+- Branch `refactor/group-feature-folders`. 31 folders in `frontend/src/features` moved under `admin/`, `auth/`, `installer/`, `landing/` and `marketplace/`; folder and file names inside are unchanged, so only paths differ. Layout and rules: `frontend/src/features/README.md`.
+- Open branches that touch a moved folder will need their paths updated when they merge or rebase.
+- Not done: renaming the misleading `*-preview` folders; removing the README-only placeholder folders.
+- Older history documents keep the old paths.
+
 ## 2026-12-04 - Remove unused frontend code
 
 - Branch `chore/remove-unused-code`. Removed `features/landing-v2` with `public/landing-v2`, and source files that nothing imported (old landing sections, the superseded passwordless sign-up form, old dashboard/installer components, two unused query modules). Updated the image `localPatterns`, its test, and stale comments.

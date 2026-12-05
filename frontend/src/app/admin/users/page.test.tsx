@@ -3,7 +3,7 @@ vi.mock("server-only", () => ({}));
 import { render, cleanup, screen, within } from "@testing-library/react";
 import { ADMIN_PERMISSIONS, type AdminAccess } from "@/lib/permissions/admin";
 import { I18nProvider } from "@/lib/i18n/provider";
-import type { AdminDirectoryUser } from "@/features/admin-preview/directory-mappers";
+import type { AdminDirectoryUser } from "@/features/admin/preview/directory-mappers";
 
 /**
  * Phase 1B-A — the Users directory page against its server read:

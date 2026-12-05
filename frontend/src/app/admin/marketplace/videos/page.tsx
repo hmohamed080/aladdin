@@ -4,7 +4,7 @@ import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { AdminHeader } from "@/features/admin/parts";
 import { StatePanel } from "@/components/ui/primitives";
-import { VideoReviewCard, type ReviewVideo } from "@/features/admin-marketplace/video-review";
+import { VideoReviewCard, type ReviewVideo } from "@/features/admin/marketplace/video-review";
 import { privateVideoPlayback, videoEnabled } from "@/server/video/playback";
 import { requireAdminRoute } from "@/server/authorization/admin";
 

@@ -7,8 +7,8 @@ import { AdminHeader } from "@/features/admin/parts";
 import { Card, SectionTitle, Badge, Field } from "@/components/ui/primitives";
 import { LabeledField, Input, ButtonLink } from "@/components/ui/controls";
 import { Monogram } from "@/components/ui/data-table";
-import { PreviewActionDialog } from "@/features/admin-preview/preview-action-dialog";
-import { ChangePasswordPreview } from "@/features/admin-preview/change-password-preview";
+import { PreviewActionDialog } from "@/features/admin/preview/preview-action-dialog";
+import { ChangePasswordPreview } from "@/features/admin/preview/change-password-preview";
 import { requireAdminRoute } from "@/server/authorization/admin";
 
 export const dynamic = "force-dynamic";

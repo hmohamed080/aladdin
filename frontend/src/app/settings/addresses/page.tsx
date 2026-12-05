@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { AddressesView } from "@/features/marketplace-addresses/addresses-view";
+import { AddressesView } from "@/features/marketplace/addresses/addresses-view";
 import { isMarketplaceOrderingEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
 import { readMapsConfig } from "@/lib/env/maps";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
