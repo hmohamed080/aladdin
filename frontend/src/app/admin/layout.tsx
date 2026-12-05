@@ -50,6 +50,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
              header search opens the Admin Command Palette (lib/admin/palette-bridge),
              indexed below from the same RLS-scoped reads the pages use. */
           hasWorkspace={false}
+          headerPreferences
           workspaceLabel={m.admin.title}
           context={roleLabel ? <Badge tone="accent">{roleLabel}</Badge> : null}
         />

@@ -1,3 +1,8 @@
+## 2026-12-05 - Admin header: language switch and theme menu
+
+- Branch `feat/admin-header-language`. From `tablet` up the Admin header carries a language switch and a System / Light / Dark menu (`components/layout/theme-menu.tsx`), and the account menu drops both groups there. Phones are unchanged (one-press theme button, choices in the account menu). B2B and `/home` are unchanged.
+- Checks: typecheck passed; lint 0 errors on the touched folders; Vitest `src/components src/app/admin src/app/home` 306 passed. The updated `theme-switch-roles` E2E was not run; full suite not run; not checked in a browser.
+
 ## 2026-12-05 - Preview slots removed, stale workflow triggers cleaned
 
 - Branch `chore/remove-preview-slots`. Owner request after a workflow review. Removed the never-enabled PR preview slots (two workflows, `scripts/preview-slots.mjs` and its test, `PREVIEW_SLOTS.md`): Workers Builds preview links serve that purpose. The earlier log entry that describes them is history.
