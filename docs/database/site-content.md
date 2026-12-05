@@ -52,7 +52,7 @@ A write with a stale `expected_draft_version` is refused (`22023`, message `stal
 
 ## What is deferred
 
-- Media library and uploads (images are site paths already shipped with the code, or https URLs).
+- Media library and uploads. An image is a path already shipped with the code, in the folders `next/image` may serve (`lib/site-content/image-directories.ts`); remote URLs are refused.
 - Page builder for new pages, templates, global styles and animations.
 - Scheduled publishing of a version (sections carry their own `startsAt` / `endsAt`).
 

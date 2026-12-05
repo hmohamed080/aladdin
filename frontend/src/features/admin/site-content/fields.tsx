@@ -3,6 +3,7 @@
 import { Input, Select } from "@/components/ui/controls";
 import { useI18n } from "@/lib/i18n/context";
 import { SHORTCUT_ICONS } from "@/lib/site-content/schema";
+import { newListItem } from "./sections";
 
 export type Category = { key: string; name: string };
 
@@ -33,6 +34,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
     );
   }
   if (Array.isArray(value)) {
+    const next = value.length ? value[value.length - 1] : newListItem(name);
     return (
       <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
@@ -44,8 +46,8 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
             )}
           </div>
         ))}
-        {disabled || value.length === 0 ? null : (
-          <button type="button" className="self-start text-label text-fg underline" onClick={() => onChange([...value, structuredClone(value[value.length - 1])])}>{t("siteContent.addItem")}</button>
+        {disabled || next === undefined ? null : (
+          <button type="button" className="self-start text-label text-fg underline" onClick={() => onChange([...value, structuredClone(next)])}>{t("siteContent.addItem")}</button>
         )}
       </fieldset>
     );

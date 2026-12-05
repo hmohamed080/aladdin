@@ -14,6 +14,15 @@ export function editableFields(section: Section): [string, unknown][] {
   return Object.entries(all).filter(([k]) => k !== "type");
 }
 
+/** What "Add item" starts from when a list has been emptied: blank text, which validation asks to be filled. */
+export function newListItem(list: string): unknown {
+  const blank = () => ({ ar: "", en: "" });
+  if (list === "items") return { id: "deals", label: blank(), href: "/market" };
+  if (list === "offers") return { id: "offer-1", title: blank(), body: blank(), href: "/market" };
+  if (list === "images") return "";
+  return undefined;
+}
+
 /** An empty date means "no limit": the key is left out of the stored section. */
 export function cleanContent(content: PageContent): PageContent {
   return {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
+import { isRenderableImage } from "./image-directories";
 
 /**
  * Validated shapes of the editable site content (Change Proposal §13). One schema per section type; a page is an ordered
@@ -11,7 +12,7 @@ import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
  */
 const text = (max: number) => z.string().trim().min(1).max(max);
 const href = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^#[\w-]+$/.test(v) || /^https:\/\//.test(v), "Link must be a site path, an anchor or an https URL");
-const imageSrc = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^https:\/\//.test(v), "Image must be a site path or an https URL");
+const imageSrc = z.string().trim().max(300).refine(isRenderableImage, "Image must be a path in the site's image folders, for example /assets/photo.webp");
 const image = z.object({ src: imageSrc, alt: text(200) });
 const iso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date");
 const localized = z.object({ ar: text(400), en: text(400) });
