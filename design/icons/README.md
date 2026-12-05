@@ -2,7 +2,7 @@
 
 Policy for icons across Aladdin. Concrete geometry and the brand mark live in [`../../DESIGN.md`](../../DESIGN.md) (Shapes, The Aperture Mark) and [`../COMPONENT_INVENTORY.md`](../COMPONENT_INVENTORY.md).
 
-- **Version:** `1.0.0` · **Updated:** 2026-08-01
+- **Version:** `1.1.0` · **Updated:** 2026-12-01
 
 ## Default library (decision)
 
@@ -10,6 +10,14 @@ Policy for icons across Aladdin. Concrete geometry and the brand mark live in [`
 
 - **Not yet installed.** Adding `lucide-react` is deferred until the first UI feature genuinely needs icons (dependency policy: justify on first real use). Record the addition in `CHANGELOG.md` + `AGENT_WORK_LOG.md` when it happens.
 - **One library only.** Introducing a second icon set (Heroicons, Font Awesome, Material Icons, an icon font) requires a documented exception approved and recorded here and in `CHANGELOG.md`.
+
+## Approved exceptions
+
+| Library | Scope | Approved | Reason |
+| --- | --- | --- | --- |
+| Phosphor (`@phosphor-icons/react`) | The `/market` storefront only: `frontend/src/features/marketplace-home/` | Product owner, 2026-12-01 | The storefront follows the owner's "Aladdin Design System" artifact, which uses Phosphor, including its two-tone (`duotone`) glyphs. |
+
+Inside that scope the Phosphor weights replace the Lucide stroke rule below; the sizing, RTL and status rules still apply. Everywhere else Lucide remains the default.
 
 ## Usage rules
 

@@ -42,7 +42,7 @@ The design system is **finalized and versioned** (`1.0.0`, approved/hardened, pr
 - **Canonical machine tokens:** [`../design/tokens/`](../design/tokens/) — colors, typography, spacing, radii, shadows, motion, breakpoints, z-index.
 - **Governance:** [`../design/GOVERNANCE.md`](../design/GOVERNANCE.md) — source-of-truth hierarchy, versioning, synchronization edit-order, new-component governance, component-state matrix, motion, **measured AA contrast table**, responsive, RTL, themes, and enforceable **AI-agent design rules**.
 - **Component inventory:** [`../design/COMPONENT_INVENTORY.md`](../design/COMPONENT_INVENTORY.md) — search before creating any component.
-- **Icon policy:** [`../design/icons/README.md`](../design/icons/README.md) — Lucide default; one library; custom-icon process.
+- **Icon policy:** [`../design/icons/README.md`](../design/icons/README.md) — Lucide default; one library, with one approved exception (Phosphor on the `/market` storefront); custom-icon process.
 - **Changelog:** [`../design/CHANGELOG.md`](../design/CHANGELOG.md).
 
 **Source-of-truth order:** `PRODUCT_DIRECTION_GUIDE.md` → `DESIGN.md` → `design/tokens/*.json` → **this guide** → `design.pen` → frontend code. No lower source may contradict a higher one. When a token changes, edit `design/tokens/*.json` first, then propagate (see governance edit-order). Any design-system addition must also update `DESIGN.md`, the token file, this guide, the component inventory, `CHANGELOG.md`, and the operations memory in the same change.
@@ -376,6 +376,10 @@ draft supplies content. This frontend review does not establish release readines
 
 ## Change History
 Newest first.
+
+### 2026-12-01 — Phosphor icons on the Marketplace storefront
+- **What:** `/market` (`frontend/src/features/marketplace-home/`) may use `@phosphor-icons/react`. Recorded in the icon policy and the design changelog; Lucide stays the default everywhere else.
+- **Why:** The product owner approved the storefront following their design-system artifact, which uses Phosphor.
 
 ### 2026-09-29 — Admin table, pagination and date standard (Phase 0D)
 - **What:** Added the Admin table standard, the single pagination footer, auto search/filter, the Admin date-time format and the eye/Manage row-action meaning to **Tables & Data Views**. Implemented as opt-in additions to the shared `DataTable` plus `features/admin-preview/table-pagination.tsx`; existing tables are unchanged.

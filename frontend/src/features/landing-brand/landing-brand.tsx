@@ -1,89 +1,61 @@
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./landing-brand-links";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import Image from "next/image";
-import { brandContent, PARTNER_NAMES } from "./landing-brand-content";
-import { bukra, hurme, HERO_SIZES } from "./landing-brand-fonts";
+import { brandContent, PARTNER_BRANDS, type PartnerBrand } from "./landing-brand-content";
+import { bukra, hurme } from "./landing-brand-fonts";
 import { LandingBrandFaq } from "./landing-brand-faq";
 import { LandingBrandHeader } from "./landing-brand-header";
 import { BrandIcon, SocialIcon } from "./landing-brand-icons";
-import { LandingBrandVideo } from "./landing-brand-video";
 import { MobileCta, MobileExperience, MobileFooter, MobileHero, MobileHow, MobileRoles, MobileServices, MobileWhy } from "./landing-brand-mobile";
 import { LandingBrandMarket } from "./landing-brand-market";
+import { PartnersMarquee } from "./partners-marquee";
 import { MarketplaceImagesProvider } from "../marketplace/live/image-urls";
 import type { PublicCard } from "../marketplace/live/public-contract";
 import type { MarketplaceImageMap } from "@/lib/storage/marketplace-images";
-import { formatStat, type LandingStats } from "./landing-brand-stats";
+import { AUDIENCES } from "@/lib/taxonomy/audiences";
+import { HeroAccordion } from "./hero-accordion";
+import { AUDIENCE_CARDS, HERO_ACCORDION } from "./landing-sections";
 import styles from "./landing-brand.module.css";
 
 /** The public Landing page (brand identity, design-system v1.1.0). Server component; interactive parts are the header, product chips and FAQ. */
 /** `market.open` shows the cart in the header; `market.live` (newest real products) replaces the sample cards in the product section. */
 export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap };
 
-export function LandingBrand({ stats, market = { open: false, live: [], images: {} }, signedIn = false }: { stats: LandingStats; market?: LandingMarket; signedIn?: boolean }) {
+export function LandingBrand({ market = { open: false, live: [], images: {} }, signedIn = false, partners = PARTNER_BRANDS }: { market?: LandingMarket; signedIn?: boolean; partners?: readonly PartnerBrand[] }) {
   const c = brandContent;
   // A signed-in visitor already has an account: every "create account" action leads to it instead.
   const joinHref = signedIn ? "/home" : "/auth/sign-up";
-  const pills = (
-    [
-      ["users", stats.users, c.hero.stats.users],
-      ["building", stats.organizations, c.hero.stats.orgs],
-      ["layers", stats.products, c.hero.stats.products],
-    ] as const
-  ).filter(([, n]) => n !== null && n > 0);
 
   return (
     <div id="top" lang="ar" dir="rtl" className={`${styles.page} ${hurme.variable} ${bukra.variable}`}>
+      <h1 className={styles.srOnly}>{c.hero.title} {c.hero.accent} {c.hero.titleTail}</h1>
       <div className={styles.onlyDesktop}>
       <section className={styles.heroWrap}>
         <div className={styles.hero}>
-          <div className={styles.heroMedia} aria-hidden="true">
-            <Image src="/landing-brand/hero.jpg" alt="" fill priority fetchPriority="high" quality={65} sizes={HERO_SIZES} className={styles.heroImg} />
-            <div className={styles.heroShade} />
-          </div>
           <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} />
-          <div className={styles.heroBody}>
-            <div className={styles.heroCopy}>
-              <h1>{c.hero.title} <span>{c.hero.accent}</span> {c.hero.titleTail}</h1>
-              <p>{c.hero.body}</p>
-              <div className={styles.heroButtons}>
-                <a className={styles.btnLight} href="#market"><BrandIcon name="grid" size={25} />{c.hero.discover}</a>
-                <a className={styles.btnOutline} href={joinHref}><BrandIcon name="user-plus" size={25} />{signedIn ? c.nav.account : c.hero.create}</a>
-              </div>
-            </div>
-            <div className={styles.videoSlot}><LandingBrandVideo /></div>
-            {pills.length > 0 ? (
-              <ul className={styles.pills}>
-                {pills.map(([icon, n, label]) => (
-                  <li key={label}>
-                    <span><strong>{formatStat(n as number)}</strong><small>{label}</small></span>
-                    <i><BrandIcon name={icon} size={22} /></i>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <HeroAccordion content={HERO_ACCORDION} priorityImage />
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileHero stats={stats} showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} /></div>
+      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="roles" className={styles.section}>
         <p className={styles.eyebrow}>{c.roles.eyebrow}</p>
         <h2>{c.roles.title}</h2>
         <div className={styles.roles}>
-          {c.roles.items.map((r) => (
-            <article key={r.title} className={styles.role}>
+          {AUDIENCE_CARDS.map((r) => (
+            <a key={r.slug} href={`/for/${r.slug}`} className={styles.role}>
               <div className={styles.roleImg}>
-                <Image src={`/landing-brand/${r.img}.jpg`} alt="" fill sizes="(max-width: 900px) 40vw, 280px" />
+                <Image src={`/landing-brand/${r.img}.jpg`} alt="" fill sizes="(max-width: 900px) 40vw, 240px" />
                 <i><BrandIcon name={r.icon} size={22} /></i>
               </div>
               <div className={styles.roleBody}>
                 <h3>{r.title}</h3>
                 <p>{r.body}</p>
-                <a href={joinHref} className={styles.more}>{c.roles.more}<BrandIcon name="arrow" size={16} className={styles.flip} /></a>
+                <span className={styles.more}>{c.roles.more}<BrandIcon name="arrow" size={16} className={styles.flip} /></span>
               </div>
-            </article>
+            </a>
           ))}
         </div>
       </section>
@@ -168,12 +140,7 @@ export function LandingBrand({ stats, market = { open: false, live: [], images: 
       <section className={styles.partnersWrap}>
         <div className={styles.partners}>
           <div><h2>{c.partners.title}</h2><p>{c.partners.body}</p></div>
-          <div className={styles.marquee} aria-hidden="true">
-            <div className={styles.track}>
-              {[...PARTNER_NAMES, ...PARTNER_NAMES].map((n, i) => <span key={`${n}-${i}`}>{n}</span>)}
-            </div>
-          </div>
-          <ul className={styles.srOnly}>{PARTNER_NAMES.map((n) => <li key={n}>{n}</li>)}</ul>
+          <PartnersMarquee partners={partners} label={c.partners.title} dir="rtl" />
         </div>
       </section>
 

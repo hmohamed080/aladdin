@@ -1,63 +1,46 @@
 import Image from "next/image";
 import styles from "./landing-brand.module.css";
-import { HERO_SIZES } from "./landing-brand-fonts";
 import { LandingBrandMobileHeader } from "./landing-brand-mobile-header";
-import { LandingBrandVideo } from "./landing-brand-video";
-import { formatStat, type LandingStats } from "./landing-brand-stats";
+import { HeroAccordion } from "./hero-accordion";
+import { AUDIENCE_CARDS, HERO_ACCORDION } from "./landing-sections";
 
 /**
  * Mobile composition of the landing page (≤900px), ported from the approved mobile mockup. It renders its own copy
  * and layout, so the desktop and mobile trees differ only in markup, never in data. Inline styles keep it identical
  * to the mockup; ids are prefixed `m-` so they never collide with the desktop tree.
  */
-const PILL_ICON = {"users": "M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.6 3.5 5.5", "building": "M4 21V5l8-2v18M12 9l8 2v10M2 21h20M7 8v.01M7 12v.01M7 16v.01M16 14v.01M16 17v.01", "layers": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"} as const;
 
-export function MobileHero({ stats, showCart = false, signedIn = false }: { stats: LandingStats; showCart?: boolean; signedIn?: boolean }) {
-  const pills = ([
-    ["users", stats.users, "مستخدم", 1],
-    ["building", stats.organizations, "شركة ومعرض", 1.3],
-    ["layers", stats.products, "منتج", 1],
-  ] as const).filter(([, n]) => n !== null && n > 0);
+export function MobileHero({ showCart = false, signedIn = false }: { showCart?: boolean; signedIn?: boolean }) {
   return (
-<section id="m-top" style={{"padding": "12px 12px 0"}}>
-<div style={{"position": "relative", "background": "var(--lb-navy-2)", "color": "var(--lb-cream)", "borderRadius": "28px", "overflow": "hidden"}}>
-<LandingBrandMobileHeader showCart={showCart} signedIn={signedIn} />
-
-<div style={{"position": "relative", "height": "290px", "overflow": "hidden"}}>
-<Image src="/landing-brand/hero.jpg" width={2000} height={667} sizes={HERO_SIZES} quality={65} priority fetchPriority="high" alt="فيلا حديثة بإضاءة دافئة" style={{"width": "100%", "height": "100%", "objectFit": "cover", "objectPosition": "30% 40%", "display": "block"}} />
-<div style={{"position": "absolute", "inset": "0", "background": "linear-gradient(180deg,color-mix(in srgb, var(--lb-navy) 0%, transparent) 38%,color-mix(in srgb, var(--lb-navy) 72%, transparent) 72%,var(--lb-navy-2) 100%)"}}></div>
-<div style={{ position: "absolute", top: "38%", left: "50%", transform: "translate(-50%, -50%)" }}><LandingBrandVideo /></div>
-</div>
-<div style={{"position": "relative", "marginTop": "-92px", "padding": "0 20px 22px", "display": "flex", "flexDirection": "column", "alignItems": "center", "gap": "12px", "textAlign": "center"}}>
-<h1 style={{"margin": "0", "fontSize": "26px", "lineHeight": "1.45", "fontWeight": "800", "color": "var(--lb-cream)"}}>ارتقِ بمشروعك مع<br /><span style={{"color": "var(--lb-sand)"}}>منصة علاء الدين</span><br />للتشطيبات والديكور</h1>
-<p style={{"margin": "0", "fontSize": "13.5px", "lineHeight": "1.85", "color": "var(--lb-cream)", "maxWidth": "330px"}}>اكتشف المنتجات، وتواصل مع أهم الشركات والمعارض، والوصول إلى نخبة من المحترفين، كل ذلك في مكان واحد.</p>
-{pills.length > 0 ? (
-<div style={{ display: "flex", gap: "6px", width: "100%", marginTop: "4px" }}>
-{pills.map(([icon, n, label, grow]) => (
-<div key={label} style={{ flex: `${grow} 1 0`, minWidth: 0, background: "linear-gradient(110deg,var(--lb-navy-2),var(--lb-navy-3))", border: "1px solid var(--lb-sand)", borderRadius: "999px", padding: "5px 7px 5px 3px", display: "flex", alignItems: "center", justifyContent: "center", gap: "4px", boxShadow: "0 3px 10px color-mix(in srgb, var(--lb-navy) 22%, transparent)" }}>
-<span style={{ flex: "none", width: "25px", height: "25px", borderRadius: "50%", background: "var(--lb-cream)", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--lb-terra)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d={PILL_ICON[icon]}></path></svg></span>
-<span style={{ display: "flex", flexDirection: "column", textAlign: "center", lineHeight: "1.25", minWidth: 0, flex: 1 }}><strong style={{ fontSize: "11px", letterSpacing: "-.2px", color: "var(--lb-cream)", whiteSpace: "nowrap" }}>{formatStat(n as number)}</strong><span style={{ fontSize: "9.5px", color: "var(--lb-cream)", whiteSpace: "nowrap" }}>{label}</span></span>
-</div>
-))}
-</div>
-) : null}
-<div style={{ display: "flex", gap: "8px", width: "100%", marginTop: "4px" }}>
-<a href="#market" style={{"flex":"1.1","display":"flex","alignItems":"center","justifyContent":"center","gap":"7px","color":"var(--lb-navy-2)","fontWeight":"800","fontSize":"14px","minHeight":"46px","borderRadius":"999px","whiteSpace":"nowrap","backgroundColor":"var(--lb-cream)"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lb-navy-2)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"></path></svg> <span>اكتشف المنتجات</span></a>
-<a href={signedIn ? "/home" : "/auth/sign-up"} style={{"flex":"1","display":"flex","alignItems":"center","justifyContent":"center","gap":"7px","fontWeight":"700","fontSize":"14px","minHeight":"46px","borderRadius":"999px","border":"1px solid var(--lb-sand)","color":"var(--lb-cream)","background":"color-mix(in srgb, var(--lb-navy) 85%, transparent)","whiteSpace":"nowrap"}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--lb-sand)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}><path d="M19 12H5M11 6l-6 6 6 6"></path></svg> {signedIn ? "حسابي" : "أنشئ حسابك"}</a>
-</div>
-</div>
-</div>
-</section>
+    <section id="m-top" style={{ padding: "12px 12px 0" }}>
+      <div style={{ position: "relative", background: "var(--lb-navy-2)", color: "var(--lb-cream)", borderRadius: "28px", overflow: "hidden", paddingBottom: "12px" }}>
+        <LandingBrandMobileHeader showCart={showCart} signedIn={signedIn} />
+        <HeroAccordion content={HERO_ACCORDION} />
+      </div>
+    </section>
   );
 }
 
 export function MobileRoles({ signedIn = false }: { signedIn?: boolean } = {}) {
-  const joinHref = signedIn ? "/home" : "/auth/sign-up";
+  void signedIn;
   return (
-<section id="m-roles" style={{"padding": "32px 16px 0", "display": "flex", "flexDirection": "column", "gap": "14px"}}>
-<div style={{"display": "flex", "flexDirection": "column", "gap": "4px"}}><span style={{"fontSize": "13.5px", "fontWeight": "700", "color": "var(--lb-terra-text)"}}>لمن صُممت منصة علاء الدين؟</span><h2 style={{"margin": "0", "fontSize": "20px", "lineHeight": "1.45", "fontWeight": "800", "color": "var(--lb-navy)"}}>حلول متكاملة لكل من يعمل في عالم التشطيبات والديكور</h2></div>
-<div style={{"display": "flex", "flexDirection": "column", "gap": "8px"}}><a href={joinHref} style={{"display": "flex", "gap": "10px", "alignItems": "center", "background": "var(--lb-cream)", "borderRadius": "16px", "padding": "8px", "boxShadow": "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)"}}><Image src="/landing-brand/role_home.jpg" width={1000} height={400} sizes="104px" alt="" style={{"flex": "none", "width": "104px", "height": "74px", "borderRadius": "12px", "objectFit": "cover", "display": "block"}} /><span style={{"flex": "1", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "2px"}}><strong style={{"fontSize": "14.5px", "color": "var(--lb-navy)"}}>الأفراد وأصحاب المشاريع</strong><span style={{"fontSize": "12px", "lineHeight": "1.6", "color": "var(--lb-ink-2)"}}>حوّل منزلك إلى مساحة أجمل بأحدث الخامات.</span></span><span style={{"flex": "none", "width": "30px", "height": "30px", "borderRadius": "50%", "background": "var(--lb-cream)", "display": "flex", "alignItems": "center", "justifyContent": "center"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--lb-terra)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none"}}><path d="M15 5l-7 7 7 7" /></svg></span></a><a href={joinHref} style={{"display": "flex", "gap": "10px", "alignItems": "center", "background": "var(--lb-cream)", "borderRadius": "16px", "padding": "8px", "boxShadow": "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)"}}><Image src="/landing-brand/role_company.jpg" width={1000} height={400} sizes="104px" alt="" style={{"flex": "none", "width": "104px", "height": "74px", "borderRadius": "12px", "objectFit": "cover", "display": "block"}} /><span style={{"flex": "1", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "2px"}}><strong style={{"fontSize": "14.5px", "color": "var(--lb-navy)"}}>الشركات والمعارض</strong><span style={{"fontSize": "12px", "lineHeight": "1.6", "color": "var(--lb-ink-2)"}}>اعرض منتجاتك وخدماتك أمام آلاف العملاء.</span></span><span style={{"flex": "none", "width": "30px", "height": "30px", "borderRadius": "50%", "background": "var(--lb-cream)", "display": "flex", "alignItems": "center", "justifyContent": "center"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--lb-terra)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none"}}><path d="M15 5l-7 7 7 7" /></svg></span></a><a href={joinHref} style={{"display": "flex", "gap": "10px", "alignItems": "center", "background": "var(--lb-cream)", "borderRadius": "16px", "padding": "8px", "boxShadow": "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)"}}><Image src="/landing-brand/role_design.jpg" width={1000} height={400} sizes="104px" alt="" style={{"flex": "none", "width": "104px", "height": "74px", "borderRadius": "12px", "objectFit": "cover", "display": "block"}} /><span style={{"flex": "1", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "2px"}}><strong style={{"fontSize": "14.5px", "color": "var(--lb-navy)"}}>المصممون والمهندسون</strong><span style={{"fontSize": "12px", "lineHeight": "1.6", "color": "var(--lb-ink-2)"}}>أحدث الخامات وموردون موثوقون لتصاميمك.</span></span><span style={{"flex": "none", "width": "30px", "height": "30px", "borderRadius": "50%", "background": "var(--lb-cream)", "display": "flex", "alignItems": "center", "justifyContent": "center"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--lb-terra)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none"}}><path d="M15 5l-7 7 7 7" /></svg></span></a><a href={joinHref} style={{"display": "flex", "gap": "10px", "alignItems": "center", "background": "var(--lb-cream)", "borderRadius": "16px", "padding": "8px", "boxShadow": "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)"}}><Image src="/landing-brand/role_tech.jpg" width={1000} height={400} sizes="104px" alt="" style={{"flex": "none", "width": "104px", "height": "74px", "borderRadius": "12px", "objectFit": "cover", "display": "block"}} /><span style={{"flex": "1", "minWidth": "0", "display": "flex", "flexDirection": "column", "gap": "2px"}}><strong style={{"fontSize": "14.5px", "color": "var(--lb-navy)"}}>الفنيون والمقاولون</strong><span style={{"fontSize": "12px", "lineHeight": "1.6", "color": "var(--lb-ink-2)"}}>فرص عمل ومشاريع جديدة في مجالك.</span></span><span style={{"flex": "none", "width": "30px", "height": "30px", "borderRadius": "50%", "background": "var(--lb-cream)", "display": "flex", "alignItems": "center", "justifyContent": "center"}}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--lb-terra)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none"}}><path d="M15 5l-7 7 7 7" /></svg></span></a></div>
-</section>
+    <section id="m-roles" style={{ padding: "32px 16px 0", display: "flex", flexDirection: "column", gap: "14px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+        <span style={{ fontSize: "13.5px", fontWeight: 700, color: "var(--lb-terra-text)" }}>لمن صُممت منصة علاء الدين؟</span>
+        <h2 style={{ margin: 0, fontSize: "20px", lineHeight: 1.45, fontWeight: 800, color: "var(--lb-navy)" }}>حلول متكاملة لكل من يعمل في عالم التشطيبات والديكور</h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        {AUDIENCE_CARDS.map((card) => (
+          <a key={card.slug} href={`/for/${card.slug}`} style={{ display: "flex", gap: "10px", alignItems: "center", background: "var(--lb-cream)", borderRadius: "16px", padding: "8px", boxShadow: "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)" }}>
+            <Image src={`/landing-brand/${card.img}.jpg`} width={1000} height={400} sizes="104px" alt="" style={{ flex: "none", width: "104px", height: "74px", borderRadius: "12px", objectFit: "cover", display: "block" }} />
+            <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
+              <strong style={{ fontSize: "14.5px", color: "var(--lb-navy)" }}>{card.title}</strong>
+              <span style={{ fontSize: "12px", lineHeight: 1.6, color: "var(--lb-ink-2)" }}>{card.body}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }
 

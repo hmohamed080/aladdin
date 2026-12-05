@@ -86,7 +86,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           />
         ) : null}
       </head>
-      <body className="min-h-dvh bg-canvas text-fg">
+      <body className="min-h-dvh bg-canvas text-fg" suppressHydrationWarning>
         <ThemeSync />
         {children}
         {/* The one toast region (transient confirmations that outlive the dialog or control that raised them). */}

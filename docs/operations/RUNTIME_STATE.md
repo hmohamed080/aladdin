@@ -1,3 +1,48 @@
+## PR #317 merged (`7e03a318`) - 2026-11-30 16:47Z
+
+- Owner approval; all 7 checks passed on `645dd5e6`, which contained the latest `main`. Plan `prod-return-notes` is on `main`; **not applied**, nothing deployed.
+- `main` merged into the maintained open PRs (316 with this record, 242, 209, 195, 158, 154, 151, 149, 142); #296 could not be updated (conflicts). Their checks were not read.
+
+## Production plan `prod-return-notes` (269 -> 271) prepared, not applied - 2026-11-30
+
+- [Plan and runbook](MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md) for `20261129170001` and `20261130090001`. Nothing was applied or deployed.
+- Read-only on Production: 269 / `20261129130001`; the 7 functions, 2 constraints and 14 return templates match the scratch pre-state; both "pre" smoke facts pass.
+- Pinned after 16:26Z: `aladdin-production-20261130T155446Z` (backup run 46455578128, restore run 46457408419 `RESULT: PASS`, 269 migrations, 234 tables / 34065 rows). Read-only on Production 16:29Z: ledger shows both succeeded, no run unfinished, still 269.
+
+## Return decision fixes retested on Acceptance - 2026-11-30 15:15-15:30Z
+
+- F30, F32, F33, F34, F41 and F42 passed on frontend `606f45a2` / database 271; per-item evidence and limits are in the [test log](MARKETPLACE_ACCEPTANCE_TEST_LOG.md). New open finding F43 (template variable names).
+- Test data created: exchange requests `RT-000009` (cancelled), `RT-000010` (rejected by the showroom, complaint, rejected by the admin), `RT-000011` (approved, waiting for the items).
+- `MP-000018` still `new`, last updated 2026-11-29 14:55Z (timer test T40).
+
+## Acceptance frontend deployed from `1b5e807c` - 2026-11-30 15:11Z
+
+- Owner approval; CI on `main` passed first (`migration-policy` skipped on a push). Workflow [run 46446785618](https://github.com/hmohamed080/aladdin/actions/runs/46446785618) succeeded. Version `606f45a2-bdfb-4f36-bddd-eb78412378ba`; rollback `ebe3a777-3fb4-47d8-8f8f-612c8e2e7b50`.
+- Workflow smoke: `/api/health`, `/`, `/auth/sign-in`, `/legal/terms` 200, `/showroom` 307. Unauthenticated requests answer 302 to Cloudflare Access.
+- Seen in the owner's browser behind Access: `/api/health` ok; the sign-in form, the home page and the terms page rendered.
+- F30, F32-F34, F41 and F42 **not** retested yet (they need signed-in roles). The ready-message editing hold ends with this deploy.
+
+## Acceptance at 271: plan marketplace-return-notes applied - 2026-11-30
+
+- Applied by the owner from `main` `1b5e807c`; owner pasted the `post` smoke `OK` and `PASS`. The content of that commit equals the PR head whose 7 checks passed; CI on `main` was still running when read.
+- Read back 15:03Z: 271 / `20261130090001`, 41 ready messages (3 approve, 3 reject), 10 templates take `request_kind`. `MP-000018` still `new`.
+- Frontend **not** deployed from this commit; F30, F32-F34, F41, F42 not retested. Do not edit ready messages in the admin screen before the deploy.
+
+## PR #315 merged (`1b5e807c`) - 2026-11-30 14:56Z
+
+- Owner approval; all 7 checks passed on `2e71161c`, after one review finding was fixed. Plan `marketplace-return-notes` is on `main`; **not applied**.
+- `main` merged into the maintained open PRs except #296 (conflicts). Their checks were not read.
+
+## Plan marketplace-return-notes (Acceptance 270 -> 271) prepared, not applied - 2026-11-30
+
+- [Plan and runbook](MARKETPLACE_RETURN_NOTES_ACCEPTANCE_PLAN_20261130.md) for `20261130090001`. Nothing was applied or deployed.
+- Read-only on Acceptance: 270 / `20261129170001`; the 6 functions, the preset constraint and the 11 templates to be changed match the scratch pre-state.
+
+## PR #314 merged (`38a6f527`) - 2026-11-30 14:04Z
+
+- Owner approval; all 7 checks passed on `84afb814`. Migration `20261130090001` is on `main`; **not applied**, nothing deployed.
+- `main` merged into eight maintained open PRs (242, 209, 195, 158, 154, 151, 149, 142); #296 could not be updated (conflicts). Their checks were not read.
+
 ## Return decision fixes (F30, F32-F34, F41, F42) in code, not applied - 2026-11-30
 
 - Branch `fix/mkt-exchange-notice-wording-20261130`; migration `20261130090001` and frontend changes. **Not** applied to Acceptance or Production, **not** deployed.
@@ -220,7 +265,7 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261130150001`-`20261130150007`; permission contracts `20261130150001`-`20261130150006`. `main` through #314 is merged in; the Engineer migrations run after `20261130090001`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261130150001`-`20261130150007`; permission contracts `20261130150001`-`20261130150006`. `main` through #328 is merged in; the Engineer migrations run after `20261130090001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
 - When released: apply the migrations, then promote the app immediately (see the review marker in `20261130150005`).
 

@@ -30,6 +30,9 @@
  *             constraint and 1 template row: pinned "marketplace-notes" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_NOTES_ACCEPTANCE_PLAN_20261129.md.
  *   marketplace-exchange-notice  20261129170001 (F40: the buyer is told the replacement was handed over) on top of Acceptance at 269 / 20261129130001. 269 -> 270. 1 function replaced, 1 re-created
  *             CHECK constraint and 1 template row; no new function or grant: pinned "marketplace-exchange-notice" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_EXCHANGE_NOTICE_ACCEPTANCE_PLAN_20261130.md.
+ *   marketplace-return-notes  20261130090001 (test log F30, F34, F41: admin ready messages, no showroom complaint on its own rejection, exchange wording) on top of
+ *             Acceptance at 270 / 20261129170001. 270 -> 271. 6 functions replaced, 1 re-created CHECK constraint, 6 preset rows, the default texts of 11 templates;
+ *             no new function or grant: pinned "marketplace-return-notes" forward-fix, no fresh backup required. See docs/operations/MARKETPLACE_RETURN_NOTES_ACCEPTANCE_PLAN_20261130.md.
  *   backup-console  20261129130001 (Backups console, phase 1) on top of Acceptance at 268 / 20261129090001. 268 -> 269. EXPAND-only: 3 functions added; no table,
  *             row or existing function changes: pinned "backup-console" forward-fix, no fresh backup required. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.
  *   marketplace-slug  20261124090001 (seller public slug, PR #252: 2 functions, 1 trigger, backfill of organizations.slug for approved sellers) on top of Acceptance at 244 / 20261123160002.
@@ -46,6 +49,9 @@
  *   prod-notes-backup-console  PRODUCTION: the marketplace-notes and backup-console migrations, 267 -> 269, ONE plain push, on top of Production at 267 / 20261128150001. Same measured catalog diffs as the two
  *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
  *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
+ *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
+ *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
+ *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
  *   prod-catchup PRODUCTION: the single plan 210 -> 237 (27 migrations, 20261114090001 .. 20261122090002, plus PC_LATER). Needs a restore-verified PRODUCTION snapshot (none pinned).
  *   m3a       after `m1` is applied (Acceptance and Production are both at 209 today): only 20261112090001 (P1 M3a) is pending. 209 -> 210.
  *
@@ -113,6 +119,8 @@ export const NOTES_PENDING = ["20261129090001"];
 export const BACKUP_CONSOLE_PENDING = ["20261129130001"];
 // marketplace-exchange-notice: F40, the buyer is told that the replacement of an exchange was handed over (PR #310).
 export const EXCHANGE_NOTICE_PENDING = ["20261129170001"];
+// marketplace-return-notes: F30, F34 and F41 of the Acceptance test log (PR #314).
+export const RETURN_NOTES_PENDING = ["20261130090001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -657,6 +665,19 @@ export const PLANS = {
       "public.marketplace_seller_exchange_fulfil",
       "public.notifications.ck_notifications_event_type_known"
     ] },
+  // marketplace-return-notes: 270 -> 271, plain push. 6 functions replaced (same signatures and grants, so the permission contract does not move), 1 CHECK constraint
+  // re-created with two more values, 6 preset rows, the variables and DEFAULT texts of 11 templates (rewritten rows; the pinned forward-fix restores them, so no
+  // fresh backup). "changed" was MEASURED by scripts/hosted-db/marketplace-return-notes-scratch-proof.mjs, not written by hand.
+  "marketplace-return-notes": { fixes: ["marketplace-return-notes"], recovery: "forward-fix", applied: 270, latest: EXCHANGE_NOTICE_PENDING.at(-1), pending: RETURN_NOTES_PENDING,
+    preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: [
+      "app.marketplace_return_actions",
+      "app.marketplace_return_decide",
+      "app.marketplace_return_notify",
+      "public.admin_marketplace_seller_preset_save",
+      "public.marketplace_order_reason_presets",
+      "public.marketplace_return_complaint_file",
+      "public.marketplace_seller_message_presets.ck_marketplace_seller_presets_action"
+    ] },
   // marketplace-orders: the 18 migrations merged after Acceptance reached 246 (orders, invoices, payment complaints, timers, returns, cancelled-order refund,
   // publisher guard, return photos, upload limits, backup ledger, search_path). 246 -> 264, plain push. NOT function-only: 21 new tables, 27 columns on existing
   // tables, 8 re-created constraints, seeded rows, and the existing (finished) orders are mapped to the new payment values. So freshBackup: a restore-verified
@@ -1031,6 +1052,15 @@ PLANS["prod-notes-backup-console"] = { ...PLANS["marketplace-notes"], target: "p
   pending: [...NOTES_PENDING, ...BACKUP_CONSOLE_PENDING], postContract: PLANS["backup-console"].postContract,
   changed: [...new Set([...PLANS["marketplace-notes"].changed, ...PLANS["backup-console"].changed])] };
 
+// prod-return-notes: PRODUCTION, 269 -> 271. The two migrations Acceptance took one at a time (plans marketplace-exchange-notice and marketplace-return-notes), in ONE plain push, on top of Production
+// after prod-notes-backup-console. "changed" = the union of the two measured lists; return-notes-prod-scratch-proof.mjs measured that one push changes exactly that union. No table, column, function or
+// grant is added, but template rows are rewritten and live return behaviour changes, so a restore-verified PRODUCTION snapshot taken at >= 269 migrations is mandatory. Recovery, in THIS order:
+// marketplace-return-notes (only once its migration is applied; roll the frontend back first), then the exchange fix. The exchange fix pinned for Acceptance refuses after ANY later migration, which in
+// this plan includes the return notes one, so the plan pins a second copy that differs in that one guard line. To undo both, the two files must reach Production as ONE new migration (see the runbook).
+PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: "production", fixes: ["marketplace-return-notes", "marketplace-exchange-notice-with-return-notes"], freshBackup: true,
+  pending: [...EXCHANGE_NOTICE_PENDING, ...RETURN_NOTES_PENDING], postContract: PLANS["marketplace-return-notes"].postContract,
+  changed: [...new Set([...PLANS["marketplace-exchange-notice"].changed, ...PLANS["marketplace-return-notes"].changed])] };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
@@ -1076,8 +1106,14 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   // 2026-11-29: taken (backup run 46254615776, ledger succeeded, complete coverage verified) and restore-tested (restore run 46255281480: RESULT PASS, sha256 8e9da92de52c3cdc1bed6ede44fce5a79ebbb94b42994dd3f063e59a0deade02,
   // schema fingerprint exact, 234 tables / 33738 rows exact, R2 media inventory exact: 1361 files, 21 of 21 sampled restored) with Production at 267 migrations (latest 20261128150001). The snapshot the prod-notes-backup-console plan needs.
   "aladdin-production-20261129T105528Z": { backupRun: "46254615776", restoreRun: "46255281480", tables: 234, rows: 33738, migrations: 267 },
+  // 2026-11-30: taken (backup run 46455578128, ledger succeeded, complete coverage verified) and restore-tested (restore run 46457408419: RESULT PASS, sha256 0caeac12380a06268c94f99e07ea41b50bf6bc29989076ff384194b246abb143,
+  // schema fingerprint exact, 234 tables / 34065 rows exact, R2 media inventory exact: 1364 files, 21 of 21 sampled restored) with Production at 269 migrations (latest 20261129130001). The snapshot the prod-return-notes plan needs.
+  "aladdin-production-20261130T155446Z": { backupRun: "46455578128", restoreRun: "46457408419", tables: 234, rows: 34065, migrations: 269 },
 };
 export const FORWARD_FIX = {
+  // marketplace-exchange-notice-with-return-notes: the exchange-notice fix for a database that took both migrations in one push (plan prod-return-notes). Same SQL,
+  // except that the return notes migration does not count as "later". Proved by return-notes-prod-scratch-proof.mjs.
+  "marketplace-exchange-notice-with-return-notes": { file: "forward-fix/marketplace-exchange-notice-restore-previous-with-return-notes.sql", sha256: "605055879ac5de6fc457d7df9ec6a388a1b12593628595a5b7719697d25a1345" },
   // marketplace-notes-with-backup-console: the marketplace-notes fix for a database that took both migrations in one push (plan prod-notes-backup-console). Same SQL, except that the backup console
   // migration does not count as "later". Proved by backup-console-prod-scratch-proof.mjs.
   "marketplace-notes-with-backup-console": { file: "forward-fix/marketplace-notes-restore-previous-with-backup-console.sql", sha256: "a271a79028f2e0158278a939ccdb24116d8437ff7cd49b253b356c01d9df46cd" },
@@ -1097,6 +1133,10 @@ export const FORWARD_FIX = {
   // marketplace-exchange-notice: restores the replaced function and the CHECK constraint and deletes the new template. Refuses (RAISE, nothing changed) after a
   // later migration, once a notification of the new kind exists or once the template was edited. Proved by marketplace-exchange-notice-scratch-proof.mjs.
   "marketplace-exchange-notice": { file: "forward-fix/marketplace-exchange-notice-restore-previous.sql", sha256: "7095a1928a2e0ccb44a9bf88f5f632e040a0d50f6f41da71b3809eec3bdb582f" },
+  // marketplace-return-notes: restores 6 functions, 11 templates' defaults and the preset constraint and deletes the 6 seeded ready messages. Refuses (RAISE,
+  // nothing changed) after a later migration, once a ready message of the new kinds was added or edited, or once a changed template was edited. Proved by
+  // marketplace-return-notes-scratch-proof.mjs.
+  "marketplace-return-notes": { file: "forward-fix/marketplace-return-notes-restore-previous.sql", sha256: "f5fda4570bb3d0462c07c0247dc56f3984e2be45edcb58de8ab92c78176205d0" },
   // marketplace: refuses (RAISE) while any seller/product/order/import/stock row or marketplace media object exists; never deletes user data.
   // It is the only recovery of the "marketplace" plan. It restores exactly the media functions and constraint the 14 Marketplace migrations
   // re-created, so it is valid at 218 too (the verification migrations never touch them).

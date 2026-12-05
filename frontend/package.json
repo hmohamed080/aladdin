@@ -25,6 +25,7 @@
     "@aws-sdk/client-s3": "3.1149.0",
     "@aws-sdk/s3-request-presigner": "3.1149.0",
     "@floating-ui/react-dom": "^2.1.9",
+    "@phosphor-icons/react": "^2.1.10",
     "@redis/client": "6.3.0",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.48.1",

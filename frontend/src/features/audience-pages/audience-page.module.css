@@ -1,0 +1,53 @@
+/* Audience pages. Variables (--lb-*) come from the landing `.page` scope applied alongside this class. No gradients. */
+.page { min-height: 100vh; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; background: var(--lb-navy); color: var(--lb-cream); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.barNav { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 700; }
+.barCta { padding: var(--space-2) var(--space-4); border: 1px solid var(--lb-sand); border-radius: var(--brand-radius-md); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 32px; align-items: center; max-width: 1180px; margin: 0 auto; padding: 48px 24px 24px; }
+.heroCopy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.heroCopy h1 { font-size: clamp(28px, 3.6vw, var(--brand-text-page)); line-height: 1.4; font-weight: 800; }
+.heroCopy p { font-size: var(--brand-text-body); line-height: var(--brand-leading-body-ar); color: var(--lb-ink-2); max-width: 560px; }
+.crumbs { display: flex; gap: 8px; font-size: 13px; color: var(--lb-terra-text); }
+.heroImg { position: relative; height: 320px; border-radius: var(--brand-radius-xl); overflow: hidden; }
+.heroImg img { object-fit: cover; }
+.block { max-width: 1180px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 20px; }
+.block h2 { font-size: var(--brand-text-section); line-height: var(--brand-leading-section); font-weight: 800; }
+.block h3 { font-size: var(--brand-text-card); line-height: var(--brand-leading-card); font-weight: 800; }
+.block p { font-size: var(--brand-text-body); line-height: var(--brand-leading-body-ar); color: var(--lb-ink-2); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.facts div { padding: var(--space-4) var(--space-5); border: 1px solid var(--lb-sand-line); border-radius: var(--brand-radius-lg); background: var(--lb-raised); }
+.facts dt { font-size: var(--brand-text-body); font-weight: 800; color: var(--lb-terra-text); }
+.facts dd { margin: var(--space-1) 0 0; font-size: var(--brand-text-body); line-height: var(--brand-leading-body-ar); }
+.grid3, .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.grid3 li, .paths li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 22px; border: 1px solid var(--lb-sand-line); border-radius: var(--brand-radius-lg); background: var(--lb-raised); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.steps li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5); border-radius: var(--brand-radius-lg); background: var(--lb-raised); border: 1px solid var(--lb-sand-line); }
+.steps b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--lb-navy); color: var(--lb-cream); }
+.extra { padding: var(--space-6); border-radius: var(--brand-radius-lg); background: var(--lb-navy); color: var(--lb-cream); }
+.extra p { color: var(--lb-cream); }
+.extra ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.extra li { padding: var(--space-2) var(--space-4); border: 1px solid var(--lb-sand); border-radius: var(--brand-radius-md); font-size: 14px; }
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq details { border: 1px solid var(--lb-sand-line); border-radius: var(--brand-radius-md); background: var(--lb-raised); }
+.faq summary { min-height: 48px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.faq details p { padding: 0 20px 16px; }
+.final { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 24px auto 0; max-width: 1180px; padding: 48px 24px; text-align: center; border-radius: var(--brand-radius-xl) var(--brand-radius-xl) 0 0; background: var(--lb-navy); color: var(--lb-cream); }
+.final h2 { font-size: 28px; font-weight: 800; }
+.final p { max-width: 560px; line-height: 1.9; }
+.foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 20px 24px 28px; font-size: 13px; color: var(--lb-ink-2); }
+@media (max-width: 800px) {
+  .hero { grid-template-columns: 1fr; }
+  .heroImg { height: 220px; order: -1; }
+  .facts { grid-template-columns: 1fr; }
+}
+
+/* Buttons (section 16): Primary navy, Accent #8E4A31, Light for navy grounds. Radius 12. */
+.btnPrimary, .btnAccent, .btnLight { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-5); border-radius: var(--brand-radius-md); font-size: 15px; font-weight: 800; }
+.btnPrimary { background: var(--lb-navy); color: var(--lb-cream); }
+.btnAccent { background: var(--landing-accent-text); color: var(--lb-cream); }
+.btnLight { background: var(--lb-cream); color: var(--lb-navy); }
+.btnPrimary:hover, .btnAccent:hover { filter: brightness(1.12); }
+.btnLight:hover { background: var(--lb-sand); }
+/* Status badge (section 16, Pending). */
+.badgePending { display: inline-flex; align-items: center; padding: 2px var(--space-3); border-radius: 999px; background: var(--brand-badge-pending-bg); color: var(--brand-badge-pending-fg); font-size: var(--brand-text-caption); line-height: var(--brand-leading-caption); font-weight: 700; }

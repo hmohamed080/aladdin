@@ -1,0 +1,116 @@
+import { z } from "zod";
+import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
+
+/**
+ * Validated shapes of the editable site content (Change Proposal §13). One schema per section type; a page is an ordered
+ * list of sections. The same schemas validate an admin edit before it is saved and a published row before it is rendered,
+ * so a malformed override can never reach a visitor: the loader falls back to the shipped default instead.
+ *
+ * Links are limited to same-site paths or https URLs, and every image needs alternative text (§13 "Media library with
+ * alternative text"). No section accepts raw HTML.
+ */
+const text = (max: number) => z.string().trim().min(1).max(max);
+const href = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^#[\w-]+$/.test(v) || /^https:\/\//.test(v), "Link must be a site path, an anchor or an https URL");
+const imageSrc = z.string().trim().max(300).refine((v) => /^\/(?!\/)/.test(v) || /^https:\/\//.test(v), "Image must be a site path or an https URL");
+const image = z.object({ src: imageSrc, alt: text(200) });
+const iso = z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date");
+const localized = z.object({ ar: text(400), en: text(400) });
+
+export const heroPanelSchema = z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), title: text(40), headline: text(120), body: text(300), cta: z.object({ label: text(40), href }), image });
+export const heroAccordionSchema = z.object({
+  type: z.literal("hero_accordion"),
+  label: text(80),
+  autoplay: z.boolean(),
+  autoplayMs: z.number().int().min(3000).max(20000),
+  hoverDelayMs: z.number().int().min(0).max(1000),
+  pause: text(60),
+  play: text(60),
+  collapsible: z.boolean(),
+  startIndex: z.number().int().min(0).max(4),
+  layout: z.enum(["auto", "horizontal", "vertical"]),
+  pointerMotion: z.boolean(),
+  radius: z.number().int().min(0).max(48),
+  gap: z.number().int().min(0).max(32),
+  panels: z.array(heroPanelSchema).length(5),
+});
+
+export const audienceCardsSchema = z.object({
+  type: z.literal("audience_cards"),
+  cards: z.array(z.object({ slug: z.enum(AUDIENCE_SLUGS), title: text(60), body: text(240) })).length(5),
+});
+
+const pair = z.object({ title: text(80), body: text(300) });
+export const audiencePageSchema = z.object({
+  type: z.literal("audience_page"),
+  slug: z.enum(AUDIENCE_SLUGS),
+  title: text(80),
+  intro: text(300),
+  whoFor: text(200),
+  need: text(200),
+  gets: text(200),
+  benefits: z.array(pair).min(1).max(6),
+  pathTitle: text(80),
+  how: z.array(pair).min(1).max(6),
+  features: z.array(pair).min(1).max(8),
+  faq: z.array(z.tuple([text(160), text(600)])).min(1).max(12),
+  cta: text(40),
+  extra: z.object({ title: text(80), body: text(300), points: z.array(text(120)).min(1).max(8) }),
+});
+
+const schedule = { startsAt: iso.optional(), endsAt: iso.optional() };
+const refineWindow = <T extends { startsAt?: string; endsAt?: string }>(v: T) => !v.startsAt || !v.endsAt || Date.parse(v.startsAt) < Date.parse(v.endsAt);
+const windowMessage = { message: "endsAt must be after startsAt", path: ["endsAt"] };
+
+export const dealsBarSchema = z.object({ type: z.literal("deals_bar"), text: localized, href, ...schedule }).refine(refineWindow, windowMessage);
+export const campaignHeroSchema = z.object({ type: z.literal("campaign_hero"), eyebrow: localized, title: localized, body: localized, cta: localized, href, image: z.object({ src: imageSrc, alt: localized }), ...schedule }).refine(refineWindow, windowMessage);
+export const shortcutsSchema = z.object({ type: z.literal("shortcuts"), items: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]{1,30}$/), label: localized, href })).max(8) });
+export const flashSchema = z.object({ type: z.literal("flash_window"), title: localized, categoryKey: z.string().regex(/^[a-z0-9_]{1,64}$/), startsAt: iso.optional(), endsAt: iso }).refine(refineWindow, windowMessage);
+export const collectionBannerSchema = z.object({ type: z.literal("collection_banner"), title: localized, body: localized, cta: localized, href, image: z.object({ src: imageSrc, alt: localized }), ...schedule }).refine(refineWindow, windowMessage);
+
+export const SECTION_SCHEMAS = {
+  hero_accordion: heroAccordionSchema,
+  audience_cards: audienceCardsSchema,
+  audience_page: audiencePageSchema,
+  deals_bar: dealsBarSchema,
+  campaign_hero: campaignHeroSchema,
+  shortcuts: shortcutsSchema,
+  flash_window: flashSchema,
+  collection_banner: collectionBannerSchema,
+} as const;
+export type SectionType = keyof typeof SECTION_SCHEMAS;
+export const SECTION_TYPES = Object.keys(SECTION_SCHEMAS) as SectionType[];
+
+/** Which section types each page kind may hold (the "approved blocks" of the design system). */
+export const PAGE_KINDS = {
+  landing: ["hero_accordion", "audience_cards"],
+  audience: ["audience_page"],
+  marketplace_home: ["deals_bar", "campaign_hero", "shortcuts", "flash_window", "collection_banner"],
+} as const satisfies Record<string, readonly SectionType[]>;
+export type PageKind = keyof typeof PAGE_KINDS;
+
+export type Section = { id: string; data: unknown };
+
+export type ValidationIssue = { sectionId: string; message: string };
+
+/** Validate an ordered list of sections for a page kind. Empty result = valid. */
+export function validatePage(kind: PageKind, sections: readonly Section[]): ValidationIssue[] {
+  const allowed = PAGE_KINDS[kind] as readonly string[];
+  const issues: ValidationIssue[] = [];
+  const ids = new Set<string>();
+  for (const section of sections) {
+    if (ids.has(section.id)) issues.push({ sectionId: section.id, message: "Duplicate section id" });
+    ids.add(section.id);
+    const type = (section.data as { type?: unknown } | null)?.type;
+    if (typeof type !== "string" || !(type in SECTION_SCHEMAS)) {
+      issues.push({ sectionId: section.id, message: "Unknown section type" });
+      continue;
+    }
+    if (!allowed.includes(type)) {
+      issues.push({ sectionId: section.id, message: `Section type ${type} is not allowed on a ${kind} page` });
+      continue;
+    }
+    const parsed = SECTION_SCHEMAS[type as SectionType].safeParse(section.data);
+    if (!parsed.success) for (const issue of parsed.error.issues) issues.push({ sectionId: section.id, message: `${issue.path.join(".") || "section"}: ${issue.message}` });
+  }
+  return issues;
+}

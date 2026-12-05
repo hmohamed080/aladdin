@@ -84,7 +84,7 @@ export const liveCopy = {
   },
 } satisfies Record<Locale, unknown>;
 
-const numberFormat = { ar: new Intl.NumberFormat("ar-EG"), en: new Intl.NumberFormat("en-EG") };
+const numberFormat = { ar: new Intl.NumberFormat("ar-EG-u-nu-latn"), en: new Intl.NumberFormat("en-EG") };
 export const fmtNum = (n: number, locale: Locale) => numberFormat[locale].format(n);
 export const fmtEgp = (n: number, locale: Locale) =>
   locale === "ar" ? `${numberFormat.ar.format(n)} ج.م` : `EGP ${numberFormat.en.format(n)}`;

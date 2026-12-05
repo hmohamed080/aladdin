@@ -2,17 +2,14 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import RootPage from "./page";
 
-const state = vi.hoisted(() => ({ users: 1200 as number | null, open: false, ordering: false, signedIn: false, items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ open: false, ordering: false, signedIn: false, items: [] as unknown[] }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth/session", () => ({ getSessionIdentity: async () => (state.signedIn ? { id: "u1" } : null) }));
-vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceOrderingEnabled: () => state.ordering }));
+vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceDemoEnabled: () => false, isMarketplaceOrderingEnabled: () => state.ordering }));
 vi.mock("@/server/queries/marketplace-public", () => ({ loadPublicCatalogPage: async () => ({ items: state.items }) }));
 vi.mock("@/server/media/marketplace-public-images", () => ({ marketplacePublicImageUrls: async () => ({}) }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({}) }));
 vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", className: "font-cls" }) }));
-vi.mock("@/features/landing-brand/landing-brand-stats.server", () => ({
-  readLandingStats: async () => ({ users: state.users, organizations: null, products: 0 }),
-}));
 
 describe("homepage: one canonical Landing", () => {
   it("renders the brand Landing sections in Arabic, with no language switch", async () => {
@@ -24,18 +21,18 @@ describe("homepage: one canonical Landing", () => {
     expect(container.textContent).not.toMatch(/English|\bEN\b/);
   });
 
-  it("shows only stats that are real: a null or zero count renders no pill", async () => {
-    state.users = 1200;
+  it("hero is a five-panel accordion with exactly one panel open", async () => {
     const { container } = render(await RootPage());
-    const pills = container.querySelectorAll("ul li strong");
-    expect(Array.from(pills).map((n) => n.textContent)).toContain("+1,200");
-    expect(container.textContent).not.toContain("250");
+    const headers = [...container.querySelectorAll('button[aria-expanded][aria-controls]')].filter((el) => el.id.includes("-h"));
+    // Desktop and mobile trees each render one accordion of five panels.
+    expect(headers.length).toBe(10);
+    expect(headers.filter((el) => el.getAttribute("aria-expanded") === "true").length).toBe(2);
   });
 
-  it("hides the whole stat row when no count is available", async () => {
-    state.users = null;
+  it("shows five audience cards that open their own pages, not registration", async () => {
     const { container } = render(await RootPage());
-    expect(container.querySelector("section")?.querySelectorAll("li").length).toBe(0);
+    const hrefs = [...container.querySelectorAll("#roles a[href^='/for/']")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/for/individuals", "/for/companies", "/for/showrooms", "/for/designers-engineers", "/for/professionals"]);
   });
 
   it("Marketplace closed: sample cards, no cart, and the store link points at /market", async () => {

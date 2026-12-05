@@ -57,4 +57,17 @@ export const brandContent: Copy = {
   footer: { tagline: "منصة التشطيبات والديكور", about: "منصة متكاملة تجمع بين المنتجات، الشركات، والمحترفين في عالم التشطيبات والديكور.", quick: "روابط سريعة", platform: "عن المنصة", support: "الدعم", follow: "تابعنا على", rights: "© 2026 منصة علاء الدين. جميع الحقوق محفوظة", quickLinks: ["الرئيسية", "المتجر", "الشركات والمعارض", "المحترفون"], platformLinks: ["عن علاء الدين", "مزايا المنصة", "كيف تعمل المنصة", "الأسئلة الشائعة"], supportLinks: ["تواصل معنا", "مركز المساعدة", "سياسة الخصوصية", "شروط الاستخدام"] },
 };
 
+export type PartnerBrand = {
+  id: string;
+  name: string;
+  logoSrc?: string;
+  logoAlt?: string;
+  href?: string;
+};
+
 export const PARTNER_NAMES = ["JOTUN", "GROHE", "Roca", "KOHLER", "PORCELANOSA"] as const;
+
+export const PARTNER_BRANDS: readonly PartnerBrand[] = PARTNER_NAMES.map((name) => ({
+  id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  name,
+}));

@@ -60,7 +60,7 @@ The token system is finalized. Concrete values live in [`../design/tokens/`](../
 
 - **Consume semantic utilities** so Light/Dark and RTL parity are automatic: `bg-canvas`, `bg-surface`, `text-fg`/`text-fg-secondary`/`text-fg-muted`, `border`/`border-strong`, `bg-primary text-primary-foreground`, `text-accent`, `text-bronze`, `text-success|warning|danger|info`, `ring` (focus). Use fixed `brand.*` primitives only for the Aperture mark / brand artwork / seals.
 - **Never hardcode** a hex/px, and **never invent** a color, spacing, type role, shadow, radius, breakpoint, z-index, component, or icon library. Add it through the design-system process ([`../design/GOVERNANCE.md`](../design/GOVERNANCE.md)) — token JSON first, then propagate.
-- **Icons:** Lucide is the single default library (not yet installed — add on first real need); custom brand/domain icons follow [`../design/icons/README.md`](../design/icons/README.md).
+- **Icons:** Lucide is the single default library (not yet installed — add on first real need); custom brand/domain icons follow [`../design/icons/README.md`](../design/icons/README.md). **One approved exception:** the `/market` storefront (`src/features/marketplace-home/`) uses `@phosphor-icons/react`; nothing outside that folder may import it.
 - Before building a component, search [`../design/COMPONENT_INVENTORY.md`](../design/COMPONENT_INVENTORY.md); satisfy its required states, both themes, RTL, and a11y before calling it done.
 
 ## Testing & quality (see `docs/` for strategy)

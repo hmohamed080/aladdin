@@ -27,6 +27,15 @@
 .stripRows { display: grid; gap: 12px; margin-block: 20px 0; }
 .stripRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .stripRow > .stripItem { flex: 0 0 clamp(112px, 9vw, 160px); }
+/* category pill bar: one rounded track, an icon + label per type, the active one a dark filled pill */
+.pillBar { display: flex; gap: 8px; align-items: center; justify-content: safe center; overflow-x: auto; margin-block: 20px 0; padding: 8px; border: 1px solid var(--quartz-line); border-radius: 999px; background: var(--quartz-raised); scrollbar-width: none; }
+.pill { display: inline-flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 6px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.pill svg { flex: none; color: var(--stone); }
+.pill:hover { background: color-mix(in srgb, var(--lumen) 12%, transparent); }
+.pill:focus-visible { outline: 2px solid var(--shell-deep); outline-offset: 2px; }
+.pillActive, .pillActive:hover { background: var(--ink); color: var(--quartz-raised); }
+.pillActive svg { color: inherit; }
+@media (max-width: 640px) { .pill { padding: 6px 16px; font-size: .875rem; } }
 .stripItem { display: grid; grid-template-rows: 1fr auto; gap: 8px; padding: 8px; border: 1px solid var(--quartz-line); border-radius: 14px; background: var(--quartz-raised); color: var(--ink); font: inherit; font-size: .875rem; font-weight: 700; text-align: center; cursor: pointer; }
 .stripItem:hover { border-color: var(--lumen); }
 .stripItem:focus-visible { outline: 2px solid var(--shell-deep); outline-offset: 2px; }

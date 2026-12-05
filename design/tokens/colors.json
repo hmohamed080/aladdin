@@ -157,7 +157,24 @@
       "landing-cream": {
         "value": "#F2E9D8",
         "description": "Page ground, cards, and all text on navy."
-      }
+      },
+      "landing-accent-text": { "value": "#8E4A31", "description": "Change Proposal §15 supporting colour: small accent text. Terracotta is an accent; use this for small text." },
+      "landing-raised": { "value": "#FBF6EC", "description": "Raised surface (cards on cream)." },
+      "landing-navy-raised": { "value": "#0F2A44", "description": "Raised surface on navy." },
+      "landing-muted": { "value": "#4F5F72", "description": "Muted / secondary text." },
+      "landing-success": { "value": "#265A42", "description": "Success state." },
+      "landing-warning": { "value": "#7A4F0E", "description": "Warning state." },
+      "landing-danger": { "value": "#A8321F", "description": "Danger state." },
+      "landing-control-border": { "value": "#8F7F63", "description": "Form control border. Sand is never a text colour on cream, and no gradients are used." }
+    },
+    "components": {
+      "button-primary": "navy background, cream text",
+      "button-accent": "landing-accent-text (#8E4A31) background, cream text",
+      "button-secondary": "transparent, landing-control-border outline, navy text",
+      "button-ghost": "no border, navy text",
+      "badges": "neutral=sand, accent=terra tint, verified=success tint, pending=warning tint, rejected=danger tint; see --brand-badge-* in tokens.css",
+      "radii": "8 / 12 / 20 / 32 px plus the arch-top motif",
+      "typeScale": "page 36/44, section 28/36, card 20/28, body 16/26 (Arabic 1.9), caption 13/20"
     },
     "derived": {
       "navy-2": "navy 94% + cream",

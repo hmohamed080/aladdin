@@ -10,16 +10,19 @@ import { z } from "zod";
  *   into a Client Component.
  */
 
+const blankToUndefined = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema);
+
 export const publicEnvSchema = z.object({
-  NEXT_PUBLIC_APP_ENV: z
-    .enum(["local", "staging", "production"])
-    .default("local"),
+  NEXT_PUBLIC_APP_ENV: blankToUndefined(
+    z.enum(["local", "staging", "production"]).default("local"),
+  ),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
   // Approved support contact shown on /auth/support for account-recovery help
   // (e.g. "support@aladdin.eg" or a help-desk URL). OPTIONAL: when unset, the
   // support page shows a safe "unavailable" state instead of a fabricated contact.
-  NEXT_PUBLIC_SUPPORT_CONTACT: z.string().trim().min(1).optional(),
+  NEXT_PUBLIC_SUPPORT_CONTACT: blankToUndefined(z.string().trim().min(1).optional()),
   // Cloudflare Turnstile SITE key (PUBLIC by design — embedded in the widget).
   // Used on canonical password auth's Create Account and Forgot Password
   // screens and the installer sign-up; Sign In has no CAPTCHA. The matching SECRET is the
@@ -27,46 +30,46 @@ export const publicEnvSchema = z.object({
   // Cloudflare Siteverify (server/auth/turnstile.ts); Supabase's global
   // [auth.captcha] stays OFF. Optional: unset locally falls back to
   // Cloudflare's published always-pass TEST site key.
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().trim().min(1).optional(),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: blankToUndefined(z.string().trim().min(1).optional()),
   // Release gate for the public Marketplace (ADR-0028). OPTIONAL and OFF by default:
   // only the exact value "true" opens /market and the seller pages' public side;
   // anything else shows the "coming soon" page, so Production stays closed until it
   // is set deliberately. A UI gate, not a security boundary — the database decides.
-  NEXT_PUBLIC_MARKETPLACE_PREVIEW: z.enum(["true", "false"]).optional(),
+  NEXT_PUBLIC_MARKETPLACE_PREVIEW: blankToUndefined(z.enum(["true", "false"]).optional()),
 });
 
 export const serverEnvSchema = z.object({
   // Server-only. Never expose to the client.
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: blankToUndefined(z.string().min(1).optional()),
   // Base URL of the FastAPI AI/document service. No runtime caller exists yet —
   // the web app reaches Postgres only through @supabase/ssr — so this stays
   // optional. The web app reaches the backend same-origin at /api/backend (ADR-0022).
-  AI_SERVICE_URL: z.string().url().optional(),
+  AI_SERVICE_URL: blankToUndefined(z.string().url().optional()),
   // Symmetric key for canonical Forgot Password's recovery-grant cookie
   // (AES-256-GCM — see lib/supabase/recovery-grant.ts). Required wherever
   // Forgot Password is reachable; optional in the schema so other local
   // tooling boots without it. Historical `PREVIEW` name kept (hosted env).
-  AUTH_PASSWORD_PREVIEW_GRANT_SECRET: z.string().min(32).optional(),
+  AUTH_PASSWORD_PREVIEW_GRANT_SECRET: blankToUndefined(z.string().min(32).optional()),
   // Cloudflare Turnstile SECRET key — server-only, never NEXT_PUBLIC_*. Read
   // solely by server/auth/turnstile.ts to call Cloudflare Siteverify. Unset is
   // allowed only locally (falls back to Cloudflare's always-pass TEST secret);
   // in staging/production an unset secret makes every CAPTCHA check fail
   // closed.
-  TURNSTILE_SECRET_KEY: z.string().trim().min(1).optional(),
+  TURNSTILE_SECRET_KEY: blankToUndefined(z.string().trim().min(1).optional()),
   // Comma-separated public hostnames a genuine Turnstile challenge may report
   // (e.g. "app.example.com,www.example.com"). Server-only. Optional: when
   // unset the request's own host is used (server/auth/turnstile.ts). Pin it in
   // staging/production.
-  TURNSTILE_ALLOWED_HOSTNAMES: z.string().trim().min(1).optional(),
+  TURNSTILE_ALLOWED_HOSTNAMES: blankToUndefined(z.string().trim().min(1).optional()),
   // Resend API key for transactional email (the optional contact-email verification link). Server-only. Optional:
   // locally an unset key writes the message to `.dev-mail/` instead of sending it; in staging/production an unset key
   // makes the send fail closed (the pending claim is cancelled, nothing is verified).
-  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  RESEND_API_KEY: blankToUndefined(z.string().trim().min(1).optional()),
   // The verified Resend sender, e.g. "Aladdin <no-reply@aladdindecore.com>". Required wherever RESEND_API_KEY is set.
-  EMAIL_FROM: z.string().trim().min(3).optional(),
+  EMAIL_FROM: blankToUndefined(z.string().trim().min(3).optional()),
   // The public origin emailed links point at (e.g. "https://aladdindecore.com"). Never taken from a request header
   // outside local development, so a forged Host cannot redirect a verification link.
-  APP_PUBLIC_ORIGIN: z.string().url().optional(),
+  APP_PUBLIC_ORIGIN: blankToUndefined(z.string().url().optional()),
 });
 
 /** Server-only email configuration (contact-email verification links). */
@@ -134,6 +137,14 @@ export function isMarketplacePreviewEnabled(): boolean {
  */
 export function isMarketplaceOrderingEnabled(): boolean {
   return process.env.NEXT_PUBLIC_MARKETPLACE_ORDERING === "true";
+}
+
+/**
+ * Sample campaign content of the Marketplace home (offers, countdown, sample cards), for local design review only.
+ * It needs the exact value "true" AND a non-production build, so a deployed site can never show invented offers.
+ */
+export function isMarketplaceDemoEnabled(): boolean {
+  return process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_MARKETPLACE_DEMO === "true";
 }
 
 export function readPublicEnv(): PublicEnv {

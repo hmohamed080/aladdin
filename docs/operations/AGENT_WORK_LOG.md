@@ -1,3 +1,88 @@
+## 2026-12-04 - Remove unused frontend code
+
+- Branch `chore/remove-unused-code`. Removed `features/landing-v2` with `public/landing-v2`, and source files that nothing imported (old landing sections, the superseded passwordless sign-up form, old dashboard/installer components, two unused query modules). Updated the image `localPatterns`, its test, and stale comments.
+- Kept on purpose, although no app route reaches them: files that still have tests (for example `purchase-requests`, `lib/site-content`), `lib/storage/media-collection.ts` and `landing-brand-video.tsx`. They need an owner decision.
+- Checks: typecheck, lint (0 errors) and production build passed. Vitest: 5686 passed, 54 skipped, 2 failed in `production-config.test.ts`, which also fail without this change on this Windows machine.
+- Decided with the user: keep pnpm; no folder regrouping in this round. Some older docs still mention `landing-v2`.
+
+## 2026-12-03 - `/market` home categories as a one-row carousel
+
+- Branch `feat/market-category-carousel`. "Shop by category" uses the existing `Rail`; its arrows stay visible, on touch screens too.
+- Checks: typecheck passed; Edge run (Arabic and English desktop, Arabic mobile) showed one row and both arrows scrolling in the reading direction. Full Vitest: 5685 passed, 54 skipped, 5 failed, in `production-config`, `image-processing`, `own-products-ui` and `installer-work-production` tests, which this change does not touch; they were not rerun individually. Lint passed on the changed component.
+
+## 2026-12-03 - Fix the `frontend` CI failure from PR #323
+
+- `app/page.test.tsx` mocked `@/lib/env` without `isMarketplaceDemoEnabled`; added it. PR #323 was checked with a filtered Vitest run that missed this file.
+- Full local Vitest: 5687 passed, 54 skipped, 3 failed in `production-config` and `image-processing` (two timeouts, one empty shell output); neither touches the change.
+- `supabase-rls`: pgTAP 360 failed D47, D48, D60 because `t0` was the fixed date 2026-12-01 while a complaint ruling uses the real `now()`. `t0` is now three days ahead of the clock. Test-only; not run locally (no Docker), CI is the check.
+- Open: Cloudflare Workers Builds also fail on `702594e3`, before #323.
+
+## 2026-12-03 - Product cards on `/` and `/market` open the category filters (local demo)
+
+- Branch `feat/market-home-cards-to-filters`. The `/market` home cards and the landing sample cards now open `/market?type=<key>#cat-products` (the landing keeps `#catalog` outside the demo). Real-product cards still open the product page.
+- Added demo products for sheeboard, cornices and corner trims so their pages have filters (photos and prices of the landing samples).
+- Local `.env.local` only: Marketplace preview and demo flags set to `true`. Production is unchanged.
+- Checks: typecheck passed; Vitest `marketplace landing app/market recently` 560 passed; Edge browser run confirmed the card links and the filter block (English, desktop). Not checked: Arabic, mobile. `RUNTIME_STATE.md` not refreshed.
+
+## 2026-12-01 - PR 320 review fixes
+
+- A non-default sort now opens the catalog instead of the storefront home.
+- The Phosphor exception is recorded in `design/icons/README.md`, `design/CHANGELOG.md`, `frontend/AGENTS.md` and the UI/UX guide, closing the policy conflict noted below.
+
+## 2026-12-01 - /market categories, hover panels and category pages (local demo)
+
+- Footer keeps only the social links in use and drops the four entries without a page. Newsletter band and "See All" pill matched to the owner's pictures.
+- Demo categories are now the owner's 15 product types, each with a hover panel. The "All categories" pill is removed.
+- Category page redesigned after the reference: categories in a menu beside the logo, lead banner with up to 3 products, offer tiles, top picks, flash sales, filtered list.
+- Checked: tsc, marketplace Vitest, Arabic desktop in the browser. Not checked: mobile, English. Only 4 types have sample products. A signed-in viewer can now sign out from the account menu.
+
+## 2026-12-01 - /market sections matched to the owner's close-ups; new hero photo
+- Percentage banner (layered wave), recently-viewed cards, deals strip, campaign hero (arch, hourglass), two-tone icons (`market-icons.tsx`), taller category cards.
+- New `home/hero-lounge.webp` generated on Higgsfield (Seedream 5.0 lite, Unlimited mode, no credits) replaces `hero.webp`.
+- Checks: typecheck passed; market home tests passed before the hero photo change; viewed on desktop in Arabic only. Not committed.
+
+## 2026-12-01 - Flash deals band matched to the owner's close-up
+- Terracotta band (brand colour, not the picture's orange), one-line title, countdown with separators, shorter cards with a framed photo, `--danger` red for the discount mark and price. Styling only plus the countdown separators. Typecheck and market tests passed; viewed at 1460, 1024 and mobile width. Not committed.
+
+## 2026-12-01 - /market brought close to the reference picture, with generated photos
+- 18 sample images generated on Higgsfield (owner's account, Seedream 5.0 lite, Unlimited mode, no credits) and added, resized, under `public/assets/pages/marketplace/home/` (about 1.2 MB). They illustrate the local demo only; they are not real products.
+- Layout: two-tone campaign hero, offer glyphs, filled shortcut tiles, curved percentage panel, two-line cards, account and help menus, text directly on the collection banner, the picture's eight categories.
+- Demo only, with no backend: wishlist hearts (forgotten on reload), FAQs / Shipping / Wishlist / Bulk orders as plain text, social marks without links.
+- Checks: typecheck passed, lint 0 errors. Full suite 5687 passed, 3 failed (returnability toggle and two image quality-step tests); those three files pass when run alone with the market tests (401 passed). Viewed locally in Arabic, English and mobile width. Not committed.
+
+## 2026-12-01 - Owner's Aladdin Design System applied to /market
+- Source: the owner's "Aladdin Design System" artifact (v2.0.0). On `/market` only: Hurme + Bukra (already in the repo), Phosphor icons in the new header and home, brand mark files, radii 8/12/20/32, card shadows, weights up to 700, 2px focus ring, sunk search field.
+- New dependency `@phosphor-icons/react` 2.1.10 (MIT), approved by the owner. It conflicts with `frontend/AGENTS.md` and `design/GOVERNANCE.md` (Lucide only); those documents are not changed yet.
+- Arabic marketplace numbers and delivery dates now use Western digits (also cart and product pages). Orders, returns and checkout dates are unchanged.
+- Not applied: dark mode (the market stays forced light) and React Aria. Open: web licence for the two commercial fonts.
+- Checks: typecheck passed, lint 0 errors, market tests 379 passed. Full suite: 5688 passed, 1 timing failure in `own-products-ui` that passes alone, plus the `/market` page test, fixed afterwards. Viewed locally in Arabic, English and mobile width. Not committed.
+
+## 2026-12-01 - /market home restyled to the owner's reference picture
+- New storefront header, home sections and footer on `/market` (brand palette, owner's choice). The filtered catalog moved to `/market?view=all` and any search or filter. Product, cart and order pages keep the old frame.
+- Sample offers and cards show only with `NEXT_PUBLIC_MARKETPLACE_DEMO="true"` in a non-production build; otherwise empty sections are omitted.
+- Not built (no backend or data): wishlist hearts, newsletter subscription, discounts, vouchers, reward points, FAQ / shipping pages, social links. Not committed.
+
+## 2026-11-30 - PR #317 merged; open PRs brought up to date
+- Merge commit `7e03a318` on the owner's approval after all checks passed. Nothing applied or deployed. #296 still conflicts.
+
+## 2026-11-30 - Production plan `prod-return-notes` (269 -> 271): prepared, not applied
+- On the owner's request, branch `ops/production-plan-return-notes-20261130`: gate entry, Production apply and preflight wiring, a `--plan` option on the two smokes, a second pinned copy of the exchange forward-fix, plan tests, scratch proof (24 checks OK) and [runbook](MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md). No migration, application or workflow code changed.
+- Why the second copy: the Acceptance exchange forward-fix refuses after any later migration, and in a combined push the return notes migration is later. The copy differs in that one guard line.
+- Script tests: 642 pass, 2 skipped, 0 fail. Not verified: the scripts were not run against a hosted database. The 269 snapshot `aladdin-production-20261130T155446Z` was pinned the same day, after the owner's backup and restore test passed.
+
+## 2026-11-30 - F43: notification template variable names
+
+- Added the five missing variable labels (`buyer_name`, `total`, `delivery_date`, `tracking_number`, `quantity`) in both languages and made the `hours_left` label name any deadline. Frontend strings only; no database change.
+- The label test now reads every declared variable from the migrations; it failed on the old catalogs with exactly those five names and passes now. `src/lib/i18n` and `src/features/admin-ops`: 86 tests passed; typecheck passed; lint 0 errors.
+- Not done: the screen was not viewed after the change; not deployed. Left as is: the `message` label says "Admin message to the owner" although some templates fill it with other text.
+
+## 2026-11-30 - Acceptance retest of F30, F32-F34, F41, F42
+
+- Run in the owner's Chrome on the Acceptance preview: buyer and showroom test accounts (signed in by the agent with the owner's test logins), admin signed in by the owner. All six passed.
+- Read-only database checks (roll-back-safe `read only` transactions): Arabic and English notice texts, both recipients of the admin decision, the buyer and seller return documents under each user's identity (message present, internal note absent), the 41 ready messages against the admin screen.
+- Found: F43 (raw variable keys and a misleading `hours_left` label on the notification templates screen). The admin queue notice does not name an exchange.
+- Not done: buyer and showroom pages viewed after the admin decision, Arabic screens, saving a ready message, receipt and later exchange notices in this round.
+
 ## 2026-11-30 - F38, F39, F40 retest on Acceptance passed
 - Full exchange flow on `MP-000023` / `RT-000008` (details in the runtime state). New note F41 in the test log: exchange notices before the handover call it a return. No code changed.
 
@@ -8550,4 +8635,28 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 
 ## 2026-11-30 - Engineer PR #296: main (#313, #314) merged
 - `main` added `20261130090001` (return decision notes). It is older than the Engineer migrations, so nothing was renumbered; it adds no function and no grant, so no contract changed. It patches marketplace return and preset functions that no Engineer migration redefines.
+- No hosted change.
+
+## 2026-11-30 - Acceptance plan marketplace-return-notes (270 -> 271)
+
+- Gate entry, both Acceptance scripts, read-only smoke with tests, scratch proof and pinned forward-fix. Nothing applied.
+- Local evidence: scratch proof OK (7 objects, 4 refusals); hosted-db script tests 498 passed; other script tests 126 passed, 2 skipped.
+- Correction: the PR #314 description says five functions are patched; the migration patches six.
+- Review finding on PR #315 fixed: the forward-fix also refuses when an audit event names the new actions (a message moved to an older action). Scratch proof: the new case failed on the old file and passes now (standalone database container; Docker had no free network for the full local stack).
+
+## 2026-12-01 - Change Proposal: hero, audience pages, marketplace home, content layer
+
+- Added: five-panel accordion hero, five audience cards, `/for/*` audience pages with account-type-preselecting sign-up, marketplace home sections above the catalog, validated site-content schemas + publishing workflow (`lib/site-content`), supporting colour and spacing tokens. Details, blockers and open decisions: `docs/frontend/change-proposal-implementation.md`.
+- Not done: admin page-builder UI, media library, DB tables (need migration + RBAC + generated types); eight-account model (conflicts with the nine-account canon, product decision); best sellers, newsletter, flash-deal discounts (no backend data).
+- Gotcha: run Vitest from PowerShell. Under Git Bash the `*.test.tsx` happy-dom glob stops matching and ~185 files fail with "document is not defined".
+
+## 2026-12-02 - PR preview slots (repository work only, not enabled, nothing deployed)
+
+- Added: `.github/workflows/preview-slot-build.yml` (untrusted, no secrets), `.github/workflows/preview-slot-deploy.yml` (trusted `workflow_run`, Environment approval, off unless `PREVIEW_SLOTS_ENABLED=true`), `scripts/preview-slots.mjs` and `scripts/preview-slots.test.mjs` (24 tests, in the existing `node --test scripts/*.test.mjs` step), `docs/operations/PREVIEW_SLOTS.md`.
+- Decisions: five fixed slots `slot-1..5` on `aladdin-frontend-preview` via preview aliases; manual `preview-slot-N` labels; test data namespaced `p<PR>-`; PRs touching `supabase/**`, `backend/**`, `edge/**` get no slot; no automatic DB cleanup; Production workflow, config and secrets untouched; no Cloudflare Git integration.
+- Not done / unverified: no Worker version was uploaded and no alias moved, so `versions upload --no-bundle --assets --preview-alias` with this app's bundle is UNVERIFIED. The Worker-scoped Cloudflare token (Editor on `aladdin-frontend-preview`) is not created or tested; Access, Turnstile, Supabase redirect URLs and Resend are unchanged. Manual steps are listed in the runbook.
+
+## 2026-12-05 - Engineer PR #296: main (through #328) merged
+- `main` added no migration, so no renumber and no contract change.
+- `main` removed `landing-preview/landing-audience.tsx` and `landing-v2/landing-v2-audience.tsx` as unused; this branch had only flipped Engineer to open in them, so the deletion is kept.
 - No hosted change.

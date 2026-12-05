@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import MarketplacePage from "./page";
 
+vi.mock("server-only", () => ({}));
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "font-var", className: "font-cls" }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "ar" }) }) }));
 // The closed Marketplace never reads the catalog; the live page's server query is server-only.
 vi.mock("@/server/queries/marketplace-public", () => ({ PUBLIC_SORTS: ["newest"], loadPublicCatalogPage: vi.fn(), loadPublicFacets: vi.fn() }));

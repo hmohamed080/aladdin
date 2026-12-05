@@ -135,6 +135,31 @@
   --landing-sand: #d8c7a6;
   --landing-terra: #b96f52;
   --landing-cream: #f2e9d8;
+  /* Supporting colours (Change Proposal §15). One definition; features read these, never raw hex. */
+  --landing-accent-text: #8e4a31;
+  --landing-raised: #fbf6ec;
+  --landing-navy-raised: #0f2a44;
+  --landing-muted: #4f5f72;
+  --landing-success: #265a42;
+  --landing-warning: #7a4f0e;
+  --landing-danger: #a8321f;
+  --landing-control-border: #8f7f63;
+  /* Spacing scale (§16): 4, 8, 12, 16, 24, 32, 48, 64, 96 px. */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  /* Shape (§16): radii 8 / 12 / 20 / 32 and the arch-top motif (used sparingly). */
+  --brand-radius-sm: 8px; --brand-radius-md: 12px; --brand-radius-lg: 20px; --brand-radius-xl: 32px; --brand-radius-arch: 999px 999px 12px 12px;
+  /* Type scale (§16), size / line-height. Arabic body uses line-height 1.9. */
+  --brand-text-page: 36px; --brand-leading-page: 44px;
+  --brand-text-section: 28px; --brand-leading-section: 36px;
+  --brand-text-card: 20px; --brand-leading-card: 28px;
+  --brand-text-body: 16px; --brand-leading-body: 26px; --brand-leading-body-ar: 1.9;
+  --brand-text-caption: 13px; --brand-leading-caption: 20px;
+  /* Status badges (§16): Neutral / Accent / Verified / Pending / Rejected. Text always on a tint of the same colour. */
+  --brand-badge-neutral-bg: var(--landing-sand); --brand-badge-neutral-fg: var(--landing-navy);
+  --brand-badge-accent-bg: color-mix(in srgb, var(--landing-terra) 18%, var(--landing-cream)); --brand-badge-accent-fg: var(--landing-accent-text);
+  --brand-badge-verified-bg: color-mix(in srgb, var(--landing-success) 14%, var(--landing-cream)); --brand-badge-verified-fg: var(--landing-success);
+  --brand-badge-pending-bg: color-mix(in srgb, var(--landing-warning) 14%, var(--landing-cream)); --brand-badge-pending-fg: var(--landing-warning);
+  --brand-badge-rejected-bg: color-mix(in srgb, var(--landing-danger) 12%, var(--landing-cream)); --brand-badge-rejected-fg: var(--landing-danger);
 
   --quartz: #f4f3f0;
   --quartz-raised: #fdfcfb;

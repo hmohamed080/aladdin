@@ -61,7 +61,7 @@ describe("ProductCard", () => {
   it("renders in Arabic", () => {
     ar(<ProductCard item={card()} locale="ar" />);
     expect(screen.getByText("المتجر الرسمي")).toBeInTheDocument();
-    expect(screen.getByText("متبقي ٢ فقط في المخزون، اطلب قريبًا")).toBeInTheDocument();
+    expect(screen.getByText("متبقي 2 فقط في المخزون، اطلب قريبًا")).toBeInTheDocument();
     expect(screen.getByText("شحن مجاني")).toBeInTheDocument();
   });
 });
