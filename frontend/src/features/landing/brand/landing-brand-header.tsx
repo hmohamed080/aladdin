@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { MenuIcon, XIcon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/context";
 import { CHOICES_BY_KEY, REGISTRATION_CHOICE_ORDER } from "@/lib/onboarding/account-types";
-import { brandContent } from "./landing-brand-content";
+import { brandCopy } from "./landing-brand-content";
+import { LandingBrandLanguage } from "./landing-brand-language";
 import { LandingBrandCart } from "./landing-brand-cart";
 import { BrandIcon } from "./landing-brand-icons";
 import styles from "./landing-brand.module.css";
@@ -16,8 +17,9 @@ import styles from "./landing-brand.module.css";
  * and for a signed-in caller their account (and orders, when the cart is on).
  */
 export function LandingBrandHeader({ showCart = false, signedIn = false }: { showCart?: boolean; signedIn?: boolean } = {}) {
-  const { dir, t: tr } = useI18n();
-  const t = brandContent.nav;
+  const { dir, locale, t: tr } = useI18n();
+  const copy = brandCopy(locale);
+  const t = copy.nav;
   const [menuOpen, setMenuOpen] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -43,7 +45,7 @@ export function LandingBrandHeader({ showCart = false, signedIn = false }: { sho
     >
       <a className={styles.brand} href="#top" aria-label="Aladdin | علاء الدين">
         <Image src="/landing-brand/mark-cream.png" alt="" width={34} height={52} sizes="34px" priority />
-        <span>علاء الدين</span>
+        <span>{copy.brand}</span>
       </a>
       <button type="button" className={styles.burger} aria-label={t.menu} aria-expanded={menuOpen} aria-controls="brand-nav" onClick={() => setMenuOpen(!menuOpen)}>
         {menuOpen ? <XIcon size={22} /> : <MenuIcon size={22} />}
@@ -54,7 +56,8 @@ export function LandingBrandHeader({ showCart = false, signedIn = false }: { sho
         ))}
       </nav>
       <div className={styles.actions}>
-        {showCart ? <LandingBrandCart /> : null}
+        <LandingBrandLanguage locale={locale} />
+        {showCart ? <LandingBrandCart locale={locale} /> : null}
         {signedIn ? (
           <>
             {showCart ? <Link className={styles.signIn} href="/market/orders">{t.myOrders}</Link> : null}

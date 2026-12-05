@@ -13,6 +13,19 @@ export const FOOTER_LINKS: Record<string, string> = {
   "سياسة الخصوصية": "/legal/privacy",
   "شروط الاستخدام": "/legal/terms",
   "حذف البيانات": "/legal/data-deletion",
+  Home: "#top",
+  Market: "/market",
+  Companies: "#roles",
+  Professionals: "#roles",
+  About: "#why",
+  Features: "#why",
+  "How it works": "#how",
+  FAQ: "#faq",
+  Contact: "/auth/support",
+  "Help center": "/auth/support",
+  "Privacy Policy": "/legal/privacy",
+  "Terms of Use": "/legal/terms",
+  "Data deletion": "/legal/data-deletion",
 };
 
 export const SOCIAL_LINKS = {
