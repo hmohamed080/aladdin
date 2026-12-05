@@ -4,7 +4,7 @@
 - Read-only check: Access requires login on all preview URLs.
 - First preview build (`4a6d954b`) succeeded.
 - Hosted changes: the owner added `bstalent9.workers.dev` to the Acceptance Turnstile widget; on the owner's request, `localhost:3000` and per-version preview callback and password-reset URLs were added to the Acceptance Supabase redirect URLs.
-- Owner request: both Workers' builds now use a new token, `aladdin-workers-builds-narrow` (account Workers Scripts Edit and Account Settings Read, plus user read). The earlier token was not changed.
+- Owner request: both Workers' builds now use a new token, `aladdin-workers-builds-narrow` (account Workers Scripts Edit and Account Settings Read, plus user read). The preview build of `3f724a5a` succeeded with it. The earlier token was then deleted with the owner's confirmation.
 - Not checked: Google/Facebook sign-in, password reset and the CAPTCHA on a per-version URL.
 
 ## 2026-12-05 - Local development against Acceptance without Docker
