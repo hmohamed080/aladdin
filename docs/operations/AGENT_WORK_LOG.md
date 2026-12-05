@@ -8767,3 +8767,7 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - `main` added `20261205090001`, so the Engineer migrations are now `20261205150001`-`150008` (never applied anywhere); contracts and retired-versions follow.
 - Followed #329's feature folder grouping in the conflicting and Engineer files.
 - No hosted change.
+
+## 2026-12-05 - Engineer release: restore files written
+- Added the two forward-fix files the rollback plan names, with static checks. Not run against any database; no hosted change.
+- Owner decisions the same day: no email provider plan or hosted email limit change for this release; admin control of email limits (editable when the plan is upgraded) comes after PR #296.
