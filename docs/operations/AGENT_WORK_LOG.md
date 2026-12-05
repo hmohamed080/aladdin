@@ -2,7 +2,10 @@
 
 - Branch `docs/local-dev-acceptance`. Owner request: both frontend Workers connected to this repository from the Cloudflare dashboard, upload-only. Settings: [Cloudflare frontend guide](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
 - Read-only check: Access requires login on all preview URLs.
-- Open: add the per-version preview hostnames to the Acceptance Turnstile widget, and those plus `localhost` to the Acceptance Supabase redirect URLs; review the API token the builds use. First build not yet verified.
+- First preview build (`4a6d954b`) succeeded.
+- Hosted changes: the owner added `bstalent9.workers.dev` to the Acceptance Turnstile widget; on the owner's request, `localhost:3000` and per-version preview callback and password-reset URLs were added to the Acceptance Supabase redirect URLs.
+- Owner request: both Workers' builds now use a new token, `aladdin-workers-builds-narrow` (account Workers Scripts Edit and Account Settings Read, plus user read). The earlier token was not changed.
+- Not checked: Google/Facebook sign-in, password reset and the CAPTCHA on a per-version URL.
 
 ## 2026-12-05 - Local development against Acceptance without Docker
 

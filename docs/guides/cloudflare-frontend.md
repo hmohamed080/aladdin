@@ -32,6 +32,7 @@ Connected in the dashboard on 2026-12-05 at the owner's request; this replaces t
 | `aladdin-frontend-production` | `main` only | `wrangler versions upload --env production` with `--var` for the Production Supabase URL and publishable key |
 
 - Build variables, set per Worker in the dashboard: `NODE_VERSION=22`, `PNPM_VERSION=9.0.0`, `NEXT_PUBLIC_APP_ENV`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; preview also sets `NEXT_PUBLIC_MARKETPLACE_PREVIEW=true` and `NEXT_PUBLIC_MARKETPLACE_ORDERING=true`.
+- API token: both Workers use `aladdin-workers-builds-narrow` (account Workers Scripts: Edit and Account Settings: Read, plus user read). Keep it that narrow; do not switch back to a dashboard-generated default token.
 - Do not promote a production version uploaded by Builds: it does not run the value guards of the manual `Cloudflare production` workflow and passes fewer runtime values. Release with that workflow.
 - Preview URLs sit behind Cloudflare Access. For the CAPTCHA, Google/Facebook sign-in and password reset to work on them, the Acceptance Turnstile hostnames and Supabase redirect URLs must cover the per-version hostnames.
 
