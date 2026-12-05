@@ -451,6 +451,13 @@ select pg_temp.islike((select content -> 'en' ->> 'body' from public.notificatio
 select is((select state from public.marketplace_timers where subject_id = current_setting('t.rid1')::uuid and kind = 'return_seller_response'), 'done', 'E25. the 72 h timer is closed by the decision');
 reset role;
 
+-- F34 (20261130090001): the showroom cannot complain about its own rejection; the buyer still can
+select ok(not ('file_complaint' = any(app.marketplace_return_actions(current_setting('t.rid1')::uuid, 'seller'))), 'E26. no complaint is offered to the showroom that rejected');
+select ok('file_complaint' = any(app.marketplace_return_actions(current_setting('t.rid1')::uuid, 'buyer')), 'E27. the buyer keeps it');
+select pg_temp.as_user(current_setting('t.seller'));
+select throws_like(format($$ select public.marketplace_return_complaint_file(%L::uuid, 'about my own rejection') $$, current_setting('t.rid1')), 'mp:invalid_transition%',
+  'E28. and the database refuses the showroom');
+reset role;
 -- approve, partial proposal rules, ship, receive
 select pg_temp.as_user(current_setting('t.buyer'));
 select set_config('t.r1', public.marketplace_buyer_return_create(current_setting('t.o1')::uuid, 'return',
@@ -917,5 +924,64 @@ select throws_like(format($q$select public.marketplace_buyer_return_request_uplo
   'mp:upload_rate_limited%', 'L14. thirty attempts in the hour are the ceiling');
 reset role;
 
+-- M. F41: every notice names an exchange as an exchange, and a return as a return (20261130090001)
+reset role;
+select is((select array_agg(key order by key) from public.notification_templates
+            where key like 'marketplace.return.%' and 'request_kind' = any(variables)),
+  array['marketplace.return.admin_decided', 'marketplace.return.admin_reminder', 'marketplace.return.approved', 'marketplace.return.cancelled',
+        'marketplace.return.complaint_filed', 'marketplace.return.received', 'marketplace.return.rejected', 'marketplace.return.requested',
+        'marketplace.return.seller_reminder', 'marketplace.return.shipped'], 'M1. the templates that name the kind');
+-- the admin fan-out passes no per-language values, so its notice names no kind at all
+select ok((select default_title_ar || default_body_ar not like '%مرتجع %' and default_title_en || default_body_en !~* '\mreturn [{]|a return needs'
+             from public.notification_templates where key = 'marketplace.return.escalated'), 'M2. the escalation notice is neutral');
+select ok((select content -> 'ar' ->> 'body' like '%طلب الاستبدال%' and content -> 'en' ->> 'body' like '%your exchange request%'
+             from public.notifications where event_type = 'marketplace.return.approved' and subject_id = current_setting('t.rid4')::uuid), 'M3. approval of an exchange');
+select ok((select concat_ws(' ', content -> 'ar' ->> 'title', content -> 'ar' ->> 'body') !~ 'الإرجاع|المرتجع'
+              and concat_ws(' ', content -> 'en' ->> 'title', content -> 'en' ->> 'body') !~* '\mreturn'
+              and content -> 'en' ->> 'body' like '%your exchange request%'
+             from public.notifications where event_type = 'marketplace.return.received' and subject_id = current_setting('t.rid4')::uuid), 'M4. receipt of an exchange');
+select ok((select bool_and(content -> 'ar' ->> 'title' = 'طلب استبدال جديد' and content -> 'en' ->> 'title' = 'New exchange request')
+             from public.notifications where event_type = 'marketplace.return.requested' and subject_id = current_setting('t.rid4')::uuid), 'M5. the showroom is told of an exchange');
+select ok((select content -> 'ar' ->> 'body' like '%طلب الإرجاع%' and content -> 'en' ->> 'body' like '%your return request%'
+             from public.notifications where event_type = 'marketplace.return.rejected' and subject_id = current_setting('t.r13')::uuid limit 1), 'M6. a return stays a return');
+select pg_temp.as_user(current_setting('t.buyer'));
+-- section L left the product marked non-returnable
+reset role;
+select pg_temp.as_user(current_setting('t.seller'));
+select public.marketplace_seller_product_returnability_set(current_setting('t.a')::uuid, current_setting('t.p1')::uuid, false);
+select pg_temp.as_user(current_setting('t.buyer'));
+select set_config('t.o_m', pg_temp.deliver(jsonb_build_array(jsonb_build_object('slug', current_setting('t.s1'), 'sku', 'RT-1', 'qty', 1))::text, 'rt-key-0041')::text, true);
+select pg_temp.as_user(current_setting('t.buyer'));
+select set_config('t.rm', public.marketplace_buyer_return_create(current_setting('t.o_m')::uuid, 'exchange',
+  jsonb_build_array(jsonb_build_object('item_id', pg_temp.item(current_setting('t.o_m'), 'RT-1'), 'quantity', 1)),
+  pg_temp.reason('I changed my mind'), null, '{}', 'exchange', 'rt-ret-0141') ->> 'id', true);
+reset role;
+select pg_temp.as_user(current_setting('t.seller'));
+select public.marketplace_seller_return_decide(current_setting('t.rm')::uuid, 'reject', pg_temp.reject_reason('The product was used'));
+select pg_temp.as_user(current_setting('t.buyer'));
+select public.marketplace_return_complaint_file(current_setting('t.rm')::uuid, 'It was never used');
+select pg_temp.as_user(current_setting('t.super'));
+select public.admin_marketplace_return_decide(current_setting('t.rm')::uuid, 'approve', 'The product is unused');
+reset role;
+select is((select count(*)::int from public.notifications where event_type in ('marketplace.return.admin_decided', 'marketplace.return.complaint_filed')
+            and subject_id = current_setting('t.rm')::uuid
+            and concat(content -> 'ar' ->> 'title', content -> 'ar' ->> 'body') like '%الاستبدال%'
+            and concat(content -> 'ar' ->> 'title', content -> 'ar' ->> 'body') !~ 'الإرجاع|المرتجع'
+            and concat_ws(' ', content -> 'en' ->> 'title', content -> 'en' ->> 'body') !~* '\mreturn'),
+  (select count(*)::int from public.notifications where event_type in ('marketplace.return.admin_decided', 'marketplace.return.complaint_filed')
+            and subject_id = current_setting('t.rm')::uuid), 'M7. complaint and admin decision on an exchange, heading included');
+select cmp_ok((select count(*)::int from public.notifications where event_type = 'marketplace.return.admin_decided'
+            and subject_id = current_setting('t.rm')::uuid), '>=', 2, 'M8. fixture: both parties were told');
+select is((select count(*)::int from public.notifications where event_type like 'marketplace.return.%'
+            and concat(content -> 'ar' ->> 'title', content -> 'ar' ->> 'body', content -> 'en' ->> 'title', content -> 'en' ->> 'body') ~ '[{}]|طلب ال |طلب  '), 0,
+  'M9. no notice has a blank or unfilled kind');
+
+-- N. F30 (20261130090001): ready messages the admin may send with a return decision, edited in the one preset system
+select pg_temp.as_user(current_setting('t.super'));
+select is(jsonb_array_length(public.marketplace_order_reason_presets('return_admin_approve')), 3, 'N1. ready messages for an admin approval');
+select is(jsonb_array_length(public.marketplace_order_reason_presets('return_admin_reject')), 3, 'N2. and for an admin rejection');
+select lives_ok($$ select public.admin_marketplace_seller_preset_save(null, 'return_admin_reject', 'سبب', 'Reason', 'نص', 'Text', true, 90, 'new ready message') $$,
+  'N3. the Super Admin edits them in the one preset system');
+reset role;
 select * from finish();
 rollback;

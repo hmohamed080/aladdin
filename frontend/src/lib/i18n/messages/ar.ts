@@ -2937,6 +2937,10 @@ export const ar: Messages = {
     variables: "المتغيرات المتاحة",
     variable: {
       showroom_name: "اسم المعرض",
+      order_number: "رقم الطلب",
+      request_number: "رقم طلب الإرجاع أو الاستبدال",
+      request_kind: "نوع الطلب (إرجاع أو استبدال)",
+      amount: "المبلغ",
       message: "رسالة الإدارة لصاحب المعرض",
       product_name: "اسم المنتج",
       hours_waiting: "ساعات انتظار الطلب",
@@ -8281,7 +8285,7 @@ export const ar: Messages = {
       approvedBy: "اعتمده {name}",
       empty: "لا توجد معارض مؤهلة بعد.",
       statusLabel: { pending: "قيد المراجعة", approved: "معتمد", suspended: "موقوف", rejected: "مرفوض", revoked: "مسحوب" },
-      action: { approve: "اعتماد", reject: "رفض", suspend: "إيقاف", revoke: "سحب", reinstate: "إعادة تفعيل", image_reject: "رفض الصور" },
+      action: { approve: "اعتماد", reject: "رفض", suspend: "إيقاف", revoke: "سحب", reinstate: "إعادة تفعيل", image_reject: "رفض الصور", order_cancel_seller: "إلغاء المعرض للطلب", order_cancel_buyer: "إلغاء المشتري للطلب", payment_issue: "مشكلة في الدفع", return_reason: "سبب الإرجاع (للمشتري)", return_reject: "رفض المعرض للإرجاع", return_admin_approve: "موافقة الإدارة على الإرجاع", return_admin_reject: "رفض الإدارة للإرجاع" },
       issue: {
         notActive: "المنشأة غير مفعّلة.",
         wrongType: "المنشأة ليست معرضًا.",

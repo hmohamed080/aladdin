@@ -1,3 +1,12 @@
+## 2026-11-30 - F38, F39, F40 retest on Acceptance passed
+- Full exchange flow on `MP-000023` / `RT-000008` (details in the runtime state). New note F41 in the test log: exchange notices before the handover call it a return. No code changed.
+
+## 2026-11-30 - Acceptance frontend deployed from `0dc3643a`; partial retest
+- Version `ebe3a777` (details and rollback in the runtime state). F38 and F39 seen in part as admin; F40 and the buyer and showroom views are still to be retested.
+
+## 2026-11-30 - marketplace-exchange-notice applied on Acceptance
+- Owner ran preflight and apply. Verified read-only afterwards (the post smoke facts judged OK).
+
 ## 2026-11-30 - Acceptance plan marketplace-exchange-notice prepared (269 -> 270)
 - Gate entry, apply and preflight wiring, read-only smoke, pinned forward-fix, scratch proof (OK; 2 objects) and runbook. Read-only comparison with Acceptance matched. Script tests: 605 pass, 2 skipped, 0 fail.
 - Not verified: the scripts were not run against a hosted database.
@@ -8531,3 +8540,14 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - `main` added `20261129170001`, newer than the Engineer migrations, so `migration-policy` failed. They are now `20261130150001`-`20261130150008` (same last digit; earlier entries use the old `16000N` numbers). `retired-versions.json` maps the old numbers; no migration SQL changed.
 - `20261129170001` changes no function permission, so the contracts only moved with their migrations. It patches the exchange-fulfilment function and the notification event list, neither of which an Engineer migration redefines.
 - Read-only on Acceptance and Production before renaming: each at 269, latest `20261129130001`, no Engineer migration. No hosted change.
+
+## 2026-11-30 - Return decision fixes F30, F32-F34, F41, F42
+
+- Migration `20261130090001`: return notices take `{request_kind}`; admin decision headings name exchanges; six admin ready messages and two preset actions; the showroom is neither offered nor allowed a complaint on its own rejection. No new table, column, function or grant.
+- Frontend: admin decision message (ready or written), confirmation for the showroom approval and the buyer cancellation, preset editor lists every action (F42), template variable names.
+- Local evidence: database suite 203 files / 10306 tests passed on a scratch project; frontend 5642 passed, 54 skipped, one image-variant test timed out in the full run and passed alone; typecheck, lint (0 errors), script tests, migration policy and doc links passed.
+- Not done: browser view of the new panels, Acceptance plan, apply, deploy and retest.
+
+## 2026-11-30 - Engineer PR #296: main (#313, #314) merged
+- `main` added `20261130090001` (return decision notes). It is older than the Engineer migrations, so nothing was renumbered; it adds no function and no grant, so no contract changed. It patches marketplace return and preset functions that no Engineer migration redefines.
+- No hosted change.
