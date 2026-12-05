@@ -7,6 +7,10 @@
 
 - `aladdin-frontend-preview` (all branches) and `aladdin-frontend-production` (`main`) are connected to this repository and only upload versions. No traffic moved; production release stays manual. [Settings](../guides/cloudflare-frontend.md#workers-builds-cloudflares-git-connection).
 
+## Preview Worker build variable for Marketplace sample content - 2026-12-05
+
+- `NEXT_PUBLIC_MARKETPLACE_DEMO=true` was added to the build variables of `aladdin-frontend-preview` on the owner's request. It has an effect only on code that honours it for `staging` builds (branch `feat/preview-marketplace-demo` until merged). Production was not changed.
+
 ## Local development against Acceptance (one machine) - 2026-12-05
 
 - The Acceptance Turnstile widget now also allows `localhost`. One developer machine runs the web app against Acceptance without Docker, so Acceptance data can change from local use. No deploy, migration or Production change.

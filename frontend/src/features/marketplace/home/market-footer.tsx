@@ -11,8 +11,8 @@ import { label, type HomeCategory } from "./home-types";
 import styles from "./market-frame.module.css";
 
 const copy = {
-  ar: { about: "سوق لخامات التشطيب الداخلي وحلول الديكور.", shop: "تسوق", all: "كل المنتجات", help: "المساعدة", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", deletion: "حذف البيانات", account: "حسابك", myAccount: "حسابي", signIn: "تسجيل الدخول", register: "إنشاء حساب", orders: "طلباتي", cart: "السلة", returns: "المرتجعات", business: "للشركات", showroom: "تسجيل معرض", supplier: "انضم كمورد" },
-  en: { about: "A marketplace for interior finishing materials and decoration solutions.", shop: "Shop", all: "All products", help: "Help", support: "Contact us", privacy: "Privacy", terms: "Terms", deletion: "Data deletion", account: "Account", myAccount: "My account", signIn: "Sign in", register: "Create account", orders: "My orders", cart: "Cart", returns: "Returns", business: "For businesses", showroom: "Showroom registration", supplier: "Supplier sign-up" },
+  ar: { about: "سوق لخامات التشطيب الداخلي وحلول الديكور.", shop: "تسوق", help: "المساعدة", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", deletion: "حذف البيانات", account: "حسابك", myAccount: "حسابي", signIn: "تسجيل الدخول", register: "إنشاء حساب", orders: "طلباتي", cart: "السلة", returns: "المرتجعات", business: "للشركات", showroom: "تسجيل معرض", supplier: "انضم كمورد" },
+  en: { about: "A marketplace for interior finishing materials and decoration solutions.", shop: "Shop", help: "Help", support: "Contact us", privacy: "Privacy", terms: "Terms", deletion: "Data deletion", account: "Account", myAccount: "My account", signIn: "Sign in", register: "Create account", orders: "My orders", cart: "Cart", returns: "Returns", business: "For businesses", showroom: "Showroom registration", supplier: "Supplier sign-up" },
 } as const;
 
 /** The brand's own accounts, the same ones the landing page links to. */
@@ -29,7 +29,7 @@ export function MarketFooter({ locale, categories }: { locale: Locale; categorie
   const account: [string, string][] = signedIn ? [[t.myAccount, "/home"]] : [[t.signIn, "/auth/sign-in"], [t.register, "/auth/sign-up"]];
   if (isMarketplaceOrderingEnabled()) account.push([t.orders, "/market/orders"], [t.cart, "/market/cart"], [t.returns, "/market/returns"]);
   const columns: { title: string; links: [string, string][] }[] = [
-    { title: t.shop, links: [[t.all, "/market?view=all"], ...categories.slice(0, 4).map((c): [string, string] => [label(c.label, locale), c.href])] },
+    { title: t.shop, links: categories.slice(0, 4).map((c): [string, string] => [label(c.label, locale), c.href]) },
     { title: t.help, links: [[t.support, "/auth/support"], [t.privacy, "/legal/privacy"], [t.terms, "/legal/terms"], [t.deletion, "/legal/data-deletion"]] },
     { title: t.account, links: account },
     { title: t.business, links: [[t.showroom, "/auth/sign-up?type=showroom"], [t.supplier, "/auth/sign-up?type=supplier"]] },
@@ -44,7 +44,7 @@ export function MarketFooter({ locale, categories }: { locale: Locale; categorie
             {SOCIAL.map(({ name, href, Glyph }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Glyph size={26} weight="fill" aria-hidden="true" /></a>)}
           </div>
         </div>
-        {columns.map((column) => (
+        {columns.filter((column) => column.links.length > 0).map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <h2 data-plain="">{column.title}</h2>
             <ul>

@@ -1,3 +1,9 @@
+## 2026-12-05 - Marketplace sample content on the preview
+
+- Branch `feat/preview-marketplace-demo`. Owner request: review on the preview the same `/market` design seen locally. `NEXT_PUBLIC_MARKETPLACE_DEMO="true"` is now honoured on builds with `NEXT_PUBLIC_APP_ENV=staging` as well as in development; never in Production. Set in `wrangler.jsonc` (preview), the preview workflow, and as a build variable of the preview Worker.
+- Consequence on the preview: `/market` and `/market?type=...` show sample content instead of the Acceptance catalog; use `/market?view=all` or search for real products.
+- Open: the offers and category-page design has no real data source; Production shows none of it.
+
 ## 2026-12-05 - Admin Users: location falls back to the organization
 
 - Branch `fix/admin-users-org-governorate`. Owner request: the Users governorate filter and City column read personal onboarding only, so business owners were missing. Migration `20261205090001` uses the first located branch of the first active membership when the person has no governorate; the filter now offers every governorate.
@@ -8406,3 +8412,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Added: `.github/workflows/preview-slot-build.yml` (untrusted, no secrets), `.github/workflows/preview-slot-deploy.yml` (trusted `workflow_run`, Environment approval, off unless `PREVIEW_SLOTS_ENABLED=true`), `scripts/preview-slots.mjs` and `scripts/preview-slots.test.mjs` (24 tests, in the existing `node --test scripts/*.test.mjs` step), `docs/operations/PREVIEW_SLOTS.md`.
 - Decisions: five fixed slots `slot-1..5` on `aladdin-frontend-preview` via preview aliases; manual `preview-slot-N` labels; test data namespaced `p<PR>-`; PRs touching `supabase/**`, `backend/**`, `edge/**` get no slot; no automatic DB cleanup; Production workflow, config and secrets untouched; no Cloudflare Git integration.
 - Not done / unverified: no Worker version was uploaded and no alias moved, so `versions upload --no-bundle --assets --preview-alias` with this app's bundle is UNVERIFIED. The Worker-scoped Cloudflare token (Editor on `aladdin-frontend-preview`) is not created or tested; Access, Turnstile, Supabase redirect URLs and Resend are unchanged. Manual steps are listed in the runbook.
+
+## 2026-12-05 - Removed the unfiltered catalog route `/market?view=all`
+
+- Why: owner request. Removed the `view` catalog parameter and every link to it (footer "All products", home "See all" on recently viewed and new arrivals, the default "All products" shortcut and its icon id). Sample campaign links now go to the offers banner or a category page. The old URL shows the Marketplace home.
+- Consequence: there is no page listing all published products; they are reached by search, category pages and the home rows.
+- Added `docs/frontend/marketplace-demo-data.md`: what on `/market` is sample content.
+- Not removed: the hero and pill-bar branch of `LiveCatalog` (`bare=false`) has no caller; it predates this change.
