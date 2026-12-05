@@ -8443,3 +8443,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - On the owner's request to bring Production to what Acceptance has, without sample or test data: gate entry, apply and preflight wiring, pinned forward-fix, plan tests and [runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md). No migration or application code changed.
 - Local evidence: script tests passed (the three files that need frontend dependencies were run from a checkout that has them); doc links passed.
 - Not done: scratch-database proof, preflight, apply, frontend upload and promotion.
+
+## 2026-12-05 - Production: Admin users location migration and frontend upload
+
+- Migration applied by the owner; frontend `667c183a` uploaded and tested at 0%. Details in [Runtime State](RUNTIME_STATE.md).
+- Promoted to 100% on the owner's approval.
+- Not done: signed-in and Admin checks, a backup and restore test at 272.
