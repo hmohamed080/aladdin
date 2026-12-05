@@ -8,7 +8,6 @@ import type { Localized, MarketplaceHomeContent } from "./marketplace-sections";
 
 const IMG = "/assets/pages/marketplace";
 const HOME = `${IMG}/home`;
-const CATALOG = "/market?view=all";
 const OFFERS = "/market#offers";
 
 const l = (en: string, ar: string): Localized => ({ en, ar });
@@ -28,8 +27,8 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
       href: OFFERS,
       image: { src: `${HOME}/hero-lounge.webp`, alt: l("An armchair and a side table with greenery against wood slats and marble", "كرسي وترابيزة عليها زرع أمام شرائح خشب ورخام") },
       offers: [
-        { id: "brands", icon: "stock", title: l("Extra 25% off", "خصم إضافي 25%"), body: l("on selected brands", "على ماركات مختارة"), href: CATALOG },
-        { id: "decor", icon: "home", title: l("Extra 15% off", "خصم إضافي 15%"), body: l("on home & decoration, up to 120 EGP", "على الديكور، بحد أقصى 120 ج.م"), href: CATALOG },
+        { id: "brands", icon: "stock", title: l("Extra 25% off", "خصم إضافي 25%"), body: l("on selected brands", "على ماركات مختارة"), href: OFFERS },
+        { id: "decor", icon: "home", title: l("Extra 15% off", "خصم إضافي 15%"), body: l("on home & decoration, up to 120 EGP", "على الديكور، بحد أقصى 120 ج.م"), href: OFFERS },
       ],
     },
     shortcuts: [
@@ -47,7 +46,7 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
       off: l("OFF", "خصم"),
       body: l("on selected wood alternatives", "على بدائل خشب مختارة"),
       cta: l("Shop now", "تسوق الآن"),
-      href: CATALOG,
+      href: "/market?type=wood_alternative",
       images: ["walnut-slats", "oak", "herringbone", "cream-fluted"].map((name) => `${HOME}/swatch-${name}.webp`),
     },
     flash: {
@@ -60,7 +59,7 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
       title: l("Create your space", "صمم مساحتك"),
       body: l("Material solutions for modern interiors", "خامات لتشطيبات عصرية"),
       cta: l("Shop the collection", "تسوق المجموعة"),
-      href: CATALOG,
+      href: "/market?type=wall_panel",
       image: { src: `${HOME}/banner.webp`, alt: l("A living room with a linen sofa", "غرفة معيشة بكنبة كتان") },
     },
     newsletter: { title: l("Get the latest offers", "اعرف أحدث العروض"), body: l("Be the first to know about new products and special deals.", "كن أول من يعرف المنتجات الجديدة والعروض.") },

@@ -17,7 +17,7 @@ export type Localized = { ar: string; en: string };
 export type DealsBar = Schedule & { text: Localized; href: string };
 export type CampaignHero = Schedule & { eyebrow: Localized; title: Localized; body: Localized; cta: Localized; href: string; image: { src: string; alt: Localized }; offers?: SideOffer[] };
 export type SideOffer = { id: string; title: Localized; body: Localized; href: string; icon?: "stock" | "home" };
-export type ShortcutIcon = "deals" | "flash" | "discount" | "play" | "voucher" | "reward" | "pros" | "all" | "cart" | "orders" | "returns";
+export type ShortcutIcon = "deals" | "flash" | "discount" | "play" | "voucher" | "reward" | "pros" | "cart" | "orders" | "returns";
 export type Shortcut = { id: ShortcutIcon; label: Localized; href: string };
 export type PercentBanner = Schedule & { lead: Localized; percent: number; off: Localized; body: Localized; cta: Localized; href: string; images: string[] };
 /** No subscription backend exists yet, so this appears only when content publishes it. */
@@ -40,7 +40,6 @@ export const DEFAULT_MARKETPLACE_HOME: MarketplaceHomeContent = {
   dealsBar: null,
   campaignHero: null,
   shortcuts: [
-    { id: "all", label: { ar: "كل المنتجات", en: "All products" }, href: "/market?view=all" },
     { id: "cart", label: { ar: "السلة", en: "Cart" }, href: "/market/cart" },
     { id: "orders", label: { ar: "طلباتي", en: "My orders" }, href: "/market/orders" },
     { id: "returns", label: { ar: "المرتجعات", en: "Returns" }, href: "/market/returns" },
