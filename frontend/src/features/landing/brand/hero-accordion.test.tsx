@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroAccordion } from "./hero-accordion";
 import { HERO_ACCORDION, type HeroAccordionContent } from "./landing-sections";
 
-vi.mock("next/image", () => ({ default: (props: { alt: string; src: string }) => <span role="img" aria-label={props.alt} data-src={props.src} /> }));
+vi.mock("next/image", () => ({ default: (props: { alt: string; src: string; unoptimized?: boolean }) => <span role="img" aria-label={props.alt} data-src={props.src} data-unoptimized={props.unoptimized ? "yes" : "no"} /> }));
 
 const still: HeroAccordionContent = { ...HERO_ACCORDION, autoplay: false };
 const headers = () => screen.getAllByRole("button").filter((b) => b.hasAttribute("aria-expanded"));
@@ -88,5 +88,12 @@ describe("hero accordion", () => {
   it("forces the vertical layout through its data attribute", () => {
     const { container } = render(<HeroAccordion content={{ ...still, layout: "vertical" }} />);
     expect(container.firstElementChild).toHaveAttribute("data-layout", "vertical");
+  });
+
+  it("renders an uploaded picture without the image optimizer, and a bundled one with it", () => {
+    const panels = still.panels.map((p, i) => i === 0 ? { ...p, image: { src: "/site-media/0f3c9a52-1b7e-4d1a-9c3e-5a6b7c8d9e0f.webp", alt: "uploaded" } } : p);
+    const { container } = render(<HeroAccordion content={{ ...still, panels, startIndex: 0 }} />);
+    expect(container.querySelector('[data-src="/site-media/0f3c9a52-1b7e-4d1a-9c3e-5a6b7c8d9e0f.webp"]')).toHaveAttribute("data-unoptimized", "yes");
+    expect(container.querySelector('[data-src="/landing-brand/role_company.jpg"]')).toHaveAttribute("data-unoptimized", "no");
   });
 });

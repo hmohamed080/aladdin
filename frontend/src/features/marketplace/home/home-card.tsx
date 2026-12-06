@@ -2,6 +2,7 @@
 
 import { HeartIcon, PackageIcon } from "@phosphor-icons/react";
 import Image from "next/image";
+import { isSiteMediaSrc } from "@/lib/site-content/image-directories";
 import Link from "next/link";
 import { useState } from "react";
 import { useMarketplaceImageSrc } from "../live/image-urls";
@@ -22,7 +23,7 @@ export function HomeProductCard({ card, locale, wishlist = false }: { card: Home
     <article className={styles.card}>
       <div className={styles.cardMedia}>
         {card.src ? (
-          <Image src={card.src} alt="" fill sizes="(max-width: 767px) 60vw, 360px" />
+          <Image src={card.src} alt="" fill sizes="(max-width: 767px) 60vw, 360px" unoptimized={isSiteMediaSrc(card.src)} />
         ) : card.imageId ? (
           // eslint-disable-next-line @next/next/no-img-element -- media Worker / no-store proxy; next/image would re-cache it
           <img src={imageSrc(card.imageId, "card")} alt="" loading="lazy" decoding="async" />

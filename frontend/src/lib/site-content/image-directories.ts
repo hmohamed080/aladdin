@@ -10,6 +10,13 @@ export const SITE_MEDIA_PATH = /^\/site-media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]
 
 export const siteMediaPath = (id: string, extension: "png" | "jpg" | "webp") => `/site-media/${id}.${extension}`;
 
+/**
+ * An uploaded picture is served by the Worker route `/site-media/<uuid>.<ext>`, which is not a static asset: the
+ * Workers image optimizer only resolves local files from the assets binding, so `next/image` must not optimize it
+ * (and a revocable picture must not enter the optimizer cache). Pass this as `unoptimized`.
+ */
+export const isSiteMediaSrc = (src: string) => src.startsWith("/site-media/");
+
 export const isRenderableImage = (src: string) =>
   !/\.\.|[?#\\]/.test(src) && IMAGE_DIRECTORIES.some((directory) => src.startsWith(`/${directory}/`))
-  && (!src.startsWith("/site-media/") || SITE_MEDIA_PATH.test(src));
+  && (!isSiteMediaSrc(src) || SITE_MEDIA_PATH.test(src));

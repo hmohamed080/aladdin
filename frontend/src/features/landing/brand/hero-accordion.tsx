@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { isSiteMediaSrc } from "@/lib/site-content/image-directories";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { HeroAccordionContent } from "./landing-sections";
 import styles from "./hero-accordion.module.css";
@@ -111,7 +112,7 @@ export function HeroAccordion({ content, priorityImage = false }: { content: Her
           const regionId = `${uid}-r${index}`;
           return (
             <li key={panel.id} className={styles.panel} data-open={open || undefined} onPointerMove={drift} onPointerEnter={(event) => { setHovered(index); hoverOpen(event, index, open); }} onPointerLeave={(event) => { setHovered(-1); clearHover(); settle(event); }}>
-              <Image src={panel.image.src} alt={open ? panel.image.alt : ""} fill sizes="(max-width: 700px) 100vw, 60vw" className={styles.img} priority={priorityImage && index === 0} />
+              <Image src={panel.image.src} alt={open ? panel.image.alt : ""} fill sizes="(max-width: 700px) 100vw, 60vw" className={styles.img} priority={priorityImage && index === 0} unoptimized={isSiteMediaSrc(panel.image.src)} />
               {content.autoplay ? (
                 <button type="button" className={styles.toggle} aria-pressed={!playing} aria-label={playing ? content.pause : content.play} onClick={() => setPlaying((p) => !p)} disabled={reduced}>
                   <svg viewBox="0 0 36 36" aria-hidden="true">
