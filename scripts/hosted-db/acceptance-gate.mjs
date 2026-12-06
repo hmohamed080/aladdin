@@ -1079,9 +1079,45 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
 PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
   pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
 
-// Measured by site-media-scratch-proof.mjs (see the plans below). Placeholders until the first CI run prints the measured lists.
-const SITE_MEDIA_CHANGED = [];
-const PROD_SITE_CONTENT_MEDIA_CHANGED = [];
+// Measured by site-media-scratch-proof.mjs (see the plans below). CI run 47660968570 (PR #353).
+const SITE_MEDIA_CHANGED = [
+    "app.site_content_check", "app.site_media_guard", "public.admin_site_media_abandon", "public.admin_site_media_delete",
+    "public.admin_site_media_finalize", "public.admin_site_media_list", "public.admin_site_media_prepare", "public.site_media",
+    "public.site_media.content_type", "public.site_media.created_at", "public.site_media.delete_reason", "public.site_media.deleted_at",
+    "public.site_media.deleted_by", "public.site_media.id", "public.site_media.label", "public.site_media.ready_at",
+    "public.site_media.sha256", "public.site_media.site_media_deleted_ck", "public.site_media.site_media_facts_ck", "public.site_media.site_media_guard",
+    "public.site_media.site_media_key_ck", "public.site_media.site_media_key_uq", "public.site_media.site_media_label_ck", "public.site_media.site_media_pkey",
+    "public.site_media.site_media_sha_ck", "public.site_media.site_media_size_ck", "public.site_media.site_media_status_ck", "public.site_media.site_media_type_ck",
+    "public.site_media.size_bytes", "public.site_media.status", "public.site_media.storage_key", "public.site_media.uploaded_by",
+    "public.site_media_key_uq", "public.site_media_pkey", "public.site_media_public", "public.site_media_status_idx"
+];
+const PROD_SITE_CONTENT_MEDIA_CHANGED = [
+    "app.site_content_append_only", "app.site_content_check", "app.site_content_reason", "app.site_content_require",
+    "app.site_media_guard", "app.site_page_lock", "public.admin_site_media_abandon", "public.admin_site_media_delete",
+    "public.admin_site_media_finalize", "public.admin_site_media_list", "public.admin_site_media_prepare", "public.admin_site_page",
+    "public.admin_site_page_discard_draft", "public.admin_site_page_publish", "public.admin_site_page_restore", "public.admin_site_page_save_draft",
+    "public.admin_site_page_unpublish", "public.admin_site_pages", "public.site_media", "public.site_media.content_type",
+    "public.site_media.created_at", "public.site_media.delete_reason", "public.site_media.deleted_at", "public.site_media.deleted_by",
+    "public.site_media.id", "public.site_media.label", "public.site_media.ready_at", "public.site_media.sha256",
+    "public.site_media.site_media_deleted_ck", "public.site_media.site_media_facts_ck", "public.site_media.site_media_guard", "public.site_media.site_media_key_ck",
+    "public.site_media.site_media_key_uq", "public.site_media.site_media_label_ck", "public.site_media.site_media_pkey", "public.site_media.site_media_sha_ck",
+    "public.site_media.site_media_size_ck", "public.site_media.site_media_status_ck", "public.site_media.site_media_type_ck", "public.site_media.size_bytes",
+    "public.site_media.status", "public.site_media.storage_key", "public.site_media.uploaded_by", "public.site_media_key_uq",
+    "public.site_media_pkey", "public.site_media_public", "public.site_media_status_idx", "public.site_page_events",
+    "public.site_page_events.action", "public.site_page_events.actor_id", "public.site_page_events.at", "public.site_page_events.id",
+    "public.site_page_events.page_key", "public.site_page_events.reason", "public.site_page_events.site_page_events_action_check", "public.site_page_events.site_page_events_append_only",
+    "public.site_page_events.site_page_events_pkey", "public.site_page_events.site_page_events_reason_check", "public.site_page_events.version_number", "public.site_page_events_id_seq",
+    "public.site_page_events_id_seq.is_called", "public.site_page_events_id_seq.last_value", "public.site_page_events_id_seq.log_cnt", "public.site_page_events_page_idx",
+    "public.site_page_events_pkey", "public.site_page_versions", "public.site_page_versions.content", "public.site_page_versions.id",
+    "public.site_page_versions.number", "public.site_page_versions.page_key", "public.site_page_versions.published_at", "public.site_page_versions.published_by",
+    "public.site_page_versions.site_page_versions_append_only", "public.site_page_versions.site_page_versions_id_page_uq", "public.site_page_versions.site_page_versions_number_ck", "public.site_page_versions.site_page_versions_number_uq",
+    "public.site_page_versions.site_page_versions_page_key_fkey", "public.site_page_versions.site_page_versions_pkey", "public.site_page_versions_id_page_uq", "public.site_page_versions_id_seq",
+    "public.site_page_versions_id_seq.is_called", "public.site_page_versions_id_seq.last_value", "public.site_page_versions_id_seq.log_cnt", "public.site_page_versions_number_uq",
+    "public.site_page_versions_pkey", "public.site_pages", "public.site_pages.draft", "public.site_pages.draft_updated_at",
+    "public.site_pages.draft_updated_by", "public.site_pages.draft_version", "public.site_pages.key", "public.site_pages.kind",
+    "public.site_pages.published_version_id", "public.site_pages.site_pages_key_ck", "public.site_pages.site_pages_kind_ck", "public.site_pages.site_pages_pkey",
+    "public.site_pages.site_pages_published_fk", "public.site_pages_pkey", "public.site_published_page"
+];
 
 // engineer-account: 273 -> 281, OUT OF ORDER (reviewed): Acceptance already holds 20261206090001 (site_content, PR #345), which sorts after these eight, so the push uses --include-all. New tables and a column, so a restore-verified snapshot of >= 273 is mandatory; the two forward-fixes only close Engineer registration and
 // restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.

@@ -8850,3 +8850,8 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-12-06 - Engineer Acceptance plan flagged out of order; snapshot pinned
 - Acceptance holds `20261206090001` (`site_content`, PR #345). Renumbering the Engineer migrations (PR #348, closed) is refused by `migration-policy`. Added a reviewed `outOfOrder` plan flag (`--include-all` only for `engineer-account`) and `migration-history-guard --allow-out-of-order`. Plan is now 273 -> 281.
 - Pinned the restore-tested snapshot `aladdin-acceptance-20261206T015522Z` (backup run 47595482788, restore run 47630420021: PASS). No hosted change. Blockers: PR #345 merge, then regenerate the permission contract chain.
+
+## 2026-12-06 - Gate plans for the site-media migration (PR #353)
+- Added `site-media` (Acceptance, 281 -> 282, in order, after `engineer-account`) and `prod-site-content-media` (Production, 280 -> 282, plain push of `20261206090001` + `20261206120001`, after the Engineer migrations) to `acceptance-gate.mjs`, with preflight/apply allowlists, the pinned forward-fix `forward-fix/site-media-remove.sql` and `site-media-plan.test.mjs`. `engineer-account` is unchanged.
+- `changed` was measured by CI (`site-media-apply-proof`, run 47660968570, 36 and 99 objects); the same run rehearsed the forward-fix (refuses with a row, restores the `20261206090001` catalog exactly). Script tests 577 passed.
+- Not applied anywhere; no bucket, secret or Worker touched. Blockers: `engineer-account` on Acceptance, a Production plan for the Engineer migrations, fresh restore-verified snapshots (Acceptance >= 281, Production >= 280; none pinned). Remove the temporary workflow after the release.
