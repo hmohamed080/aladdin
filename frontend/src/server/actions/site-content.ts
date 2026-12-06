@@ -1,12 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sitePageByKey } from "@/lib/site-content/pages";
 import { pageContentSchema, validatePage, type ValidationIssue } from "@/lib/site-content/schema";
 import { getServerSupabase } from "@/lib/supabase/server";
 import type { Json } from "@/types/database.types";
-
-/** Only the Marketplace home has an editor so far. */
-const KEY = "marketplace_home";
 
 export type SiteContentResult = { ok: boolean; code: string; issues?: ValidationIssue[] };
 
@@ -17,43 +15,52 @@ function failure(error: { code?: string; message?: string }): SiteContentResult 
   return { ok: false, code: "siteContent.errors.unavailable" };
 }
 
-function done(code: string): SiteContentResult {
-  revalidatePath("/admin/site-content");
-  revalidatePath("/market");
+const UNKNOWN: SiteContentResult = { ok: false, code: "siteContent.errors.unavailable" };
+
+function done(key: string, code: string): SiteContentResult {
+  const page = sitePageByKey(key);
+  revalidatePath("/admin/site-content", "layout");
+  if (page) revalidatePath(page.path);
   return { ok: true, code };
 }
 
 /** Validates every field before saving; the database checks the permission, the shape and the draft version again. */
-export async function saveSiteDraftAction(content: unknown, draftVersion: number): Promise<SiteContentResult> {
+export async function saveSiteDraftAction(key: string, content: unknown, draftVersion: number): Promise<SiteContentResult> {
+  const page = sitePageByKey(key);
+  if (!page) return UNKNOWN;
   const parsed = pageContentSchema.safeParse(content);
   if (!parsed.success) return { ok: false, code: "siteContent.errors.invalid" };
-  const issues = validatePage(KEY, parsed.data.sections);
+  const issues = validatePage(page.kind, parsed.data.sections);
   if (issues.length > 0) return { ok: false, code: "siteContent.errors.invalid", issues };
   const supabase = await getServerSupabase();
-  const { error } = await supabase.rpc("admin_site_page_save_draft", { p_key: KEY, p_content: parsed.data as unknown as Json, p_expected_draft_version: draftVersion });
-  return error ? failure(error) : done("siteContent.saved");
+  const { error } = await supabase.rpc("admin_site_page_save_draft", { p_key: key, p_content: parsed.data as unknown as Json, p_expected_draft_version: draftVersion });
+  return error ? failure(error) : done(key, "siteContent.saved");
 }
 
-export async function publishSiteDraftAction(draftVersion: number, reason: string): Promise<SiteContentResult> {
+export async function publishSiteDraftAction(key: string, draftVersion: number, reason: string): Promise<SiteContentResult> {
+  if (!sitePageByKey(key)) return UNKNOWN;
   const supabase = await getServerSupabase();
-  const { error } = await supabase.rpc("admin_site_page_publish", { p_key: KEY, p_expected_draft_version: draftVersion, p_reason: reason });
-  return error ? failure(error) : done("siteContent.published");
+  const { error } = await supabase.rpc("admin_site_page_publish", { p_key: key, p_expected_draft_version: draftVersion, p_reason: reason });
+  return error ? failure(error) : done(key, "siteContent.published");
 }
 
-export async function discardSiteDraftAction(draftVersion: number, reason: string): Promise<SiteContentResult> {
+export async function discardSiteDraftAction(key: string, draftVersion: number, reason: string): Promise<SiteContentResult> {
+  if (!sitePageByKey(key)) return UNKNOWN;
   const supabase = await getServerSupabase();
-  const { error } = await supabase.rpc("admin_site_page_discard_draft", { p_key: KEY, p_expected_draft_version: draftVersion, p_reason: reason });
-  return error ? failure(error) : done("siteContent.discarded");
+  const { error } = await supabase.rpc("admin_site_page_discard_draft", { p_key: key, p_expected_draft_version: draftVersion, p_reason: reason });
+  return error ? failure(error) : done(key, "siteContent.discarded");
 }
 
-export async function restoreSiteVersionAction(number: number, draftVersion: number, reason: string): Promise<SiteContentResult> {
+export async function restoreSiteVersionAction(key: string, number: number, draftVersion: number, reason: string): Promise<SiteContentResult> {
+  if (!sitePageByKey(key)) return UNKNOWN;
   const supabase = await getServerSupabase();
-  const { error } = await supabase.rpc("admin_site_page_restore", { p_key: KEY, p_number: number, p_expected_draft_version: draftVersion, p_reason: reason });
-  return error ? failure(error) : done("siteContent.restored");
+  const { error } = await supabase.rpc("admin_site_page_restore", { p_key: key, p_number: number, p_expected_draft_version: draftVersion, p_reason: reason });
+  return error ? failure(error) : done(key, "siteContent.restored");
 }
 
-export async function unpublishSitePageAction(reason: string): Promise<SiteContentResult> {
+export async function unpublishSitePageAction(key: string, reason: string): Promise<SiteContentResult> {
+  if (!sitePageByKey(key)) return UNKNOWN;
   const supabase = await getServerSupabase();
-  const { error } = await supabase.rpc("admin_site_page_unpublish", { p_key: KEY, p_reason: reason });
-  return error ? failure(error) : done("siteContent.unpublished");
+  const { error } = await supabase.rpc("admin_site_page_unpublish", { p_key: key, p_reason: reason });
+  return error ? failure(error) : done(key, "siteContent.unpublished");
 }

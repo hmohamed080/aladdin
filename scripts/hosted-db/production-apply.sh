@@ -17,7 +17,7 @@
 # admin-users-location-restore-previous.sql; needs a restore-verified PRODUCTION snapshot taken at >= 271 migrations. See docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md.
 # See docs/operations/MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md, docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md and docs/operations/PRODUCTION_CATCHUP_PLAN_20261123.md and acceptance-gate.mjs (the plan is marked target "production").
 # NOT to be run without the owner's separate explicit GO for Production. Acceptance is refused. Never uses --include-all, repair or reset.
-#   bash scripts/hosted-db/production-apply.sh --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
+#   bash scripts/hosted-db/production-apply.sh --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
 # Any Production step needs a restore-verified PRODUCTION snapshot taken at 210 migrations or later, pinned in
 # PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS (acceptance-gate.mjs) after its restore test passed. Pinned: aladdin-production-20261123T142725Z (restore PASS); this script REFUSES to reach the
 # password prompt with any other label. Recovery = three pinned forward-fixes, run in this order: media-notify-remove.sql, marketplace-remove.sql, prod-catchup-restore-previous.sql (sha256-checked; they restore functions, constraints and
@@ -34,8 +34,8 @@ ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 export GATE_TARGET=production
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location)$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
-[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location --sha <40-char sha> --backup-label <label>"; exit 2; }
+[[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media)$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <label>"; exit 2; }
 [[ "$LABEL" =~ ^aladdin-production-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label (required) must look like aladdin-production-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # Plan facts come from acceptance-gate.mjs (single source): PRE_CONTRACT POST_CONTRACT N_PENDING POST_APPLIED LATEST EXPECT_CHANGED PENDING_VERSIONS

@@ -8,7 +8,7 @@ set -euo pipefail
 export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 export GATE_TARGET=production
-PLAN="${1:-}"; [[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location)$ ]] || { echo "usage: $0 prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location"; exit 2; }
+PLAN="${1:-}"; [[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media)$ ]] || { echo "usage: $0 prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE/../.."
 sb() { pnpm exec supabase "$@"; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP" supabase/.temp' EXIT

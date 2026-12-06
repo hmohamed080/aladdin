@@ -13,7 +13,7 @@ const ROW_SIZE = 8;
 
 /** `shipped` = nothing is published (or it cannot be read), so the design built into the application applies. */
 export type HomeContentSource = "shipped" | "published" | "draft";
-export type SiteHomeContent = { content: MarketplaceHomeContent; source: HomeContentSource };
+export type SiteHomeContent = { content: MarketplaceHomeContent; source: HomeContentSource; /** a draft was asked for and this reader may see it */ mayPreview?: boolean };
 
 /**
  * The one place the home content comes from: the published Admin page, else the shipped design (the sample one where the
@@ -21,15 +21,17 @@ export type SiteHomeContent = { content: MarketplaceHomeContent; source: HomeCon
  */
 export async function loadMarketplaceHomeContent(demo = false, draft = false): Promise<SiteHomeContent> {
   const supabase = await getServerSupabase();
+  let mayPreview = false;
   if (draft) {
     const { data, error } = await supabase.rpc("admin_site_page", { p_key: "marketplace_home" });
+    mayPreview = !error;
     const content = error ? null : toMarketplaceHome((data as { draft?: unknown } | null)?.draft);
-    if (content) return { content, source: "draft" };
+    if (content) return { content, source: "draft", mayPreview };
   }
   const { data, error } = await supabase.rpc("site_published_page", { p_key: "marketplace_home" });
   const published = error ? null : toMarketplaceHome((data as { content?: unknown } | null)?.content);
-  if (published) return { content: published, source: "published" };
-  return { content: demo ? demoHomeContent(new Date()) : DEFAULT_MARKETPLACE_HOME, source: "shipped" };
+  if (published) return { content: published, source: "published", mayPreview };
+  return { content: demo ? demoHomeContent(new Date()) : DEFAULT_MARKETPLACE_HOME, source: "shipped", mayPreview };
 }
 
 /** The catalog's product types, as the header bar, the category tiles and the footer list them. */

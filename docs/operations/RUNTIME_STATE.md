@@ -1,3 +1,7 @@
+## Prepared, not applied: `20261206120001` (site media) - 2026-12-06
+
+- Branch `feat/page-builder-upload`: migration `20261206120001_site_media.sql` (picture upload for the page builder). Applied nowhere; Acceptance stays at 273. Needs `20261206090001`. Upload code is off in Production (`SITE_MEDIA_UPLOAD_ENABLED="false"`). Plan: `docs/operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`.
+
 ## Acceptance migration `20261206090001` (site content) - 2026-12-05
 
 - With the owner's approval, after the checks of PR #345 passed: `20261206090001_site_content` applied to Acceptance through the Supabase connector in one guarded transaction (history 272 -> 273), not through `acceptance-apply.sh`. The stored statement is identical to the migration file. Not applied to Production.

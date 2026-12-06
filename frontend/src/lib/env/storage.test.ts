@@ -23,6 +23,11 @@ describe("server-only R2 settings", () => {
     expect(legacyStorageWritesOpen(parse({ R2_STORAGE_ENABLED: "true" }))).toBe(false);
     expect(legacyStorageWritesOpen(parse({ R2_STORAGE_ENABLED: "true", MEDIA_LEGACY_STORAGE_WRITES: "true" }))).toBe(false);
   });
+  it("keeps picture upload off by default and needs R2 routing and the site bucket", () => {
+    expect(storageEnvSchema.parse({}).SITE_MEDIA_UPLOAD_ENABLED).toBe(false);
+    expect(() => storageEnvSchema.parse({ SITE_MEDIA_UPLOAD_ENABLED: "true" })).toThrow();
+    expect(() => storageEnvSchema.parse({ SITE_MEDIA_UPLOAD_ENABLED: "true", R2_SITE_BUCKET: "site" })).toThrow();
+  });
   it("keeps the site-media bucket apart from user media", () => {
     expect(() => storageEnvSchema.parse({ R2_SITE_BUCKET: "x", R2_PRIVATE_BUCKET: "x" })).toThrow();
     expect(() => storageEnvSchema.parse({ R2_SITE_BUCKET: "x", R2_PUBLIC_BUCKET: "x" })).toThrow();

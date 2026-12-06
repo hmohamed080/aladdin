@@ -18,7 +18,7 @@ import type { PublicCard } from "../../marketplace/live/public-contract";
 import type { MarketplaceImageMap } from "@/lib/storage/marketplace-images";
 import { AUDIENCES } from "@/lib/taxonomy/audiences";
 import { HeroAccordion } from "./hero-accordion";
-import { AUDIENCE_CARDS, HERO_ACCORDION } from "./landing-sections";
+import { AUDIENCE_CARDS, HERO_ACCORDION, type AudienceCardContent, type HeroAccordionContent } from "./landing-sections";
 import { AUDIENCE_CARDS_EN, HERO_ACCORDION_EN } from "./landing-sections.en";
 import styles from "./landing-brand.module.css";
 
@@ -26,11 +26,14 @@ import styles from "./landing-brand.module.css";
 /** `market.open` shows the cart in the header; `market.live` (newest real products) replaces the sample cards in the product section. */
 export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap };
 
-export function LandingBrand({ market = { open: false, live: [], images: {} }, signedIn = false, partners = PARTNER_BRANDS, locale = "ar", theme = "system" }: { theme?: ThemePreference; market?: LandingMarket; signedIn?: boolean; partners?: readonly PartnerBrand[]; locale?: Locale }) {
+/** The Arabic landing's hero and audience cards, when the Admin published a version of them (English keeps its built-in copy). */
+export type LandingSite = { hero?: HeroAccordionContent | null; cards?: AudienceCardContent[] | null };
+
+export function LandingBrand({ site = {}, market = { open: false, live: [], images: {} }, signedIn = false, partners = PARTNER_BRANDS, locale = "ar", theme = "system" }: { theme?: ThemePreference; site?: LandingSite; market?: LandingMarket; signedIn?: boolean; partners?: readonly PartnerBrand[]; locale?: Locale }) {
   const c = brandCopy(locale);
   const dir = directionFor(locale);
-  const audienceCards = locale === "en" ? AUDIENCE_CARDS_EN : AUDIENCE_CARDS;
-  const hero = locale === "en" ? HERO_ACCORDION_EN : HERO_ACCORDION;
+  const audienceCards = locale === "en" ? AUDIENCE_CARDS_EN : (site.cards ?? AUDIENCE_CARDS);
+  const hero = locale === "en" ? HERO_ACCORDION_EN : (site.hero ?? HERO_ACCORDION);
   // A signed-in visitor already has an account: every "create account" action leads to it instead.
   const joinHref = signedIn ? "/home" : "/auth/sign-up";
 
@@ -45,7 +48,7 @@ export function LandingBrand({ market = { open: false, live: [], images: {} }, s
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} theme={theme} /></div>
+      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} theme={theme} hero={site.hero ?? undefined} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="roles" className={styles.section}>
@@ -68,7 +71,7 @@ export function LandingBrand({ market = { open: false, live: [], images: {} }, s
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileRoles signedIn={signedIn} locale={locale} /></div>
+      <div className={styles.onlyMobile}><MobileRoles signedIn={signedIn} locale={locale} cards={site.cards ?? undefined} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="services" className={styles.servicesWrap}>

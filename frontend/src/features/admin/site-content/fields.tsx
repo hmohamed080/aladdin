@@ -1,8 +1,10 @@
 "use client";
 
-import { Input, Select } from "@/components/ui/controls";
+import { useState } from "react";
+import { Button, Input, Select } from "@/components/ui/controls";
 import { useI18n } from "@/lib/i18n/context";
 import { SHORTCUT_ICONS } from "@/lib/site-content/schema";
+import { MediaLibrary } from "./media-library";
 import { newListItem } from "./sections";
 
 export type Category = { key: string; name: string };
@@ -19,6 +21,22 @@ export function toLocalInput(iso: string): string {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
+/** The button under an image path that opens the media library; picking a picture fills the path in. */
+function ImageChoice({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col gap-sm">
+      <Button variant="outline" size="sm" className="self-start" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {t(open ? "siteContent.media.close" : "siteContent.media.pick")}
+      </Button>
+      {open ? (
+        <MediaLibrary current={value} onPick={(src) => { onChange(src); setOpen(false); }} />
+      ) : null}
+    </div>
+  );
+}
+
 /** One value of a section, edited by its shape: both languages side by side, lists item by item. */
 export function ContentField({ name, value, onChange, categories, disabled }: Props) {
   const { t } = useI18n();
@@ -26,7 +44,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
 
   if (isLocalized(value)) {
     return (
-      <fieldset className="grid gap-sm md:grid-cols-2">
+      <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
         <Input dir="rtl" lang="ar" aria-label={`${label} (عربي)`} value={value.ar} disabled={disabled} onChange={(e) => onChange({ ...value, ar: e.target.value })} />
         <Input dir="ltr" lang="en" aria-label={`${label} (English)`} value={value.en} disabled={disabled} onChange={(e) => onChange({ ...value, en: e.target.value })} />
@@ -35,18 +53,20 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   }
   if (Array.isArray(value)) {
     const next = value.length ? value[value.length - 1] : newListItem(name);
+    // the audience cards are one per audience: editing them, never adding or removing
+    const fixed = disabled || name === "cards";
     return (
       <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
         {value.map((item, i) => (
           <div key={i} className="flex flex-col gap-sm rounded-sm border border-strong p-md">
             <ContentField name={isRecord(item) ? String(i) : name} value={item} categories={categories} disabled={disabled} onChange={(next) => onChange(value.map((v, j) => (j === i ? next : v)))} />
-            {disabled ? null : (
+            {fixed ? null : (
               <button type="button" className="self-start text-label text-danger" onClick={() => onChange(value.filter((_, j) => j !== i))}>{t("siteContent.removeItem")}</button>
             )}
           </div>
         ))}
-        {disabled || next === undefined ? null : (
+        {fixed || next === undefined ? null : (
           <button type="button" className="self-start text-label text-fg underline" onClick={() => onChange([...value, structuredClone(next)])}>{t("siteContent.addItem")}</button>
         )}
       </fieldset>
@@ -73,12 +93,14 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   const text = String(value ?? "");
   const options =
     name === "categoryKey" ? [{ key: "demo", name: t("siteContent.sampleCards") }, ...categories]
-      : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
-        : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
+      : name === "layout" ? ["auto", "horizontal", "vertical"].map((key) => ({ key, name: t(`siteContent.layouts.${key}`) }))
+        : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
+          : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
           : null;
   const date = name === "startsAt" || name === "endsAt";
   const ltr = name === "href" || name === "src" || name === "images" || name === "id";
-  return (
+  const picture = name === "src" || name === "images";
+  const field = (
     <label className="flex flex-col gap-xs text-label text-fg-muted">
       {label}
       {options ? (
@@ -91,7 +113,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
       ) : typeof value === "number" ? (
         <Input type="number" dir="ltr" value={text} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       ) : (
-        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled || name === "slug"} onChange={(e) => onChange(e.target.value)} />
       )}
       {(name === "src" || name === "images") && text.startsWith("/") ? (
         // eslint-disable-next-line @next/next/no-img-element -- a thumbnail of the typed path
@@ -99,4 +121,10 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
       ) : null}
     </label>
   );
+  return picture && !disabled ? (
+    <div className="flex flex-col gap-sm">
+      {field}
+      <ImageChoice value={text} onChange={onChange} />
+    </div>
+  ) : field;
 }

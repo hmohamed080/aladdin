@@ -1,3 +1,11 @@
+## 2026-12-06 - Page builder: picture upload for Admin
+
+- Branch `feat/page-builder-upload` (from `feat/page-builder-landing`). A Super Admin uploads PNG, JPG or WebP (5 MB) from `/admin/site-content/media` or any image field; the picture is verified from its bytes, re-encoded, stored in the site R2 bucket, listed first in the library and used as `/site-media/<uuid>.<ext>` (served by `app/site-media/[file]`). Design and decisions: ADR-0033. New migration `20261206120001_site_media.sql` (table `site_media`, six functions, `app.site_content_check` replaced to refuse a page naming a picture that is not ready), contract `20261206120001.json`, plan `SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`. Upload is behind `SITE_MEDIA_UPLOAD_ENABLED`: on for the Acceptance preview in `wrangler.jsonc`, **committed `"false"` for Production** (the R2 prep rule: no site-media writer before the independent backup covers `aladdin-site-media`).
+- Read-only finding: both site buckets exist (`aladdin-acceptance-site-media` since 2026-11-08, `aladdin-site-media` since 2026-11-11); before this change nothing wrote to either and the Acceptance Worker did not carry `R2_SITE_BUCKET`.
+- Checks: `tsc --noEmit` clean; eslint clean on the touched folders; Vitest 1286 passed in `src/lib src/app` plus the touched features (the one failure, Arabic Latin words, was fixed and re-run green); `node --test scripts/hosted-db/*.test.mjs` 531 passed; migration policy and the permission-contract loader accept the new files. The migration SQL was run on an in-memory PostgreSQL (PGlite) with stubbed auth and the site-content migration: permission refusals, cap, reserve/confirm/abandon, page refusal for an unknown picture, delete refused while a draft or published page names it, hard delete blocked all behaved as designed.
+- NOT verified: real bucket reads and writes (mocks only; unknown whether the Acceptance S3 credential reaches the site bucket); no pgTAP test written or run; the contract was derived by hand (CI gate on a clean replay is the authority); not tried in a browser, including `next/image` through the Worker for `/site-media/...`. Nothing applied to any database, no secret, bucket or Worker changed.
+- Unfinished: gate `PLANS` entries (`site-media`, `prod-site-content-media`) are not written because the Engineer plan work is changing the same file; the Engineer contracts (`20261206150001`+) do not contain these functions, so whichever merges second must add them. Apply this migration to Acceptance before the Engineer ones (`120001` sorts before `150001`).
+
 ## 2026-12-05 - Landing page light and dark with a navbar day/night switch
 
 - Branch `feat/landing-theme`. `/` is light by default and turns dark only on an explicit choice. A day/night switch (owner-supplied design, no System option) sits in the desktop and phone navbars; landing surfaces follow `--lb-*` variables. Admin keeps System / Light / Dark.
@@ -8794,6 +8802,28 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Left on Acceptance: no draft, no published version, one `discard` event.
 - Not tried: publish, restore, unpublish, hiding a section, image fields, export and import.
 
+## 2026-12-05 - Page builder, phase 1 (Marketplace home)
+
+- The owner asked for a WordPress/Shopify-style drag-and-drop builder with detailed control and approved phase 1.
+- Built on `feat/page-builder` (stacked on PR #345): section list with drag and drop and arrows, show, hide, copy, delete, add, undo and redo; live preview at desktop, tablet and mobile widths where a click picks a section; content and design tabs. No migration. Content shape in `docs/database/site-content.md`.
+- Behaviour change inside the unreleased editor: a newly added section is now shown, not hidden; visitors still see it only after publish.
+- Evidence: typecheck clean, lint 0 errors, 5727 tests passed (54 skipped). Tried locally through a temporary page without sign-in (removed): click to select, drag reorder, design changes, copy, mobile width. Localhost `/market` unchanged and `?builder=1` does nothing for a signed-out visitor.
+- Not verified: the builder behind the real Admin sign-in, saving and publishing from it, real pointer drag (drag events were dispatched by script), light/dark Admin theme.
+- Pending: landing and audience pages in the builder; later phases (pages and media, components and templates, global styles, animations, review and publish).
+
+## 2026-12-06 - Page builder, phase 2 (pages list and media library)
+
+- The owner approved phase 2. `/admin/site-content` is now the list of the seven public pages with their status; the Marketplace home editor moved to `/admin/site-content/marketplace-home`. `/admin/site-content/media` is a searchable library of the bundled pictures, also offered by every image field of the builder. No migration.
+- Checked on the branch preview with the Acceptance admin test account (draft only, nothing published): colour change and undo, tablet and mobile widths, the light theme, section move by arrows and by drag events dispatched in the page. A real pointer drag still could not be driven from the browser tool.
+- Not done: picture upload (needs a storage bucket and migration, its own approval), the landing and audience pages in the builder.
+
+## 2026-12-06 - Page builder, phase 3 and the landing and audience pages
+
+- Phase 3 (PR 349): six ready-made sections and four page layouts in the Marketplace builder; no migration.
+- Landing and audience pages (this branch): `/`, `/for/<audience>` read the published or draft page and fall back to the built-in content; `/admin/site-content/landing` and `/admin/site-content/<audience>` edit them as forms. The stored text is Arabic; the English landing keeps its built-in copy. No migration.
+- CI ran by hand (workflow_dispatch) on the pages-and-media branch because stacked PRs do not target `main`.
+- Not done: live frame for these pages, English text per page, saved components, picture upload.
+
 ## 2026-12-05 - Engineer PR #296: main (through #341) merged, migrations renumbered
 - `main` added `20261205090001`, so the Engineer migrations are now `20261205150001`-`150008` (never applied anywhere); contracts and retired-versions follow.
 - Followed #329's feature folder grouping in the conflicting and Engineer files.
@@ -8823,3 +8853,8 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 
 ## 2026-12-06 - PR #345 merged; Engineer plan contracts fixed
 - PR #345 (`site_content`) was merged with `main` (both conflicts resolved, its contract rebuilt on top of the Engineer contract; CI clean replay passed) and merged as `0f3ee655`. The `engineer-account` plan now checks `20261206090001` after the apply and a reviewed pre-state file before it (`verify-permissions-readonly` accepts a contract path). Nothing applied.
+
+## 2026-12-06 - Gate plans for the site-media migration (PR #353)
+- Added `site-media` (Acceptance, 281 -> 282, in order, after `engineer-account`) and `prod-site-content-media` (Production, 280 -> 282, plain push of `20261206090001` + `20261206120001`, after the Engineer migrations) to `acceptance-gate.mjs`, with preflight/apply allowlists, the pinned forward-fix `forward-fix/site-media-remove.sql` and `site-media-plan.test.mjs`. `engineer-account` is unchanged.
+- `changed` was measured by CI (`site-media-apply-proof`, run 47660968570, 36 and 99 objects); the same run rehearsed the forward-fix (refuses with a row, restores the `20261206090001` catalog exactly). Script tests 577 passed.
+- Not applied anywhere; no bucket, secret or Worker touched. Blockers: `engineer-account` on Acceptance, a Production plan for the Engineer migrations, fresh restore-verified snapshots (Acceptance >= 281, Production >= 280; none pinned). Remove the temporary workflow after the release.

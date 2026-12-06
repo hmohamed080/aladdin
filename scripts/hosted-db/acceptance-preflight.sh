@@ -6,7 +6,7 @@
 set -euo pipefail
 export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
-PLAN="${1:-}"; [[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: $0 media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|registration-gate|marketplace-v2|marketplace-slug"; exit 2; }
+PLAN="${1:-}"; [[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|site-media|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: $0 media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|site-media|registration-gate|marketplace-v2|marketplace-slug"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE/../.."
 sb() { pnpm exec supabase "$@"; }
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP" supabase/.temp' EXIT

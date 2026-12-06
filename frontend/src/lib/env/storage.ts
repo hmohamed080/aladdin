@@ -12,6 +12,9 @@ export const storageEnvSchema = z.object({
   R2_PRIVATE_BUCKET: optional,
   // Admin-managed dynamic site media (banners, hero art): its own bucket, never the private user-media one.
   R2_SITE_BUCKET: optional,
+  // Admin picture upload for the page builder (ADR-0033). Off by default; an environment turns it on only once its site bucket
+  // exists, the credential reaches it, and (Production) the independent backup covers it.
+  SITE_MEDIA_UPLOAD_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   R2_PUBLIC_BASE_URL: z.preprocess((value) => value === "" ? undefined : value, z.string().url().optional()),
   SUPABASE_SERVICE_ROLE_KEY: optional,
   // R2-only cutover: "false" closes every NEW write to Supabase Storage even while R2 is off, so a
@@ -46,6 +49,9 @@ export const storageEnvSchema = z.object({
   if (env.R2_SITE_BUCKET && (env.R2_SITE_BUCKET === env.R2_PRIVATE_BUCKET || env.R2_SITE_BUCKET === env.R2_PUBLIC_BUCKET)) {
     ctx.addIssue({ code: "custom", path: ["R2_SITE_BUCKET"], message: "Site media must not share a bucket with user media" });
   }
+  if (env.SITE_MEDIA_UPLOAD_ENABLED && (!env.R2_SITE_BUCKET || !env.R2_STORAGE_ENABLED)) {
+    ctx.addIssue({ code: "custom", path: ["SITE_MEDIA_UPLOAD_ENABLED"], message: "Site media upload needs R2_STORAGE_ENABLED and R2_SITE_BUCKET" });
+  }
   if (env.R2_PUBLIC_BUCKET && env.R2_PUBLIC_BUCKET === env.R2_PRIVATE_BUCKET) {
     ctx.addIssue({ code: "custom", path: ["R2_PRIVATE_BUCKET"], message: "Public and private buckets must differ" });
   }
@@ -76,6 +82,7 @@ export function readStorageEnv() {
     R2_PUBLIC_BUCKET: process.env.R2_PUBLIC_BUCKET,
     R2_PRIVATE_BUCKET: process.env.R2_PRIVATE_BUCKET,
     R2_SITE_BUCKET: process.env.R2_SITE_BUCKET,
+    SITE_MEDIA_UPLOAD_ENABLED: process.env.SITE_MEDIA_UPLOAD_ENABLED,
     MEDIA_LEGACY_STORAGE_WRITES: process.env.MEDIA_LEGACY_STORAGE_WRITES,
     R2_PUBLIC_BASE_URL: process.env.R2_PUBLIC_BASE_URL,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
