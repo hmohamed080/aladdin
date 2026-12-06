@@ -1,6 +1,6 @@
 # Site content (admin-managed pages)
 
-**Status:** Approved by the owner 2026-12-05 (phases 1 and 2) · migration `20261206090001`
+**Status:** Approved by the owner 2026-12-05 (phases 1 and 2) · migration `20261206090001` · picture upload 2026-12-06 · migration `20261206120001` (not applied anywhere)
 
 ## Purpose
 
@@ -48,15 +48,40 @@ Approved 2026-12-06. No migration: it reads `admin_site_pages()` and uses the bu
 - `/admin/site-content/media` is the media library: the pictures of `frontend/public` that `next/image` may serve (`brand`, `demo`,
   `images`, `installer-auth`, `landing-brand`, `preview`), searchable. Every image field of the builder offers it. The list is
   generated (`node scripts/generate-media-library.mjs`, checked by a unit test), so adding a picture to `public/` means regenerating it.
-- Not offered yet: uploading pictures. That needs a storage bucket, its policies, a table for the files and the image host in
-  `next.config.ts`: a migration with its own Acceptance and Production steps.
+- Uploading pictures: see [Uploaded pictures](#uploaded-pictures-phase-4) below.
+
+## Uploaded pictures (phase 4)
+
+Approved 2026-12-06 · [ADR-0033](../decisions/ADR-0033-site-media-upload.md) · migration `20261206120001`, **not applied to any hosted database**.
+
+A Super Admin uploads PNG, JPG or WebP (up to 5 MB) from `/admin/site-content/media` or from the picker of any image field. The
+server proves the real type from the bytes, re-encodes the picture (no metadata) and stores it in the site R2 bucket; the library then
+lists it first, with its name, beside the bundled pictures. A section refers to it by the path `/site-media/<uuid>.<png|jpg|webp>`,
+which `/site-media/[file]` serves to visitors with a year-long immutable cache.
+
+| Object | Notes |
+|---|---|
+| `site_media` | `id`, `storage_key` (`site/shared/<id>/original.<ext>`), `content_type`, `size_bytes`, `sha256`, `label`, `status` (`pending`, `ready`, `deleted`), uploader, timestamps, who deleted it and why. RLS on, no grant. A recorded picture is never hard-deleted. |
+
+| Function | Who | Does |
+|---|---|---|
+| `admin_site_media_prepare(content_type, label)` | `site_content.manage` | reserves a place (cap 300 pictures / 500 MB) and returns the id and key |
+| `admin_site_media_finalize(id, size, sha256)` | `site_content.manage` | the stored bytes are verified: `ready` |
+| `admin_site_media_abandon(id)` | `site_content.manage` | a failed upload gives its place back at once |
+| `admin_site_media_list()` | view or manage | ready pictures with whether a draft or the published version uses each |
+| `admin_site_media_delete(id, reason)` | `site_content.manage` | marks `deleted` and returns the key; refused (`23503`) while a draft or published page names it |
+| `site_media_public(id)` | anyone | key and type of a ready picture, for the delivery route |
+
+`app.site_content_check` (save and publish) refuses a page that names an uploaded picture that is not `ready`. Uploading is behind
+`SITE_MEDIA_UPLOAD_ENABLED`: on for the Acceptance preview, **off for Production** until the independent backup covers the site bucket
+and the owner approves. Plan: [`SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`](../operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md).
 
 ## Templates and ready-made sections (phase 3)
 
 The builder offers six ready-made sections (a section type added with a design from the design system) and four page layouts
 (offers first, catalog first, minimal, bold) that re-order, show or hide and restyle the blocks of the draft. Text is never
 changed and each is one undo step (`features/admin/site-content/presets.ts`). Sections the owner saves and reuses later need a table
-and wait for the migration that also holds picture uploads.
+and wait for a migration of their own (the picture-upload migration does not hold them).
 
 ## Landing and audience pages
 
@@ -102,7 +127,7 @@ A write with a stale `expected_draft_version` is refused (`22023`, message `stal
 
 ## What is deferred
 
-- Media library and uploads. An image is a path already shipped with the code, in the folders `next/image` may serve (`lib/site-content/image-directories.ts`); remote URLs are refused.
+- Remote picture URLs: an image is a bundled path or an uploaded picture (`lib/site-content/image-directories.ts`); remote URLs are refused.
 - The builder for the landing and audience pages, new pages, templates, saved components, global styles and animations.
 - Scheduled publishing of a version (sections carry their own `startsAt` / `endsAt`).
 
@@ -114,5 +139,5 @@ A write with a stale `expected_draft_version` is refused (`22023`, message `stal
 
 ## Related files
 
-`supabase/migrations/20261206090001_site_content.sql` · `frontend/src/lib/site-content/` ·
+`supabase/migrations/20261206090001_site_content.sql` · `supabase/migrations/20261206120001_site_media.sql` · `frontend/src/lib/site-content/` ·
 `frontend/src/server/queries/marketplace-home.ts` · [Change proposal implementation](../frontend/change-proposal-implementation.md)

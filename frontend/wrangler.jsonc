@@ -50,6 +50,9 @@
         "R2_PRODUCTION_WRITES_APPROVED": "false",
         "MEDIA_LEGACY_STORAGE_WRITES": "false",
         "R2_PRIVATE_BUCKET": "aladdin-r2-acceptance-20261011-private",
+        // Admin picture upload for the page builder (ADR-0033): the Acceptance site bucket only.
+        "R2_SITE_BUCKET": "aladdin-acceptance-site-media",
+        "SITE_MEDIA_UPLOAD_ENABLED": "true",
         // Siteverify must report this hostname, or the CAPTCHA check fails closed.
         // Includes the feat/page-builder branch preview alias (Workers Builds serves it on its own hostname).
         "TURNSTILE_ALLOWED_HOSTNAMES": "aladdin-frontend-preview.bstalent9.workers.dev,feat-page-builder-aladdin-frontend-preview.bstalent9.workers.dev",
@@ -108,6 +111,8 @@
         "R2_ACCOUNT_ID": "a4c2b7ac45e58a81691b9165492ce6a2",
         "R2_PRIVATE_BUCKET": "aladdin-media-private",
         "R2_SITE_BUCKET": "aladdin-site-media",
+        // Stays false until the independent backup covers aladdin-site-media and the owner approves (ADR-0033).
+        "SITE_MEDIA_UPLOAD_ENABLED": "false",
         // Anonymous Landing page (`/`, no cookies, no query) is reused from the data-centre cache for this many seconds
         // (src/lib/cloudflare/landing-cache.ts). One URL only; not a zone Cache Rule. Set to "0" or remove to switch it
         // off. Takes effect only when a Worker version carrying this line is promoted by hand.

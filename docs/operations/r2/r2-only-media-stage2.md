@@ -25,7 +25,7 @@ provider is selected).
 
 ## Not built yet (dependencies)
 
-- Admin UI and database records for site media (needs the site bucket and a table; the key builders and bucket guard are in place).
+- Admin UI and database records for site media: written 2026-12-06 ([ADR-0033](../../decisions/ADR-0033-site-media-upload.md)), not applied or enabled anywhere yet.
 - Video stays off (`VIDEO_ENABLED`); it is never routed to Supabase Storage.
 - Migration ordering and lifecycle fixes are Stage 3.
 
