@@ -27,7 +27,15 @@ test("engineer-site-media: 273 -> 282, the eight Engineer migrations out of orde
   assert.deepEqual(p.pending, [...ENGINEER_PENDING, ...SITE_MEDIA_PENDING]);
   assert.equal(p.pending.length, 9);
   assert.equal(p.postContract, "20261206120001");
-  for (const v of [p.preContract, p.postContract]) assert.ok(existsSync(here(`../../supabase/permissions/${v}.json`)), v);
+  // pre: Acceptance as it is now (site_content applied, Engineer not): the reviewed file of engineer-account; post: the cumulative contract of site-media
+  assert.equal(p.preContract, PLANS["engineer-account"].preContract);
+  assert.ok(existsSync(here(`../../${p.preContract}`)), p.preContract);
+  assert.ok(existsSync(here(`../../supabase/permissions/${p.postContract}.json`)), p.postContract);
+  const J = (f) => JSON.parse(readFileSync(here(f), "utf8")).functions.map((x) => x.signature);
+  const pre = new Set(J(`../../${p.preContract}`)), post = new Set(J(`../../supabase/permissions/${p.postContract}.json`));
+  assert.ok(!pre.has("public.engineer_collections_read()") && post.has("public.engineer_collections_read()"));
+  assert.ok(!pre.has("public.admin_site_media_list()") && post.has("public.admin_site_media_list()"));
+  assert.ok([...pre].every((x) => post.has(x)), "post must contain every function of pre");
   assert.equal(p.freshBackup, true);
   assert.ok(p.fixes.includes("site-media") && p.fixes.includes("engineer-registration-gate"));
 });
