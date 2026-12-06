@@ -19,7 +19,7 @@ export function HomeProductCard({ card, locale, wishlist = false }: { card: Home
   // "Name, finish" reads as two lines.
   const [name, ...finish] = title.split(/[,،]\s*/);
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-card>
       <div className={styles.cardMedia}>
         {card.src ? (
           <Image src={card.src} alt="" fill sizes="(max-width: 767px) 60vw, 360px" />

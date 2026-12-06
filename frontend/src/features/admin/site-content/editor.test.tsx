@@ -61,6 +61,21 @@ describe("site content editor", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" }).disabled).toBe(false);
   });
 
+  it("applies a page layout and a ready-made section, each as one undo step", () => {
+    show({ ...empty, draftVersion: 1, draft: current }, true, "en");
+    const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
+    fireEvent.click(screen.getByRole("button", { name: "Minimal" }));
+    expect(save().disabled).toBe(false);
+    expect(within(screen.getByTestId("site-block-newsletter")).getByRole("button", { name: "Newsletter" }).className).toContain("line-through");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(save().disabled).toBe(true);
+    const before = screen.getByTestId("site-block-list").children.length;
+    fireEvent.click(screen.getByRole("button", { name: "Discount banner, sand" }));
+    expect(screen.getByTestId("site-block-list").children).toHaveLength(before + 1);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByTestId("site-block-list").children).toHaveLength(before);
+  });
+
   it("saves only after a change, and undo takes the change back", () => {
     show({ ...empty, draftVersion: 1, draft: current }, true, "en");
     const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
