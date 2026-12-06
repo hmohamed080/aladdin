@@ -42,13 +42,33 @@ Free positioning of elements inside a section is not offered.
 Approved 2026-12-06. No migration: it reads `admin_site_pages()` and uses the bundled pictures.
 
 - `/admin/site-content` lists the seven public pages (`lib/site-content/pages.ts`, kept equal to the `site_pages` seed by a test) with
-  what visitors see (published version or the built-in design), whether a draft waits, and the last publish. Only the Marketplace home
-  opens in the builder, at `/admin/site-content/marketplace-home`; the landing and audience pages say so until their phase.
+  what visitors see (published version or the built-in design), whether a draft waits, and the last publish. The Marketplace home
+  opens in the builder at `/admin/site-content/marketplace-home`; the landing and the audience pages open at
+  `/admin/site-content/landing` and `/admin/site-content/<audience>` (see below).
 - `/admin/site-content/media` is the media library: the pictures of `frontend/public` that `next/image` may serve (`brand`, `demo`,
   `images`, `installer-auth`, `landing-brand`, `preview`), searchable. Every image field of the builder offers it. The list is
   generated (`node scripts/generate-media-library.mjs`, checked by a unit test), so adding a picture to `public/` means regenerating it.
 - Not offered yet: uploading pictures. That needs a storage bucket, its policies, a table for the files and the image host in
   `next.config.ts`: a migration with its own Acceptance and Production steps.
+
+## Templates and ready-made sections (phase 3)
+
+The builder offers six ready-made sections (a section type added with a design from the design system) and four page layouts
+(offers first, catalog first, minimal, bold) that re-order, show or hide and restyle the blocks of the draft. Text is never
+changed and each is one undo step (`features/admin/site-content/presets.ts`). Sections the owner saves and reuses later need a table
+and wait for the migration that also holds picture uploads.
+
+## Landing and audience pages
+
+The landing (`/`) and the five audience pages (`/for/<audience>`) read the published page (`site_published_page`) and fall back to the
+built-in content when nothing is published or a stored page is invalid (`lib/site-content/landing-content.ts`,
+`server/queries/site-pages.ts`). `?draft=1` shows the saved draft to an Admin who may see pages; everyone else gets the published page.
+
+- The stored text is the Arabic page. The English landing keeps its built-in copy until the content gains per-language fields.
+- Audience cards keep their picture and icon; an audience page keeps its hero picture. Only text, links and the hero accordion
+  settings and pictures are edited. The audience of a card cannot be changed.
+- These pages have a fixed layout, so the editor shows each section as a form (the same draft, preview link, publish, history and
+  restore as the Marketplace home) and no section list or live frame.
 
 ## Rationale
 

@@ -17,6 +17,12 @@ describe("site content schemas", () => {
     expect(validatePage("audience", [{ id: slug, data: { type: "audience_page", ...AUDIENCE_PAGES[slug] } }])).toEqual([]);
   });
 
+  it("require one landing card per audience, never a repeated one", () => {
+    const cards = AUDIENCE_CARDS.map(({ slug, title, body }) => ({ slug, title, body }));
+    const repeated = cards.map((c, i) => (i === 4 ? { ...cards[3]!, title: c.title } : c));
+    expect(validatePage("landing", [{ id: "cards", data: { type: "audience_cards", cards: repeated } }]).length).toBeGreaterThan(0);
+  });
+
   it("require alternative text on every hero image", () => {
     const panels = HERO_ACCORDION.panels.map((p, i) => (i === 0 ? { ...p, image: { ...p.image, alt: "" } } : p));
     const issues = validatePage("landing", [{ id: "hero", data: { type: "hero_accordion", ...HERO_ACCORDION, panels } }]);

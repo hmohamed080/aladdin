@@ -41,7 +41,10 @@ export const heroAccordionSchema = z.object({
 
 export const audienceCardsSchema = z.object({
   type: z.literal("audience_cards"),
-  cards: z.array(z.object({ slug: z.enum(AUDIENCE_SLUGS), title: text(60), body: text(240) })).length(5),
+  cards: z
+    .array(z.object({ slug: z.enum(AUDIENCE_SLUGS), title: text(60), body: text(240) }))
+    .length(5)
+    .refine((cards) => new Set(cards.map((c) => c.slug)).size === cards.length, "one card per audience"),
 });
 
 const pair = z.object({ title: text(80), body: text(300) });

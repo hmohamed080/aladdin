@@ -4,6 +4,8 @@ import { demoHomeContent } from "@/features/marketplace/home/demo-content";
 import { directionFor } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { fromMarketplaceHome } from "@/lib/site-content/marketplace-home";
+import { fromAudience, fromLanding } from "@/lib/site-content/landing-content";
+import { sitePageByKey } from "@/lib/site-content/pages";
 import { saveSiteDraftAction } from "@/server/actions/site-content";
 import { SiteContentEditor, type SitePageState } from "./editor";
 import { blockList } from "./sections";
@@ -22,10 +24,10 @@ vi.mock("@/server/actions/site-content", () => ({
 const current = fromMarketplaceHome(demoHomeContent(new Date("2030-01-10T12:00:00Z")));
 const empty: SitePageState = { draftVersion: 0, draft: null, published: null, versions: [], events: [], current };
 
-const show = (state: SitePageState, canManage: boolean, locale: "ar" | "en") =>
+const show = (state: SitePageState, canManage: boolean, locale: "ar" | "en", pageKey = "marketplace_home") =>
   render(
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <SiteContentEditor state={state} canManage={canManage} categories={[{ key: "walls", name: "Walls" }]} />
+      <SiteContentEditor page={sitePageByKey(pageKey)!} state={state} canManage={canManage} categories={[{ key: "walls", name: "Walls" }]} />
     </I18nProvider>,
   );
 
@@ -76,6 +78,31 @@ describe("site content editor", () => {
     expect(screen.getByTestId("site-block-list").children).toHaveLength(before);
   });
 
+  it.each([["landing", fromLanding()], ["audience:companies", fromAudience("companies")]] as const)("edits %s as forms, named in both languages", (key, page) => {
+    for (const locale of ["ar", "en"] as const) {
+      const { container, unmount } = show({ ...empty, draftVersion: 1, draft: page, current: page }, true, locale, key);
+      expect(screen.getByTestId("site-section-forms")).toBeTruthy();
+      expect(screen.queryByTestId("site-block-list")).toBeNull();
+      expect(container.textContent).not.toContain("siteContent.");
+      unmount();
+    }
+  });
+
+  it("changes a landing text, saves only then, and keeps the audience of a card fixed", () => {
+    show({ ...empty, draftVersion: 1, draft: fromLanding(), current: fromLanding() }, true, "en", "landing");
+    const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
+    expect(save().disabled).toBe(true);
+    const label = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "أقسام منصة علاء الدين")!;
+    fireEvent.change(label, { target: { value: "أقسام المنصة" } });
+    expect(save().disabled).toBe(false);
+    const slug = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "individuals")!;
+    expect(slug.disabled).toBe(true);
+    // the five cards are one per audience: no adding or removing them
+    const cards = screen.getAllByRole("group").find((g) => within(g).queryByText("Cards"))!;
+    expect(within(cards).queryByRole("button", { name: "Add item" })).toBeNull();
+    expect(within(cards).queryByRole("button", { name: "Remove item" })).toBeNull();
+  });
+
   it("saves only after a change, and undo takes the change back", () => {
     show({ ...empty, draftVersion: 1, draft: current }, true, "en");
     const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
@@ -90,7 +117,7 @@ describe("site content editor", () => {
   it("keeps what was typed while a draft save was in flight when the saved copy comes back", async () => {
     const view = (state: SitePageState) => (
       <I18nProvider locale="en" dir={directionFor("en")}>
-        <SiteContentEditor state={state} canManage categories={[{ key: "walls", name: "Walls" }]} />
+        <SiteContentEditor page={sitePageByKey("marketplace_home")!} state={state} canManage categories={[{ key: "walls", name: "Walls" }]} />
       </I18nProvider>
     );
     const { rerender } = render(view({ ...empty, draftVersion: 1, draft: current }));
@@ -102,7 +129,7 @@ describe("site content editor", () => {
     vi.mocked(saveSiteDraftAction).mockReturnValueOnce(new Promise((resolve) => { answer = resolve as typeof answer; }) as never);
     hide("shortcuts");
     fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
-    const sent = vi.mocked(saveSiteDraftAction).mock.calls.at(-1)![0] as typeof current;
+    const sent = vi.mocked(saveSiteDraftAction).mock.calls.at(-1)![1] as typeof current;
     hide("flash");
     // the server answers with the copy that was sent, while a newer edit is on screen
     rerender(view({ ...empty, draftVersion: 2, draft: sent }));

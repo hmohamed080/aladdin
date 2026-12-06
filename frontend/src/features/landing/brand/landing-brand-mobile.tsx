@@ -5,7 +5,7 @@ import { AUDIENCE_CARDS_EN, HERO_ACCORDION_EN } from "./landing-sections.en";
 import styles from "./landing-brand.module.css";
 import { LandingBrandMobileHeader } from "./landing-brand-mobile-header";
 import { HeroAccordion } from "./hero-accordion";
-import { AUDIENCE_CARDS, HERO_ACCORDION } from "./landing-sections";
+import { AUDIENCE_CARDS, HERO_ACCORDION, type AudienceCardContent, type HeroAccordionContent } from "./landing-sections";
 import { LandingBrandLegalBar } from "./landing-brand-legal-bar";
 
 /** English for the strings of the mobile mockup, keyed by the Arabic original (the default). */
@@ -76,18 +76,18 @@ const translator = (locale: Locale) => (ar: string) => (locale === "en" ? (MOBIL
  * to the mockup; ids are prefixed `m-` so they never collide with the desktop tree.
  */
 
-export function MobileHero({ showCart = false, signedIn = false, locale = "ar", theme = "system" }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference }) {
+export function MobileHero({ showCart = false, signedIn = false, locale = "ar", theme = "system", hero }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference; hero?: HeroAccordionContent }) {
   return (
     <section id="m-top" style={{ padding: "12px 12px 0" }}>
       <div style={{ position: "relative", background: "var(--lb-navy-2)", color: "var(--lb-cream)", borderRadius: "28px", overflow: "hidden", paddingBottom: "12px" }}>
         <LandingBrandMobileHeader showCart={showCart} signedIn={signedIn} locale={locale} theme={theme} />
-        <HeroAccordion content={locale === "en" ? HERO_ACCORDION_EN : HERO_ACCORDION} />
+        <HeroAccordion content={locale === "en" ? HERO_ACCORDION_EN : (hero ?? HERO_ACCORDION)} />
       </div>
     </section>
   );
 }
 
-export function MobileRoles({ signedIn = false, locale = "ar" }: { signedIn?: boolean; locale?: Locale } = {}) {
+export function MobileRoles({ signedIn = false, locale = "ar", cards }: { signedIn?: boolean; locale?: Locale; cards?: AudienceCardContent[] } = {}) {
   void signedIn;
   const m = translator(locale);
   return (
@@ -97,7 +97,7 @@ export function MobileRoles({ signedIn = false, locale = "ar" }: { signedIn?: bo
         <h2 style={{ margin: 0, fontSize: "20px", lineHeight: 1.45, fontWeight: 800, color: "var(--lb-ink)" }}>{m("حلول متكاملة لكل من يعمل في عالم التشطيبات والديكور")}</h2>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {(locale === "en" ? AUDIENCE_CARDS_EN : AUDIENCE_CARDS).map((card) => (
+        {(locale === "en" ? AUDIENCE_CARDS_EN : (cards ?? AUDIENCE_CARDS)).map((card) => (
           <a key={card.slug} href={`/for/${card.slug}`} style={{ display: "flex", gap: "10px", alignItems: "center", background: "var(--lb-surface)", borderRadius: "16px", padding: "8px", boxShadow: "0 2px 10px color-mix(in srgb, var(--lb-navy) 6%, transparent)" }}>
             <Image src={`/landing-brand/${card.img}.jpg`} width={1000} height={400} sizes="104px" alt="" style={{ flex: "none", width: "104px", height: "74px", borderRadius: "12px", objectFit: "cover", display: "block" }} />
             <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>

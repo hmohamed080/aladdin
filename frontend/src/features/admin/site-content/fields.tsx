@@ -53,18 +53,20 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   }
   if (Array.isArray(value)) {
     const next = value.length ? value[value.length - 1] : newListItem(name);
+    // the audience cards are one per audience: editing them, never adding or removing
+    const fixed = disabled || name === "cards";
     return (
       <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
         {value.map((item, i) => (
           <div key={i} className="flex flex-col gap-sm rounded-sm border border-strong p-md">
             <ContentField name={isRecord(item) ? String(i) : name} value={item} categories={categories} disabled={disabled} onChange={(next) => onChange(value.map((v, j) => (j === i ? next : v)))} />
-            {disabled ? null : (
+            {fixed ? null : (
               <button type="button" className="self-start text-label text-danger" onClick={() => onChange(value.filter((_, j) => j !== i))}>{t("siteContent.removeItem")}</button>
             )}
           </div>
         ))}
-        {disabled || next === undefined ? null : (
+        {fixed || next === undefined ? null : (
           <button type="button" className="self-start text-label text-fg underline" onClick={() => onChange([...value, structuredClone(next)])}>{t("siteContent.addItem")}</button>
         )}
       </fieldset>
@@ -91,8 +93,9 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   const text = String(value ?? "");
   const options =
     name === "categoryKey" ? [{ key: "demo", name: t("siteContent.sampleCards") }, ...categories]
-      : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
-        : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
+      : name === "layout" ? ["auto", "horizontal", "vertical"].map((key) => ({ key, name: t(`siteContent.layouts.${key}`) }))
+        : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
+          : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
           : null;
   const date = name === "startsAt" || name === "endsAt";
   const ltr = name === "href" || name === "src" || name === "images" || name === "id";
@@ -110,7 +113,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
       ) : typeof value === "number" ? (
         <Input type="number" dir="ltr" value={text} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       ) : (
-        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled || name === "slug"} onChange={(e) => onChange(e.target.value)} />
       )}
       {(name === "src" || name === "images") && text.startsWith("/") ? (
         // eslint-disable-next-line @next/next/no-img-element -- a thumbnail of the typed path
