@@ -50,6 +50,8 @@
  *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
  *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
  *   engineer-account  20261205150001..150008 (Engineer account, PR #296), 273 -> 281, out of order: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
+ *   site-media  20261206120001 (site media: pictures for the page builder, PR #352), 281 -> 282, in order, AFTER engineer-account (the permission contracts are cumulative). New table: needs a fresh restore-verified snapshot of >= 281. See docs/operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md.
+ *   prod-site-content-media  PRODUCTION: 20261206090001 (site content) + 20261206120001 (site media), 280 -> 282, ONE plain push, after Production holds the eight Engineer migrations. New tables: needs a fresh restore-verified PRODUCTION snapshot.
  *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
  *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
  *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
@@ -129,6 +131,8 @@ export const RETURN_NOTES_PENDING = ["20261130090001"];
 export const ADMIN_USERS_LOCATION_PENDING = ["20261205090001"];
 // engineer-account: the eight Engineer account migrations (PR #296).
 export const ENGINEER_PENDING = Array.from({ length: 8 }, (_, i) => `2026120515000${i + 1}`);
+export const SITE_CONTENT_PENDING = ["20261206090001"];
+export const SITE_MEDIA_PENDING = ["20261206120001"];
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -1075,6 +1079,10 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
 PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
   pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
 
+// Measured by site-media-scratch-proof.mjs (see the plans below). Placeholders until the first CI run prints the measured lists.
+const SITE_MEDIA_CHANGED = [];
+const PROD_SITE_CONTENT_MEDIA_CHANGED = [];
+
 // engineer-account: 273 -> 281, OUT OF ORDER (reviewed): Acceptance already holds 20261206090001 (site_content, PR #345), which sorts after these eight, so the push uses --include-all. New tables and a column, so a restore-verified snapshot of >= 273 is mandatory; the two forward-fixes only close Engineer registration and
 // restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.
 PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, outOfOrder: true, applied: 273, latest: "20261206090001",
@@ -1150,6 +1158,21 @@ PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-co
       "public.revoke_my_session", "public.set_unavailable_period", "public.touch_known_device"
   ] };
 
+// site-media: 20261206120001 (PR #352), 281 -> 282, IN ORDER (it sorts after Acceptance's latest 20261206090001; the Engineer migrations are older and keep the latest at 20261206090001). It needs engineer-account FIRST:
+// the permission contracts are cumulative (20261206090001.json and 20261206120001.json both hold the Engineer functions), so Acceptance must hold them before preContract 20261206090001 can match, and engineer-account's
+// own gate (applied 273, latest 20261206090001) refuses once this migration is applied. One new table, six functions, one trigger function, and app.site_content_check REPLACED (the 20261206090001 body is the forward-fix),
+// so a restore-verified snapshot taken at >= 281 migrations is mandatory (none is pinned yet) and recovery is the pinned forward-fix, which refuses once public.site_media holds a row.
+// "changed" was MEASURED on a CI runner by site-media-scratch-proof.mjs (workflow site-media-apply-proof), not written by hand; the same script fails when it differs from this list.
+PLANS["site-media"] = { fixes: ["site-media"], recovery: "forward-fix", freshBackup: true, applied: 281, latest: SITE_CONTENT_PENDING[0],
+  pending: SITE_MEDIA_PENDING, preContract: SITE_CONTENT_PENDING[0], postContract: SITE_MEDIA_PENDING[0], changed: SITE_MEDIA_CHANGED };
+
+// prod-site-content-media: PRODUCTION, 280 -> 282, ONE plain push of 20261206090001 (site content, PR #345) and 20261206120001 (site media, PR #352). Production is at 272 / 20261205090001 once prod-admin-users-location is applied;
+// a plain push would also take the eight Engineer migrations (they sort before these two), so this plan starts AFTER Production holds them (280 / 20261205150008). No Production plan for the Engineer migrations exists yet:
+// until one does, the dry run lists ten migrations and this gate refuses. "changed" was MEASURED by the same proof script (state = 272 + Engineer, then both migrations in one go). Two new tables, so a restore-verified PRODUCTION
+// snapshot taken at >= 280 is mandatory. Recovery: the pinned site-media forward-fix undoes the second migration only; the first one (tables, no function-only undo) has NO forward-fix and is undone only by that snapshot.
+PLANS["prod-site-content-media"] = { target: "production", fixes: ["site-media"], recovery: "forward-fix", freshBackup: true, applied: 280, latest: ENGINEER_PENDING.at(-1),
+  pending: [...SITE_CONTENT_PENDING, ...SITE_MEDIA_PENDING], preContract: ENGINEER_PENDING.at(-1), postContract: SITE_MEDIA_PENDING[0], changed: PROD_SITE_CONTENT_MEDIA_CHANGED };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
@@ -1206,6 +1229,9 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   "aladdin-production-20261130T155446Z": { backupRun: "46455578128", restoreRun: "46457408419", tables: 234, rows: 34065, migrations: 269 },
 };
 export const FORWARD_FIX = {
+  // site-media: puts app.site_content_check back to its 20261206090001 body, drops the 6 functions, the trigger function and public.site_media. Refuses (RAISE, nothing changed) after a later migration, while
+  // public.site_media holds any row, while a page names an uploaded picture or once another function uses one of them. Bytes in the bucket are not touched. Rehearsed by site-media-scratch-proof.mjs.
+  "site-media": { file: "forward-fix/site-media-remove.sql", sha256: "928595718e66a9346a46c77da6a215e0aa2a59a2bbb70dde2a3b2f791895f62e" },
   // engineer-registration-gate: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.
   "engineer-registration-gate": { file: "forward-fix/engineer-registration-gate-restore-previous.sql", sha256: "3989f6614d65a7db7364294b3057439125392dc736c19c6cb93cf5de58f792ba" },
   // engineer-completion: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.

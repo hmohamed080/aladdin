@@ -54,6 +54,6 @@ test("the forward-fix restores exactly the previous definition", () => {
   assert.equal(directory(read(FORWARD_FIX["admin-users-location"].file)), directory(migration("20261122090001")));
 });
 test("production scripts accept the plan; the Acceptance scripts do not know it", () => {
-  for (const f of ["production-apply.sh", "production-preflight.sh"]) assert.ok(read(`./${f}`).includes(`|${NAME})$`), f);
+  for (const f of ["production-apply.sh", "production-preflight.sh"]) assert.ok(read(`./${f}`).includes(`|${NAME}|prod-site-content-media)$`), f);
   for (const f of ["acceptance-apply.sh", "acceptance-preflight.sh"]) assert.ok(!read(`./${f}`).includes(NAME), f);
 });
