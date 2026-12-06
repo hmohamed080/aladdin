@@ -16,8 +16,11 @@ test("engineer-account: 273 -> 281 with the eight Engineer migrations and their 
   assert.equal(p.applied, 273);
   assert.equal(p.latest, "20261206090001");
   assert.deepEqual(p.pending, Array.from({ length: 8 }, (_, i) => `2026120515000${i + 1}`));
-  assert.equal(p.postContract, "20261205150008");
-  for (const v of [p.preContract, p.postContract]) assert.ok(existsSync(here(`../../supabase/permissions/${v}.json`)), v);
+  // post: the cumulative contract after site_content (20261206090001) replayed on top of the Engineer migrations
+  assert.equal(p.postContract, "20261206090001");
+  assert.ok(existsSync(here(`../../supabase/permissions/${p.postContract}.json`)), p.postContract);
+  // pre: Acceptance as it is now (site_content applied, Engineer not), a reviewed file outside the version folder
+  assert.ok(existsSync(new URL(`../../${p.preContract}`, import.meta.url)), p.preContract);
 });
 
 test("engineer-account: needs a pinned snapshot taken at 273 or later", () => {
@@ -86,4 +89,13 @@ test("engineer-account: the 273-migration restore-verified snapshot satisfies th
   const label = "aladdin-acceptance-20261206T015522Z";
   assert.ok(RESTORE_VERIFIED_SNAPSHOTS[label]);
   assert.deepEqual(checkRecovery({ plan: "engineer-account", label, forwardFixSha256: shas() }), []);
+});
+
+test("engineer-account contracts: pre has site_content but none of the Engineer functions, post has both", () => {
+  const J = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+  const pre = new Set(J(`../../${P().preContract}`).functions.map((f) => f.signature));
+  const post = new Set(J(`../../supabase/permissions/${P().postContract}.json`).functions.map((f) => f.signature));
+  for (const s of ["public.admin_site_page(text)", "public.site_published_page(text)"]) { assert.ok(pre.has(s), s); assert.ok(post.has(s), s); }
+  for (const s of ["public.engineer_collections_read()", "public.touch_known_device(uuid,text)"]) { assert.ok(!pre.has(s), s); assert.ok(post.has(s), s); }
+  assert.ok([...pre].every((s) => post.has(s)), "post must contain every function of pre");
 });

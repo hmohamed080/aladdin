@@ -8820,3 +8820,6 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-12-06 - Engineer Acceptance plan flagged out of order; snapshot pinned
 - Acceptance holds `20261206090001` (`site_content`, PR #345). Renumbering the Engineer migrations (PR #348, closed) is refused by `migration-policy`. Added a reviewed `outOfOrder` plan flag (`--include-all` only for `engineer-account`) and `migration-history-guard --allow-out-of-order`. Plan is now 273 -> 281.
 - Pinned the restore-tested snapshot `aladdin-acceptance-20261206T015522Z` (backup run 47595482788, restore run 47630420021: PASS). No hosted change. Blockers: PR #345 merge, then regenerate the permission contract chain.
+
+## 2026-12-06 - PR #345 merged; Engineer plan contracts fixed
+- PR #345 (`site_content`) was merged with `main` (both conflicts resolved, its contract rebuilt on top of the Engineer contract; CI clean replay passed) and merged as `0f3ee655`. The `engineer-account` plan now checks `20261206090001` after the apply and a reviewed pre-state file before it (`verify-permissions-readonly` accepts a contract path). Nothing applied.

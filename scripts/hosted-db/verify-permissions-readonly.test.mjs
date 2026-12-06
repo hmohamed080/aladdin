@@ -30,3 +30,12 @@ test("unusable output is rejected, not passed", () => {
   for (const bad of ["", "no json", "[]", rows([]), JSON.stringify([{ permissions: real }, { permissions: real }]), '{"error":"x"}'])
     assert.throws(() => extractPermissions(bad));
 });
+
+test("verify accepts a reviewed contract file path as the version", async () => {
+  const { verify } = await import("./verify-permissions-readonly.mjs");
+  const { readFileSync } = await import("node:fs");
+  const file = "scripts/hosted-db/pre-contracts/engineer-account-pre.json";
+  const functions = JSON.parse(readFileSync(file, "utf8")).functions;
+  assert.deepEqual(verify(JSON.stringify([{ permissions: functions }]), file).errors, []);
+  assert.ok(verify(JSON.stringify([{ permissions: functions.slice(1) }]), file).errors.length > 0, "a missing function is reported");
+});
