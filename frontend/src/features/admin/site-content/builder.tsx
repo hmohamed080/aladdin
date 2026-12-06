@@ -11,6 +11,7 @@ import { BlockList, blockName, type BlockActions } from "./block-list";
 import { Canvas } from "./canvas";
 import { DesignPanel } from "./design-panel";
 import { ContentField, type Category } from "./fields";
+import { TemplatesPanel } from "./templates-panel";
 import { redo, undo, type History } from "./history";
 import { addableTypes, addBlock, blockList, cleanContent, duplicateBlock, editableFields, moveBlock, removeBlock, resetStyle, sectionOf, setData, setHidden, setStyle, stepBlock, styleOf } from "./sections";
 
@@ -99,6 +100,7 @@ export function PageBuilder({ history, setHistory, edit, canManage, categories, 
               ))}
             </div>
           ) : null}
+          {canManage ? <TemplatesPanel content={content} selected={selected} edit={edit} onAdded={setPicked} /> : null}
         </Card>
         <div className="min-w-0">
           <Canvas key={previewKey} title={t("siteContent.preview")} page={page} selected={selected} device={device} onSelect={select} />

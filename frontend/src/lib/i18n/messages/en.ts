@@ -3066,6 +3066,23 @@ export const en = {
       copy: "Copy path",
       copied: "Copied",
     },
+    presets: {
+      title: "Ready-made sections",
+      "campaign-dark": "Main banner, navy",
+      "percent-sand": "Discount banner, sand",
+      "collection-wide": "Collection banner, large title",
+      "flash-terra": "Flash deals, terracotta",
+      "shortcuts-compact": "Shortcuts, compact",
+      "newsletter-centered": "Newsletter, centred",
+    },
+    templates: {
+      title: "Page layouts",
+      hint: "Re-orders and restyles the sections. Your text is not changed; undo takes it back.",
+      "offers-first": { name: "Offers first", about: "Banners and flash deals on top, the catalog below." },
+      "catalog-first": { name: "Catalog first", about: "Shortcuts and the catalog on top, the banners below." },
+      minimal: { name: "Minimal", about: "Hides the discount banner, the collection banner and the newsletter." },
+      bold: { name: "Bold", about: "Offers first with navy and terracotta banners." },
+    },
     section: {
       deals_bar: "Deals bar",
       campaign_hero: "Main banner",
