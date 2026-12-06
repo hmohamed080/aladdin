@@ -116,9 +116,12 @@ export function PageBuilder({ history, setHistory, edit, canManage, categories, 
               {tab === "design" ? (
                 <DesignPanel style={styleOf(content, selected)} disabled={!canManage} onChange={(key, value) => edit(setStyle(content, selected, key, value), `${selected}:${key}`)} onReset={() => edit(resetStyle(content, selected))} />
               ) : section ? (
-                editableFields(section).map(([k, v]) => (
-                  <ContentField key={`${selected}:${k}`} name={k} value={v} categories={categories} disabled={!canManage} onChange={(next) => edit(setData(content, selected, { ...(section.data as object), [k]: next }), `${selected}:${k}`)} />
-                ))
+                <>
+                  {editableFields(section).map(([k, v]) => (
+                    <ContentField key={`${selected}:${k}`} name={k} value={v} categories={categories} disabled={!canManage} onChange={(next) => edit(setData(content, selected, { ...(section.data as object), [k]: next }), `${selected}:${k}`)} />
+                  ))}
+                  {section.data.type === "flash_window" ? <p className="text-label text-fg-muted" data-testid="flash-hint">{t("siteContent.flashHint")}</p> : null}
+                </>
               ) : (
                 <p className="text-body text-fg-muted">{t("siteContent.catalogHint")}</p>
               )}
