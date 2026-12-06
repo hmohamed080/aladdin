@@ -67,8 +67,8 @@ test("engineer-account is wired into the preflight and apply scripts", () => {
   assert.match(apply, /engineer-account-smoke\.mjs facts post/);
 });
 
-test("engineer-account is the only plan that applies out of order, and the gate checks it", () => {
-  assert.deepEqual(Object.keys(PLANS).filter((k) => PLANS[k].outOfOrder), ["engineer-account"]);
+test("engineer-account and engineer-site-media are the only plans that apply out of order, and the gate checks it", () => {
+  assert.deepEqual(Object.keys(PLANS).filter((k) => PLANS[k].outOfOrder), ["engineer-account", "engineer-site-media"]);
   const P = PLANS["engineer-account"];
   const remote = ["20261129130001", "20261206090001"].map((r) => ({ local: r, remote: r }));
   const filler = Array.from({ length: P.applied - 2 }, (_, i) => ({ local: `2026010100${String(i).padStart(4, "0")}`, remote: `2026010100${String(i).padStart(4, "0")}` }));

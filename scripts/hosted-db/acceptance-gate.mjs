@@ -1202,6 +1202,17 @@ PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-co
 PLANS["site-media"] = { fixes: ["site-media"], recovery: "forward-fix", freshBackup: true, applied: 281, latest: SITE_CONTENT_PENDING[0],
   pending: SITE_MEDIA_PENDING, preContract: SITE_CONTENT_PENDING[0], postContract: SITE_MEDIA_PENDING[0], changed: SITE_MEDIA_CHANGED };
 
+// engineer-site-media: Acceptance 273 -> 282, ONE push with --include-all of the eight Engineer migrations (older than Acceptance's latest 20261206090001, so out of order) and 20261206120001 (site media, newer,
+// so in order). It replaces the two-step order "engineer-account, then site-media" that the first version of these plans assumed: 20261206120001 is on main, so it is pending on Acceptance next to the Engineer
+// migrations, and the dry run of engineer-account would list nine (the gate of 2026-12-06 refused it). The permission contracts are cumulative, so the pre-contract is engineer-account's and the post-contract
+// site-media's. "changed" is the union of the two measured lists; it was NOT measured as one run, but both are sets of catalog objects and the catalog-diff after the push enforces it. New tables and a replaced
+// function: a restore-verified snapshot taken at >= 273 migrations is mandatory. Recovery: site-media-remove.sql undoes the last migration only; the Engineer migrations have the two forward-fixes of
+// engineer-account (registration gate, profile completion) and otherwise only the snapshot.
+PLANS["engineer-site-media"] = { ...PLANS["engineer-account"], fixes: [...PLANS["engineer-account"].fixes, "site-media"], inOrderTail: SITE_MEDIA_PENDING,
+  pending: [...ENGINEER_PENDING, ...SITE_MEDIA_PENDING], postContract: SITE_MEDIA_PENDING[0],
+  changed: [...new Set([...PLANS["engineer-account"].changed, ...SITE_MEDIA_CHANGED])].sort() };
+// Once 20261206120001 is in the repository, engineer-account alone can no longer pass the gate (nine are pending); it stays for the history of the plan and for a checkout without that migration.
+
 // prod-site-content-media: PRODUCTION, 280 -> 282, ONE plain push of 20261206090001 (site content, PR #345) and 20261206120001 (site media, PR #352). Production is at 272 / 20261205090001 once prod-admin-users-location is applied;
 // a plain push would also take the eight Engineer migrations (they sort before these two), so this plan starts AFTER Production holds them (280 / 20261205150008). No Production plan for the Engineer migrations exists yet:
 // until one does, the dry run lists ten migrations and this gate refuses. "changed" was MEASURED by the same proof script (state = 272 + Engineer, then both migrations in one go). Two new tables, so a restore-verified PRODUCTION
@@ -1384,7 +1395,11 @@ export function checkAcceptance({ plan: name, list, dry, localVersions, target =
   // A plan flagged outOfOrder (reviewed, owner GO) is the one exception: ALL its pending versions must then sort before the latest applied
   // (the push uses --include-all); otherwise any out-of-order pending version is refused.
   const older = pending.filter((v) => remote.length && v < remote.at(-1));
-  if (P.outOfOrder) { if (older.length !== pending.length) p.push(`plan ${name} is flagged outOfOrder but some pending versions are newer than the latest applied (${remote.at(-1)}): ${pending.filter((v) => !older.includes(v)).join(", ")}`); }
+  // An outOfOrder plan may also declare `inOrderTail`: pending versions that sort AFTER the latest applied and apply in order in the same --include-all push. Every other pending version must be older.
+  if (P.outOfOrder) {
+    const tail = P.inOrderTail ?? [], newer = pending.filter((v) => !older.includes(v));
+    if (!same(newer, tail)) p.push(`plan ${name} is flagged outOfOrder: the pending versions newer than the latest applied (${remote.at(-1)}) are [${newer.join(", ")}], expected exactly [${tail.join(", ")}]`);
+  }
   else if (older.length) p.push(`out-of-order pending (would need --include-all, not allowed here): ${older.join(", ")}`);
   const would = (dry?.migrations ?? []).map((f) => String(f).slice(0, 14));
   if (dry?.dryRun !== true) p.push("the dry run output does not say dryRun:true");
@@ -1401,7 +1416,7 @@ export function checkAcceptancePost({ plan: name, list, target = "acceptance" })
   const remote = rows.filter((r) => r.remote).map((r) => String(r.remote)).sort();
   const want = P.applied + P.pending.length;
   if (remote.length !== want) p.push(`${remote.length} applied after the push, expected ${want}`);
-  const wantLatest = P.outOfOrder ? P.latest : P.pending.at(-1);
+  const wantLatest = P.outOfOrder ? (P.inOrderTail?.at(-1) ?? P.latest) : P.pending.at(-1);
   if (remote.at(-1) !== wantLatest) p.push(`latest applied is ${remote.at(-1)}, expected ${wantLatest}`);
   for (const v of P.pending) if (!remote.includes(v)) p.push(`${v} is not applied`);
   const pending = rows.filter((r) => r.local && !r.remote);
@@ -1419,7 +1434,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     if (a === "describe") {
       const P = plan(b);
       console.log(`PRE_CONTRACT=${P.preContract}\nPOST_CONTRACT=${P.postContract}\nRECOVERY=${P.recovery}
-N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.outOfOrder ? P.latest : P.pending.at(-1)}\nINCLUDE_ALL=${P.outOfOrder ? 1 : 0}\nPENDING_CSV=${P.pending.join(',')}
+N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.outOfOrder ? (P.inOrderTail?.at(-1) ?? P.latest) : P.pending.at(-1)}\nINCLUDE_ALL=${P.outOfOrder ? 1 : 0}\nPENDING_CSV=${P.pending.join(',')}
+OUT_OF_ORDER_CSV=${P.pending.filter((v) => !(P.inOrderTail ?? []).includes(v)).join(',')}
 PENDING_VERSIONS="${P.pending.join(" ")}"\nEXPECT_CHANGED='${P.changed.join(";")}'`);
       process.exit(0);
     }

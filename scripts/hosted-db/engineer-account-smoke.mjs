@@ -13,14 +13,14 @@ import { PLANS } from "./acceptance-gate.mjs";
 import { pick } from "./acceptance-postcheck.mjs";
 
 /** @returns {{ok: boolean, lines: string[]}} */
-export function judgeFacts(phase, f) {
-  const P = PLANS["engineer-account"];
+export function judgeFacts(phase, f, plan = "engineer-account") {
+  const P = PLANS[plan];
   const pre = phase === "pre";
   const lines = []; let ok = true;
   const out = (pass, text) => { lines.push(`${pass ? "PASS" : "FAIL"}  ${text}`); if (!pass) ok = false; };
   const is = (key, want, text) => out(f[key] !== undefined && String(f[key]) === String(want), `${text} (expected ${want}, got ${f[key]})`);
   // the plan applies out of order: the newest version stays P.latest before and after
-  const applied = pre ? P.applied : P.applied + P.pending.length, latest = P.latest;
+  const applied = pre ? P.applied : P.applied + P.pending.length, latest = pre ? P.latest : (P.inOrderTail?.at(-1) ?? P.latest); // engineer-site-media ends with an in-order migration
   out(Number(f.applied_migrations) === applied && f.latest_migration === latest, `history is ${applied} / ${latest} (got ${f.applied_migrations} / ${f.latest_migration})`);
   is("engineer_closed", pre ? 1 : 0, "Engineer registration is closed");
   is("new_tables", pre ? 0 : 5, "new tables with row level security");
@@ -31,10 +31,10 @@ export function judgeFacts(phase, f) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const [mode, phase, file] = process.argv.slice(2);
+  const [mode, phase, file, plan = "engineer-account"] = process.argv.slice(2);
   try {
-    if (mode !== "facts" || (phase !== "pre" && phase !== "post") || !file) { console.error("usage: engineer-account-smoke.mjs facts <pre|post> <facts.json>"); process.exit(2); }
-    const { ok, lines } = judgeFacts(phase, pick(readFileSync(file, "utf8"), "facts"));
+    if (mode !== "facts" || (phase !== "pre" && phase !== "post") || !file) { console.error("usage: engineer-account-smoke.mjs facts <pre|post> <facts.json> [plan]"); process.exit(2); }
+    const { ok, lines } = judgeFacts(phase, pick(readFileSync(file, "utf8"), "facts"), plan);
     console.log(lines.join("\n") + `\n\nENGINEER ACCOUNT SMOKE (${phase}): ${ok ? "OK" : "FAILED"}`);
     process.exit(ok ? 0 : 1);
   } catch (e) { console.error(`UNUSABLE INPUT: ${e.message}`); process.exit(2); }
