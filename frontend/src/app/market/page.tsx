@@ -12,6 +12,7 @@ import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ClosedState } from "@/features/marketplace/live/closed-state";
 import { placeFromParams } from "@/features/marketplace/live/delivery-model";
+import { BuilderHeader, BuilderHome } from "@/features/marketplace/home/builder-preview";
 import { MarketplaceHome } from "@/features/marketplace/home/marketplace-home";
 import { DemoCategoryPage } from "@/features/marketplace/home/demo-category-page";
 import { demoMenus } from "@/features/marketplace/home/demo-catalog";
@@ -91,8 +92,11 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const demo = isMarketplaceDemoEnabled();
   const anyPublished = facets.categories.some((c) => c.count > 0);
   // `?draft=1` previews the saved Admin draft; anyone without the permission sees the normal page.
-  const site = await loadMarketplaceHomeContent(demo, sp.draft === "1");
-  const showHome = isHome && page?.open !== false && (demo || anyPublished || site.source !== "shipped");
+  const wantsBuilder = sp.builder === "1";
+  const site = await loadMarketplaceHomeContent(demo, wantsBuilder || sp.draft === "1");
+  // `?builder=1` is the live preview inside the Admin page builder.
+  const builder = wantsBuilder && Boolean(site.mayPreview);
+  const showHome = isHome && page?.open !== false && (demo || anyPublished || site.source !== "shipped" || builder);
   const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo, site) : null;
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
   if (page?.open === false) {
@@ -110,12 +114,14 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   // Search, filters, sorting and later pages: the results list, with the inner pages' surfaces and actions.
   const results = !demoCategory && !home;
   const dealsBar = site.content.dealsBar;
+  const Header = builder ? BuilderHeader : MarketHeader;
+  const Home = builder ? BuilderHome : MarketplaceHome;
   const hasOffers = demo || Boolean(home && (home.content.flash || home.content.percentBanner));
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell
         className={`${frame.ds} ${results ? frame.inner : ""} ${hurme.variable} ${bukra.variable}`}
-        header={<MarketHeader locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={dealsBar} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
+        header={<Header locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={dealsBar} dealsBarStyle={site.content.dealsBarStyle} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
         footer={<MarketFooter locale={locale} categories={categories} />}
       >
         <MarketplaceImagesProvider images={images}>
@@ -123,7 +129,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             {demoCategory ? (
               <DemoCategoryPage key={`${demoCategory.key}-${sp.finish}-${sp.offers}`} locale={locale} category={demoCategory} finish={sp.finish ?? ""} offersOnly={sp.offers === "1"} />
             ) : home ? (
-              <MarketplaceHome locale={locale} content={home.content} categories={home.categories} recentSample={home.recentSample} newest={home.newest} rows={home.rows} flashItems={home.flashItems} showrooms={home.showrooms} demo={home.demo} />
+              <Home locale={locale} content={home.content} categories={home.categories} recentSample={home.recentSample} newest={home.newest} rows={home.rows} flashItems={home.flashItems} showrooms={home.showrooms} demo={home.demo} />
             ) : (
               <LiveCatalog bare locale={locale} dir={dir} params={params} page={page} facets={facets} />
             )}

@@ -8,6 +8,8 @@ import { fmtNum } from "../live/live-copy";
 import { ProductCard } from "../live/product-card";
 import type { PublicCard } from "../live/public-contract";
 import type { Locale } from "../marketplace-types";
+import { BlockFrame } from "./block-frame";
+import { blocksOf, type CatalogBlockId, type HomeBlock } from "./blocks";
 import { HomeProductCard } from "./home-card";
 import { label, type HomeCard, type MarketplaceHomeData } from "./home-types";
 import { HourglassSparkIcon, PrizeWheelIcon } from "./market-icons";
@@ -17,11 +19,11 @@ import { useRecentlyViewed } from "./recently-viewed";
 import { useNow } from "./use-now";
 import styles from "./marketplace-home.module.css";
 
-export type MarketplaceHomeProps = MarketplaceHomeData & { locale: Locale };
+export type MarketplaceHomeProps = MarketplaceHomeData & { locale: Locale; /** builder preview only: the picked block */ selected?: string | null };
 
 const copy = {
-  ar: { prev: "السابق", next: "التالي", recent: "شاهدتها مؤخرًا", categories: "تسوق حسب القسم", newest: "وصل حديثًا", showrooms: "معارض موثّقة", all: "عرض الكل", ends: "ينتهي خلال", d: "يوم", h: "ساعة", m: "دقيقة", ended: "انتهى العرض", shortcuts: "اختصارات", title: "الماركت", email: "اكتب بريدك الإلكتروني", subscribe: "اشترك", demo: "ده محتوى تجريبي: الاشتراك لسه مش متاح." },
-  en: { prev: "Previous", next: "Next", recent: "Recently viewed", categories: "Shop by category", newest: "New arrivals", showrooms: "Verified showrooms", all: "See all", ends: "Ends in", d: "d", h: "h", m: "m", ended: "Offer ended", shortcuts: "Shortcuts", title: "Marketplace", email: "Enter your email", subscribe: "Subscribe", demo: "Sample content: subscribing is not available yet." },
+  ar: { prev: "السابق", next: "التالي", recent: "شاهدتها مؤخرًا", categories: "تسوق حسب القسم", newest: "وصل حديثًا", showrooms: "معارض موثّقة", all: "عرض الكل", ends: "ينتهي خلال", d: "يوم", h: "ساعة", m: "دقيقة", ended: "انتهى العرض", shortcuts: "اختصارات", title: "الماركت", email: "اكتب بريدك الإلكتروني", subscribe: "اشترك", demo: "ده محتوى تجريبي: الاشتراك لسه مش متاح.", empty: "القسم ده فاضي دلوقتي" },
+  en: { prev: "Previous", next: "Next", recent: "Recently viewed", categories: "Shop by category", newest: "New arrivals", showrooms: "Verified showrooms", all: "See all", ends: "Ends in", d: "d", h: "h", m: "m", ended: "Offer ended", shortcuts: "Shortcuts", title: "Marketplace", email: "Enter your email", subscribe: "Subscribe", demo: "Sample content: subscribing is not available yet.", empty: "Nothing to show in this section yet" },
 } as const;
 
 const SHORTCUT_ICONS: Record<ShortcutIcon, ComponentType<{ size?: number; weight?: "duotone"; "aria-hidden"?: "true" }>> = {
@@ -85,7 +87,7 @@ function NewsletterBand({ content, locale }: { content: Newsletter; locale: Loca
   const t = copy[locale];
   const [sent, setSent] = useState(false);
   return (
-    <section className={styles.newsletter} aria-labelledby="mh-news">
+    <section className={styles.newsletter} aria-labelledby="mh-news" data-surface="">
       <EnvelopeSimpleIcon size={52} weight="light" aria-hidden="true" />
       <div>
         <h2 id="mh-news">{label(content.title, locale)}</h2>
@@ -104,16 +106,17 @@ function NewsletterBand({ content, locale }: { content: Newsletter; locale: Loca
  * tiles, collection banner and newsletter, followed by the real catalog rows. Catalog sections use real data; campaign
  * sections appear only while their published window is open. Sections with nothing to show are omitted rather than faked.
  */
-export function MarketplaceHome({ locale, content, categories, recentSample, newest, rows, flashItems, showrooms, demo = false }: MarketplaceHomeProps) {
+export function MarketplaceHome({ locale, content, categories, recentSample, newest, rows, flashItems, showrooms, demo = false, selected }: MarketplaceHomeProps) {
   const t = copy[locale];
   const now = useNow();
   const viewed = useRecentlyViewed();
-  // Campaign surfaces depend on the clock, so they appear after hydration (never a server/client mismatch).
-  const live = <S extends Schedule>(s: S | null): S | null => (s && now && isActive(s, now) ? s : null);
-  const hero = live(content.campaignHero);
-  const percent = live(content.percentBanner);
-  const banner = live(content.collectionBanner);
-  const flash = live(content.flash);
+  // Campaign surfaces depend on the clock, so they appear after hydration (never a server/client mismatch). The builder
+  // preview shows them whatever their dates, so they can be edited.
+  const builder = selected !== undefined;
+  const live = <S extends Schedule>(s: S): S | null => (builder || (now && isActive(s, now)) ? s : null);
+  const blocks = blocksOf(content);
+  // `#offers` points at the first discount banner on show, else at the flash deals.
+  const firstPercent = blocks.find((b) => b.type === "percent_banner" && live(b.data))?.id;
   const dir = locale === "ar" ? "rtl" : "ltr";
   const recent: HomeCard[] = viewed.length > 0
     ? viewed.map((i) => ({ key: i.slug, href: `/market/products/${i.slug}`, title: { ar: i.name, en: i.name }, imageId: i.imageId, priceEgp: i.priceEgp ?? null }))
@@ -135,154 +138,180 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
     </div>
   );
 
-  return (
-    <div className={styles.home}>
-      <h1 className={styles.srOnly}>{t.title}</h1>
-
-      {hero ? (
-        <section className={styles.hero} aria-label={label(hero.title, locale)}>
-          <div className={styles.heroGrid}>
-            <div className={styles.heroCopy}>
-              <h2>
-                <HeroTitle text={label(hero.title, locale)} />
-              </h2>
-              <p>{label(hero.eyebrow, locale)}</p>
-              {label(hero.body, locale) ? <p className={styles.heroBody}>{label(hero.body, locale)}</p> : null}
-              <Cta href={hero.href} text={label(hero.cta, locale)} />
-            </div>
-            <div className={styles.heroImg}><Image src={hero.image.src} alt={label(hero.image.alt, locale)} fill priority sizes="(max-width: 900px) 100vw, 45vw" /></div>
-            {hero.offers?.length ? (
-              <ul className={styles.sideOffers}>
-                {hero.offers.map((o) => (
-                  <li key={o.id}>
-                    <Link href={o.href}>
-                      <OfferIcon icon={o.icon} />
-                      <span><strong>{label(o.title, locale)}</strong><small>{label(o.body, locale)}</small></span>
-                      <Arrow />
+  const catalog = (id: CatalogBlockId) => {
+    switch (id) {
+      case "catalog-recent":
+        return recent.length > 0 ? (
+          <section className={styles.block} aria-labelledby="mh-recent" data-surface="">
+            {head("mh-recent", t.recent)}
+            {rail(recent, t.recent)}
+          </section>
+        ) : null;
+      case "catalog-categories":
+        return categories.length > 0 ? (
+          <section className={styles.block} aria-labelledby="mh-categories" data-surface="">
+            {head("mh-categories", t.categories)}
+            <div className={styles.categories}>
+              <Rail label={t.categories} prev={t.prev} next={t.next} dir={dir}>
+                {categories.map((c) => (
+                  <li key={c.key}>
+                    <Link href={c.href}>
+                      <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" /> : <PackageIcon size={32} />}</span>
+                      <span>{label(c.label, locale)}</span>
                     </Link>
                   </li>
                 ))}
-              </ul>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {content.shortcuts.length > 0 ? (
-        <nav aria-label={t.shortcuts} className={styles.shortcuts}>
-          <ul>
-            {content.shortcuts.map((s) => {
-              const Icon = SHORTCUT_ICONS[s.id];
-              return (
-                <li key={s.id}>
-                  <Link href={s.href}>
-                    <Icon size={48} weight="duotone" aria-hidden="true" />
-                    {/* "A|B|C" stacks the label, with the middle line in the accent. */}
-                    <span>{label(s.label, locale).split("|").map((line, i) => <Fragment key={i}>{i > 0 ? " " : null}<span>{line}</span></Fragment>)}</span>
-                    <Arrow />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
-
-      {percent ? (
-        <section id="offers" className={styles.percent} aria-label={`${label(percent.lead, locale)} ${percent.percent}% ${label(percent.off, locale)}`}>
-          <div className={styles.percentGrid}>
-            <div className={styles.percentCopy}>
-              {/* Layered S-shaped edge between the copy and the swatches, painted back to front; the navy layer joins the panel. */}
-              <svg className={styles.percentWave} viewBox="0 0 105 300" preserveAspectRatio="none" aria-hidden="true">
-                <path className={styles.waveSoft} d="M4 0H66C50 55 62 95 90 145C118 200 92 260 74 300H4Z" />
-                <path className={styles.waveRibbon} d="M4 0H52C34 55 45 97 73 146C101 200 75 260 57 300H4Z" />
-                <path className={styles.waveLine} d="M4 0H33C15 55 26 99 54 147C82 200 56 260 38 300H4Z" />
-                <path d="M0 0H28C10 55 21 100 49 148C77 200 51 260 33 300H0Z" />
-              </svg>
-              <p className={styles.percentLead}>{label(percent.lead, locale)}</p>
-              <p className={styles.percentBig} dir="ltr"><b>{fmtNum(percent.percent, locale)}</b><span><i>%</i><em dir="auto">{label(percent.off, locale)}</em></span></p>
-              <p className={styles.percentBody}>{label(percent.body, locale)}</p>
-              <Cta href={percent.href} text={label(percent.cta, locale)} />
+              </Rail>
             </div>
-            <div className={styles.percentArt} aria-hidden="true">
-              {percent.images.map((src) => <span key={src}><Image src={src} alt="" fill sizes="(max-width: 767px) 40vw, 220px" /></span>)}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {recent.length > 0 ? (
-        <section className={styles.block} aria-labelledby="mh-recent">
-          {head("mh-recent", t.recent)}
-          {rail(recent, t.recent)}
-        </section>
-      ) : null}
-
-      {flash && flashItems.length > 0 && now ? (
-        <section id={percent ? undefined : "offers"} className={styles.flash} aria-labelledby="mh-flash">
-          <div className={styles.flashCopy}>
-            <h2 id="mh-flash"><LightningIcon size={28} aria-hidden="true" />{label(flash.title, locale)}</h2>
-            {flash.body ? <p>{label(flash.body, locale)}</p> : null}
-            <Countdown endsAt={flash.endsAt} now={now} locale={locale} />
-          </div>
-          <div className={styles.flashRail}>{rail(flashItems, label(flash.title, locale))}</div>
-        </section>
-      ) : null}
-
-      {categories.length > 0 ? (
-        <section className={styles.block} aria-labelledby="mh-categories">
-          {head("mh-categories", t.categories)}
-          <div className={styles.categories}>
-            <Rail label={t.categories} prev={t.prev} next={t.next} dir={dir}>
-              {categories.map((c) => (
-                <li key={c.key}>
-                  <Link href={c.href}>
-                    <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" /> : <PackageIcon size={32} />}</span>
-                    <span>{label(c.label, locale)}</span>
-                  </Link>
-                </li>
-              ))}
-            </Rail>
-          </div>
-        </section>
-      ) : null}
-
-      {banner ? (
-        <section className={styles.banner} aria-label={label(banner.title, locale)}>
-          <Image src={banner.image.src} alt={label(banner.image.alt, locale)} fill sizes="100vw" />
-          <div className={styles.bannerCopy}>
-            <h2>{label(banner.title, locale)}</h2>
-            <p>{label(banner.body, locale)}</p>
-            <Cta href={banner.href} text={label(banner.cta, locale)} />
-          </div>
-        </section>
-      ) : null}
-
-      {newest.length > 0 ? (
-        <section className={styles.block} aria-labelledby="mh-new">
-          {head("mh-new", t.newest)}
-          {catalogRail(newest, t.newest)}
-        </section>
-      ) : null}
-
-      {rows.map((row) => {
-        const name = (locale === "ar" ? row.category.name_ar : row.category.name_en) || row.category.name_ar || row.category.name_en;
-        return (
-          <section key={row.category.key} className={styles.block} aria-labelledby={`mh-row-${row.category.key}`}>
-            {head(`mh-row-${row.category.key}`, name, `/market?category=${row.category.key}`)}
-            {catalogRail(row.items, name)}
           </section>
-        );
-      })}
+        ) : null;
+      case "catalog-new":
+        return newest.length > 0 ? (
+          <section className={styles.block} aria-labelledby="mh-new" data-surface="">
+            {head("mh-new", t.newest)}
+            {catalogRail(newest, t.newest)}
+          </section>
+        ) : null;
+      case "catalog-rows":
+        return rows.length > 0 ? rows.map((row) => {
+          const name = (locale === "ar" ? row.category.name_ar : row.category.name_en) || row.category.name_ar || row.category.name_en;
+          return (
+            <section key={row.category.key} className={styles.block} aria-labelledby={`mh-row-${row.category.key}`} data-surface="">
+              {head(`mh-row-${row.category.key}`, name, `/market?category=${row.category.key}`)}
+              {catalogRail(row.items, name)}
+            </section>
+          );
+        }) : null;
+      case "catalog-showrooms":
+        return showrooms.length > 0 ? (
+          <section className={styles.block} aria-labelledby="mh-showrooms" data-surface="">
+            {head("mh-showrooms", t.showrooms)}
+            <ul className={styles.chips}>{showrooms.map((s) => <li key={s.slug}><Link href={`/market/sellers/${s.slug}`}>{s.name}</Link></li>)}</ul>
+          </section>
+        ) : null;
+    }
+  };
+  const draw = (block: HomeBlock) => {
+    switch (block.type) {
+      case "campaign_hero": {
+        const hero = live(block.data);
+        return hero ? (
+          <section className={styles.hero} aria-label={label(hero.title, locale)}>
+            <div className={styles.heroGrid} data-surface="">
+              <div className={styles.heroCopy} data-copy="">
+                <h2>
+                  <HeroTitle text={label(hero.title, locale)} />
+                </h2>
+                <p>{label(hero.eyebrow, locale)}</p>
+                {label(hero.body, locale) ? <p className={styles.heroBody}>{label(hero.body, locale)}</p> : null}
+                <Cta href={hero.href} text={label(hero.cta, locale)} />
+              </div>
+              <div className={styles.heroImg}><Image src={hero.image.src} alt={label(hero.image.alt, locale)} fill priority sizes="(max-width: 900px) 100vw, 45vw" /></div>
+              {hero.offers?.length ? (
+                <ul className={styles.sideOffers}>
+                  {hero.offers.map((o) => (
+                    <li key={o.id}>
+                      <Link href={o.href}>
+                        <OfferIcon icon={o.icon} />
+                        <span><strong>{label(o.title, locale)}</strong><small>{label(o.body, locale)}</small></span>
+                        <Arrow />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </section>
+        ) : null;
+      }
+      case "shortcuts": {
+        const items = block.data.items;
+        return items.length > 0 ? (
+          <nav aria-label={t.shortcuts} className={styles.shortcuts} data-surface="">
+            <ul>
+              {items.map((s) => {
+                const Icon = SHORTCUT_ICONS[s.id];
+                return (
+                  <li key={s.id}>
+                    <Link href={s.href}>
+                      <Icon size={48} weight="duotone" aria-hidden="true" />
+                      {/* "A|B|C" stacks the label, with the middle line in the accent. */}
+                      <span>{label(s.label, locale).split("|").map((line, i) => <Fragment key={i}>{i > 0 ? " " : null}<span>{line}</span></Fragment>)}</span>
+                      <Arrow />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null;
+      }
+      case "percent_banner": {
+        const percent = live(block.data);
+        return percent ? (
+          <section id={block.id === firstPercent ? "offers" : undefined} className={styles.percent} data-surface="" aria-label={`${label(percent.lead, locale)} ${percent.percent}% ${label(percent.off, locale)}`}>
+            <div className={styles.percentGrid}>
+              <div className={styles.percentCopy} data-copy="">
+                {/* Layered S-shaped edge between the copy and the swatches, painted back to front; the navy layer joins the panel. */}
+                <svg className={styles.percentWave} viewBox="0 0 105 300" preserveAspectRatio="none" aria-hidden="true">
+                  <path className={styles.waveSoft} d="M4 0H66C50 55 62 95 90 145C118 200 92 260 74 300H4Z" />
+                  <path className={styles.waveRibbon} d="M4 0H52C34 55 45 97 73 146C101 200 75 260 57 300H4Z" />
+                  <path className={styles.waveLine} d="M4 0H33C15 55 26 99 54 147C82 200 56 260 38 300H4Z" />
+                  <path d="M0 0H28C10 55 21 100 49 148C77 200 51 260 33 300H0Z" />
+                </svg>
+                <p className={styles.percentLead}>{label(percent.lead, locale)}</p>
+                <p className={styles.percentBig} dir="ltr"><b>{fmtNum(percent.percent, locale)}</b><span><i>%</i><em dir="auto">{label(percent.off, locale)}</em></span></p>
+                <p className={styles.percentBody}>{label(percent.body, locale)}</p>
+                <Cta href={percent.href} text={label(percent.cta, locale)} />
+              </div>
+              <div className={styles.percentArt} aria-hidden="true">
+                {percent.images.map((src) => <span key={src}><Image src={src} alt="" fill sizes="(max-width: 767px) 40vw, 220px" /></span>)}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      }
+      case "flash_window": {
+        const flash = live(block.data);
+        return flash && flashItems.length > 0 && now ? (
+          <section id={firstPercent ? undefined : "offers"} className={styles.flash} aria-labelledby="mh-flash" data-surface="">
+            <div className={styles.flashCopy} data-copy="">
+              <h2 id="mh-flash"><LightningIcon size={28} aria-hidden="true" />{label(flash.title, locale)}</h2>
+              {flash.body ? <p>{label(flash.body, locale)}</p> : null}
+              <Countdown endsAt={flash.endsAt} now={now} locale={locale} />
+            </div>
+            <div className={styles.flashRail}>{rail(flashItems, label(flash.title, locale))}</div>
+          </section>
+        ) : null;
+      }
+      case "collection_banner": {
+        const banner = live(block.data);
+        return banner ? (
+          <section className={styles.banner} aria-label={label(banner.title, locale)} data-surface="">
+            <Image src={banner.image.src} alt={label(banner.image.alt, locale)} fill sizes="100vw" />
+            <div className={styles.bannerCopy} data-copy="">
+              <h2>{label(banner.title, locale)}</h2>
+              <p>{label(banner.body, locale)}</p>
+              <Cta href={banner.href} text={label(banner.cta, locale)} />
+            </div>
+          </section>
+        ) : null;
+      }
+      case "newsletter":
+        return <NewsletterBand content={block.data} locale={locale} />;
+      case "catalog":
+        return catalog(block.id);
+    }
+  };
 
-      {showrooms.length > 0 ? (
-        <section className={styles.block} aria-labelledby="mh-showrooms">
-          {head("mh-showrooms", t.showrooms)}
-          <ul className={styles.chips}>{showrooms.map((s) => <li key={s.slug}><Link href={`/market/sellers/${s.slug}`}>{s.name}</Link></li>)}</ul>
-        </section>
-      ) : null}
-
-      {content.newsletter ? <NewsletterBand content={content.newsletter} locale={locale} /> : null}
+  return (
+    <div className={styles.home}>
+      <h1 className={styles.srOnly}>{t.title}</h1>
+      {blocks.map((block) => (
+        <BlockFrame key={block.id} id={block.id} style={block.style} selected={selected} empty={t.empty}>
+          {draw(block)}
+        </BlockFrame>
+      ))}
     </div>
   );
 }

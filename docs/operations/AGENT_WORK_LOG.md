@@ -8794,6 +8794,15 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Left on Acceptance: no draft, no published version, one `discard` event.
 - Not tried: publish, restore, unpublish, hiding a section, image fields, export and import.
 
+## 2026-12-05 - Page builder, phase 1 (Marketplace home)
+
+- The owner asked for a WordPress/Shopify-style drag-and-drop builder with detailed control and approved phase 1.
+- Built on `feat/page-builder` (stacked on PR #345): section list with drag and drop and arrows, show, hide, copy, delete, add, undo and redo; live preview at desktop, tablet and mobile widths where a click picks a section; content and design tabs. No migration. Content shape in `docs/database/site-content.md`.
+- Behaviour change inside the unreleased editor: a newly added section is now shown, not hidden; visitors still see it only after publish.
+- Evidence: typecheck clean, lint 0 errors, 5727 tests passed (54 skipped). Tried locally through a temporary page without sign-in (removed): click to select, drag reorder, design changes, copy, mobile width. Localhost `/market` unchanged and `?builder=1` does nothing for a signed-out visitor.
+- Not verified: the builder behind the real Admin sign-in, saving and publishing from it, real pointer drag (drag events were dispatched by script), light/dark Admin theme.
+- Pending: landing and audience pages in the builder; later phases (pages and media, components and templates, global styles, animations, review and publish).
+
 ## 2026-12-05 - Engineer PR #296: main (through #341) merged, migrations renumbered
 - `main` added `20261205090001`, so the Engineer migrations are now `20261205150001`-`150008` (never applied anywhere); contracts and retired-versions follow.
 - Followed #329's feature folder grouping in the conflicting and Engineer files.
