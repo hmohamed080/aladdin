@@ -32,7 +32,9 @@ export function extractPermissions(text) {
 
 export function verify(text, version = latestContractVersion()) {
   const actual = extractPermissions(text);
-  const expected = contract(version);
+  // A version is a supabase/permissions/<version>.json contract; a path ending in .json is a reviewed contract file outside that folder
+  // (used once, for the pre-state of the engineer-account plan, which has no migration-version contract).
+  const expected = /\.json$/.test(version) ? JSON.parse(readFileSync(resolve(version), "utf8")).functions : contract(version);
   return { version, actual: actual.length, expected: expected.length, errors: compare(actual, expected) };
 }
 

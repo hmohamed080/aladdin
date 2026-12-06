@@ -37,8 +37,8 @@ Acceptance already holds `20261206090001` (`site_content`, open PR #345), which 
 
 Blockers before the apply, in order:
 
-1. **PR #345 merges first.** Until then Acceptance holds a version `main` lacks (history drift) and the gate refuses.
-2. **Permission contracts.** The post check uses contract `20261205150008`, written before `site_content` existed. After #345 merges, regenerate the contract chain so the post (and pre) contracts describe the real hosted state, or the permission check will report the `site_content` functions.
+1. ~~PR #345 merges first.~~ Done 2026-12-06 (`0f3ee655`): `main` now holds `20261206090001`, so there is no history drift.
+2. ~~Permission contracts.~~ Done 2026-12-06: the post check uses `supabase/permissions/20261206090001.json` (the Engineer contract plus the thirteen site content functions, passed the CI clean replay in PR #345); the pre check uses `scripts/hosted-db/pre-contracts/engineer-account-pre.json` (Acceptance today: site content applied, Engineer not).
 3. Owner GO for each step below.
 
 ## Recovery
