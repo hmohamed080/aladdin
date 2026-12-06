@@ -1435,6 +1435,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       const P = plan(b);
       console.log(`PRE_CONTRACT=${P.preContract}\nPOST_CONTRACT=${P.postContract}\nRECOVERY=${P.recovery}
 N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.outOfOrder ? (P.inOrderTail?.at(-1) ?? P.latest) : P.pending.at(-1)}\nINCLUDE_ALL=${P.outOfOrder ? 1 : 0}\nPENDING_CSV=${P.pending.join(',')}
+OUT_OF_ORDER_CSV=${P.pending.filter((v) => !(P.inOrderTail ?? []).includes(v)).join(',')}
 PENDING_VERSIONS="${P.pending.join(" ")}"\nEXPECT_CHANGED='${P.changed.join(";")}'`);
       process.exit(0);
     }

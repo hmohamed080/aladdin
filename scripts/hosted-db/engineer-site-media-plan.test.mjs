@@ -91,3 +91,26 @@ test("scripts: preflight and apply accept the plan, and the Engineer smoke judge
   assert.equal(judgeFacts("post", { ...post, latest_migration: "20261206090001" }, "engineer-site-media").ok, false);
   assert.equal(judgeFacts("pre", { ...post, applied_migrations: 273, latest_migration: "20261206090001", engineer_closed: 1, new_tables: 0, gender_column: 0, route_view: 0, completion_wrapper: 0 }, "engineer-site-media").ok, true);
 });
+
+test("the history guard accepts the combined state: only the eight older versions are allowed out of order, the tail is a normal pending one", async () => {
+  const { classify, allowOutOfOrder, evaluate } = await import("../migration-history-guard.mjs");
+  const { execFileSync } = await import("node:child_process");
+  const out = execFileSync("node", [new URL("./acceptance-gate.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "describe", "engineer-site-media"], { encoding: "utf8" });
+  const csv = (k) => out.split("\n").find((l) => l.startsWith(`${k}=`)).slice(k.length + 1).split(",").filter(Boolean);
+  assert.deepEqual(csv("OUT_OF_ORDER_CSV"), ENGINEER_PENDING);
+  assert.equal(csv("PENDING_CSV").length, 9);
+  const result = classify(state(false).migrations);
+  // what the scripts did before: all nine allowed -> not an exact match -> the exception is not applied
+  assert.equal(allowOutOfOrder(result, csv("PENDING_CSV")).hasOutOfOrder, true);
+  // now: exactly the eight
+  const ok = allowOutOfOrder(result, csv("OUT_OF_ORDER_CSV"));
+  assert.equal(ok.hasOutOfOrder, false);
+  assert.deepEqual(ok.pending, P().pending);
+  assert.equal(evaluate(ok, { expect: "plan" }).exitCode, 0, evaluate(ok, { expect: "plan" }).lines.join(" | "));
+  // and without the exception the same state fails, so the assertion above is not vacuous
+  assert.equal(evaluate(result, { expect: "plan" }).exitCode, 1);
+  for (const f of ["./acceptance-preflight.sh", "./acceptance-apply.sh"]) {
+    assert.match(read(f), /--allow-out-of-order "\$OUT_OF_ORDER_CSV"/);
+    assert.doesNotMatch(read(f), /--allow-out-of-order "\$PENDING_CSV"/);
+  }
+});

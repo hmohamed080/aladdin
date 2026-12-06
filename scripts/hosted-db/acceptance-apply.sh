@@ -115,7 +115,7 @@ echo "--- PRE checks (read-only) ---"
 run "pre: migration list" "$OUT/list.json" -- sb migration list --linked --output-format json
 if [ "${INCLUDE_ALL:-0}" = 1 ]; then
   run "pre: dry run (--include-all, reviewed out-of-order plan)" "$OUT/dry.json" -- sb db push --linked --include-all --dry-run --output-format json
-  GUARD_EXTRA=(--allow-out-of-order "$PENDING_CSV")
+  GUARD_EXTRA=(--allow-out-of-order "$OUT_OF_ORDER_CSV")
 else
   run "pre: dry run (no --include-all)" "$OUT/dry.json" -- sb db push --linked --dry-run --output-format json
   GUARD_EXTRA=()
