@@ -11,20 +11,20 @@ const P = () => PLANS["engineer-account"];
 const shas = () => Object.fromEntries(P().fixes.map((f) => [f, createHash("sha256").update(readFileSync(here(FORWARD_FIX[f].file))).digest("hex")]));
 const has = (p, re) => assert.ok(p.some((x) => re.test(x)), JSON.stringify(p));
 
-test("engineer-account: 272 -> 280 with the eight Engineer migrations and their contracts", () => {
+test("engineer-account: 273 -> 281 with the eight Engineer migrations and their contracts", () => {
   const p = P();
-  assert.equal(p.applied, 272);
-  assert.equal(p.latest, "20261205090001");
-  assert.deepEqual(p.pending, Array.from({ length: 8 }, (_, i) => `2026120515000${i + 1}`));
-  assert.equal(p.postContract, "20261205150008");
+  assert.equal(p.applied, 273);
+  assert.equal(p.latest, "20261206090001");
+  assert.deepEqual(p.pending, Array.from({ length: 8 }, (_, i) => `2026120615000${i + 1}`));
+  assert.equal(p.postContract, "20261206150008");
   for (const v of [p.preContract, p.postContract]) assert.ok(existsSync(here(`../../supabase/permissions/${v}.json`)), v);
 });
 
-test("engineer-account: needs a pinned snapshot taken at 272 or later", () => {
+test("engineer-account: needs a pinned snapshot taken at 273 or later", () => {
   assert.equal(P().freshBackup, true);
   has(checkRecovery({ plan: "engineer-account", label: "", forwardFixSha256: shas() }), /needs --backup-label/);
   const old = Object.keys(RESTORE_VERIFIED_SNAPSHOTS).at(-1);
-  has(checkRecovery({ plan: "engineer-account", label: old, forwardFixSha256: shas() }), /needs one taken at 272 or later/);
+  has(checkRecovery({ plan: "engineer-account", label: old, forwardFixSha256: shas() }), /needs one taken at 273 or later/);
 });
 
 test("engineer-account: both forward-fix files are pinned by their current hash", () => {
@@ -39,7 +39,7 @@ test("engineer-account: the changed list is the measured one", () => {
 });
 
 const facts = (post) => ({
-  applied_migrations: post ? 280 : 272, latest_migration: post ? "20261205150008" : "20261205090001",
+  applied_migrations: post ? 281 : 273, latest_migration: post ? "20261206150008" : "20261206090001",
   engineer_closed: post ? 0 : 1, new_tables: post ? 5 : 0, gender_column: post ? 1 : 0, route_view: post ? 1 : 0, completion_wrapper: post ? 1 : 0,
 });
 

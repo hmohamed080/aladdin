@@ -21,7 +21,7 @@ const APPLIED = 272, LATEST = "20261205090001";
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
 const dir = join(repo, "supabase/migrations");
-const files = readdirSync(dir).filter((f) => f.endsWith(".sql") && f.startsWith("2026120515000")).sort();
+const files = readdirSync(dir).filter((f) => f.endsWith(".sql") && f.startsWith("2026120615000")).sort();
 const fingerprint = readFileSync(join(here, "catalog-fingerprint.sql"), "utf8");
 const fixes = ["engineer-registration-gate", "engineer-completion"].map((n) => readFileSync(join(here, `forward-fix/${n}-restore-previous.sql`), "utf8"));
 

@@ -237,8 +237,8 @@ Supersedes, for Production, the "not applied" and "not deployed" lines in the en
 
 ## Email change: a code from each address (PR #296; nothing hosted changed) - 2026-11-29
 
-- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261205150008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
-- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261205150008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
+- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261206150008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
+- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261206150008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
 - **Hosted secure email change is ON on both projects and stays ON.**
 - Local real-Auth check: `scripts/verify-email-change-two-codes.mjs` (loopback only). No hosted email change has been tried.
 - Before merge (owner, 2026-11-29): [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md) is written; its two restore files are not.
@@ -296,10 +296,10 @@ Supersedes the frontend version and the migration status of the entry below.
 
 ## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
 
-- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261205150001`-`20261205150008`; permission contracts `20261205150001`-`20261205150006` and `20261205150008`. `main` through #341 is merged in; the Engineer migrations run after `20261205090001`.
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261206150001`-`20261206150008`; permission contracts `20261206150001`-`20261206150006` and `20261206150008`. `main` through #341 is merged in; the Engineer migrations run after `20261205090001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
 - Acceptance apply tooling (plan `engineer-account`, 272 -> 280) is written and statically tested only; see [the draft plan](ENGINEER_ACCEPTANCE_PLAN_20261205.md). No snapshot, no apply.
-- When released: apply the migrations, then promote the app immediately (see the review marker in `20261205150005`).
+- When released: apply the migrations, then promote the app immediately (see the review marker in `20261206150005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
 

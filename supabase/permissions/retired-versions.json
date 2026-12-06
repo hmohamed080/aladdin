@@ -1,5 +1,5 @@
 {
- "reason": "Renamed so they apply after versions already applied on Acceptance or main (PR #100: after 20261020090001; PR #118: 20261029120001 sorted before the Acceptance-applied 20261030090001/2). 20261105100001 was renamed to 20261107090003 (WhatsApp OTP delivery switch) before it was applied anywhere, so it sorts after main's 20261107090002. Reintroducing one would run it twice under two versions. 20261128160001-20261128160008 (Engineer, PR #296) were renamed before they were applied anywhere, so they sort after main's 20261129090001. 20261129160001-20261129160008 (the same files) were renamed again before they were applied anywhere, so they sort after main's 20261129170001. 20261130150001-20261130150008 (the same files) were renamed again before they were applied anywhere, so they sort after main's 20261205090001.",
+ "reason": "Renamed so they apply after versions already applied on Acceptance or main (PR #100: after 20261020090001; PR #118: 20261029120001 sorted before the Acceptance-applied 20261030090001/2). 20261105100001 was renamed to 20261107090003 (WhatsApp OTP delivery switch) before it was applied anywhere, so it sorts after main's 20261107090002. Reintroducing one would run it twice under two versions. 20261128160001-20261128160008 (Engineer, PR #296) were renamed before they were applied anywhere, so they sort after main's 20261129090001. 20261129160001-20261129160008 (the same files) were renamed again before they were applied anywhere, so they sort after main's 20261129170001. 20261130150001-20261130150008 (the same files) were renamed again before they were applied anywhere, so they sort after main's 20261205090001. 20261205150001-20261205150008 (the same files) were renamed again before they were applied anywhere, so they sort after 20261206090001 (site_content), already applied on Acceptance from an open PR.",
  "versions": {
   "20261017160000": "20261021090001",
   "20261017160001": "20261021090002",
@@ -56,6 +56,14 @@
   "20261130150005": "20261205150005",
   "20261130150006": "20261205150006",
   "20261130150007": "20261205150007",
-  "20261130150008": "20261205150008"
+  "20261130150008": "20261205150008",
+  "20261205150001": "20261206150001",
+  "20261205150002": "20261206150002",
+  "20261205150003": "20261206150003",
+  "20261205150004": "20261206150004",
+  "20261205150005": "20261206150005",
+  "20261205150006": "20261206150006",
+  "20261205150007": "20261206150007",
+  "20261205150008": "20261206150008"
  }
 }

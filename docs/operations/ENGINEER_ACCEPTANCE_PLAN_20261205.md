@@ -2,7 +2,7 @@
 
 Status: **draft. Not applied. Nothing on Acceptance or Production has changed.** The apply tooling is written but has never run against any database.
 
-Proposed plan name: `engineer-account`. Acceptance (`nxossqhdfltcqdwvbewi`) **272 -> 280** migrations, one plain push, no `--include-all`.
+Proposed plan name: `engineer-account`. Acceptance (`nxossqhdfltcqdwvbewi`) **273 -> 281** migrations (the eight Engineer migrations were renumbered `20261206150001`-`20261206150008` on 2026-12-06, after `20261206090001`), one plain push, no `--include-all`.
 
 ## Purpose
 
@@ -20,20 +20,20 @@ The migrations are one feature and the last of the registration ones (`150007`) 
 
 | Migration | What changes |
 |---|---|
-| `20261205150001` | 3 new tables with policies (collections, entries, request context); new functions; replaces `app.viewer_product_audience`, `app.request_visible_to`, `public.purchase_request_save` |
-| `20261205150002` | `public.profiles` altered (gender); 1 new function |
-| `20261205150003` | 1 new table (known devices); session and device functions |
-| `20261205150004` | 1 new view and its function (public profile routes) |
-| `20261205150005` | renames `app.profile_completion` and creates the Engineer wrapper under that name |
-| `20261205150006` | 1 new table (unavailable periods); 3 functions; `public.individual_save_professional` also accepts the `immediate` readiness |
-| `20261205150007` | opens Engineer registration (`app.coming_soon_account_types`) |
-| `20261205150008` | `app.reauth_target_normalize` replaced (the `email.change` receipt) |
+| `20261206150001` | 3 new tables with policies (collections, entries, request context); new functions; replaces `app.viewer_product_audience`, `app.request_visible_to`, `public.purchase_request_save` |
+| `20261206150002` | `public.profiles` altered (gender); 1 new function |
+| `20261206150003` | 1 new table (known devices); session and device functions |
+| `20261206150004` | 1 new view and its function (public profile routes) |
+| `20261206150005` | renames `app.profile_completion` and creates the Engineer wrapper under that name |
+| `20261206150006` | 1 new table (unavailable periods); 3 functions; `public.individual_save_professional` also accepts the `immediate` readiness |
+| `20261206150007` | opens Engineer registration (`app.coming_soon_account_types`) |
+| `20261206150008` | `app.reauth_target_normalize` replaced (the `email.change` receipt) |
 
-Measured on GitHub on 2026-12-05 (`engineer-apply-proof`, head `ec389431`): the eight migrations apply on the 272 state and change 207 catalog objects; the job log holds the list.
+Measured on GitHub on 2026-12-05 (`engineer-apply-proof`, head `ec389431`): the eight migrations apply on the 272 state (main's, before `20261206090001`) and change 207 catalog objects; the job log holds the list.
 
 ## Recovery
 
-Not function-only: new tables and an altered table. So **a fresh restore-verified Acceptance snapshot at 272 migrations is required** before the apply.
+Not function-only: new tables and an altered table. So **a fresh restore-verified Acceptance snapshot at 273 or more migrations is required** before the apply.
 
 - First choice is the two forward-fix files (close registration, restore profile completion), as in the [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md). New tables and columns stay; they may hold data.
 - Rehearsed on GitHub the same day: they give back the registration gate and profile completion exactly (body, grants, comment).
@@ -61,9 +61,9 @@ After the merge, any frontend built from `main` carries the Engineer code. Until
 
 Each step needs the owner's GO.
 
-1. Read only: Acceptance at 272 / `20261205090001`, exactly the eight versions pending.
+1. Read only: Acceptance at 273 / `20261206090001`, exactly the eight versions pending.
 2. Preflight with the `engineer-account` plan.
-3. Apply, then the `post` smoke and the permission check against contract `20261205150008`.
+3. Apply, then the `post` smoke and the permission check against contract `20261206150008`.
 4. Deploy the preview frontend of the applied commit **immediately** (review marker in `150005`).
 5. Compare the hosted "Change email address" template with `supabase/templates/email_change.html`; "Secure email change" and "Confirm email" stay ON.
 6. Owner test: Engineer registration and account pages; email change with both codes in each order, and with one code only; the Engineer pages' appearance after the 2026-12-05 theme change.
@@ -79,7 +79,7 @@ Acceptance gains tables that stay even if the feature is rolled back. Engineer a
 
 ## Evidence and what is NOT verified
 
-- Read only on Acceptance, 2026-12-05: 272 migrations, latest `20261205090001`; closed account types `end_consumer`, `engineer`, `contractor`; no Engineer user or onboarding row.
+- Read only on Acceptance, 2026-12-06: 273 migrations, latest `20261206090001` (`site_content`, from open PR #345, not on `main`); on 2026-12-05 it was 272 / `20261205090001`; closed account types `end_consumer`, `engineer`, `contractor`; no Engineer user or onboarding row.
 - Not verified: the old build against the six functions above, a backup, any apply.
 
 ## Related files

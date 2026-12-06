@@ -1,6 +1,6 @@
 {
- "version": "20261205150004",
- "source": "Exact function permission contract after 20261205150004_public_profile_routes.sql: the contract of 20261205150003 plus this migration's reviewed function changes (Engineer account port).",
+ "version": "20261206150004",
+ "source": "Exact function permission contract after 20261206150004_public_profile_routes.sql: the contract of 20261206150003 plus this migration's reviewed function changes (Engineer account port).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",

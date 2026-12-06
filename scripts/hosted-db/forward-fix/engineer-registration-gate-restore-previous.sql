@@ -1,4 +1,4 @@
--- Forward-fix "engineer-registration-gate": undo 20261205150007 (open Engineer registration).
+-- Forward-fix "engineer-registration-gate": undo 20261206150007 (open Engineer registration).
 -- NOT a down migration and NOT applied anywhere. Use only with the owner's explicit approval, on a hosted database, through the Supabase
 -- migration path as a NEW migration (never the SQL Editor).
 -- Function-only: re-creates app.coming_soon_account_types() exactly as 20260924090013 defined it, so 'engineer' is closed for fresh

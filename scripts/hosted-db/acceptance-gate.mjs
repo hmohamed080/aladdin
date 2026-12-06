@@ -49,7 +49,7 @@
  *   prod-notes-backup-console  PRODUCTION: the marketplace-notes and backup-console migrations, 267 -> 269, ONE plain push, on top of Production at 267 / 20261128150001. Same measured catalog diffs as the two
  *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
  *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
- *   engineer-account  20261205150001..150008 (Engineer account, PR #296), 272 -> 280: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
+ *   engineer-account  20261206150001..150008 (Engineer account, PR #296), 273 -> 281: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
  *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
  *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
  *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
@@ -128,7 +128,7 @@ export const RETURN_NOTES_PENDING = ["20261130090001"];
 // admin-users-location: the Admin users directory falls back to the organization location (PR #336).
 export const ADMIN_USERS_LOCATION_PENDING = ["20261205090001"];
 // engineer-account: the eight Engineer account migrations (PR #296).
-export const ENGINEER_PENDING = Array.from({ length: 8 }, (_, i) => `2026120515000${i + 1}`);
+export const ENGINEER_PENDING = Array.from({ length: 8 }, (_, i) => `2026120615000${i + 1}`);
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -1075,9 +1075,10 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
 PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
   pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
 
-// engineer-account: 272 -> 280, plain push. New tables and a column, so a restore-verified snapshot of >= 272 is mandatory; the two forward-fixes only close Engineer registration and
+// engineer-account: 273 -> 281, plain push. New tables and a column, so a restore-verified snapshot of >= 273 is mandatory; the two forward-fixes only close Engineer registration and
 // restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.
-PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, applied: 272, latest: ADMIN_USERS_LOCATION_PENDING.at(-1),
+PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, applied: 273, latest: "20261206090001", // Acceptance carries 20261206090001 (site_content, from open PR #345), which main does not have yet.
+ 
   pending: ENGINEER_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: ENGINEER_PENDING.at(-1), changed: [
       "app._public_profile_routes", "app.coming_soon_account_types", "app.profile_completion",
       "app.profile_completion_before_engineer_steps", "app.reauth_target_normalize", "app.request_visible_to",
@@ -1204,9 +1205,9 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
 };
 export const FORWARD_FIX = {
   // engineer-registration-gate: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.
-  "engineer-registration-gate": { file: "forward-fix/engineer-registration-gate-restore-previous.sql", sha256: "3989f6614d65a7db7364294b3057439125392dc736c19c6cb93cf5de58f792ba" },
+  "engineer-registration-gate": { file: "forward-fix/engineer-registration-gate-restore-previous.sql", sha256: "91c421d4c0bc48b2965212c1ba073f3560d07c3f872c3dec4b4d8ab2cfae871c" },
   // engineer-completion: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.
-  "engineer-completion": { file: "forward-fix/engineer-completion-restore-previous.sql", sha256: "cf6ab05fd954a34a4ae650086d3689b9e4d5b78ebb853cd4797c121f6676a23e" },
+  "engineer-completion": { file: "forward-fix/engineer-completion-restore-previous.sql", sha256: "18f8a89f69cdcfff08a338bc09e37d968f40226935968795cf08948557127507" },
   // admin-users-location: restores public.admin_users_directory to its 20261122090001 definition. Refuses (RAISE, nothing changed) after a later migration.
   "admin-users-location": { file: "forward-fix/admin-users-location-restore-previous.sql", sha256: "a2bcbc14fafd61fbaaba7820b4ace834c29621dd4839e8ac9472fa86a198fc47" },
   // marketplace-exchange-notice-with-return-notes: the exchange-notice fix for a database that took both migrations in one push (plan prod-return-notes). Same SQL,

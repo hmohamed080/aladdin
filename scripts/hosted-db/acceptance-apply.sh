@@ -40,8 +40,8 @@
 #              push 270 -> 271. 6 functions, 1 re-created CHECK constraint, 6 preset rows and the default texts of 11 templates: no backup label required (the pinned
 #              forward-fix restores them). Before and after the push this script runs the read-only marketplace-return-notes-smoke.sql.
 #              See docs/operations/MARKETPLACE_RETURN_NOTES_ACCEPTANCE_PLAN_20261130.md.
-#   engineer-account 20261205150001..150008 (Engineer account, PR #296), one plain push 272 -> 280. New tables and a column: needs --backup-label of a FRESH restore-verified
-#              snapshot (>= 272 migrations; none is pinned yet). See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
+#   engineer-account 20261206150001..150008 (Engineer account, PR #296), one plain push 273 -> 281. New tables and a column: needs --backup-label of a FRESH restore-verified
+#              snapshot (>= 273 migrations; none is pinned yet). See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
 #   backup-console 20261129130001 (Backups console, phase 1: paged history, Production switch, schedule save), one plain push 268 -> 269. Adds 3 functions
 #              only: no backup label required (the pinned forward-fix backup-console is the recovery). Before and after the push this script runs the
 #              read-only backup-console-smoke.sql. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.

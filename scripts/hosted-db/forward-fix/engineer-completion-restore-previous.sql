@@ -1,4 +1,4 @@
--- Forward-fix "engineer-completion": undo 20261205150005 (Engineer profile completion steps).
+-- Forward-fix "engineer-completion": undo 20261206150005 (Engineer profile completion steps).
 -- NOT a down migration and NOT applied anywhere. Use only with the owner's explicit approval, on a hosted database, through the Supabase
 -- migration path as a NEW migration (never the SQL Editor).
 -- Function-only: drops the Engineer wrapper app.profile_completion(uuid) and renames the original function back; the rename keeps its

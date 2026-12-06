@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "supabase/migrations/2026120515*.sql"
+      - "supabase/migrations/2026120615*.sql"
       - "scripts/hosted-db/engineer-account-scratch-proof.mjs"
       - "scripts/hosted-db/forward-fix/engineer-*.sql"
       - ".github/workflows/engineer-apply-proof.yml"

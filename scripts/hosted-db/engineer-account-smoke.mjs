@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read-only smoke test for the Acceptance plan "engineer-account" (272 -> 280).
+ * Read-only smoke test for the Acceptance plan "engineer-account" (273 -> 281).
  *
  *   node engineer-account-smoke.mjs facts pre  <facts.json>    judge engineer-account-smoke.sql output taken BEFORE the push
  *   node engineer-account-smoke.mjs facts post <facts.json>    judge it AFTER the push
