@@ -2,6 +2,7 @@
 
 import { ArrowRightIcon, ArrowUUpLeftIcon, DresserIcon, EnvelopeSimpleIcon, HandshakeIcon, HouseLineIcon, LightningIcon, MegaphoneIcon, PackageIcon, SealPercentIcon, ShoppingBagIcon, StarIcon, TagIcon, TicketIcon } from "@phosphor-icons/react";
 import Image from "next/image";
+import { isSiteMediaSrc } from "@/lib/site-content/image-directories";
 import Link from "next/link";
 import { Fragment, useState, type ComponentType } from "react";
 import { fmtNum } from "../live/live-copy";
@@ -156,7 +157,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
                 {categories.map((c) => (
                   <li key={c.key}>
                     <Link href={c.href}>
-                      <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" /> : <PackageIcon size={32} />}</span>
+                      <span className={styles.categoryMedia}>{c.image ? <Image src={c.image} alt="" fill sizes="170px" unoptimized={isSiteMediaSrc(c.image)} /> : <PackageIcon size={32} />}</span>
                       <span>{label(c.label, locale)}</span>
                     </Link>
                   </li>
@@ -206,7 +207,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
                 {label(hero.body, locale) ? <p className={styles.heroBody}>{label(hero.body, locale)}</p> : null}
                 <Cta href={hero.href} text={label(hero.cta, locale)} />
               </div>
-              <div className={styles.heroImg}><Image src={hero.image.src} alt={label(hero.image.alt, locale)} fill priority sizes="(max-width: 900px) 100vw, 45vw" /></div>
+              <div className={styles.heroImg}><Image src={hero.image.src} alt={label(hero.image.alt, locale)} fill priority sizes="(max-width: 900px) 100vw, 45vw" unoptimized={isSiteMediaSrc(hero.image.src)} /></div>
               {hero.offers?.length ? (
                 <ul className={styles.sideOffers}>
                   {hero.offers.map((o) => (
@@ -265,7 +266,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
                 <Cta href={percent.href} text={label(percent.cta, locale)} />
               </div>
               <div className={styles.percentArt} aria-hidden="true">
-                {percent.images.map((src) => <span key={src}><Image src={src} alt="" fill sizes="(max-width: 767px) 40vw, 220px" /></span>)}
+                {percent.images.map((src) => <span key={src}><Image src={src} alt="" fill sizes="(max-width: 767px) 40vw, 220px" unoptimized={isSiteMediaSrc(src)} /></span>)}
               </div>
             </div>
           </section>
@@ -288,7 +289,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
         const banner = live(block.data);
         return banner ? (
           <section className={styles.banner} aria-label={label(banner.title, locale)} data-surface="">
-            <Image src={banner.image.src} alt={label(banner.image.alt, locale)} fill sizes="100vw" />
+            <Image src={banner.image.src} alt={label(banner.image.alt, locale)} fill sizes="100vw" unoptimized={isSiteMediaSrc(banner.image.src)} />
             <div className={styles.bannerCopy} data-copy="">
               <h2>{label(banner.title, locale)}</h2>
               <p>{label(banner.body, locale)}</p>

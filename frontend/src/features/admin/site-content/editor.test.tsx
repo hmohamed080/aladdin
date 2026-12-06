@@ -18,6 +18,11 @@ vi.mock("@/server/actions/site-content", () => ({
   unpublishSitePageAction: vi.fn(),
 }));
 
+vi.mock("@/server/actions/site-media", () => ({
+  listSiteMediaAction: vi.fn(async () => ({ ok: true, items: [], uploadEnabled: false })),
+  deleteSiteMediaAction: vi.fn(),
+}));
+
 // the preview frame must not fetch a page inside the test DOM
 (window as unknown as { happyDOM?: { settings: { disableIframePageLoading: boolean } } }).happyDOM!.settings.disableIframePageLoading = true;
 

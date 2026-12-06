@@ -11,8 +11,10 @@ const IMAGE_RUNTIME = /[\\/]server[\\/]storage[\\/]image-processing[\\/]runtime\
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Revocable media must never enter the optimizer cache, even through a crafted URL.
+  // Revocable media must never enter the optimizer cache, even through a crafted URL. Uploaded pictures (/site-media) are
+  // served by a Worker route, not a static asset: they render with `unoptimized` (isSiteMediaSrc), so they are not allowed here.
   images: { qualities: [65, 75], localPatterns: IMAGE_DIRECTORIES
+    .filter((directory) => directory !== "site-media")
     .map((directory) => ({ pathname: `/${directory}/**`, search: "" })) },
   // App Router is the default in Next 15. No Vite, no custom SPA routing.
   webpack(config, { webpack, isServer }) {
