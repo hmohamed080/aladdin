@@ -37,6 +37,19 @@ The content gained optional keys. A page without them draws the built-in design 
 
 Free positioning of elements inside a section is not offered.
 
+## Pages and media (phase 2)
+
+Approved 2026-12-06. No migration: it reads `admin_site_pages()` and uses the bundled pictures.
+
+- `/admin/site-content` lists the seven public pages (`lib/site-content/pages.ts`, kept equal to the `site_pages` seed by a test) with
+  what visitors see (published version or the built-in design), whether a draft waits, and the last publish. Only the Marketplace home
+  opens in the builder, at `/admin/site-content/marketplace-home`; the landing and audience pages say so until their phase.
+- `/admin/site-content/media` is the media library: the pictures of `frontend/public` that `next/image` may serve (`brand`, `demo`,
+  `images`, `installer-auth`, `landing-brand`, `preview`), searchable. Every image field of the builder offers it. The list is
+  generated (`node scripts/generate-media-library.mjs`, checked by a unit test), so adding a picture to `public/` means regenerating it.
+- Not offered yet: uploading pictures. That needs a storage bucket, its policies, a table for the files and the image host in
+  `next.config.ts`: a migration with its own Acceptance and Production steps.
+
 ## Rationale
 
 - Publishing nothing in the migration is what keeps the current design unchanged until the owner chooses otherwise.

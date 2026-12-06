@@ -1,8 +1,10 @@
 "use client";
 
-import { Input, Select } from "@/components/ui/controls";
+import { useState } from "react";
+import { Button, Input, Select } from "@/components/ui/controls";
 import { useI18n } from "@/lib/i18n/context";
 import { SHORTCUT_ICONS } from "@/lib/site-content/schema";
+import { MediaLibrary } from "./media-library";
 import { newListItem } from "./sections";
 
 export type Category = { key: string; name: string };
@@ -17,6 +19,22 @@ export function toLocalInput(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+/** The button under an image path that opens the media library; picking a picture fills the path in. */
+function ImageChoice({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col gap-sm">
+      <Button variant="outline" size="sm" className="self-start" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {t(open ? "siteContent.media.close" : "siteContent.media.pick")}
+      </Button>
+      {open ? (
+        <MediaLibrary current={value} onPick={(src) => { onChange(src); setOpen(false); }} />
+      ) : null}
+    </div>
+  );
 }
 
 /** One value of a section, edited by its shape: both languages side by side, lists item by item. */
@@ -78,7 +96,8 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
           : null;
   const date = name === "startsAt" || name === "endsAt";
   const ltr = name === "href" || name === "src" || name === "images" || name === "id";
-  return (
+  const picture = name === "src" || name === "images";
+  const field = (
     <label className="flex flex-col gap-xs text-label text-fg-muted">
       {label}
       {options ? (
@@ -99,4 +118,10 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
       ) : null}
     </label>
   );
+  return picture && !disabled ? (
+    <div className="flex flex-col gap-sm">
+      {field}
+      <ImageChoice value={text} onChange={onChange} />
+    </div>
+  ) : field;
 }
