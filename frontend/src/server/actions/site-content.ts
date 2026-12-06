@@ -18,7 +18,7 @@ function failure(error: { code?: string; message?: string }): SiteContentResult 
 }
 
 function done(code: string): SiteContentResult {
-  revalidatePath("/admin/site-content");
+  revalidatePath("/admin/site-content", "layout");
   revalidatePath("/market");
   return { ok: true, code };
 }

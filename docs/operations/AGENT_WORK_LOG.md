@@ -8495,3 +8495,9 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Evidence: typecheck clean, lint 0 errors, 5727 tests passed (54 skipped). Tried locally through a temporary page without sign-in (removed): click to select, drag reorder, design changes, copy, mobile width. Localhost `/market` unchanged and `?builder=1` does nothing for a signed-out visitor.
 - Not verified: the builder behind the real Admin sign-in, saving and publishing from it, real pointer drag (drag events were dispatched by script), light/dark Admin theme.
 - Pending: landing and audience pages in the builder; later phases (pages and media, components and templates, global styles, animations, review and publish).
+
+## 2026-12-06 - Page builder, phase 2 (pages list and media library)
+
+- The owner approved phase 2. `/admin/site-content` is now the list of the seven public pages with their status; the Marketplace home editor moved to `/admin/site-content/marketplace-home`. `/admin/site-content/media` is a searchable library of the bundled pictures, also offered by every image field of the builder. No migration.
+- Checked on the branch preview with the Acceptance admin test account (draft only, nothing published): colour change and undo, tablet and mobile widths, the light theme, section move by arrows and by drag events dispatched in the page. A real pointer drag still could not be driven from the browser tool.
+- Not done: picture upload (needs a storage bucket and migration, its own approval), the landing and audience pages in the builder.

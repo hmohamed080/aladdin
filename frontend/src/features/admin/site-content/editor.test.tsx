@@ -49,6 +49,17 @@ describe("site content editor", () => {
     }
   });
 
+  it("fills an image path from the media library", () => {
+    show({ ...empty, draftVersion: 1, draft: current }, true, "en");
+    fireEvent.click(within(screen.getByTestId("site-block-campaign-hero")).getByRole("button", { name: "Main banner" }));
+    const inspector = within(screen.getByTestId("site-inspector"));
+    fireEvent.click(inspector.getAllByRole("button", { name: "Choose from the media library" })[0]!);
+    const picture = inspector.getAllByRole("button", { name: /^Use this picture:/ })[0]!;
+    fireEvent.click(picture);
+    expect(inspector.queryByTestId("site-media-library")).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" }).disabled).toBe(false);
+  });
+
   it("saves only after a change, and undo takes the change back", () => {
     show({ ...empty, draftVersion: 1, draft: current }, true, "en");
     const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
