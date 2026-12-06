@@ -23,6 +23,8 @@
  *
  *   --expect plan         (default) pending migrations are allowed; they are listed.
  *   --expect up-to-date   anything pending is a failure ("Database schema behind application").
+ *   --allow-out-of-order  comma list: accept exactly these local-only versions although later ones are applied (a reviewed plan that uses
+ *                         `db push --include-all`); any other out-of-order version still fails.
  *   --dry-run <file>      also cross-check `db push --dry-run` output against the list; a disagreement is a failure.
  *
  * Exit codes: 0 compatible · 1 guard failure · 2 unusable input (malformed CLI output / bad usage).
@@ -124,6 +126,19 @@ export function classify(rows) {
   };
 }
 
+/**
+ * A reviewed plan may apply versions that sort BEFORE the newest remote one (`db push --include-all`). That is accepted only when the
+ * out-of-order set equals the allowed list exactly; any other out-of-order version still fails. Returns the result with those versions
+ * counted as pending, or the unchanged result when the sets differ (so the normal failure fires).
+ */
+export function allowOutOfOrder(result, allowed) {
+  const want = [...allowed].sort();
+  const got = [...result.outOfOrder].sort();
+  if (want.length === 0 || want.length !== got.length || !want.every((v, i) => v === got[i])) return result;
+  const pending = [...result.pending, ...got].sort();
+  return { ...result, pending, outOfOrder: [], hasOutOfOrder: false, upToDate: false };
+}
+
 /** `db push --dry-run` JSON: { upToDate, migrations: ["<version>_<name>.sql", ...] }. */
 export function parseDryRun(text) {
   const doc = parseCliJson(text);
@@ -209,15 +224,16 @@ function annotate(level, title, message) {
 }
 
 function parseArgs(argv) {
-  const args = { input: null, expect: "plan", dryRun: null };
+  const args = { input: null, expect: "plan", dryRun: null, allowOutOfOrder: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--expect") args.expect = argv[++i];
     else if (arg === "--dry-run") args.dryRun = argv[++i];
+    else if (arg === "--allow-out-of-order") args.allowOutOfOrder = String(argv[++i] ?? "").split(",").filter(Boolean);
     else if (!args.input) args.input = arg;
     else throw new MalformedInputError(`unexpected argument: ${arg}`);
   }
-  if (!args.input) throw new MalformedInputError("usage: migration-history-guard.mjs <migration-list.json | -> [--expect plan|up-to-date] [--dry-run <file>]");
+  if (!args.input) throw new MalformedInputError("usage: migration-history-guard.mjs <migration-list.json | -> [--expect plan|up-to-date] [--dry-run <file>] [--allow-out-of-order v1,v2]");
   if (!["plan", "up-to-date"].includes(args.expect)) throw new MalformedInputError(`--expect must be "plan" or "up-to-date", got "${args.expect}"`);
   return args;
 }
@@ -230,7 +246,7 @@ export function main(argv) {
   let out;
   try {
     const args = parseArgs(argv);
-    const result = classify(parseMigrationList(readInput(args.input)));
+    const result = allowOutOfOrder(classify(parseMigrationList(readInput(args.input))), args.allowOutOfOrder);
     const dryRunProblems = args.dryRun ? crossCheckDryRun(result, parseDryRun(readInput(args.dryRun))) : [];
     out = evaluate(result, { expect: args.expect, dryRunProblems });
   } catch (error) {

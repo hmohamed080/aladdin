@@ -49,7 +49,7 @@
  *   prod-notes-backup-console  PRODUCTION: the marketplace-notes and backup-console migrations, 267 -> 269, ONE plain push, on top of Production at 267 / 20261128150001. Same measured catalog diffs as the two
  *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
  *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
- *   engineer-account  20261205150001..150008 (Engineer account, PR #296), 272 -> 280: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
+ *   engineer-account  20261205150001..150008 (Engineer account, PR #296), 273 -> 281, out of order: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
  *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
  *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
  *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
@@ -1075,9 +1075,9 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
 PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
   pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
 
-// engineer-account: 272 -> 280, plain push. New tables and a column, so a restore-verified snapshot of >= 272 is mandatory; the two forward-fixes only close Engineer registration and
+// engineer-account: 273 -> 281, OUT OF ORDER (reviewed): Acceptance already holds 20261206090001 (site_content, PR #345), which sorts after these eight, so the push uses --include-all. New tables and a column, so a restore-verified snapshot of >= 273 is mandatory; the two forward-fixes only close Engineer registration and
 // restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.
-PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, applied: 272, latest: ADMIN_USERS_LOCATION_PENDING.at(-1),
+PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, outOfOrder: true, applied: 273, latest: "20261206090001",
   pending: ENGINEER_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: ENGINEER_PENDING.at(-1), changed: [
       "app._public_profile_routes", "app.coming_soon_account_types", "app.profile_completion",
       "app.profile_completion_before_engineer_steps", "app.reauth_target_normalize", "app.request_visible_to",
@@ -1179,6 +1179,9 @@ export const RESTORE_VERIFIED_SNAPSHOTS = {
   // 2026-11-26: taken (backup run 45835425956) and restore-tested (restore run 45847352834: RESULT PASS, CLI 3.2.0 with the gotrue v2.199.0 pin, 213 tables / 3999 rows
   // exact) with Acceptance at 246 migrations (latest 20261124120001). The fresh snapshot the marketplace-orders plan needs.
   "aladdin-acceptance-20261126T140613Z": { backupRun: "45835425956", restoreRun: "45847352834", tables: 213, rows: 3999, migrations: 246 },
+  // 2026-12-06: scheduled daily backup run 47595482788 (complete coverage verified) and restore-tested (restore run 47630420021: RESULT PASS, sha256 689bd74a954575de9cdb91a403173d256dce6f98466b27ba3db9439e154476d3,
+  // 237 tables / 4801 rows exact, R2 media inventory exact: 36 files, 21 of 21 sampled restored) with Acceptance at 273 migrations (latest 20261206090001). The fresh snapshot the engineer-account plan needs.
+  "aladdin-acceptance-20261206T015522Z": { backupRun: "47595482788", restoreRun: "47630420021", tables: 237, rows: 4801, migrations: 273 },
 };
 /** Restore-verified PRODUCTION snapshots (label must start with aladdin-production-). A label is pinned here only after its restore test reported RESULT: PASS; every other Production label is refused. */
 export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
@@ -1316,8 +1319,11 @@ export function checkAcceptance({ plan: name, list, dry, localVersions, target =
   if (remoteOnly.length) p.push(`remote-only (history drift): ${remoteOnly.map((r) => r.remote).join(", ")}`);
   if (!same(pending, P.pending)) p.push(`pending is [${pending.join(", ")}], expected exactly [${P.pending.join(", ")}]`);
   // plain push must be possible: every pending version is newer than the latest applied (no --include-all needed)
+  // A plan flagged outOfOrder (reviewed, owner GO) is the one exception: ALL its pending versions must then sort before the latest applied
+  // (the push uses --include-all); otherwise any out-of-order pending version is refused.
   const older = pending.filter((v) => remote.length && v < remote.at(-1));
-  if (older.length) p.push(`out-of-order pending (would need --include-all, not allowed here): ${older.join(", ")}`);
+  if (P.outOfOrder) { if (older.length !== pending.length) p.push(`plan ${name} is flagged outOfOrder but some pending versions are newer than the latest applied (${remote.at(-1)}): ${pending.filter((v) => !older.includes(v)).join(", ")}`); }
+  else if (older.length) p.push(`out-of-order pending (would need --include-all, not allowed here): ${older.join(", ")}`);
   const would = (dry?.migrations ?? []).map((f) => String(f).slice(0, 14));
   if (dry?.dryRun !== true) p.push("the dry run output does not say dryRun:true");
   if (!same(would, P.pending)) p.push(`dry run would push [${would.join(", ")}], expected exactly [${P.pending.join(", ")}]`);
@@ -1333,7 +1339,8 @@ export function checkAcceptancePost({ plan: name, list, target = "acceptance" })
   const remote = rows.filter((r) => r.remote).map((r) => String(r.remote)).sort();
   const want = P.applied + P.pending.length;
   if (remote.length !== want) p.push(`${remote.length} applied after the push, expected ${want}`);
-  if (remote.at(-1) !== P.pending.at(-1)) p.push(`latest applied is ${remote.at(-1)}, expected ${P.pending.at(-1)}`);
+  const wantLatest = P.outOfOrder ? P.latest : P.pending.at(-1);
+  if (remote.at(-1) !== wantLatest) p.push(`latest applied is ${remote.at(-1)}, expected ${wantLatest}`);
   for (const v of P.pending) if (!remote.includes(v)) p.push(`${v} is not applied`);
   const pending = rows.filter((r) => r.local && !r.remote);
   if (pending.length) p.push(`still pending: ${pending.map((r) => r.local).join(", ")}`);
@@ -1350,7 +1357,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     if (a === "describe") {
       const P = plan(b);
       console.log(`PRE_CONTRACT=${P.preContract}\nPOST_CONTRACT=${P.postContract}\nRECOVERY=${P.recovery}
-N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.pending.at(-1)}
+N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.outOfOrder ? P.latest : P.pending.at(-1)}\nINCLUDE_ALL=${P.outOfOrder ? 1 : 0}\nPENDING_CSV=${P.pending.join(',')}
 PENDING_VERSIONS="${P.pending.join(" ")}"\nEXPECT_CHANGED='${P.changed.join(";")}'`);
       process.exit(0);
     }

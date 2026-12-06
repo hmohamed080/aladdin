@@ -113,9 +113,15 @@ run "link" "$OUT/link.out" -- sb link --project-ref "$ACC"
 
 echo "--- PRE checks (read-only) ---"
 run "pre: migration list" "$OUT/list.json" -- sb migration list --linked --output-format json
-run "pre: dry run (no --include-all)" "$OUT/dry.json" -- sb db push --linked --dry-run --output-format json
+if [ "${INCLUDE_ALL:-0}" = 1 ]; then
+  run "pre: dry run (--include-all, reviewed out-of-order plan)" "$OUT/dry.json" -- sb db push --linked --include-all --dry-run --output-format json
+  GUARD_EXTRA=(--allow-out-of-order "$PENDING_CSV")
+else
+  run "pre: dry run (no --include-all)" "$OUT/dry.json" -- sb db push --linked --dry-run --output-format json
+  GUARD_EXTRA=()
+fi
 run "pre: acceptance gate" "$OUT/gate.out" -- node scripts/hosted-db/acceptance-gate.mjs "$PLAN" "$OUT/list.json" "$OUT/dry.json" supabase/migrations; cat "$OUT/gate.out"
-run "pre: history guard" "$OUT/guard.out" -- node scripts/migration-history-guard.mjs "$OUT/list.json" --expect plan --dry-run "$OUT/dry.json"
+run "pre: history guard" "$OUT/guard.out" -- node scripts/migration-history-guard.mjs "$OUT/list.json" --expect plan --dry-run "$OUT/dry.json" "${GUARD_EXTRA[@]}"
 run "pre: permissions inventory" "$OUT/perms-pre.json" -- sb db query --linked -o json -f scripts/function-permissions.sql
 run "pre: permissions vs $PRE_CONTRACT" "$OUT/perms-pre.out" -- node scripts/hosted-db/verify-permissions-readonly.mjs "$OUT/perms-pre.json" "$PRE_CONTRACT"; cat "$OUT/perms-pre.out"
 run "pre: table counts" "$OUT/counts-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/table-counts.sql
@@ -171,7 +177,8 @@ read -r -p "Type exactly  APPLY $PLAN TO ACCEPTANCE  to continue: " CONFIRM
 [ "$CONFIRM" = "APPLY $PLAN TO ACCEPTANCE" ] || { echo "not confirmed: nothing pushed"; exit 1; }
 
 STEP="push"; PUSHED=1
-sb db push --linked 2>"$OUT/push.err" | redact || { echo "--- push error (redacted) ---" >&2; tail -n 20 "$OUT/push.err" | redact >&2; exit 1; }
+if [ "${INCLUDE_ALL:-0}" = 1 ]; then PUSH_FLAGS=(--include-all); else PUSH_FLAGS=(); fi
+sb db push --linked "${PUSH_FLAGS[@]}" 2>"$OUT/push.err" | redact || { echo "--- push error (redacted) ---" >&2; tail -n 20 "$OUT/push.err" | redact >&2; exit 1; }
 
 echo "--- POST checks (read-only) ---"
 run "post: migration list" "$OUT/list2.json" -- sb migration list --linked --output-format json

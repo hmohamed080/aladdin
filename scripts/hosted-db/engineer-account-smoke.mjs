@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read-only smoke test for the Acceptance plan "engineer-account" (272 -> 280).
+ * Read-only smoke test for the Acceptance plan "engineer-account" (273 -> 281).
  *
  *   node engineer-account-smoke.mjs facts pre  <facts.json>    judge engineer-account-smoke.sql output taken BEFORE the push
  *   node engineer-account-smoke.mjs facts post <facts.json>    judge it AFTER the push
@@ -19,7 +19,8 @@ export function judgeFacts(phase, f) {
   const lines = []; let ok = true;
   const out = (pass, text) => { lines.push(`${pass ? "PASS" : "FAIL"}  ${text}`); if (!pass) ok = false; };
   const is = (key, want, text) => out(f[key] !== undefined && String(f[key]) === String(want), `${text} (expected ${want}, got ${f[key]})`);
-  const applied = pre ? P.applied : P.applied + P.pending.length, latest = pre ? P.latest : P.pending.at(-1);
+  // the plan applies out of order: the newest version stays P.latest before and after
+  const applied = pre ? P.applied : P.applied + P.pending.length, latest = P.latest;
   out(Number(f.applied_migrations) === applied && f.latest_migration === latest, `history is ${applied} / ${latest} (got ${f.applied_migrations} / ${f.latest_migration})`);
   is("engineer_closed", pre ? 1 : 0, "Engineer registration is closed");
   is("new_tables", pre ? 0 : 5, "new tables with row level security");
