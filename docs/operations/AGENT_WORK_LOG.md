@@ -8785,3 +8785,7 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 ## 2026-12-05 - Engineer Acceptance apply tooling written
 - Added the `engineer-account` gate plan, read-only smoke (SQL and judge), preflight/apply wiring and a static test. Script tests 710 passed, 3 skipped.
 - Not run against any database. No hosted change. Next: commit/push and merge decisions are the owner's; then a restore-verified snapshot.
+
+## 2026-12-06 - Engineer Acceptance plan flagged out of order; snapshot pinned
+- Acceptance holds `20261206090001` (`site_content`, PR #345). Renumbering the Engineer migrations (PR #348, closed) is refused by `migration-policy`. Added a reviewed `outOfOrder` plan flag (`--include-all` only for `engineer-account`) and `migration-history-guard --allow-out-of-order`. Plan is now 273 -> 281.
+- Pinned the restore-tested snapshot `aladdin-acceptance-20261206T015522Z` (backup run 47595482788, restore run 47630420021: PASS). No hosted change. Blockers: PR #345 merge, then regenerate the permission contract chain.

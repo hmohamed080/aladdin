@@ -1,4 +1,4 @@
--- READ-ONLY facts for the Acceptance plan "engineer-account" (272 -> 280); valid before and after the push. Counts and names only.
+-- READ-ONLY facts for the Acceptance plan "engineer-account" (273 -> 281); valid before and after the push. Counts and names only.
 select jsonb_build_object(
  'applied_migrations', (select count(*) from supabase_migrations.schema_migrations),
  'latest_migration', (select max(version) from supabase_migrations.schema_migrations),

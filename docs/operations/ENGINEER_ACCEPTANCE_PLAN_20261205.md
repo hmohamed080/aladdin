@@ -2,7 +2,7 @@
 
 Status: **draft. Not applied. Nothing on Acceptance or Production has changed.** The apply tooling is written but has never run against any database.
 
-Proposed plan name: `engineer-account`. Acceptance (`nxossqhdfltcqdwvbewi`) **272 -> 280** migrations, one plain push, no `--include-all`.
+Proposed plan name: `engineer-account`. Acceptance (`nxossqhdfltcqdwvbewi`) **273 -> 281** migrations, one push **out of order** with `--include-all` (reviewed; see "Out-of-order apply").
 
 ## Purpose
 
@@ -29,11 +29,21 @@ The migrations are one feature and the last of the registration ones (`150007`) 
 | `20261205150007` | opens Engineer registration (`app.coming_soon_account_types`) |
 | `20261205150008` | `app.reauth_target_normalize` replaced (the `email.change` receipt) |
 
-Measured on GitHub on 2026-12-05 (`engineer-apply-proof`, head `ec389431`): the eight migrations apply on the 272 state and change 207 catalog objects; the job log holds the list.
+Measured on GitHub on 2026-12-05 (`engineer-apply-proof`, head `ec389431`): the eight migrations apply on the 272 state (`main`'s, before `20261206090001`) and change 207 catalog objects; the job log holds the list.
+
+## Out-of-order apply
+
+Acceptance already holds `20261206090001` (`site_content`, open PR #345), which sorts after the eight Engineer versions that are on `main`. A plain push would be refused. Renumbering was tried (PR #348, closed): `migration-policy` treats every migration on `main` as immutable history, renames included. So the plan is flagged `outOfOrder` in `acceptance-gate.mjs`: preflight and apply use `db push --include-all`, and `migration-history-guard.mjs --allow-out-of-order` accepts exactly the eight versions and no others. Every other plan still refuses out-of-order history.
+
+Blockers before the apply, in order:
+
+1. **PR #345 merges first.** Until then Acceptance holds a version `main` lacks (history drift) and the gate refuses.
+2. **Permission contracts.** The post check uses contract `20261205150008`, written before `site_content` existed. After #345 merges, regenerate the contract chain so the post (and pre) contracts describe the real hosted state, or the permission check will report the `site_content` functions.
+3. Owner GO for each step below.
 
 ## Recovery
 
-Not function-only: new tables and an altered table. So **a fresh restore-verified Acceptance snapshot at 272 migrations is required** before the apply.
+Not function-only: new tables and an altered table. So **a fresh restore-verified Acceptance snapshot at 273 or more migrations is required** before the apply.
 
 - First choice is the two forward-fix files (close registration, restore profile completion), as in the [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md). New tables and columns stay; they may hold data.
 - Rehearsed on GitHub the same day: they give back the registration gate and profile completion exactly (body, grants, comment).
@@ -51,7 +61,7 @@ Not function-only: new tables and an altered table. So **a fresh restore-verifie
 1. **Measure the catalog changes and rehearse the forward-fixes on a throwaway database.** Earlier plans did this with a local container; the owner does not want Docker on their machine (2026-12-05). Agreed 2026-12-05: it runs on GitHub (`.github/workflows/engineer-apply-proof.yml`, `scripts/hosted-db/engineer-account-scratch-proof.mjs`); read its result before relying on it.
 2. **Written (2026-12-05):** the `engineer-account` entry in `scripts/hosted-db/acceptance-gate.mjs` (measured object list, permission contract before and after, forward-fix sha256), `engineer-account-smoke.sql`/`.mjs`, and the plan name in `acceptance-preflight.sh` and `acceptance-apply.sh`. Static tests only: neither the smoke SQL nor the apply scripts have run for this plan. The object list was measured on a CI database, so a different hosted key would stop the apply at its catalog check.
 3. Merge. **`acceptance-apply.sh` runs only from `origin/main`**, so PR #296 and the tooling must be on `main` before the apply.
-4. Take the snapshot and pass its restore test; pin its label.
+4. **Done 2026-12-06:** snapshot `aladdin-acceptance-20261206T015522Z` (273 migrations) passed its restore test (run 47630420021: PASS) and is pinned in `RESTORE_VERIFIED_SNAPSHOTS`. It is a recovery point only until Acceptance changes again; take a new one if more data matters.
 
 ## Consequence of step 3
 
@@ -61,7 +71,7 @@ After the merge, any frontend built from `main` carries the Engineer code. Until
 
 Each step needs the owner's GO.
 
-1. Read only: Acceptance at 272 / `20261205090001`, exactly the eight versions pending.
+1. Read only: Acceptance at 273 / `20261206090001`, exactly the eight versions pending.
 2. Preflight with the `engineer-account` plan.
 3. Apply, then the `post` smoke and the permission check against contract `20261205150008`.
 4. Deploy the preview frontend of the applied commit **immediately** (review marker in `150005`).
@@ -79,7 +89,7 @@ Acceptance gains tables that stay even if the feature is rolled back. Engineer a
 
 ## Evidence and what is NOT verified
 
-- Read only on Acceptance, 2026-12-05: 272 migrations, latest `20261205090001`; closed account types `end_consumer`, `engineer`, `contractor`; no Engineer user or onboarding row.
+- Read only on Acceptance, 2026-12-06: 273 migrations, latest `20261206090001` (`site_content`, from open PR #345, not on `main`); on 2026-12-05 it was 272 / `20261205090001`; closed account types `end_consumer`, `engineer`, `contractor`; no Engineer user or onboarding row.
 - Not verified: the old build against the six functions above, a backup, any apply.
 
 ## Related files
