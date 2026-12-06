@@ -49,6 +49,7 @@
  *   prod-notes-backup-console  PRODUCTION: the marketplace-notes and backup-console migrations, 267 -> 269, ONE plain push, on top of Production at 267 / 20261128150001. Same measured catalog diffs as the two
  *             Acceptance plans (derived in code); undo order backup-console, marketplace-notes-with-backup-console; needs a restore-verified PRODUCTION snapshot taken at >= 267 migrations.
  *             See docs/operations/BACKUP_CONSOLE_PRODUCTION_PLAN_20261130.md.
+ *   engineer-account  20261205150001..150008 (Engineer account, PR #296), 272 -> 280: needs a fresh restore-verified snapshot. See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
  *   prod-return-notes  PRODUCTION: the marketplace-exchange-notice and marketplace-return-notes migrations, 269 -> 271, ONE plain push, on top of Production at 269 / 20261129130001. Same measured catalog
  *             diffs as the two Acceptance plans (derived in code); undo order marketplace-return-notes, marketplace-exchange-notice-with-return-notes; needs a restore-verified PRODUCTION snapshot taken
  *             at >= 269 migrations. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
@@ -126,6 +127,8 @@ export const EXCHANGE_NOTICE_PENDING = ["20261129170001"];
 export const RETURN_NOTES_PENDING = ["20261130090001"];
 // admin-users-location: the Admin users directory falls back to the organization location (PR #336).
 export const ADMIN_USERS_LOCATION_PENDING = ["20261205090001"];
+// engineer-account: the eight Engineer account migrations (PR #296).
+export const ENGINEER_PENDING = Array.from({ length: 8 }, (_, i) => `2026120515000${i + 1}`);
 export const PLANS = {
   media: { fixes: ["media"], recovery: "forward-fix", applied: 207, latest: BASE, pending: [MEDIA], preContract: BASE, postContract: MEDIA,
     changed: ["app.media_storage_key_assign", "public.media_migration_target_key", "public.media_migration_switch", "public.media_migration_rollback"] },
@@ -1072,6 +1075,81 @@ PLANS["prod-return-notes"] = { ...PLANS["marketplace-exchange-notice"], target: 
 PLANS["prod-admin-users-location"] = { target: "production", fixes: ["admin-users-location"], recovery: "forward-fix", freshBackup: true, applied: 271, latest: RETURN_NOTES_PENDING.at(-1),
   pending: ADMIN_USERS_LOCATION_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: BACKUP_CONSOLE_PENDING[0], changed: ["public.admin_users_directory"] };
 
+// engineer-account: 272 -> 280, plain push. New tables and a column, so a restore-verified snapshot of >= 272 is mandatory; the two forward-fixes only close Engineer registration and
+// restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.
+PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, applied: 272, latest: ADMIN_USERS_LOCATION_PENDING.at(-1),
+  pending: ENGINEER_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: ENGINEER_PENDING.at(-1), changed: [
+      "app._public_profile_routes", "app.coming_soon_account_types", "app.profile_completion",
+      "app.profile_completion_before_engineer_steps", "app.reauth_target_normalize", "app.request_visible_to",
+      "app.require_engineer", "app.viewer_product_audience", "public.engineer_collection_change",
+      "public.engineer_collection_entries", "public.engineer_collection_entries.collection_id", "public.engineer_collection_entries.collection_id.authenticated.SELECT",
+      "public.engineer_collection_entries.collection_id.service_role.INSERT", "public.engineer_collection_entries.collection_id.service_role.REFERENCES", "public.engineer_collection_entries.collection_id.service_role.SELECT",
+      "public.engineer_collection_entries.collection_id.service_role.UPDATE", "public.engineer_collection_entries.created_at", "public.engineer_collection_entries.created_at.authenticated.SELECT",
+      "public.engineer_collection_entries.created_at.service_role.INSERT", "public.engineer_collection_entries.created_at.service_role.REFERENCES", "public.engineer_collection_entries.created_at.service_role.SELECT",
+      "public.engineer_collection_entries.created_at.service_role.UPDATE", "public.engineer_collection_entries.engineer_collection_entries_collection_id_fkey", "public.engineer_collection_entries.engineer_collection_entries_entity_type_check",
+      "public.engineer_collection_entries.engineer_collection_entries_pkey", "public.engineer_collection_entries.engineer_entries_owner_read", "public.engineer_collection_entries.entity_id",
+      "public.engineer_collection_entries.entity_id.authenticated.SELECT", "public.engineer_collection_entries.entity_id.service_role.INSERT", "public.engineer_collection_entries.entity_id.service_role.REFERENCES",
+      "public.engineer_collection_entries.entity_id.service_role.SELECT", "public.engineer_collection_entries.entity_id.service_role.UPDATE", "public.engineer_collection_entries.entity_type",
+      "public.engineer_collection_entries.entity_type.authenticated.SELECT", "public.engineer_collection_entries.entity_type.service_role.INSERT", "public.engineer_collection_entries.entity_type.service_role.REFERENCES",
+      "public.engineer_collection_entries.entity_type.service_role.SELECT", "public.engineer_collection_entries.entity_type.service_role.UPDATE", "public.engineer_collection_entries_pkey",
+      "public.engineer_collections", "public.engineer_collections.created_at", "public.engineer_collections.created_at.authenticated.SELECT",
+      "public.engineer_collections.created_at.service_role.INSERT", "public.engineer_collections.created_at.service_role.REFERENCES", "public.engineer_collections.created_at.service_role.SELECT",
+      "public.engineer_collections.created_at.service_role.UPDATE", "public.engineer_collections.engineer_collections_kind_check", "public.engineer_collections.engineer_collections_name_check",
+      "public.engineer_collections.engineer_collections_owner_id_fkey", "public.engineer_collections.engineer_collections_owner_read", "public.engineer_collections.engineer_collections_pkey",
+      "public.engineer_collections.id", "public.engineer_collections.id.authenticated.SELECT", "public.engineer_collections.id.service_role.INSERT",
+      "public.engineer_collections.id.service_role.REFERENCES", "public.engineer_collections.id.service_role.SELECT", "public.engineer_collections.id.service_role.UPDATE",
+      "public.engineer_collections.kind", "public.engineer_collections.kind.authenticated.SELECT", "public.engineer_collections.kind.service_role.INSERT",
+      "public.engineer_collections.kind.service_role.REFERENCES", "public.engineer_collections.kind.service_role.SELECT", "public.engineer_collections.kind.service_role.UPDATE",
+      "public.engineer_collections.name", "public.engineer_collections.name.authenticated.SELECT", "public.engineer_collections.name.service_role.INSERT",
+      "public.engineer_collections.name.service_role.REFERENCES", "public.engineer_collections.name.service_role.SELECT", "public.engineer_collections.name.service_role.UPDATE",
+      "public.engineer_collections.owner_id", "public.engineer_collections.owner_id.authenticated.SELECT", "public.engineer_collections.owner_id.service_role.INSERT",
+      "public.engineer_collections.owner_id.service_role.REFERENCES", "public.engineer_collections.owner_id.service_role.SELECT", "public.engineer_collections.owner_id.service_role.UPDATE",
+      "public.engineer_collections_owner", "public.engineer_collections_pkey", "public.engineer_collections_read",
+      "public.engineer_one_saved_collection", "public.engineer_request_context", "public.engineer_request_context.engineer_request_context_location_check",
+      "public.engineer_request_context.engineer_request_context_owner_read", "public.engineer_request_context.engineer_request_context_pkey", "public.engineer_request_context.engineer_request_context_request_id_fkey",
+      "public.engineer_request_context.engineer_request_context_showroom_ids_check", "public.engineer_request_context.location", "public.engineer_request_context.location.authenticated.SELECT",
+      "public.engineer_request_context.location.service_role.INSERT", "public.engineer_request_context.location.service_role.REFERENCES", "public.engineer_request_context.location.service_role.SELECT",
+      "public.engineer_request_context.location.service_role.UPDATE", "public.engineer_request_context.request_id", "public.engineer_request_context.request_id.authenticated.SELECT",
+      "public.engineer_request_context.request_id.service_role.INSERT", "public.engineer_request_context.request_id.service_role.REFERENCES", "public.engineer_request_context.request_id.service_role.SELECT",
+      "public.engineer_request_context.request_id.service_role.UPDATE", "public.engineer_request_context.showroom_ids", "public.engineer_request_context.showroom_ids.authenticated.SELECT",
+      "public.engineer_request_context.showroom_ids.service_role.INSERT", "public.engineer_request_context.showroom_ids.service_role.REFERENCES", "public.engineer_request_context.showroom_ids.service_role.SELECT",
+      "public.engineer_request_context.showroom_ids.service_role.UPDATE", "public.engineer_request_context_pkey", "public.engineer_request_context_read",
+      "public.engineer_request_location", "public.engineer_request_save", "public.forget_known_device",
+      "public.individual_save_professional", "public.known_devices", "public.known_devices.device_id",
+      "public.known_devices.device_id.authenticated.SELECT", "public.known_devices.device_id.service_role.INSERT", "public.known_devices.device_id.service_role.REFERENCES",
+      "public.known_devices.device_id.service_role.SELECT", "public.known_devices.device_id.service_role.UPDATE", "public.known_devices.first_seen_at",
+      "public.known_devices.first_seen_at.authenticated.SELECT", "public.known_devices.first_seen_at.service_role.INSERT", "public.known_devices.first_seen_at.service_role.REFERENCES",
+      "public.known_devices.first_seen_at.service_role.SELECT", "public.known_devices.first_seen_at.service_role.UPDATE", "public.known_devices.known_devices_select_own",
+      "public.known_devices.known_devices_user_agent_check", "public.known_devices.known_devices_user_id_fkey", "public.known_devices.last_seen_at",
+      "public.known_devices.last_seen_at.authenticated.SELECT", "public.known_devices.last_seen_at.service_role.INSERT", "public.known_devices.last_seen_at.service_role.REFERENCES",
+      "public.known_devices.last_seen_at.service_role.SELECT", "public.known_devices.last_seen_at.service_role.UPDATE", "public.known_devices.last_session_id",
+      "public.known_devices.last_session_id.authenticated.SELECT", "public.known_devices.last_session_id.service_role.INSERT", "public.known_devices.last_session_id.service_role.REFERENCES",
+      "public.known_devices.last_session_id.service_role.SELECT", "public.known_devices.last_session_id.service_role.UPDATE", "public.known_devices.pk_known_devices",
+      "public.known_devices.user_agent", "public.known_devices.user_agent.authenticated.SELECT", "public.known_devices.user_agent.service_role.INSERT",
+      "public.known_devices.user_agent.service_role.REFERENCES", "public.known_devices.user_agent.service_role.SELECT", "public.known_devices.user_agent.service_role.UPDATE",
+      "public.known_devices.user_id", "public.known_devices.user_id.authenticated.SELECT", "public.known_devices.user_id.service_role.INSERT",
+      "public.known_devices.user_id.service_role.REFERENCES", "public.known_devices.user_id.service_role.SELECT", "public.known_devices.user_id.service_role.UPDATE",
+      "public.my_active_sessions", "public.my_unavailable_periods", "public.pk_known_devices",
+      "public.profile_public_routes", "public.profile_public_routes.id", "public.profile_public_routes.id.anon.SELECT",
+      "public.profile_public_routes.id.authenticated.SELECT", "public.profile_public_routes.id.service_role.SELECT", "public.profile_public_routes.persona",
+      "public.profile_public_routes.persona.anon.SELECT", "public.profile_public_routes.persona.authenticated.SELECT", "public.profile_public_routes.persona.service_role.SELECT",
+      "public.profile_public_routes.username", "public.profile_public_routes.username.anon.SELECT", "public.profile_public_routes.username.authenticated.SELECT",
+      "public.profile_public_routes.username.service_role.SELECT", "public.profile_set_gender", "public.profile_unavailable_period_owner",
+      "public.profile_unavailable_periods", "public.profile_unavailable_periods.ends_on", "public.profile_unavailable_periods.ends_on.authenticated.SELECT",
+      "public.profile_unavailable_periods.ends_on.service_role.INSERT", "public.profile_unavailable_periods.ends_on.service_role.REFERENCES", "public.profile_unavailable_periods.ends_on.service_role.SELECT",
+      "public.profile_unavailable_periods.ends_on.service_role.UPDATE", "public.profile_unavailable_periods.id", "public.profile_unavailable_periods.id.authenticated.SELECT",
+      "public.profile_unavailable_periods.id.service_role.INSERT", "public.profile_unavailable_periods.id.service_role.REFERENCES", "public.profile_unavailable_periods.id.service_role.SELECT",
+      "public.profile_unavailable_periods.id.service_role.UPDATE", "public.profile_unavailable_periods.profile_unavailable_period_order", "public.profile_unavailable_periods.profile_unavailable_periods_pkey",
+      "public.profile_unavailable_periods.profile_unavailable_periods_user_id_fkey", "public.profile_unavailable_periods.starts_on", "public.profile_unavailable_periods.starts_on.authenticated.SELECT",
+      "public.profile_unavailable_periods.starts_on.service_role.INSERT", "public.profile_unavailable_periods.starts_on.service_role.REFERENCES", "public.profile_unavailable_periods.starts_on.service_role.SELECT",
+      "public.profile_unavailable_periods.starts_on.service_role.UPDATE", "public.profile_unavailable_periods.unavailable_read_own", "public.profile_unavailable_periods.user_id",
+      "public.profile_unavailable_periods.user_id.authenticated.SELECT", "public.profile_unavailable_periods.user_id.service_role.INSERT", "public.profile_unavailable_periods.user_id.service_role.REFERENCES",
+      "public.profile_unavailable_periods.user_id.service_role.SELECT", "public.profile_unavailable_periods.user_id.service_role.UPDATE", "public.profile_unavailable_periods_pkey",
+      "public.profiles.ck_profiles_gender_values", "public.profiles.gender", "public.profiles.gender.authenticated.SELECT",
+      "public.profiles.gender.service_role.SELECT", "public.purchase_request_save", "public.remove_unavailable_period",
+      "public.revoke_my_session", "public.set_unavailable_period", "public.touch_known_device"
+  ] };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
@@ -1125,6 +1203,10 @@ export const PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS = {
   "aladdin-production-20261130T155446Z": { backupRun: "46455578128", restoreRun: "46457408419", tables: 234, rows: 34065, migrations: 269 },
 };
 export const FORWARD_FIX = {
+  // engineer-registration-gate: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.
+  "engineer-registration-gate": { file: "forward-fix/engineer-registration-gate-restore-previous.sql", sha256: "3989f6614d65a7db7364294b3057439125392dc736c19c6cb93cf5de58f792ba" },
+  // engineer-completion: see docs/operations/ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md. Rehearsed by engineer-account-scratch-proof.mjs.
+  "engineer-completion": { file: "forward-fix/engineer-completion-restore-previous.sql", sha256: "cf6ab05fd954a34a4ae650086d3689b9e4d5b78ebb853cd4797c121f6676a23e" },
   // admin-users-location: restores public.admin_users_directory to its 20261122090001 definition. Refuses (RAISE, nothing changed) after a later migration.
   "admin-users-location": { file: "forward-fix/admin-users-location-restore-previous.sql", sha256: "a2bcbc14fafd61fbaaba7820b4ace834c29621dd4839e8ac9472fa86a198fc47" },
   // marketplace-exchange-notice-with-return-notes: the exchange-notice fix for a database that took both migrations in one push (plan prod-return-notes). Same SQL,

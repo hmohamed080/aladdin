@@ -1,6 +1,6 @@
 # Engineer account: Acceptance apply plan - 2026-12-05
 
-Status: **draft. Not applied. Nothing on Acceptance or Production has changed.** The apply tooling for this plan does not exist yet (see "Blocking work").
+Status: **draft. Not applied. Nothing on Acceptance or Production has changed.** The apply tooling is written but has never run against any database.
 
 Proposed plan name: `engineer-account`. Acceptance (`nxossqhdfltcqdwvbewi`) **272 -> 280** migrations, one plain push, no `--include-all`.
 
@@ -25,24 +25,31 @@ The migrations are one feature and the last of the registration ones (`150007`) 
 | `20261205150003` | 1 new table (known devices); session and device functions |
 | `20261205150004` | 1 new view and its function (public profile routes) |
 | `20261205150005` | renames `app.profile_completion` and creates the Engineer wrapper under that name |
-| `20261205150006` | 1 new table (unavailable periods); 3 functions |
+| `20261205150006` | 1 new table (unavailable periods); 3 functions; `public.individual_save_professional` also accepts the `immediate` readiness |
 | `20261205150007` | opens Engineer registration (`app.coming_soon_account_types`) |
 | `20261205150008` | `app.reauth_target_normalize` replaced (the `email.change` receipt) |
 
-The table above is read from the migration files. The exact object list is **not measured yet**.
+Measured on GitHub on 2026-12-05 (`engineer-apply-proof`, head `ec389431`): the eight migrations apply on the 272 state and change 207 catalog objects; the job log holds the list.
 
 ## Recovery
 
 Not function-only: new tables and an altered table. So **a fresh restore-verified Acceptance snapshot at 272 migrations is required** before the apply.
 
 - First choice is the two forward-fix files (close registration, restore profile completion), as in the [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md). New tables and columns stay; they may hold data.
-- They do **not** put back the other replaced functions (`150001`, `150008`). Whether the current build behaves the same with those new definitions has to be checked in the rehearsal.
+- Rehearsed on GitHub the same day: they give back the registration gate and profile completion exactly (body, grants, comment).
+- They do **not** put back six other existing functions. Read on 2026-12-05 against `main`'s callers (code reading, the old build was not run on them):
+  - `purchase_request_save`: individual audience now also resolves an onboarded Engineer; other accounts resolve as before. It already carries `main`'s `VC001` conflict code.
+  - `viewer_product_audience`: same Engineer-only fallback.
+  - `app.request_visible_to`: only requests with chosen showrooms are narrowed; keeping this after a rollback keeps their privacy.
+  - `individual_save_professional`: accepts one more readiness value, nothing removed.
+  - `app.reauth_target_normalize`: accepts one more operation (`email.change`).
+  - `account_password_confirm`: comment only.
 - Restoring the snapshot is the last step, only on the owner's decision.
 
 ## Blocking work (in order, each its own change)
 
 1. **Measure the catalog changes and rehearse the forward-fixes on a throwaway database.** Earlier plans did this with a local container; the owner does not want Docker on their machine (2026-12-05). Agreed 2026-12-05: it runs on GitHub (`.github/workflows/engineer-apply-proof.yml`, `scripts/hosted-db/engineer-account-scratch-proof.mjs`); read its result before relying on it.
-2. Add the `engineer-account` entry to `scripts/hosted-db/acceptance-gate.mjs` (measured object list, permission contract before and after, forward-fix sha256), a `pre`/`post` smoke, and the plan name in `acceptance-apply.sh`.
+2. **Written (2026-12-05):** the `engineer-account` entry in `scripts/hosted-db/acceptance-gate.mjs` (measured object list, permission contract before and after, forward-fix sha256), `engineer-account-smoke.sql`/`.mjs`, and the plan name in `acceptance-preflight.sh` and `acceptance-apply.sh`. Static tests only: neither the smoke SQL nor the apply scripts have run for this plan. The object list was measured on a CI database, so a different hosted key would stop the apply at its catalog check.
 3. Merge. **`acceptance-apply.sh` runs only from `origin/main`**, so PR #296 and the tooling must be on `main` before the apply.
 4. Take the snapshot and pass its restore test; pin its label.
 
@@ -73,7 +80,7 @@ Acceptance gains tables that stay even if the feature is rolled back. Engineer a
 ## Evidence and what is NOT verified
 
 - Read only on Acceptance, 2026-12-05: 272 migrations, latest `20261205090001`; closed account types `end_consumer`, `engineer`, `contractor`; no Engineer user or onboarding row.
-- Not verified: the object list, the forward-fixes, a backup, any apply.
+- Not verified: the old build against the six functions above, a backup, any apply.
 
 ## Related files
 

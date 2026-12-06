@@ -298,6 +298,7 @@ Supersedes the frontend version and the migration status of the entry below.
 
 - Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261205150001`-`20261205150008`; permission contracts `20261205150001`-`20261205150006` and `20261205150008`. `main` through #341 is merged in; the Engineer migrations run after `20261205090001`.
 - **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
+- Acceptance apply tooling (plan `engineer-account`, 272 -> 280) is written and statically tested only; see [the draft plan](ENGINEER_ACCEPTANCE_PLAN_20261205.md). No snapshot, no apply.
 - When released: apply the migrations, then promote the app immediately (see the review marker in `20261205150005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28

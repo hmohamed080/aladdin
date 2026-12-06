@@ -8778,3 +8778,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 
 ## 2026-12-05 - Engineer measurement and forward-fix rehearsal moved to GitHub
 - Owner decision: no local Docker. Added a temporary workflow and scratch-proof script; locally only syntax-checked, first real run is on the PR.
+
+## 2026-12-05 - Engineer proof result and review of the six changed functions
+- `engineer-apply-proof` passed on `ec389431`. Code reading found no incompatibility with `main`'s callers; recorded in the draft plan. No hosted change.
+
+## 2026-12-05 - Engineer Acceptance apply tooling written
+- Added the `engineer-account` gate plan, read-only smoke (SQL and judge), preflight/apply wiring and a static test. Script tests 710 passed, 3 skipped.
+- Not run against any database. No hosted change. Next: commit/push and merge decisions are the owner's; then a restore-verified snapshot.
