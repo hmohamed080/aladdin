@@ -16,6 +16,12 @@ the decisions that need product approval. Task 5 (partners strip) was delivered 
 | §13 Content model | `lib/site-content/` (schemas, publishing workflow, section picker); defaults are the shipped content |
 | §15–§16 Brand tokens | Supporting colours + spacing scale added to `styles/tokens.css` and `design/tokens/colors.json`; landing module consumes them |
 
+## Since 2026-12-05
+
+Item 1 below is partly built: the tables, permissions, publish history and an Admin editor for the **Marketplace home**
+(`/admin/site-content`), see [site content](../database/site-content.md). The landing and audience pages and the media
+library are still not editable.
+
 ## Not shipped, and why
 
 1. **Admin page builder UI, media library and DB tables.** Needs a migration (`site_pages`, `site_page_versions`,

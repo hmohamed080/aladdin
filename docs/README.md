@@ -91,6 +91,7 @@ The five files above are **persistent project memory and part of the core archit
 ## Database
 
 - [`database/migration-strategy.md`](database/migration-strategy.md)
+- [`database/site-content.md`](database/site-content.md)
 - [`database/naming-conventions.md`](database/naming-conventions.md)
 
 ## Admin
