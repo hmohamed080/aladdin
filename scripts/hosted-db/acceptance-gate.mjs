@@ -1122,7 +1122,7 @@ const PROD_SITE_CONTENT_MEDIA_CHANGED = [
 // engineer-account: 273 -> 281, OUT OF ORDER (reviewed): Acceptance already holds 20261206090001 (site_content, PR #345), which sorts after these eight, so the push uses --include-all. New tables and a column, so a restore-verified snapshot of >= 273 is mandatory; the two forward-fixes only close Engineer registration and
 // restore profile completion. "changed" was MEASURED on a CI runner by engineer-account-scratch-proof.mjs (run 47541203822), not written by hand.
 PLANS["engineer-account"] = { fixes: ["engineer-registration-gate", "engineer-completion"], recovery: "forward-fix", freshBackup: true, outOfOrder: true, applied: 273, latest: "20261206090001",
-  pending: ENGINEER_PENDING, preContract: BACKUP_CONSOLE_PENDING[0], postContract: ENGINEER_PENDING.at(-1), changed: [
+  pending: ENGINEER_PENDING, preContract: "scripts/hosted-db/pre-contracts/engineer-account-pre.json", postContract: "20261206090001", changed: [
       "app._public_profile_routes", "app.coming_soon_account_types", "app.profile_completion",
       "app.profile_completion_before_engineer_steps", "app.reauth_target_normalize", "app.request_visible_to",
       "app.require_engineer", "app.viewer_product_audience", "public.engineer_collection_change",
