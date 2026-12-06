@@ -70,7 +70,7 @@ export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|site-media|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|site-media|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
+[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|engineer-site-media|site-media|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|site-media|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan <plan> --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [ -z "$LABEL" ] || [[ "$LABEL" =~ ^aladdin-acceptance-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label must look like aladdin-acceptance-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -165,9 +165,9 @@ if [ "$PLAN" = "marketplace-notes" ]; then
   run "pre: marketplace-notes facts" "$OUT/mn-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-notes-smoke.sql
   run "pre: marketplace-notes smoke" "$OUT/mn-pre.out" -- node scripts/hosted-db/marketplace-notes-smoke.mjs facts pre "$OUT/mn-pre.json"; cat "$OUT/mn-pre.out"
 fi
-if [ "$PLAN" = "engineer-account" ]; then
+if [[ "$PLAN" =~ ^engineer-(account|site-media)$ ]]; then
   run "pre: engineer-account facts" "$OUT/ea-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
-  run "pre: engineer-account smoke" "$OUT/ea-pre.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts pre "$OUT/ea-pre.json"; cat "$OUT/ea-pre.out"
+  run "pre: engineer-account smoke" "$OUT/ea-pre.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts pre "$OUT/ea-pre.json" "$PLAN"; cat "$OUT/ea-pre.out"
 fi
 echo "pre-checks passed. Recovery: $RECOVERY${LABEL:+ (historical snapshot reference $LABEL, not a current recovery point)}"
 
@@ -191,9 +191,9 @@ run "post: structure" "$OUT/struct-post.json" -- sb db query --linked -o json -f
 run "post: catalog fingerprint" "$OUT/fp-post.json" -- sb db query --linked -o json -f scripts/hosted-db/catalog-fingerprint.sql
 run "post: validation" "$OUT/post.out" -- node scripts/hosted-db/acceptance-postcheck.mjs "$PLAN" "$OUT/struct-pre.json" "$OUT/counts-pre.json" "$OUT/struct-post.json" "$OUT/counts-post.json"; cat "$OUT/post.out"
 run "post: catalog diff (exactly the plan's functions changed)" "$OUT/diff.out" -- node scripts/hosted-db/catalog-diff.mjs "$OUT/fp-pre.json" "$OUT/fp-post.json" --expect-changed "$EXPECT_CHANGED"; cat "$OUT/diff.out"
-if [ "$PLAN" = "engineer-account" ]; then
+if [[ "$PLAN" =~ ^engineer-(account|site-media)$ ]]; then
   run "post: engineer-account facts" "$OUT/ea-post.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
-  run "post: engineer-account smoke" "$OUT/ea-post.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts post "$OUT/ea-post.json"; cat "$OUT/ea-post.out"
+  run "post: engineer-account smoke" "$OUT/ea-post.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts post "$OUT/ea-post.json" "$PLAN"; cat "$OUT/ea-post.out"
   echo "NEXT (owner GO): deploy the preview frontend of the applied commit immediately (docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md)"
 fi
 if [ "$PLAN" = "marketplace-v2" ]; then
