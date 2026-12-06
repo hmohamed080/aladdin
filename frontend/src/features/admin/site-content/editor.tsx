@@ -40,10 +40,14 @@ export function SiteContentEditor({ state, canManage, categories, page }: { stat
   const { t, locale } = useI18n();
   const [history, setHistory] = useState<History<PageContent> | null>(() => (state.draft ? historyOf(state.draft) : null));
   const [saved, setSaved] = useState(state.draft);
-  // the draft changed on the server: keep the undo steps when it is what is on screen, else show the new one
+  // what the last Save draft click sent: the server's copy of it is not news when the admin kept typing meanwhile
+  const [sent, setSent] = useState<PageContent | null>(null);
+  // the draft changed on the server: keep the undo steps when it is what is on screen or what we just saved
+  // (newer edits stay, and stay unsaved), else show the new one
   if (saved !== state.draft) {
     setSaved(state.draft);
     if (!state.draft) setHistory(null);
+    else if (history && sent && sameContent(sent, state.draft)) setSent(null);
     else if (!history || !sameContent(history.present, state.draft)) setHistory(historyOf(state.draft));
   }
   const dirty = history !== null && !sameContent(history.present, state.draft);
@@ -64,7 +68,11 @@ export function SiteContentEditor({ state, canManage, categories, page }: { stat
     setResult(null);
   };
   const run = (action: () => Promise<SiteContentResult>) => start(async () => setResult(await action()));
-  const save = (next: PageContent) => run(() => saveSiteDraftAction(page.key, cleanContent(next), state.draftVersion));
+  const save = (next: PageContent) => {
+    const clean = cleanContent(next);
+    setSent(clean);
+    run(() => saveSiteDraftAction(page.key, clean, state.draftVersion));
+  };
   const noReason = reason.trim().length < 3;
 
   const download = () => {

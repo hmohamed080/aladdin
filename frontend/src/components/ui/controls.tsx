@@ -103,15 +103,20 @@ export function ButtonLink({
   size = "md",
   className,
   children,
+  "aria-current": ariaCurrent,
+  "aria-label": ariaLabel,
 }: {
   href: string;
   variant?: keyof typeof variants;
   size?: keyof typeof sizes;
   className?: string;
   children: ReactNode;
+  "aria-current"?: "page";
+  /** names the link where several share the same visible text */
+  "aria-label"?: string;
 }) {
   return (
-    <a href={href} className={controlClass(variant, size, className)}>
+    <a href={href} aria-current={ariaCurrent} aria-label={ariaLabel} className={controlClass(variant, size, className)}>
       {children}
     </a>
   );

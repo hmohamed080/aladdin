@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ALIGNS, DEVICES, INKS, RADII, RANGES, SHADOWS, SURFACES, type BlockStyle } from "@/features/marketplace/home/block-style";
+import { ALIGNS, DEVICES, INKS, RADII, RANGES, SHADOWS, STEPS, SURFACES, type BlockStyle } from "@/features/marketplace/home/block-style";
 import { CATALOG_BLOCKS } from "@/features/marketplace/home/blocks";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
 import { isRenderableImage } from "./image-directories";
@@ -41,7 +41,10 @@ export const heroAccordionSchema = z.object({
 
 export const audienceCardsSchema = z.object({
   type: z.literal("audience_cards"),
-  cards: z.array(z.object({ slug: z.enum(AUDIENCE_SLUGS), title: text(60), body: text(240) })).length(5),
+  cards: z
+    .array(z.object({ slug: z.enum(AUDIENCE_SLUGS), title: text(60), body: text(240) }))
+    .length(5)
+    .refine((cards) => new Set(cards.map((c) => c.slug)).size === cards.length, "one card per audience"),
 });
 
 const pair = z.object({ title: text(80), body: text(300) });
@@ -101,6 +104,7 @@ export const PAGE_KINDS = {
 export type PageKind = keyof typeof PAGE_KINDS;
 
 const range = ([min, max]: readonly [number, number]) => z.number().int().min(min).max(max).optional();
+const step = (steps: readonly number[]) => z.number().refine((n) => steps.includes(n), "not a design-system step").optional();
 export const blockStyleSchema = z
   .object({
     background: z.enum(SURFACES).optional(),
@@ -108,11 +112,11 @@ export const blockStyleSchema = z
     radius: z.union([z.literal(RADII[0]), z.literal(RADII[1]), z.literal(RADII[2]), z.literal(RADII[3]), z.literal(RADII[4])]).optional(),
     shadow: z.enum(SHADOWS).optional(),
     align: z.enum(ALIGNS).optional(),
-    paddingY: range(RANGES.paddingY),
-    paddingX: range(RANGES.paddingX),
-    spaceBefore: range(RANGES.spaceBefore),
-    spaceAfter: range(RANGES.spaceAfter),
-    titleSize: range(RANGES.titleSize),
+    paddingY: step(STEPS.paddingY),
+    paddingX: step(STEPS.paddingX),
+    spaceBefore: step(STEPS.spaceBefore),
+    spaceAfter: step(STEPS.spaceAfter),
+    titleSize: step(STEPS.titleSize),
     width: range(RANGES.width),
     hideOn: z.array(z.enum(DEVICES)).max(3).optional(),
   })

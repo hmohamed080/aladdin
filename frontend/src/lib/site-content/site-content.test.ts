@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AUDIENCE_CARDS, AUDIENCE_PAGES, HERO_ACCORDION } from "@/features/landing/brand/landing-sections";
 import { AUDIENCE_SLUGS } from "@/lib/taxonomy/audiences";
 import { pickSection } from "./resolve";
-import { validatePage } from "./schema";
+import { blockStyleSchema, validatePage } from "./schema";
 import { availableActions, canSchedule, transition } from "./workflow";
 
 describe("site content schemas", () => {
@@ -15,6 +15,12 @@ describe("site content schemas", () => {
 
   it.each(AUDIENCE_SLUGS)("accept the shipped %s page", (slug) => {
     expect(validatePage("audience", [{ id: slug, data: { type: "audience_page", ...AUDIENCE_PAGES[slug] } }])).toEqual([]);
+  });
+
+  it("require one landing card per audience, never a repeated one", () => {
+    const cards = AUDIENCE_CARDS.map(({ slug, title, body }) => ({ slug, title, body }));
+    const repeated = cards.map((c, i) => (i === 4 ? { ...cards[3]!, title: c.title } : c));
+    expect(validatePage("landing", [{ id: "cards", data: { type: "audience_cards", cards: repeated } }]).length).toBeGreaterThan(0);
   });
 
   it("require alternative text on every hero image", () => {
@@ -44,6 +50,15 @@ describe("site content schemas", () => {
   it("pickSection returns null for a missing or unparsable section", () => {
     expect(pickSection([], "hero_accordion", () => 1)).toBeNull();
     expect(pickSection([{ id: "x", data: { type: "hero_accordion" } }], "hero_accordion", () => null)).toBeNull();
+  });
+});
+
+describe("block style numbers", () => {
+  it("accept only steps of the design system, never free pixel values", () => {
+    expect(blockStyleSchema.safeParse({ paddingY: 24, titleSize: 32, spaceBefore: 0, width: 80 }).success).toBe(true);
+    expect(blockStyleSchema.safeParse({ paddingY: 1 }).success).toBe(false);
+    expect(blockStyleSchema.safeParse({ titleSize: 17 }).success).toBe(false);
+    expect(blockStyleSchema.safeParse({ spaceAfter: 100 }).success).toBe(false);
   });
 });
 

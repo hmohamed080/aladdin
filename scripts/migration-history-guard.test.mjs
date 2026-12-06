@@ -214,3 +214,16 @@ test("end to end: the guard process fails closed (exit 2) with a readable line w
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("allowOutOfOrder accepts exactly the reviewed set and nothing else", async () => {
+  const { allowOutOfOrder, classify } = await import("./migration-history-guard.mjs");
+  const rows = [{ local: "1", remote: "1" }, { local: "3", remote: "3" }, { local: "2", remote: "" }, { local: "0", remote: "" }];
+  const r = classify(rows);
+  assert.deepEqual(r.outOfOrder, ["0", "2"]);
+  assert.equal(allowOutOfOrder(r, ["2"]).hasOutOfOrder, true, "a subset is not enough");
+  assert.equal(allowOutOfOrder(r, ["0", "2", "9"]).hasOutOfOrder, true, "a superset is not enough");
+  assert.equal(allowOutOfOrder(r, []).hasOutOfOrder, true, "empty allows nothing");
+  const ok = allowOutOfOrder(r, ["2", "0"]);
+  assert.equal(ok.hasOutOfOrder, false);
+  assert.deepEqual(ok.pending, ["0", "2"]);
+});

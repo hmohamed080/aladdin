@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ButtonLink } from "@/components/ui/controls";
 import { Badge, Card } from "@/components/ui/primitives";
 import type { Locale } from "@/lib/i18n/locales";
 import { SITE_PAGES } from "@/lib/site-content/pages";
@@ -33,7 +34,7 @@ export function PagesList({ statuses, t, locale }: Props) {
               <span className="min-w-[10rem] text-label text-fg-muted">
                 {status?.publishedAt ? `${t("siteContent.pages.lastPublished")}: ${formatDateTime(status.publishedAt, locale)}` : ""}
               </span>
-              <Link href={`/admin/site-content/${page.slug}`} className="rounded-sm border border-strong px-md py-xs text-body text-fg hover:bg-surface-2" aria-label={`${t("siteContent.pages.open")}: ${t(page.nameKey)}`}>{t("siteContent.pages.open")}</Link>
+              <ButtonLink href={`/admin/site-content/${page.slug}`} variant="outline" size="sm" aria-label={`${t("siteContent.pages.open")}: ${t(page.nameKey)}`}>{t("siteContent.pages.open")}</ButtonLink>
             </Card>
           </li>
         );

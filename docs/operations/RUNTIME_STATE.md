@@ -244,6 +244,26 @@ Supersedes, for Production, the "not applied" and "not deployed" lines in the en
 - Includes `20261128150001` (PR #298), applied to Acceptance with its frontend and retest (PR #299).
 - Blocking the apply: no restore-tested Production snapshot taken at 246 is pinned. Owner decisions: ordering is on from the first day (D1); the timers Worker is approved for Production and configured, not deployed (D4); complaint and return review is as on Acceptance: Super Admin holds it and can assign it to someone at any time (D6); the Marketplace switch stays open (D2). Release rule (owner, 2026-11-28): Production gets what Acceptance has today; later problems are fixed on Acceptance first. Open: D5 (phone check) and D9, in the runbook.
 
+## Email change: a code from each address (PR #296; nothing hosted changed) - 2026-11-29
+
+- Supersedes the one-code flow of 2026-11-28 (owner, 2026-11-29). The app asks for the account password (`account_password_confirm`, operation `email.change`, added by migration `20261205150008` + permission contract), then Supabase Auth mails a code to the current address and one to the new address; the email changes only after both. `config.toml` has `double_confirm_changes = true`.
+- **No database trigger on Auth's email-change write** (owner, 2026-11-29: removed from `20261205150008` before it was applied anywhere). The password step is the app's own; completing a change still needs the code from the current address.
+- **Hosted secure email change is ON on both projects and stays ON.**
+- Local real-Auth check: `scripts/verify-email-change-two-codes.mjs` (loopback only). No hosted email change has been tried.
+- Before merge (owner, 2026-11-29): [rollback plan](ENGINEER_RELEASE_ROLLBACK_PLAN_20261129.md) is written; its two restore files are not.
+- Hosted history read on 2026-11-30 (read-only): Acceptance and Production each at 269, latest `20261129130001`; no Engineer migration on either, under the current or an earlier version number.
+- **Release order (each step needs the owner's approval):** (1) confirm secure email change and "Confirm email" are on for the target project; (2) compare the hosted "Change email address" template with `supabase/templates/email_change.html` (reworded 2026-11-29; the hosted body was not re-read since) and make sure both recipients get `{{ .Token }}`; (3) the owner decides the email sending limit for this flow; the change is not released before that; (4) give the Engineer migrations a reviewed hosted apply plan; (5) merge on the owner's instruction, apply, then promote the app; (6) owner test on Acceptance: new-address code first, then again current-address code first, then one code only (sign-in must still use the old email).
+- Limits: both mailboxes are needed, so a person who lost the current one goes through support.
+
+## Hosted Auth email-change template switched to codes (Acceptance and Production) - 2026-11-28
+
+- **Changed in the Supabase dashboard on the owner's GO, on Acceptance (`nxossqhdfltcqdwvbewi`) and Production (`kkpkgjrweysgvhvkhzun`):** the "Change email address" subject and body now match `subject` in `supabase/config.toml` and `supabase/templates/email_change.html` on PR #296 (`{{ .Token }}`, no link). After a reload, each stored body matched the repository file by SHA-256 and the subject matched.
+- Before the change both projects had Supabase's default link-only template (subject "Confirm your new email address"); "Reset template" is the dashboard's way back to the default (not exercised). No email-change call was found on `main` or in its history (searched `frontend/src` and `supabase/functions`).
+- Read on both, unchanged: secure email change **on**, email code length 6, expiry 3600 s.
+- **"Email address changed" notification, turned on later the same day on both (owner request):** subject and body now match `[auth.email.notification.email_changed]` in `supabase/config.toml` and `supabase/templates/email_changed.html`; after a reload the toggle was on, the body matched by SHA-256 and the subject matched. Before: off, with Supabase's default content (subject "Your email address was changed"). To undo, turn the toggle off. This is a notice after an email change, whichever client made it; it does not confirm or block the change.
+- **No test email was sent.** The code screen is not deployed anywhere; delivery is unverified until PR #296 is released.
+
+
 ## Acceptance at 267: marketplace-retest applied, frontend 827fea7b - 2026-11-28
 
 Supersedes, for Acceptance only, the migration count and frontend version in the entries below.
@@ -282,6 +302,13 @@ Supersedes the frontend version and the migration status of the entry below.
 - **Acceptance frontend** is now `aladdin-frontend-preview` version `3fa20123-a84f-4e8c-836f-b49d4ca70412` (workflow run 46131423561, `main` `89b147f6`); rollback target `75fd1b92-2915-4a60-9b46-11018f39dfa1`. Ordering is on.
 - Migration `20261128090001` is in a branch only: **not merged, not applied** to Acceptance or Production, and has no apply plan yet. The frontend of that branch also runs against the current Acceptance database (new fields are optional).
 - The timers Worker is still not deployed, so no reminder, escalation or automatic cancellation runs.
+
+## Engineer account port and registration opening (PR #296 open; not merged or deployed) - 2026-11-28
+
+- Branch `feat/engineer-account-port-20261128`: the Engineer account ported onto `main` `98f60d52` (through #294); migrations `20261205150001`-`20261205150008`; permission contracts `20261205150001`-`20261205150006` and `20261205150008`. `main` through #341 is merged in; the Engineer migrations run after `20261205090001`.
+- **No hosted change.** Acceptance and Production still refuse a fresh Engineer registration.
+- Acceptance apply tooling (plan `engineer-account`, 273 -> 281, flagged `outOfOrder`: Acceptance holds `20261206090001` `site_content` from open PR #345, which sorts after the Engineer versions on `main`) is written and statically tested only; see [the draft plan](ENGINEER_ACCEPTANCE_PLAN_20261205.md). Restore-tested snapshot `aladdin-acceptance-20261206T015522Z` (273 migrations, restore run 47630420021: PASS) is pinned in the gate. Blocked on PR #345 merging, then regenerating the permission contract chain (`20261205150008` predates `site_content`). Nothing applied; Acceptance read at 273 / `20261206090001` on 2026-12-06.
+- When released: apply the migrations, then promote the app immediately (see the review marker in `20261205150005`).
 
 ## Acceptance: UI fixes deployed; ordering switched on in the repository - 2026-11-28
 

@@ -40,6 +40,8 @@
 #              push 270 -> 271. 6 functions, 1 re-created CHECK constraint, 6 preset rows and the default texts of 11 templates: no backup label required (the pinned
 #              forward-fix restores them). Before and after the push this script runs the read-only marketplace-return-notes-smoke.sql.
 #              See docs/operations/MARKETPLACE_RETURN_NOTES_ACCEPTANCE_PLAN_20261130.md.
+#   engineer-account 20261205150001..150008 (Engineer account, PR #296), one plain push 272 -> 280. New tables and a column: needs --backup-label of a FRESH restore-verified
+#              snapshot (>= 272 migrations; none is pinned yet). See docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md.
 #   backup-console 20261129130001 (Backups console, phase 1: paged history, Production switch, schedule save), one plain push 268 -> 269. Adds 3 functions
 #              only: no backup label required (the pinned forward-fix backup-console is the recovery). Before and after the push this script runs the
 #              read-only backup-console-smoke.sql. See docs/operations/BACKUP_CONSOLE_ACCEPTANCE_PLAN_20261129.md.
@@ -68,7 +70,7 @@ export LC_ALL=C
 ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
+[[ "$PLAN" =~ ^(media|m1|m3a|media\+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|registration-gate|marketplace-v2|marketplace-slug)$ ]] || { echo "usage: --plan media|m1|m3a|media+m1|marketplace|marketplace-orders|marketplace-clarity|marketplace-retest|marketplace-notes|backup-console|marketplace-exchange-notice|marketplace-return-notes|media-notify|engineer-account|registration-gate|marketplace-v2|marketplace-slug --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan <plan> --sha <40-char sha> [--backup-label <label>]"; exit 2; }
 [ -z "$LABEL" ] || [[ "$LABEL" =~ ^aladdin-acceptance-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label must look like aladdin-acceptance-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -111,9 +113,15 @@ run "link" "$OUT/link.out" -- sb link --project-ref "$ACC"
 
 echo "--- PRE checks (read-only) ---"
 run "pre: migration list" "$OUT/list.json" -- sb migration list --linked --output-format json
-run "pre: dry run (no --include-all)" "$OUT/dry.json" -- sb db push --linked --dry-run --output-format json
+if [ "${INCLUDE_ALL:-0}" = 1 ]; then
+  run "pre: dry run (--include-all, reviewed out-of-order plan)" "$OUT/dry.json" -- sb db push --linked --include-all --dry-run --output-format json
+  GUARD_EXTRA=(--allow-out-of-order "$PENDING_CSV")
+else
+  run "pre: dry run (no --include-all)" "$OUT/dry.json" -- sb db push --linked --dry-run --output-format json
+  GUARD_EXTRA=()
+fi
 run "pre: acceptance gate" "$OUT/gate.out" -- node scripts/hosted-db/acceptance-gate.mjs "$PLAN" "$OUT/list.json" "$OUT/dry.json" supabase/migrations; cat "$OUT/gate.out"
-run "pre: history guard" "$OUT/guard.out" -- node scripts/migration-history-guard.mjs "$OUT/list.json" --expect plan --dry-run "$OUT/dry.json"
+run "pre: history guard" "$OUT/guard.out" -- node scripts/migration-history-guard.mjs "$OUT/list.json" --expect plan --dry-run "$OUT/dry.json" "${GUARD_EXTRA[@]}"
 run "pre: permissions inventory" "$OUT/perms-pre.json" -- sb db query --linked -o json -f scripts/function-permissions.sql
 run "pre: permissions vs $PRE_CONTRACT" "$OUT/perms-pre.out" -- node scripts/hosted-db/verify-permissions-readonly.mjs "$OUT/perms-pre.json" "$PRE_CONTRACT"; cat "$OUT/perms-pre.out"
 run "pre: table counts" "$OUT/counts-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/table-counts.sql
@@ -157,6 +165,10 @@ if [ "$PLAN" = "marketplace-notes" ]; then
   run "pre: marketplace-notes facts" "$OUT/mn-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-notes-smoke.sql
   run "pre: marketplace-notes smoke" "$OUT/mn-pre.out" -- node scripts/hosted-db/marketplace-notes-smoke.mjs facts pre "$OUT/mn-pre.json"; cat "$OUT/mn-pre.out"
 fi
+if [ "$PLAN" = "engineer-account" ]; then
+  run "pre: engineer-account facts" "$OUT/ea-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
+  run "pre: engineer-account smoke" "$OUT/ea-pre.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts pre "$OUT/ea-pre.json"; cat "$OUT/ea-pre.out"
+fi
 echo "pre-checks passed. Recovery: $RECOVERY${LABEL:+ (historical snapshot reference $LABEL, not a current recovery point)}"
 
 STEP="confirmation"
@@ -165,7 +177,8 @@ read -r -p "Type exactly  APPLY $PLAN TO ACCEPTANCE  to continue: " CONFIRM
 [ "$CONFIRM" = "APPLY $PLAN TO ACCEPTANCE" ] || { echo "not confirmed: nothing pushed"; exit 1; }
 
 STEP="push"; PUSHED=1
-sb db push --linked 2>"$OUT/push.err" | redact || { echo "--- push error (redacted) ---" >&2; tail -n 20 "$OUT/push.err" | redact >&2; exit 1; }
+if [ "${INCLUDE_ALL:-0}" = 1 ]; then PUSH_FLAGS=(--include-all); else PUSH_FLAGS=(); fi
+sb db push --linked "${PUSH_FLAGS[@]}" 2>"$OUT/push.err" | redact || { echo "--- push error (redacted) ---" >&2; tail -n 20 "$OUT/push.err" | redact >&2; exit 1; }
 
 echo "--- POST checks (read-only) ---"
 run "post: migration list" "$OUT/list2.json" -- sb migration list --linked --output-format json
@@ -178,6 +191,11 @@ run "post: structure" "$OUT/struct-post.json" -- sb db query --linked -o json -f
 run "post: catalog fingerprint" "$OUT/fp-post.json" -- sb db query --linked -o json -f scripts/hosted-db/catalog-fingerprint.sql
 run "post: validation" "$OUT/post.out" -- node scripts/hosted-db/acceptance-postcheck.mjs "$PLAN" "$OUT/struct-pre.json" "$OUT/counts-pre.json" "$OUT/struct-post.json" "$OUT/counts-post.json"; cat "$OUT/post.out"
 run "post: catalog diff (exactly the plan's functions changed)" "$OUT/diff.out" -- node scripts/hosted-db/catalog-diff.mjs "$OUT/fp-pre.json" "$OUT/fp-post.json" --expect-changed "$EXPECT_CHANGED"; cat "$OUT/diff.out"
+if [ "$PLAN" = "engineer-account" ]; then
+  run "post: engineer-account facts" "$OUT/ea-post.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
+  run "post: engineer-account smoke" "$OUT/ea-post.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts post "$OUT/ea-post.json"; cat "$OUT/ea-post.out"
+  echo "NEXT (owner GO): deploy the preview frontend of the applied commit immediately (docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md)"
+fi
 if [ "$PLAN" = "marketplace-v2" ]; then
   run "post: marketplace-v2 facts" "$OUT/mv2-post.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-v2-smoke.sql
   run "post: marketplace-v2 smoke" "$OUT/mv2-post.out" -- node scripts/hosted-db/marketplace-v2-smoke.mjs facts post "$OUT/mv2-post.json"; cat "$OUT/mv2-post.out"

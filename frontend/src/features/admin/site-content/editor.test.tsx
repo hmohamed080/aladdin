@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { demoHomeContent } from "@/features/marketplace/home/demo-content";
 import { directionFor } from "@/lib/i18n/config";
@@ -6,6 +6,7 @@ import { I18nProvider } from "@/lib/i18n/provider";
 import { fromMarketplaceHome } from "@/lib/site-content/marketplace-home";
 import { fromAudience, fromLanding } from "@/lib/site-content/landing-content";
 import { sitePageByKey } from "@/lib/site-content/pages";
+import { saveSiteDraftAction } from "@/server/actions/site-content";
 import { SiteContentEditor, type SitePageState } from "./editor";
 import { blockList } from "./sections";
 
@@ -101,6 +102,10 @@ describe("site content editor", () => {
     expect(save().disabled).toBe(false);
     const slug = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "individuals")!;
     expect(slug.disabled).toBe(true);
+    // the five cards are one per audience: no adding or removing them
+    const cards = screen.getAllByRole("group").find((g) => within(g).queryByText("Cards"))!;
+    expect(within(cards).queryByRole("button", { name: "Add item" })).toBeNull();
+    expect(within(cards).queryByRole("button", { name: "Remove item" })).toBeNull();
   });
 
   it("saves only after a change, and undo takes the change back", () => {
@@ -112,6 +117,38 @@ describe("site content editor", () => {
     expect(save().disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(save().disabled).toBe(true);
+  });
+
+  it("keeps what was typed while a draft save was in flight when the saved copy comes back", async () => {
+    const view = (state: SitePageState) => (
+      <I18nProvider locale="en" dir={directionFor("en")}>
+        <SiteContentEditor page={sitePageByKey("marketplace_home")!} state={state} canManage categories={[{ key: "walls", name: "Walls" }]} />
+      </I18nProvider>
+    );
+    const { rerender } = render(view({ ...empty, draftVersion: 1, draft: current }));
+    const hide = (name: string) => {
+      fireEvent.click(within(screen.getByTestId(`site-block-${name}`)).getAllByRole("button")[0]!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Hide: `) }));
+    };
+    let answer!: (r: { ok: boolean; code: string }) => void;
+    vi.mocked(saveSiteDraftAction).mockReturnValueOnce(new Promise((resolve) => { answer = resolve as typeof answer; }) as never);
+    hide("shortcuts");
+    fireEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    const sent = vi.mocked(saveSiteDraftAction).mock.calls.at(-1)![1] as typeof current;
+    hide("flash");
+    // the server answers with the copy that was sent, while a newer edit is on screen
+    rerender(view({ ...empty, draftVersion: 2, draft: sent }));
+    await act(async () => answer({ ok: true, code: "siteContent.saved" }));
+    await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" }).disabled).toBe(false));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo" }).disabled).toBe(false);
+  });
+
+  it("tells the admin that flash products refresh after the draft is saved", () => {
+    show({ ...empty, draftVersion: 1, draft: current }, true, "en");
+    fireEvent.click(within(screen.getByTestId("site-block-shortcuts")).getAllByRole("button")[0]!);
+    expect(screen.queryByTestId("flash-hint")).toBeNull();
+    fireEvent.click(within(screen.getByTestId("site-block-flash")).getAllByRole("button")[0]!);
+    expect(screen.getByTestId("flash-hint").textContent).toContain("Save the draft");
   });
 
   it("gives a viewer no way to change anything", () => {

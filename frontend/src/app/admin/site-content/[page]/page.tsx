@@ -31,9 +31,9 @@ const content = (raw: unknown) => {
 
 /** The landing page and the five audience pages: the same draft, publish and history workflow, edited as forms. */
 export default async function SiteContentPageEditor({ params }: { params: Promise<{ page: string }> }) {
+  const access = await requireAdminRoute("/admin/site-content");
   const page = sitePageBySlug((await params).page);
   if (!page || page.kind === "marketplace_home") notFound();
-  const access = await requireAdminRoute(`/admin/site-content/${page.slug}`);
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const t = createTranslator(locale);
   const header = <AdminHeader locale={locale} title={t(page.nameKey)} subtitle={t("siteContent.subtitle")} />;

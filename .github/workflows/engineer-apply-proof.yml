@@ -1,0 +1,54 @@
+# Temporary: measures the Engineer migrations and rehearses their forward-fix files on a throwaway runner database, for
+# docs/operations/ENGINEER_ACCEPTANCE_PLAN_20261205.md. No secrets and no hosted project. Remove it after the Engineer release.
+name: engineer-apply-proof
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/2026120515*.sql"
+      - "scripts/hosted-db/engineer-account-scratch-proof.mjs"
+      - "scripts/hosted-db/forward-fix/engineer-*.sql"
+      - ".github/workflows/engineer-apply-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engineer-apply-proof:
+    name: engineer-apply-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start a database at the Acceptance migration state
+        run: |
+          pnpm exec supabase db start
+          pnpm exec supabase db reset --version 20261205090001 --no-seed
+
+      - name: Measure the changes and rehearse the forward-fixes
+        run: node scripts/hosted-db/engineer-account-scratch-proof.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engineer-apply-proof
+          path: logs/engineer-apply-proof.json
+          if-no-files-found: ignore
+
+      - name: Stop the database
+        if: always()
+        run: pnpm exec supabase stop --no-backup || true
