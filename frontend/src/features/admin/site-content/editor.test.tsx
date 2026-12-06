@@ -97,6 +97,10 @@ describe("site content editor", () => {
     expect(save().disabled).toBe(false);
     const slug = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "individuals")!;
     expect(slug.disabled).toBe(true);
+    // the five cards are one per audience: no adding or removing them
+    const cards = screen.getAllByRole("group").find((g) => within(g).queryByText("Cards"))!;
+    expect(within(cards).queryByRole("button", { name: "Add item" })).toBeNull();
+    expect(within(cards).queryByRole("button", { name: "Remove item" })).toBeNull();
   });
 
   it("saves only after a change, and undo takes the change back", () => {
@@ -132,6 +136,14 @@ describe("site content editor", () => {
     await act(async () => answer({ ok: true, code: "siteContent.saved" }));
     await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" }).disabled).toBe(false));
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo" }).disabled).toBe(false);
+  });
+
+  it("tells the admin that flash products refresh after the draft is saved", () => {
+    show({ ...empty, draftVersion: 1, draft: current }, true, "en");
+    fireEvent.click(within(screen.getByTestId("site-block-shortcuts")).getAllByRole("button")[0]!);
+    expect(screen.queryByTestId("flash-hint")).toBeNull();
+    fireEvent.click(within(screen.getByTestId("site-block-flash")).getAllByRole("button")[0]!);
+    expect(screen.getByTestId("flash-hint").textContent).toContain("Save the draft");
   });
 
   it("gives a viewer no way to change anything", () => {

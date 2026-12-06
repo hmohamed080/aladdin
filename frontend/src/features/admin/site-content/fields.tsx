@@ -53,18 +53,20 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   }
   if (Array.isArray(value)) {
     const next = value.length ? value[value.length - 1] : newListItem(name);
+    // the audience cards are one per audience: editing them, never adding or removing
+    const fixed = disabled || name === "cards";
     return (
       <fieldset className="flex flex-col gap-sm">
         <legend className="mb-xs text-label text-fg-muted">{label}</legend>
         {value.map((item, i) => (
           <div key={i} className="flex flex-col gap-sm rounded-sm border border-strong p-md">
             <ContentField name={isRecord(item) ? String(i) : name} value={item} categories={categories} disabled={disabled} onChange={(next) => onChange(value.map((v, j) => (j === i ? next : v)))} />
-            {disabled ? null : (
+            {fixed ? null : (
               <button type="button" className="self-start text-label text-danger" onClick={() => onChange(value.filter((_, j) => j !== i))}>{t("siteContent.removeItem")}</button>
             )}
           </div>
         ))}
-        {disabled || next === undefined ? null : (
+        {fixed || next === undefined ? null : (
           <button type="button" className="self-start text-label text-fg underline" onClick={() => onChange([...value, structuredClone(next)])}>{t("siteContent.addItem")}</button>
         )}
       </fieldset>

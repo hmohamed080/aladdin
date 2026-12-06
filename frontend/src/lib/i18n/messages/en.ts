@@ -3008,6 +3008,7 @@ export const en = {
     delete: "Delete",
     canvasHint: "Click any section in the preview to edit it. Drag sections in the list to reorder them.",
     pickHint: "Pick a section from the list or click it in the preview.",
+    flashHint: "The products shown here come from the category of the saved draft. Save the draft to refresh them after you change the category.",
     catalogHint: "This section is filled from the catalog. You can move it, hide it and change its design.",
     tab: { content: "Content", design: "Design" },
     catalog: {
