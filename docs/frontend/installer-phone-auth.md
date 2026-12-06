@@ -172,9 +172,10 @@ rate limits are reported separately. A non-`access_ready` account resumes `/onbo
   one it registered with. Aligning them (or locking the edit) is a follow-up decision.
 - **The generated username cannot be changed** — the product has no username-edit UI
   after registration. It is `craftsman.` + 8 random characters.
-- These accounts cannot self-serve a change to a real email: `double_confirm_changes`
-  would require confirming the undeliverable alias. Moving them to a real phone/email
-  identity is admin work when the flow is removed.
+- These accounts cannot self-serve a change to a real email: the `installer_alias_email_guard` trigger on
+  `auth.users.email` refuses it (with `double_confirm_changes` on, Auth would also require confirming the
+  undeliverable alias, but the guard does not depend on that setting). The email-change screen is not offered
+  to them. Moving them to a real phone/email identity is admin work when the flow is removed.
 - Phone invitations still bind by email/bearer token; the alias never matches an
   email invitation.
 - **Imagery is the approved, supplied artwork** (product owner, 2026-09-27) in

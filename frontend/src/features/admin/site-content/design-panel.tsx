@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Checkbox, Select } from "@/components/ui/controls";
-import { ALIGNS, DEVICES, INKS, RADII, RANGES, SHADOWS, SURFACES, type BlockStyle } from "@/features/marketplace/home/block-style";
+import { ALIGNS, DEVICES, INKS, RADII, RANGES, SHADOWS, STEPS, SURFACES, type BlockStyle } from "@/features/marketplace/home/block-style";
 import { useI18n } from "@/lib/i18n/context";
 
 type Set = <K extends keyof BlockStyle>(key: K, value: BlockStyle[K]) => void;
@@ -22,16 +22,23 @@ export function DesignPanel({ style, onChange, onReset, disabled }: { style: Blo
       </Select>
     </label>
   );
-  const number = (key: keyof typeof RANGES) => {
-    const [min, max] = RANGES[key];
+  const number = (key: keyof typeof RANGES | keyof typeof STEPS) => {
+    // a stepped control (spacing, title size) slides over the design-system steps; width over its percent range
+    const steps: readonly number[] | null = key === "width" ? null : STEPS[key];
+    const [min, max] = steps ? [0, steps.length - 1] : RANGES.width;
     const value = style[key];
     const name = t(`siteContent.style.${key}`);
-    const set = (raw: string) => onChange(key, raw === "" ? undefined : Math.min(max, Math.max(min, Math.round(Number(raw)))));
+    const set = (raw: string) => {
+      if (raw === "") return onChange(key, undefined);
+      const n = Math.round(Number(raw));
+      onChange(key, steps ? steps[Math.min(max, Math.max(min, n))] : Math.min(max, Math.max(min, n)));
+    };
+    const position = steps ? (value === undefined ? min : Math.max(0, steps.indexOf(value))) : (value ?? max);
     return (
       <div className="flex flex-col gap-xs text-label text-fg-muted">
         <span>{`${name} · ${value === undefined ? t("siteContent.style.original") : `${value}${key === "width" ? "%" : "px"}`}`}</span>
         <div className="flex items-center gap-sm">
-          <input type="range" min={min} max={max} value={value ?? (key === "width" ? max : min)} disabled={disabled} aria-label={name} className="min-w-0 flex-1 accent-[var(--accent-solid)]" onChange={(e) => set(e.target.value)} />
+          <input type="range" min={min} max={max} value={position} disabled={disabled} aria-label={name} className="min-w-0 flex-1 accent-[var(--accent-solid)]" onChange={(e) => set(e.target.value)} />
           {value === undefined || disabled ? null : <Button variant="ghost" size="sm" aria-label={`${t("siteContent.style.original")}: ${name}`} onClick={() => set("")}>{t("siteContent.style.original")}</Button>}
         </div>
       </div>
