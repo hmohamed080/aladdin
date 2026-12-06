@@ -1,6 +1,6 @@
 # Site media (picture upload for the page builder): gated Acceptance and Production plan - 2026-12-06
 
-Status: **prepared, not applied. Nothing on Acceptance or Production has changed**, no bucket, secret or Worker was touched. Every step that writes needs the owner's own GO. Design: [ADR-0033](../decisions/ADR-0033-site-media-upload.md).
+Status: **prepared, not applied. Nothing on Acceptance or Production has changed**, no bucket, secret or Worker was touched. Every step that writes needs the owner's own GO. The gate plans `site-media` (Acceptance) and `prod-site-content-media` (Production) are in `scripts/hosted-db/acceptance-gate.mjs` (PR #353); their `changed` lists were measured on a CI runner, not written by hand. Design: [ADR-0033](../decisions/ADR-0033-site-media-upload.md).
 
 ## Purpose
 
@@ -18,44 +18,48 @@ Bring the database and the Workers to what the picture-upload code needs: migrat
 
 It changes no page: nothing names an uploaded picture until an Admin publishes one. Permission contract: `supabase/permissions/20261206120001.json` (the CI gate on a clean replay is the authority; it was derived by hand, because no local database was available).
 
-## Order and conflicts to settle first
+Measured on a clean replay (workflow `site-media-apply-proof`, run 47660968570, database reset to Production's 272 / `20261205090001`, then the eight Engineer migrations, `20261206090001`, `20261206120001`): this migration changes **36** catalog objects (the table with its 13 columns, 10 constraints, trigger and 3 indexes, plus the 8 functions above); the Production push of both migrations changes **99** (the site content tables, sequences and functions are added to the 36).
 
-1. The migration needs `20261206090001` (site content), which **Acceptance already holds** and Production may not. Production therefore takes `20261206090001` and `20261206120001` together, in one plain push.
-2. The Engineer migrations are numbered `20261206150001`-`150008`. A plain push refuses a migration that sorts before the latest applied one, so **apply this plan to Acceptance before the `engineer-account` plan**, or renumber this migration after `150008` (then also its contract file).
-3. Permission contracts are cumulative. `20261206150001.json` was built on `20261206090001.json` and does not hold the seven functions above. Whichever branch merges second must add them to its own contract, or the gate on a clean replay fails.
-4. `scripts/hosted-db/acceptance-gate.mjs` has **no `PLANS` entry for this migration** (nor for `20261206090001`). It is not added here because the gate's plan list and `pendingDrift` tests are being changed by the Engineer plan work; adding a second entry now would conflict. The entry to write when that settles: Acceptance plan `site-media` (pending `["20261206120001"]`, preContract `20261206090001`, postContract `20261206120001`, changed = the seven functions above plus `app.site_content_check`, `public.site_media` and prefixes `site_media`), then `prod-site-content-media` (pending `["20261206090001","20261206120001"]`). Recovery: not function-only (a new table) so a restore-verified snapshot is required before Production; the forward-fix restores the `20261206090001` body of `app.site_content_check` and drops the new functions, refusing when `public.site_media` holds any row.
+## Order and conflicts (settled in the gate)
+
+1. **Acceptance order: `engineer-account` first, then `site-media`.** The Engineer migrations are `20261205150001`-`150008`. They sort before `20261206090001`, so `engineer-account` is the one plan that applies out of order (`--include-all`); `site-media` applies in order (a plain push). The permission contracts are cumulative: `20261206090001.json` and `20261206120001.json` already hold the Engineer functions, so the pre-contract of `site-media` can only match Acceptance after the Engineer migrations. The `engineer-account` gate (applied 273, latest `20261206090001`) is **unchanged** and refuses once `20261206120001` is applied (test in `site-media-plan.test.mjs`). Plan `site-media` therefore starts at **281** (273 + 8) and refuses at 273.
+2. **Production order.** Production is at 271 / `20261130090001`; `prod-admin-users-location` takes it to 272 / `20261205090001`. A plain push applies every pending migration, so a push on 272 would also take the eight Engineer migrations (they sort before these two). `prod-site-content-media` therefore starts at **280 / `20261205150008`** and pushes exactly `20261206090001` and `20261206120001`. **There is no Production plan for the Engineer migrations yet**; until one is applied the gate refuses (the dry run would list ten). That plan is not part of this change.
+3. **Snapshots.** Both plans need a fresh restore-verified snapshot (new tables). The pinned ones are older than the plans (Acceptance 273, Production 271), so the recovery gate refuses today; pin a new label only after its restore test reports `RESULT: PASS` (Acceptance at >= 281 after the Engineer plan, Production at >= 280).
+4. **Recovery is a forward-fix, with the snapshot as the backstop.** `scripts/hosted-db/forward-fix/site-media-remove.sql` (pinned by sha256 in the gate, rehearsed on the CI runner) puts `app.site_content_check` back to its `20261206090001` body (same text, immutable again), drops the six functions, the trigger function and `public.site_media`. It refuses, changing nothing, after a later migration, while `public.site_media` holds **any** row, while a page names a `/site-media/` picture, or while another function uses one of these objects. Bytes already in the bucket are not touched. Roll the frontend back first and keep `SITE_MEDIA_UPLOAD_ENABLED="false"`. It is the only forward-fix of **both** plans: on Production it undoes the second migration only. The first (`20261206090001`: three tables, thirteen functions) has no function-only undo and is undone only by the snapshot.
+5. **Rehearsed, on a clean replay:** the fix refuses while a row exists (message names the count) and then changes nothing; after the row is removed it restores exactly the `20261206090001` catalog (catalog diff empty; md5 of every function definition, ACL and comment equal) and a second run still passes.
 
 ## Before any apply (read-only)
 
-- `supabase db push --linked --dry-run` lists exactly the expected migration(s).
+- `supabase db push --linked --dry-run` lists exactly the expected migration(s) (Acceptance: one; Production: two). The gate (`acceptance-preflight.sh site-media`, `production-preflight.sh prod-site-content-media`) checks this, the counts 281 and 280, and refuses `--include-all`.
 - A fresh restore-verified snapshot of the target (the existing Admin/CI backup path).
 - Confirm the Acceptance S3 credential can write `aladdin-acceptance-site-media`: `node frontend/scripts/check-r2-credential-scope.mjs` (the same check the media plans use). Uploading cannot work on Acceptance until this passes.
 
 ## Acceptance
 
 1. Merge the PR into its base chain and then to `main` as the owner decides; hosted applies run only from `origin/main`.
-2. Apply the migration through the gated Acceptance scripts once the plan entry exists (owner GO).
+2. After `engineer-account` is applied and a fresh restore-verified snapshot at >= 281 is pinned: `acceptance-apply.sh --plan site-media --sha <origin/main sha> --backup-label <label>` (owner GO).
 3. Deploy the frontend of the same commit to the preview. `wrangler.jsonc` already sets `R2_SITE_BUCKET=aladdin-acceptance-site-media` and `SITE_MEDIA_UPLOAD_ENABLED=true` for the preview.
 4. Check, as a Super Admin: upload a PNG, a JPG and a WebP at `/admin/site-content/media`; each appears at the top of the library with its name; choose one in an image field of the Marketplace home draft, save, preview, publish; open `/market` signed out and confirm the picture shows; confirm the library shows "Used by a page" and no Delete for it; unpublish and discard, then delete it. Refused on purpose: a `.png` that is really text, a GIF, a file over 5 MB, and an Administrator who only has `site_content.view` (upload and delete must answer forbidden).
 5. Read-only after: `select status, count(*) from public.site_media group by 1;`, and the bucket listing shows one object per ready row under `site/shared/`.
 
 ## Production
 
-- **Not before:** (a) the independent backup covers `aladdin-site-media` and a restore of it has passed, (b) `20261206090001` and `20261206120001` are applied, (c) the owner's GO.
+- **Not before:** (0) the Engineer migrations are applied to Production and a snapshot at >= 280 is restore-verified and pinned, (a) the independent backup covers `aladdin-site-media` and a restore of it has passed, (b) `20261206090001` and `20261206120001` are applied, (c) the owner's GO.
 - The migration alone changes no page and no behaviour. The upload stays off because `wrangler.jsonc` carries `SITE_MEDIA_UPLOAD_ENABLED="false"` for Production; turning it on is a separate commit and a frontend release, so that it can be reviewed and rolled back on its own.
 - The Production S3 credential must reach `aladdin-site-media` (the provisioning table already lists it); verify with the scope check before the switch.
 
 ## Rollback
 
 - Frontend: the previous Worker version (the new routes simply stop answering; pages that named an uploaded picture would show a missing picture, so unpublish those pages first).
-- Database: forward-fix only (new table). Do not drop `public.site_media` while any published page names a `/site-media/` path.
+- Database: forward-fix `site-media-remove.sql` (new table; see "Order and conflicts" 4). Do not drop `public.site_media` while any published page names a `/site-media/` path; the file refuses then and while any row exists.
 
 ## Evidence: what is verified
 
-Unit tests for the upload pipeline, the library service, both routes, the image-path rule, the environment switch and the library component; `tsc --noEmit` and eslint on the touched files. See the work-log entry for the numbers.
+Gate: `scripts/hosted-db/site-media-plan.test.mjs` and the whole `scripts/hosted-db/*.test.mjs` suite (577 tests); on a real PostgreSQL replay (CI run 47660968570) the migrations apply and the forward-fix is rehearsed (see above). Unit tests for the upload pipeline, the library service, both routes, the image-path rule, the environment switch and the library component; `tsc --noEmit` and eslint on the touched files. See the work-log entry for the numbers.
 
 ## Evidence: what is NOT verified
 
-- **The SQL has not run on a real PostgreSQL with the repository's schema** (no Docker locally, no hosted access). No pgTAP test was written or run for it; the CI replay and the permission gate are the first real check.
+- The SQL did run on a real PostgreSQL replay in CI (apply, `changed` measurement, forward-fix), but **no pgTAP test or functional test of the upload functions was run**; the permission contract check (`supabase-rls` on the PR) is the other check.
+- Nothing hosted was read or changed: the Acceptance and Production history counts (281 and 280) are the plans' assumptions about the state after the Engineer plans, not readings.
 - No object was ever written to or read from a real bucket; the S3 calls are exercised only against mocks. Whether the Acceptance credential reaches the site bucket is unknown.
 - Not tried in a browser: the library, the upload, `next/image` serving `/site-media/...` through the Worker image optimiser, and the cache behaviour of the new route.

@@ -1,0 +1,57 @@
+# Temporary: measures what the site-media migration (20261206120001) changes and rehearses its forward-fix on a throwaway runner database, for
+# docs/operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md. No secrets and no hosted project. Remove it after the site-media release.
+name: site-media-apply-proof
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/2026120515*.sql"
+      - "supabase/migrations/202612060*.sql"
+      - "supabase/migrations/202612061*.sql"
+      - "scripts/hosted-db/site-media-scratch-proof.mjs"
+      - "scripts/hosted-db/forward-fix/site-media-remove.sql"
+      - "scripts/hosted-db/acceptance-gate.mjs"
+      - ".github/workflows/site-media-apply-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site-media-apply-proof:
+    name: site-media-apply-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start a database at the Production migration state
+        run: |
+          pnpm exec supabase db start
+          pnpm exec supabase db reset --version 20261205090001 --no-seed
+
+      - name: Measure the changes and rehearse the forward-fix
+        run: node scripts/hosted-db/site-media-scratch-proof.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-media-apply-proof
+          path: logs/site-media-apply-proof.json
+          if-no-files-found: ignore
+
+      - name: Stop the database
+        if: always()
+        run: pnpm exec supabase stop --no-backup || true
