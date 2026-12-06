@@ -8501,3 +8501,10 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - The owner approved phase 2. `/admin/site-content` is now the list of the seven public pages with their status; the Marketplace home editor moved to `/admin/site-content/marketplace-home`. `/admin/site-content/media` is a searchable library of the bundled pictures, also offered by every image field of the builder. No migration.
 - Checked on the branch preview with the Acceptance admin test account (draft only, nothing published): colour change and undo, tablet and mobile widths, the light theme, section move by arrows and by drag events dispatched in the page. A real pointer drag still could not be driven from the browser tool.
 - Not done: picture upload (needs a storage bucket and migration, its own approval), the landing and audience pages in the builder.
+
+## 2026-12-06 - Page builder, phase 3 and the landing and audience pages
+
+- Phase 3 (PR 349): six ready-made sections and four page layouts in the Marketplace builder; no migration.
+- Landing and audience pages (this branch): `/`, `/for/<audience>` read the published or draft page and fall back to the built-in content; `/admin/site-content/landing` and `/admin/site-content/<audience>` edit them as forms. The stored text is Arabic; the English landing keeps its built-in copy. No migration.
+- CI ran by hand (workflow_dispatch) on the pages-and-media branch because stacked PRs do not target `main`.
+- Not done: live frame for these pages, English text per page, saved components, picture upload.

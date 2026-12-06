@@ -33,11 +33,7 @@ export function PagesList({ statuses, t, locale }: Props) {
               <span className="min-w-[10rem] text-label text-fg-muted">
                 {status?.publishedAt ? `${t("siteContent.pages.lastPublished")}: ${formatDateTime(status.publishedAt, locale)}` : ""}
               </span>
-              {page.builderSlug ? (
-                <Link href={`/admin/site-content/${page.builderSlug}`} className="rounded-sm border border-strong px-md py-xs text-body text-fg hover:bg-surface-2" aria-label={`${t("siteContent.pages.open")}: ${t(page.nameKey)}`}>{t("siteContent.pages.open")}</Link>
-              ) : (
-                <span className="text-label text-fg-muted">{t("siteContent.pages.notYet")}</span>
-              )}
+              <Link href={`/admin/site-content/${page.slug}`} className="rounded-sm border border-strong px-md py-xs text-body text-fg hover:bg-surface-2" aria-label={`${t("siteContent.pages.open")}: ${t(page.nameKey)}`}>{t("siteContent.pages.open")}</Link>
             </Card>
           </li>
         );

@@ -91,8 +91,9 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
   const text = String(value ?? "");
   const options =
     name === "categoryKey" ? [{ key: "demo", name: t("siteContent.sampleCards") }, ...categories]
-      : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
-        : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
+      : name === "layout" ? ["auto", "horizontal", "vertical"].map((key) => ({ key, name: t(`siteContent.layouts.${key}`) }))
+        : name === "icon" ? ["stock", "home"].map((key) => ({ key, name: key }))
+          : name === "id" && (SHORTCUT_ICONS as readonly string[]).includes(text) ? SHORTCUT_ICONS.map((key) => ({ key, name: key }))
           : null;
   const date = name === "startsAt" || name === "endsAt";
   const ltr = name === "href" || name === "src" || name === "images" || name === "id";
@@ -110,7 +111,7 @@ export function ContentField({ name, value, onChange, categories, disabled }: Pr
       ) : typeof value === "number" ? (
         <Input type="number" dir="ltr" value={text} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       ) : (
-        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+        <Input dir={ltr ? "ltr" : "auto"} value={text} disabled={disabled || name === "slug"} onChange={(e) => onChange(e.target.value)} />
       )}
       {(name === "src" || name === "images") && text.startsWith("/") ? (
         // eslint-disable-next-line @next/next/no-img-element -- a thumbnail of the typed path

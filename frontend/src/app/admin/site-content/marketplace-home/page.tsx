@@ -8,6 +8,7 @@ import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { createTranslator } from "@/lib/i18n/translate";
 import { can } from "@/lib/permissions/admin";
 import { fromMarketplaceHome } from "@/lib/site-content/marketplace-home";
+import { sitePageByKey } from "@/lib/site-content/pages";
 import { pageContentSchema } from "@/lib/site-content/schema";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { requireAdminRoute } from "@/server/authorization/admin";
@@ -69,6 +70,7 @@ export default async function SiteContentPage() {
       <SiteContentEditor
         state={state}
         canManage={can(access, "site_content.manage")}
+        page={sitePageByKey("marketplace_home")!}
         categories={(facets?.categories ?? []).map((c) => ({ key: c.key, name: locale === "ar" ? c.name_ar : c.name_en }))}
       />
     </div>

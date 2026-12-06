@@ -39,7 +39,7 @@ describe("MediaLibrary", () => {
 });
 
 describe("PagesList", () => {
-  it("shows each page's status and opens only the ones the builder supports", () => {
+  it("shows each page's status and opens every page in the builder", () => {
     const t = createTranslator("en");
     const { container } = render(
       <PagesList locale="en" t={t} statuses={{ marketplace_home: { hasDraft: true, publishedNumber: 3, publishedAt: "2030-01-10T12:00:00Z", draftUpdatedAt: null }, landing: { hasDraft: false, publishedNumber: null, publishedAt: null, draftUpdatedAt: null } }} />,
@@ -50,7 +50,7 @@ describe("PagesList", () => {
     expect(home.textContent).toContain("Unpublished draft");
     expect(screen.getByRole("link", { name: "Open in the builder: Marketplace home" }).getAttribute("href")).toBe("/admin/site-content/marketplace-home");
     expect(screen.getByTestId("site-page-landing").textContent).toContain("Built-in design");
-    expect(screen.getByTestId("site-page-landing").textContent).toContain("Not in the builder yet");
-    expect(screen.getAllByRole("link", { name: /^Open in the builder/ })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Open in the builder: Landing page" }).getAttribute("href")).toBe("/admin/site-content/landing");
+    expect(screen.getAllByRole("link", { name: /^Open in the builder/ })).toHaveLength(7);
   });
 });

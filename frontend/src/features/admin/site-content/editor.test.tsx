@@ -4,6 +4,8 @@ import { demoHomeContent } from "@/features/marketplace/home/demo-content";
 import { directionFor } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { fromMarketplaceHome } from "@/lib/site-content/marketplace-home";
+import { fromAudience, fromLanding } from "@/lib/site-content/landing-content";
+import { sitePageByKey } from "@/lib/site-content/pages";
 import { SiteContentEditor, type SitePageState } from "./editor";
 import { blockList } from "./sections";
 
@@ -21,10 +23,10 @@ vi.mock("@/server/actions/site-content", () => ({
 const current = fromMarketplaceHome(demoHomeContent(new Date("2030-01-10T12:00:00Z")));
 const empty: SitePageState = { draftVersion: 0, draft: null, published: null, versions: [], events: [], current };
 
-const show = (state: SitePageState, canManage: boolean, locale: "ar" | "en") =>
+const show = (state: SitePageState, canManage: boolean, locale: "ar" | "en", pageKey = "marketplace_home") =>
   render(
     <I18nProvider locale={locale} dir={directionFor(locale)}>
-      <SiteContentEditor state={state} canManage={canManage} categories={[{ key: "walls", name: "Walls" }]} />
+      <SiteContentEditor page={sitePageByKey(pageKey)!} state={state} canManage={canManage} categories={[{ key: "walls", name: "Walls" }]} />
     </I18nProvider>,
   );
 
@@ -73,6 +75,27 @@ describe("site content editor", () => {
     expect(screen.getByTestId("site-block-list").children).toHaveLength(before + 1);
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(screen.getByTestId("site-block-list").children).toHaveLength(before);
+  });
+
+  it.each([["landing", fromLanding()], ["audience:companies", fromAudience("companies")]] as const)("edits %s as forms, named in both languages", (key, page) => {
+    for (const locale of ["ar", "en"] as const) {
+      const { container, unmount } = show({ ...empty, draftVersion: 1, draft: page, current: page }, true, locale, key);
+      expect(screen.getByTestId("site-section-forms")).toBeTruthy();
+      expect(screen.queryByTestId("site-block-list")).toBeNull();
+      expect(container.textContent).not.toContain("siteContent.");
+      unmount();
+    }
+  });
+
+  it("changes a landing text, saves only then, and keeps the audience of a card fixed", () => {
+    show({ ...empty, draftVersion: 1, draft: fromLanding(), current: fromLanding() }, true, "en", "landing");
+    const save = () => screen.getByRole<HTMLButtonElement>("button", { name: "Save draft" });
+    expect(save().disabled).toBe(true);
+    const label = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "أقسام منصة علاء الدين")!;
+    fireEvent.change(label, { target: { value: "أقسام المنصة" } });
+    expect(save().disabled).toBe(false);
+    const slug = screen.getAllByRole<HTMLInputElement>("textbox").find((input) => input.value === "individuals")!;
+    expect(slug.disabled).toBe(true);
   });
 
   it("saves only after a change, and undo takes the change back", () => {

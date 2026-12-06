@@ -9,6 +9,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { getSessionIdentity } from "@/server/auth/session";
 import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-images";
 import { loadPublicCatalogPage } from "@/server/queries/marketplace-public";
+import { loadLandingSite } from "@/server/queries/site-pages";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +22,12 @@ export const dynamic = "force-dynamic";
  * must all serve the same page. The earlier `landing-preview` (LandingMotion > LandingHero + LandingEcosystem)
  * components stay in the repo as reference only and are no longer mounted anywhere.
  */
-export default async function RootPage() {
+export default async function RootPage({ searchParams }: { searchParams: Promise<{ draft?: string }> }) {
   // Arabic by default; the navbar switch stores English in the locale cookie. The session is read only so the header offers
   // sign-in to guests alone. The anonymous edge cache skips every request that carries a cookie, so it only holds Arabic.
   const store = await cookies();
+  // `?draft=1` shows the saved draft to an Admin who may see it; everyone else gets the published page
+  const site = await loadLandingSite((await searchParams).draft === "1");
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const theme = resolveThemePreference(store.get(THEME_COOKIE)?.value);
   // While the Marketplace is open (release flag) the header shows the cart and the product section shows the newest
@@ -34,7 +37,7 @@ export default async function RootPage() {
   const images = live.length > 0 ? await marketplacePublicImageUrls(await getServerSupabase(), live.map((item) => item.image_id)) : {};
   return (
     <I18nMessagesProvider locale={locale} dir={directionFor(locale)} messages={landingMessages(locale)}>
-      <LandingBrand locale={locale} theme={theme} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
+      <LandingBrand site={site} locale={locale} theme={theme} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
     </I18nMessagesProvider>
   );
 }

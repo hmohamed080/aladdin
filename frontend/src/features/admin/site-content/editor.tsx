@@ -5,6 +5,7 @@ import { Button, Input } from "@/components/ui/controls";
 import { Card, SectionTitle } from "@/components/ui/primitives";
 import { useI18n } from "@/lib/i18n/context";
 import { readPageFile, toPageFile } from "@/lib/site-content/page-file";
+import type { SitePageInfo } from "@/lib/site-content/pages";
 import type { PageContent } from "@/lib/site-content/schema";
 import { formatDateTime } from "@/lib/ui/format";
 import {
@@ -19,6 +20,7 @@ import { PageBuilder } from "./builder";
 import type { Category } from "./fields";
 import { historyOf, record, type History } from "./history";
 import { cleanContent, sameContent } from "./sections";
+import { SectionForms } from "./section-forms";
 
 export type SitePageState = {
   draftVersion: number;
@@ -34,7 +36,7 @@ export type SitePageState = {
  * Draft → preview → publish for the Marketplace home. Presentation only: the server actions validate the fields and the
  * database checks the permission, the draft version and the reason.
  */
-export function SiteContentEditor({ state, canManage, categories }: { state: SitePageState; canManage: boolean; categories: Category[] }) {
+export function SiteContentEditor({ state, canManage, categories, page }: { state: SitePageState; canManage: boolean; categories: Category[]; page: SitePageInfo }) {
   const { t, locale } = useI18n();
   const [history, setHistory] = useState<History<PageContent> | null>(() => (state.draft ? historyOf(state.draft) : null));
   const [saved, setSaved] = useState(state.draft);
@@ -62,22 +64,22 @@ export function SiteContentEditor({ state, canManage, categories }: { state: Sit
     setResult(null);
   };
   const run = (action: () => Promise<SiteContentResult>) => start(async () => setResult(await action()));
-  const save = (next: PageContent) => run(() => saveSiteDraftAction(cleanContent(next), state.draftVersion));
+  const save = (next: PageContent) => run(() => saveSiteDraftAction(page.key, cleanContent(next), state.draftVersion));
   const noReason = reason.trim().length < 3;
 
   const download = () => {
     const source = state.published?.content ?? state.draft;
     if (!source) return;
-    const url = URL.createObjectURL(new Blob([toPageFile("marketplace_home", source)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([toPageFile(page.key, source)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "aladdin-marketplace-home.json";
+    a.download = `aladdin-${page.slug}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
   const importFile = async (chosen: File | undefined) => {
     if (!chosen) return;
-    const imported = chosen.size <= 400_000 ? readPageFile("marketplace_home", await chosen.text()) : null;
+    const imported = chosen.size <= 400_000 ? readPageFile(page.key, await chosen.text()) : null;
     if (file.current) file.current.value = "";
     if (!imported) return setResult({ ok: false, code: "siteContent.errors.file" });
     save(imported);
@@ -89,10 +91,17 @@ export function SiteContentEditor({ state, canManage, categories }: { state: Sit
     </label>
   );
 
+  const toolbar = canManage ? (
+    <>
+      {dirty ? <span className="text-label text-fg-muted">{t("siteContent.saveFirst")}</span> : null}
+      <Button size="sm" onClick={() => history && save(history.present)} disabled={pending || !dirty}>{t("siteContent.save")}</Button>
+    </>
+  ) : null;
+
   return (
     <div className="flex flex-col gap-lg">
       <Card>
-        <SectionTitle>{t("siteContent.marketplaceHome")}</SectionTitle>
+        <SectionTitle>{t(page.nameKey)}</SectionTitle>
         <p className="mt-sm text-body text-fg" data-testid="site-content-status">
           {state.published ? `${t("siteContent.publishedVersion")} ${state.published.number} · ${formatDateTime(state.published.publishedAt, locale)}` : t("siteContent.shipped")}
           {state.draft ? ` · ${t("siteContent.hasDraft")}` : ""}
@@ -116,27 +125,34 @@ export function SiteContentEditor({ state, canManage, categories }: { state: Sit
 
       {history ? (
         <>
-          <PageBuilder
-            history={history}
-            setHistory={(update) => setHistory((h) => (h ? update(h) : h))}
-            edit={edit}
-            canManage={canManage}
-            categories={categories}
-            previewKey={state.draftVersion}
-            toolbar={canManage ? (
-              <>
-                {dirty ? <span className="text-label text-fg-muted">{t("siteContent.saveFirst")}</span> : null}
-                <Button size="sm" onClick={() => save(history.present)} disabled={pending || !dirty}>{t("siteContent.save")}</Button>
-              </>
-            ) : null}
-          />
+          {page.kind === "marketplace_home" ? (
+            <PageBuilder
+              history={history}
+              setHistory={(update) => setHistory((h) => (h ? update(h) : h))}
+              edit={edit}
+              canManage={canManage}
+              categories={categories}
+              previewKey={state.draftVersion}
+              toolbar={toolbar}
+            />
+          ) : (
+            <SectionForms
+              history={history}
+              setHistory={(update) => setHistory((h) => (h ? update(h) : h))}
+              edit={edit}
+              canManage={canManage}
+              categories={categories}
+              previewHref={`${page.path}?draft=1`}
+              toolbar={toolbar}
+            />
+          )}
           {canManage ? (
             <Card>
               <div className="flex flex-col items-start gap-sm">
                 {reasonField}
                 <div className="flex flex-wrap gap-sm">
-                  <Button variant="accent" onClick={() => run(() => publishSiteDraftAction(state.draftVersion, reason))} disabled={pending || dirty || !state.draft || noReason}>{t("siteContent.publish")}</Button>
-                  <Button variant="danger" onClick={() => run(() => discardSiteDraftAction(state.draftVersion, reason))} disabled={pending || !state.draft || noReason}>{t("siteContent.discard")}</Button>
+                  <Button variant="accent" onClick={() => run(() => publishSiteDraftAction(page.key, state.draftVersion, reason))} disabled={pending || dirty || !state.draft || noReason}>{t("siteContent.publish")}</Button>
+                  <Button variant="danger" onClick={() => run(() => discardSiteDraftAction(page.key, state.draftVersion, reason))} disabled={pending || !state.draft || noReason}>{t("siteContent.discard")}</Button>
                 </div>
               </div>
             </Card>
@@ -152,12 +168,12 @@ export function SiteContentEditor({ state, canManage, categories }: { state: Sit
             {state.versions.map((v) => (
               <li key={v.number} className="flex flex-wrap items-center gap-md text-body text-fg">
                 <span>{`${t("siteContent.version")} ${v.number} · ${formatDateTime(v.publishedAt, locale)}`}</span>
-                {canManage ? <Button size="sm" variant="outline" disabled={pending || noReason} onClick={() => run(() => restoreSiteVersionAction(v.number, state.draftVersion, reason))}>{t("siteContent.restore")}</Button> : null}
+                {canManage ? <Button size="sm" variant="outline" disabled={pending || noReason} onClick={() => run(() => restoreSiteVersionAction(page.key, v.number, state.draftVersion, reason))}>{t("siteContent.restore")}</Button> : null}
               </li>
             ))}
           </ul>
           {canManage && state.published ? (
-            <Button className="mt-md" variant="danger" disabled={pending || noReason} onClick={() => run(() => unpublishSitePageAction(reason))}>{t("siteContent.unpublish")}</Button>
+            <Button className="mt-md" variant="danger" disabled={pending || noReason} onClick={() => run(() => unpublishSitePageAction(page.key, reason))}>{t("siteContent.unpublish")}</Button>
           ) : null}
           <ul className="mt-md flex flex-col gap-xs text-label text-fg-muted">
             {state.events.map((e, i) => <li key={i}>{`${formatDateTime(e.at, locale)} · ${t(`siteContent.event.${e.action}`)}${e.number ? ` ${e.number}` : ""} · ${e.reason}`}</li>)}
