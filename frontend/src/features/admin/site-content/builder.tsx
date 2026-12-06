@@ -12,7 +12,7 @@ import { Canvas } from "./canvas";
 import { DesignPanel } from "./design-panel";
 import { ContentField, type Category } from "./fields";
 import { redo, undo, type History } from "./history";
-import { addableTypes, addBlock, blockList, cleanContent, duplicateBlock, editableFields, moveBlock, removeBlock, resetStyle, sectionOf, setData, setHidden, setStyle, stepBlock, styleOf } from "./sections";
+import { addableTypes, addBlock, blockList, cleanContent, duplicateBlock, editableFields, moveBlock, removeBlock, resetStyle, sectionOf, setData, setHidden, setStyle, stepBlock, styleOf, typeOf } from "./sections";
 
 const DEVICE_ICON = { desktop: MonitorIcon, tablet: TabletIcon, mobile: SmartphoneIcon };
 
@@ -118,7 +118,7 @@ export function PageBuilder({ history, setHistory, edit, canManage, categories, 
                   {editableFields(section).map(([k, v]) => (
                     <ContentField key={`${selected}:${k}`} name={k} value={v} categories={categories} disabled={!canManage} onChange={(next) => edit(setData(content, selected, { ...(section.data as object), [k]: next }), `${selected}:${k}`)} />
                   ))}
-                  {section.data.type === "flash_window" ? <p className="text-label text-fg-muted" data-testid="flash-hint">{t("siteContent.flashHint")}</p> : null}
+                  {typeOf(section) === "flash_window" ? <p className="text-label text-fg-muted" data-testid="flash-hint">{t("siteContent.flashHint")}</p> : null}
                 </>
               ) : (
                 <p className="text-body text-fg-muted">{t("siteContent.catalogHint")}</p>
