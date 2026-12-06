@@ -2,7 +2,8 @@
    block keeps the built-in design. `data-surface` marks the element that paints a block. */
 .frame { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; width: var(--b-width, 100%); margin-inline: auto; margin-block: var(--b-before, 0) var(--b-after, 0); }
 .frame[data-bg] [data-surface] { background: var(--b-bg); }
-.frame[data-fg] [data-surface], .frame[data-fg] [data-surface] :is(h2, h2 span, p) { color: var(--b-fg); }
+/* Product cards (data-card) keep their own ink: they sit on a light card, not on the surface the colour control repaints. */
+.frame[data-fg] [data-surface], .frame[data-fg] [data-surface] :is(h2, h2 span, p):not([data-card] *) { color: var(--b-fg); }
 .frame[data-radius] [data-surface] { border-radius: var(--b-radius); }
 .frame[data-shadow] [data-surface] { box-shadow: var(--b-shadow); }
 .frame[data-py] [data-surface] { padding-block: var(--b-py); }
