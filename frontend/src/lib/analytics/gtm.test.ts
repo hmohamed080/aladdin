@@ -11,7 +11,7 @@ function boot(path: string, opts: { referrer?: string; cookie?: string } = {}) {
   const popstate: (() => void)[] = [];
   const jar = new Map<string, string>();
   for (const pair of (opts.cookie ?? GRANTED).split("; ").filter(Boolean)) {
-    const [name, ...rest] = pair.split("=");
+    const [name = "", ...rest] = pair.split("=");
     jar.set(name, rest.join("="));
   }
   const location = new URL(path, ORIGIN);
@@ -33,8 +33,8 @@ function boot(path: string, opts: { referrer?: string; cookie?: string } = {}) {
   Object.defineProperty(document, "cookie", {
     get: () => [...jar].map(([k, v]) => `${k}=${v}`).join("; "),
     set: (assignment: string) => {
-      const [pair, ...attrs] = assignment.split("; ");
-      const [name, ...rest] = pair.split("=");
+      const [pair = "", ...attrs] = assignment.split("; ");
+      const [name = "", ...rest] = pair.split("=");
       if (attrs.includes("Max-Age=0")) jar.delete(name);
       else jar.set(name, rest.join("="));
     },
