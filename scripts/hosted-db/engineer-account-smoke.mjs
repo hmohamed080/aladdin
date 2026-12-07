@@ -20,7 +20,8 @@ export function judgeFacts(phase, f, plan = "engineer-account") {
   const out = (pass, text) => { lines.push(`${pass ? "PASS" : "FAIL"}  ${text}`); if (!pass) ok = false; };
   const is = (key, want, text) => out(f[key] !== undefined && String(f[key]) === String(want), `${text} (expected ${want}, got ${f[key]})`);
   // the plan applies out of order: the newest version stays P.latest before and after
-  const applied = pre ? P.applied : P.applied + P.pending.length, latest = pre ? P.latest : (P.inOrderTail?.at(-1) ?? P.latest); // engineer-site-media ends with an in-order migration
+  // an out-of-order plan keeps its newest version (or ends with its in-order tail); a plain in-order plan (Production) ends with its last pending migration
+  const applied = pre ? P.applied : P.applied + P.pending.length, latest = pre ? P.latest : (P.outOfOrder ? (P.inOrderTail?.at(-1) ?? P.latest) : P.pending.at(-1));
   out(Number(f.applied_migrations) === applied && f.latest_migration === latest, `history is ${applied} / ${latest} (got ${f.applied_migrations} / ${f.latest_migration})`);
   is("engineer_closed", pre ? 1 : 0, "Engineer registration is closed");
   is("new_tables", pre ? 0 : 5, "new tables with row level security");

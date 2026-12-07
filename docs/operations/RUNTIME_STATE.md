@@ -1,3 +1,7 @@
+## Production plan `prod-engineer-site-media` (272 -> 282) prepared, not applied - 2026-12-07
+
+- Production read-only: 272, latest `20261205090001`, no new tables, default ACL gives `service_role` nothing. One plain push of ten migrations (eight Engineer, site content, site media); document `docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md`. **Not applied.** No Production snapshot at 272 or later is pinned yet, so the gate refuses; the owner takes, restore-tests and pins one first.
+
 ## Acceptance at 282 with site media applied; Production untouched - 2026-12-07
 
 - Acceptance: the owner ran `acceptance-apply.sh --plan engineer-site-media` (273 -> 282, latest `20261206120001`). The push succeeded: 1133 functions match the contract, six new tables with 0 rows (`engineer_collection_entries`, `engineer_collections`, `engineer_request_context`, `known_devices`, `profile_unavailable_periods`, `site_media`), post smoke read-only OK.

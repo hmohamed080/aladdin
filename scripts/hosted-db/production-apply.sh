@@ -15,9 +15,12 @@
 # migrations; runs the read-only marketplace-exchange-notice-smoke.sql and marketplace-return-notes-smoke.sql before and after the push. See docs/operations/MARKETPLACE_RETURN_NOTES_PRODUCTION_PLAN_20261130.md.
 # Plan: prod-admin-users-location = 20261205090001 (Admin users directory shows an organization's location), 271 -> 272, one plain push, on top of Production at 271. Recovery: the pinned forward-fix
 # admin-users-location-restore-previous.sql; needs a restore-verified PRODUCTION snapshot taken at >= 271 migrations. See docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md.
+# Plan: prod-engineer-site-media = the eight Engineer migrations 20261205150001..08, 20261206090001 (site content) and 20261206120001 (site media), 272 -> 282, one plain push (all ten sort after Production's 20261205090001, so no --include-all),
+# on top of Production at 272. New tables and a column: needs a restore-verified PRODUCTION snapshot taken at >= 272 migrations (none is pinned for 272 yet); runs the read-only engineer-account-smoke.sql before and after the push.
+# Recovery: the pinned forward-fixes engineer-registration-gate, engineer-completion and site-media; the rest only from the snapshot. See docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md.
 # See docs/operations/MARKETPLACE_ORDERS_PRODUCTION_PLAN_20261128.md, docs/operations/MARKETPLACE_V2_PRODUCTION_PLAN_20261124.md and docs/operations/PRODUCTION_CATCHUP_PLAN_20261123.md and acceptance-gate.mjs (the plan is marked target "production").
 # NOT to be run without the owner's separate explicit GO for Production. Acceptance is refused. Never uses --include-all, repair or reset.
-#   bash scripts/hosted-db/production-apply.sh --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
+#   bash scripts/hosted-db/production-apply.sh --plan prod-engineer-site-media|prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <full 40-char origin/main sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>
 # Any Production step needs a restore-verified PRODUCTION snapshot taken at 210 migrations or later, pinned in
 # PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS (acceptance-gate.mjs) after its restore test passed. Pinned: aladdin-production-20261123T142725Z (restore PASS); this script REFUSES to reach the
 # password prompt with any other label. Recovery = three pinned forward-fixes, run in this order: media-notify-remove.sql, marketplace-remove.sql, prod-catchup-restore-previous.sql (sha256-checked; they restore functions, constraints and
@@ -34,8 +37,8 @@ ACC="nxossqhdfltcqdwvbewi"; PROD="kkpkgjrweysgvhvkhzun"
 export GATE_TARGET=production
 PLAN=""; SHA=""; LABEL=""
 while [ $# -gt 0 ]; do case "$1" in --plan) PLAN="${2:-}"; shift 2;; --sha) SHA="${2:-}"; shift 2;; --backup-label) LABEL="${2:-}"; shift 2;; *) echo "unknown argument $1"; exit 2;; esac; done
-[[ "$PLAN" =~ ^(prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media)$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
-[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <label>"; exit 2; }
+[[ "$PLAN" =~ ^(prod-engineer-site-media|prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media)$ ]] || { echo "usage: --plan prod-engineer-site-media|prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <aladdin-production-YYYYMMDDTHHMMSSZ>"; exit 2; }
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: --plan prod-engineer-site-media|prod-catchup|prod-marketplace-v2|prod-marketplace-orders|prod-notes-backup-console|prod-return-notes|prod-admin-users-location|prod-site-content-media --sha <40-char sha> --backup-label <label>"; exit 2; }
 [[ "$LABEL" =~ ^aladdin-production-[0-9]{8}T[0-9]{6}Z$ ]] || { echo "--backup-label (required) must look like aladdin-production-YYYYMMDDTHHMMSSZ"; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # Plan facts come from acceptance-gate.mjs (single source): PRE_CONTRACT POST_CONTRACT N_PENDING POST_APPLIED LATEST EXPECT_CHANGED PENDING_VERSIONS
@@ -110,6 +113,10 @@ if [ "$PLAN" = "prod-return-notes" ]; then
   run "pre: marketplace-return-notes facts" "$OUT/rn-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/marketplace-return-notes-smoke.sql
   run "pre: marketplace-return-notes smoke" "$OUT/rn-pre.out" -- node scripts/hosted-db/marketplace-return-notes-smoke.mjs facts pre "$OUT/rn-pre.json" --plan "$PLAN"; cat "$OUT/rn-pre.out"
 fi
+if [ "$PLAN" = "prod-engineer-site-media" ]; then
+  run "pre: engineer-account facts" "$OUT/ea-pre.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
+  run "pre: engineer-account smoke" "$OUT/ea-pre.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts pre "$OUT/ea-pre.json" "$PLAN"; cat "$OUT/ea-pre.out"
+fi
 echo "pre-checks passed. Recovery: $RECOVERY${LABEL:+ (restore-verified Production snapshot $LABEL)}"
 
 STEP="confirmation"
@@ -165,6 +172,11 @@ if [ "$PLAN" = "prod-return-notes" ]; then
 fi
 if [ "$PLAN" = "prod-admin-users-location" ]; then
   echo "NEXT (owner): deploy the matching frontend (same commit) upload-only, check it at 0%, then promote by hand  (docs/operations/ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md)"
+fi
+if [ "$PLAN" = "prod-engineer-site-media" ]; then
+  run "post: engineer-account facts" "$OUT/ea-post.json" -- sb db query --linked -o json -f scripts/hosted-db/engineer-account-smoke.sql
+  run "post: engineer-account smoke" "$OUT/ea-post.out" -- node scripts/hosted-db/engineer-account-smoke.mjs facts post "$OUT/ea-post.json" "$PLAN"; cat "$OUT/ea-post.out"
+  echo "NEXT (owner): deploy the matching frontend (same commit) upload-only, check it at 0%, then promote by hand; SITE_MEDIA_UPLOAD_ENABLED stays \"false\" on Production until the owner decides  (docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md)"
 fi
 STEP="done"; PUSHED=0
 echo "PASS: plan $PLAN applied to Production $PROD; history $POST_APPLIED, permissions match $POST_CONTRACT, catalog diff limited to the plan's functions, media/storage counts verified."
