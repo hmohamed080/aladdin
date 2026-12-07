@@ -15,6 +15,14 @@ describe("committed Wrangler config agrees with the environment manifest", () =>
     expect(vars.R2_PRIVATE_BUCKET ?? null).toBe(ENVIRONMENT_MANIFEST.production.buckets.private);
     expect(vars.R2_SITE_BUCKET ?? null).toBe(ENVIRONMENT_MANIFEST.production.buckets.site);
   });
+  it("has site picture upload on in Production only together with everything the schema requires for it (ADR-0033)", () => {
+    const vars = wrangler.env.production.vars;
+    expect(vars.SITE_MEDIA_UPLOAD_ENABLED).toBe("true");
+    expect(vars.R2_STORAGE_ENABLED).toBe("true");
+    expect(vars.R2_PRODUCTION_WRITES_APPROVED).toBe("true");
+    expect(vars.R2_SITE_BUCKET).toBe(ENVIRONMENT_MANIFEST.production.buckets.site);
+    expect(wrangler.env.preview.vars.R2_SITE_BUCKET).toBe(ENVIRONMENT_MANIFEST.staging.buckets.site);
+  });
   it("keeps every environment's bucket, backup and project identities disjoint", () => {
     const names = [ENVIRONMENT_MANIFEST.production, ENVIRONMENT_MANIFEST.staging]
       .flatMap((e) => [...Object.values(e.buckets), ...e.backupBuckets]).filter((n): n is string => n !== null);

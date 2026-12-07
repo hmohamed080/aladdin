@@ -73,7 +73,7 @@ which `/site-media/[file]` serves to visitors with a year-long immutable cache.
 | `site_media_public(id)` | anyone | key and type of a ready picture, for the delivery route |
 
 `app.site_content_check` (save and publish) refuses a page that names an uploaded picture that is not `ready`. Uploading is behind
-`SITE_MEDIA_UPLOAD_ENABLED`: on for the Acceptance preview, **off for Production** until the independent backup covers the site bucket
+`SITE_MEDIA_UPLOAD_ENABLED`: on for the Acceptance preview, **on for Production since 2026-12-07** (it stayed off until the independent backup covered the site bucket and the credential was probed)
 and the owner approves. Plan: [`SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`](../operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md).
 
 ## Templates and ready-made sections (phase 3)

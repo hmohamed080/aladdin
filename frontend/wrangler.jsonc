@@ -111,8 +111,10 @@
         "R2_ACCOUNT_ID": "a4c2b7ac45e58a81691b9165492ce6a2",
         "R2_PRIVATE_BUCKET": "aladdin-media-private",
         "R2_SITE_BUCKET": "aladdin-site-media",
-        // Stays false until the independent backup covers aladdin-site-media and the owner approves (ADR-0033).
-        "SITE_MEDIA_UPLOAD_ENABLED": "false",
+        // ON since 2026-12-07 on the owner's approval (ADR-0033): the independent backup covers aladdin-site-media (its restore test of
+        // 2026-12-07 read the bucket) and the Production S3 credential passed the least-privilege probe (allowed bucket only).
+        // Rolling this back is `"false"` and a frontend release: pictures already uploaded keep being served.
+        "SITE_MEDIA_UPLOAD_ENABLED": "true",
         // Anonymous Landing page (`/`, no cookies, no query) is reused from the data-centre cache for this many seconds
         // (src/lib/cloudflare/landing-cache.ts). One URL only; not a zone Cache Rule. Set to "0" or remove to switch it
         // off. Takes effect only when a Worker version carrying this line is promoted by hand.

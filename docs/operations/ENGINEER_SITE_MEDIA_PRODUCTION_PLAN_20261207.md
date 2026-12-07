@@ -34,7 +34,7 @@ PowerShell, from a clean checkout equal to `origin/main`, with Git Bash (the scr
    & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-apply.sh --plan prod-engineer-site-media --sha (git rev-parse origin/main) --backup-label aladdin-production-20261207T011500Z
    ```
    It runs the read-only `engineer-account-smoke.sql` before and after, checks the permission contracts, and ends with a catalog diff limited to the plan's objects.
-3. Frontend upload, after the database: workflow `cloudflare-production.yml`, `stage = frontend-upload`, `media_mode = match-live`. The new version serves 0%; check it with the version override header, then promote on its own approval. `SITE_MEDIA_UPLOAD_ENABLED` stays `"false"` on Production until the owner decides (`wrangler.jsonc`).
+3. Frontend upload, after the database: workflow `cloudflare-production.yml`, `stage = frontend-upload`, `media_mode = match-live`. The new version serves 0% but is **outside the deployment**, so the version override header is ignored (Cloudflare: an override only selects a version that is in the current deployment). To test it first, add it at 0%: `wrangler versions deploy <live id>@100% <new id>@0% --env production --yes`, then send the header, then promote on its own approval. `SITE_MEDIA_UPLOAD_ENABLED` was `"false"` until 2026-12-07 and is switched by a separate commit and release (`wrangler.jsonc`).
 4. Frontend rollback: `wrangler rollback <previous version> --env production` (read the live version again before promoting).
 
 ## Evidence: what is verified
