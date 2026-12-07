@@ -24,12 +24,12 @@ describe("audience model", () => {
 });
 
 describe("audience pages", () => {
-  it.each(AUDIENCE_SLUGS)("%s renders its intro, how-it-works, FAQ and a preselecting sign-up link", (slug) => {
+  it.each(AUDIENCE_SLUGS)("%s renders its intro, how-it-works, FAQ and a browse link", (slug) => {
     const { container, unmount } = render(<AudiencePage slug={slug} />);
     const page = AUDIENCE_PAGES[slug];
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(page.title);
     expect(container.querySelectorAll("details").length).toBe(page.faq.length);
-    expect(container.querySelector(`a[href^="/auth/sign-up?type="]`)).not.toBeNull();
+    expect(container.querySelector(`a[href="/market"]`)).not.toBeNull();
     unmount();
   });
 
