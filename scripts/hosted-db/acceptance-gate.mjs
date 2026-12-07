@@ -1226,6 +1226,18 @@ export const hostedExpected = (P) => (P.hostedDefaultAcl ? P.changed.filter((x) 
 PLANS["prod-site-content-media"] = { target: "production", fixes: ["site-media"], recovery: "forward-fix", freshBackup: true, applied: 280, latest: ENGINEER_PENDING.at(-1),
   pending: [...SITE_CONTENT_PENDING, ...SITE_MEDIA_PENDING], preContract: ENGINEER_PENDING.at(-1), postContract: SITE_MEDIA_PENDING[0], changed: PROD_SITE_CONTENT_MEDIA_CHANGED };
 
+// prod-engineer-site-media: PRODUCTION, 272 -> 282, ONE plain push of ten migrations: the eight Engineer ones (20261205150001..08, PR #296), 20261206090001 (site content, PR #345) and 20261206120001 (site media, PR #352).
+// Read-only on Production (2026-12-07): 272 applied, latest 20261205090001, none of the new tables exist, and every pending version sorts AFTER the latest applied, so no --include-all (unlike Acceptance, where the
+// Engineer migrations were older than 20261206090001). Production holds nothing newer, so this is the ONLY plan that can pass the dry run today: main carries all ten, and a plan for the Engineer migrations alone
+// (or prod-site-content-media on top of them) would be refused as the dry run lists ten, exactly the lapse of the first Acceptance order. The permission contract does not move before 20261206120001 for Production's
+// 272 state: preContract is the one prod-admin-users-location verified (20261129130001), postContract is site-media's. "changed" is the union of the Engineer list and the site-content/site-media list, both MEASURED on a
+// scratch database, and NOT measured as one run; catalog-diff.mjs enforces it after the push. Hosted Production gives service_role no privileges on tables the migrations create (default ACL of postgres in public,
+// read 2026-12-07), as Acceptance does, so the hosted diff uses hostedExpected (without the 88 CI-only service_role grants). New tables and a column: a restore-verified PRODUCTION snapshot taken at >= 272 migrations is
+// mandatory (none is pinned for 272). Recovery: the pinned forward-fixes engineer-registration-gate, engineer-completion and site-media; the rest of the Engineer migrations and site content have only the snapshot.
+PLANS["prod-engineer-site-media"] = { target: "production", fixes: [...PLANS["engineer-account"].fixes, "site-media"], recovery: "forward-fix", freshBackup: true, hostedDefaultAcl: true, applied: 272, latest: ADMIN_USERS_LOCATION_PENDING.at(-1),
+  pending: [...ENGINEER_PENDING, ...SITE_CONTENT_PENDING, ...SITE_MEDIA_PENDING], preContract: BACKUP_CONSOLE_PENDING[0], postContract: SITE_MEDIA_PENDING[0],
+  changed: [...new Set([...PLANS["engineer-account"].changed, ...PROD_SITE_CONTENT_MEDIA_CHANGED])].sort() };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
