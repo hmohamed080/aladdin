@@ -7,9 +7,11 @@
 #   stage = check     builds and bundles both Workers (dry run). Uploads nothing. The default.
 #   stage = backend   deploys `aladdin-backend-production` (FastAPI in a Container). Run first.
 #   stage = frontend-upload  UPLOAD-ONLY: builds and uploads the frontend as a NEW VERSION that is NOT deployed (serves 0% of traffic;
-#                     users are unaffected). Test it on the live hostname with the request header
+#                     users are unaffected). The version override header
 #                       Cloudflare-Workers-Version-Overrides: aladdin-frontend-production="<version id>"
-#                     (only requests that carry it reach the new version), then promote it by hand with
+#                     only selects a version that is IN THE CURRENT DEPLOYMENT: an uploaded-only version ignores it. To test at 0% first add it:
+#                       wrangler versions deploy <live id>@100% <new id>@0% --env production --yes
+#                     (then only requests that carry the header reach the new version). Promote it by hand with
 #                       wrangler versions deploy <version id>@100% --env production
 #                     which is the user-facing activation and needs its own approval. Never promotes by itself.
 #   stage = frontend  deploys `aladdin-frontend-production`. Refuses to run unless the backend Worker already
