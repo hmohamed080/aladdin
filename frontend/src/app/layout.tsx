@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/toast";
 import { createTranslator } from "@/lib/i18n/translate";
 import { GA_MEASUREMENT_ID, gtmBootstrap } from "@/lib/analytics/gtm";
 import { readGtmContainerId } from "@/lib/env";
+import { AnalyticsConsentBanner } from "@/features/analytics-consent/analytics-consent-banner";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
 import "./globals.css";
 import "@/styles/engineer-palette.css";
@@ -75,6 +76,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {children}
         {/* The one toast region (transient confirmations that outlive the dialog or control that raised them). */}
         <Toaster dismissLabel={createTranslator(locale)("common.close")} />
+        {gtmScript ? (
+          <AnalyticsConsentBanner
+            labels={{
+              regionLabel: createTranslator(locale)("analyticsConsent.regionLabel"),
+              message: createTranslator(locale)("analyticsConsent.message"),
+              accept: createTranslator(locale)("analyticsConsent.accept"),
+              reject: createTranslator(locale)("analyticsConsent.reject"),
+              policy: createTranslator(locale)("analyticsConsent.policy"),
+            }}
+          />
+        ) : null}
       </body>
     </html>
   );
