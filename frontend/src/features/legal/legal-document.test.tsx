@@ -34,6 +34,13 @@ describe("published legal documents", () => {
     expect(document.querySelector('a[href="/legal/privacy"]')).toBeInTheDocument();
   });
 
+  it.each(["en", "ar"] as const)("the %s Privacy Policy discloses Google Analytics and no longer denies analytics cookies", (locale) => {
+    const text = JSON.stringify(legalDocument("privacy", locale));
+    expect(text).toContain("Google Analytics");
+    expect(text).not.toContain("third-party analytics cookies");
+    expect(text).not.toContain("كوكيز تحليلات من جهات أخرى");
+  });
+
   it("uses the monitored info inbox", () => {
     expect(PRIVACY_CONTACT_EMAIL).toBe("info@aladdindecore.com");
   });

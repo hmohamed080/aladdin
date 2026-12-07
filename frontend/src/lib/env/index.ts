@@ -149,6 +149,11 @@ export function isMarketplaceDemoEnabled(): boolean {
   return process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_APP_ENV === "staging";
 }
 
+/** Google Tag Manager container (public). Unset = no analytics; `gtmBootstrap` validates the format. */
+export function readGtmContainerId(): string | undefined {
+  return process.env.NEXT_PUBLIC_GTM_ID?.trim();
+}
+
 export function readPublicEnv(): PublicEnv {
   return parsePublicEnv({
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,

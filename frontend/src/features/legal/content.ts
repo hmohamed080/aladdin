@@ -94,6 +94,7 @@ const privacyEn: LegalDocument = {
           "Resend — sending account emails, such as the link that confirms a contact email you add.",
           "Meta (WhatsApp) — sending the one-time code that verifies a mobile number when you sign up with one.",
           "Google and Meta (Facebook) — only if you choose to sign in with them.",
+          "Google (Google Analytics, through Google Tag Manager) — counts visits to our public pages, as described in section 7.",
         ),
         p("Other Aladdin users see the information you choose to publish or send to them. We may also disclose data when required by law or to protect the rights and safety of our users."),
       ],
@@ -114,14 +115,15 @@ const privacyEn: LegalDocument = {
       id: "cookies",
       heading: "7. Cookies",
       blocks: [
-        p("We use only cookies that the service needs to work:"),
+        p("We use the cookies that the service needs to work:"),
         list(
           "Sign-in session cookies that keep you signed in.",
           "A language cookie that remembers whether you use Arabic or English.",
           "Short-lived cookies used during password recovery and mobile-number sign-up, which expire within minutes.",
           "Cloudflare Turnstile may set cookies needed for bot protection.",
         ),
-        p("We do not use advertising or third-party analytics cookies."),
+        p("On our public pages only (the home page, the Marketplace and the legal pages) we also use Google Analytics, through Google Tag Manager, to count visits and understand how people use the site. Google sets analytics cookies in your browser (such as _ga) and receives the page you viewed, your IP address, your approximate location, your browser and device, and how you interacted with the page. It is not used on sign-in, registration, account, workspace or admin pages, and we do not send it your name, email address, phone number or account content."),
+        p("You can block these cookies in your browser settings or with Google's Analytics opt-out browser add-on. We do not use them for advertising."),
       ],
     },
     {
@@ -233,6 +235,7 @@ const privacyAr: LegalDocument = {
           "Resend — إرسال رسائل البريد الخاصة بالحساب، مثل رابط تأكيد بريد التواصل الذي تضيفه.",
           "Meta (واتساب) — إرسال الرمز الذي يؤكد رقم موبايلك عند التسجيل به.",
           "Google وMeta (Facebook) — فقط إذا اخترت الدخول من خلالهما.",
+          "Google (Google Analytics عبر Google Tag Manager) — لعدّ الزيارات على صفحاتنا العامة كما في القسم ٧.",
         ),
         p("يرى مستخدمو علاء الدين الآخرون المعلومات التي تختار نشرها أو إرسالها إليهم. وقد نفصح عن البيانات إذا تطلّب القانون ذلك أو لحماية حقوق مستخدمينا وسلامتهم."),
       ],
@@ -253,14 +256,15 @@ const privacyAr: LegalDocument = {
       id: "cookies",
       heading: "٧. ملفات تعريف الارتباط (الكوكيز)",
       blocks: [
-        p("نستخدم فقط الكوكيز التي تحتاجها الخدمة لتعمل:"),
+        p("نستخدم الكوكيز التي تحتاجها الخدمة لتعمل:"),
         list(
           "كوكيز جلسة الدخول التي تُبقيك مسجّلًا.",
           "كوكي اللغة الذي يتذكر استخدامك للعربية أو الإنجليزية.",
           "كوكيز قصيرة العمر تُستخدم أثناء استعادة كلمة المرور والتسجيل برقم الموبايل وتنتهي خلال دقائق.",
           "قد يضع Cloudflare Turnstile كوكيز لازمة للحماية من البرامج الآلية.",
         ),
-        p("لا نستخدم كوكيز إعلانية أو كوكيز تحليلات من جهات أخرى."),
+        p("وفي صفحاتنا العامة فقط (الصفحة الرئيسية والسوق وصفحات السياسات) نستخدم أيضًا Google Analytics عبر Google Tag Manager لعدّ الزيارات وفهم كيف يستخدم الناس الموقع. تضع Google كوكيز تحليلات في متصفحك (مثل _ga) وتستلم الصفحة التي زرتها وعنوان IP الخاص بك وموقعك التقريبي ونوع المتصفح والجهاز وكيف تفاعلت مع الصفحة. ولا يُستخدم في صفحات الدخول والتسجيل والحساب ومساحة العمل ولوحة الإدارة، ولا نرسل إليها اسمك أو بريدك الإلكتروني أو رقم هاتفك أو محتوى حسابك."),
+        p("يمكنك منع هذه الكوكيز من إعدادات متصفحك أو بإضافة إلغاء الاشتراك في Google Analytics للمتصفح. ولا نستخدمها للإعلانات."),
       ],
     },
     {
@@ -724,7 +728,7 @@ export type LegalDocumentKey = keyof typeof DOCUMENTS;
 /** When each document last changed (ISO date). */
 export const LEGAL_UPDATED_AT: Record<LegalDocumentKey, string> = {
   terms: "2026-11-10",
-  privacy: "2026-11-10",
+  privacy: "2026-12-07",
   dataDeletion: "2026-10-17",
 };
 
