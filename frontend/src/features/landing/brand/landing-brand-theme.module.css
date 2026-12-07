@@ -1,6 +1,6 @@
 /* Day / night pill. Landing palette only (navy, sand, terracotta, cream), no artwork: a plain track and a knob that is the sun by day and the moon by night. */
 .switch { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 72px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; --knob: 26px; --pad: 5px; --travel: 36px; }
-.track { position: relative; display: block; width: 72px; height: 36px; overflow: hidden; border-radius: 999px; border: 2px solid var(--landing-cream); box-sizing: content-box; background: var(--landing-sand); box-shadow: 0 6px 14px color-mix(in srgb, var(--landing-navy) 40%, transparent); transition: background 0.4s ease, transform 0.2s ease; }
+.track { position: relative; display: block; width: 72px; height: 36px; overflow: hidden; border-radius: 999px; border: 2px solid var(--landing-cream); box-sizing: content-box; background: var(--landing-cream); box-shadow: 0 6px 14px color-mix(in srgb, var(--landing-navy) 40%, transparent); transition: background 0.4s ease, transform 0.2s ease; }
 .switch:active .track { transform: scale(0.97); }
 .switch[aria-checked="true"] .track { background: var(--landing-navy-raised); }
 /* Sun: terracotta, on the right. Moon: cream with two soft craters, sliding to the left. */

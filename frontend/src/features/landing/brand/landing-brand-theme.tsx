@@ -10,7 +10,7 @@ const LABEL: Record<Locale, string> = { ar: "الوضع الداكن", en: "Dark
 
 /**
  * Day / night switch of the landing. Light is the default: only an explicit "dark" choice turns it on (no System here).
- * A plain pill: sand by day, navy by night, with the knob as the sun or the moon. Drawn left to right in both languages.
+ * A plain pill: cream by day, navy by night, with the knob as the sun or the moon. Drawn left to right in both languages.
  */
 export function LandingBrandTheme({ current = "system", locale = "ar", small = false }: { current?: ThemePreference; locale?: Locale; small?: boolean }) {
   const { preference } = useThemeState(current, "light");
