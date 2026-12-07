@@ -1,6 +1,8 @@
-## Prepared, not applied: `20261206120001` (site media) - 2026-12-06
+## Acceptance at 282 with site media applied; Production untouched - 2026-12-07
 
-- Branch `feat/page-builder-upload`: migration `20261206120001_site_media.sql` (picture upload for the page builder). Applied nowhere; Acceptance stays at 273. Needs `20261206090001`. Upload code is off in Production (`SITE_MEDIA_UPLOAD_ENABLED="false"`). Plan: `docs/operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`.
+- Acceptance: the owner ran `acceptance-apply.sh --plan engineer-site-media` (273 -> 282, latest `20261206120001`). The push succeeded: 1133 functions match the contract, six new tables with 0 rows (`engineer_collection_entries`, `engineer_collections`, `engineer_request_context`, `known_devices`, `profile_unavailable_periods`, `site_media`), post smoke read-only OK.
+- The script then FAILED at `post: catalog diff`: the plan expected 88 `service_role` grants that Acceptance never has (hosted default ACL gives `service_role` nothing on tables `postgres` creates; CI measured them). Zero unexpected changes. The final PASS line was never printed. Fix: PR #356 (`hostedExpected`), not merged yet.
+- Still open: the pinned snapshot is the 273 one (stale after the push); `check-r2-credential-scope.mjs`, stable preview redeploy, real upload test and read-only post checks are owner-run and not done. Production: not applied, default ACL not checked, needs its own plan and a snapshot at 280 or later. Upload code is off in Production (`SITE_MEDIA_UPLOAD_ENABLED="false"`). Plan: `docs/operations/SITE_MEDIA_ACCEPTANCE_PRODUCTION_PLAN_20261206.md`.
 
 ## Acceptance migration `20261206090001` (site content) - 2026-12-05
 
