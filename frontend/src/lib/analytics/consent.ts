@@ -7,6 +7,9 @@ export const ANALYTICS_CONSENT_COOKIE = "aladdin_analytics_consent";
 /** Six months. */
 export const ANALYTICS_CONSENT_MAX_AGE_SECONDS = 15552000;
 
+/** Fired on `window` after every change, so every consent control on the page can re-read the cookie. */
+export const ANALYTICS_CONSENT_CHANGE_EVENT = "aladdin:analytics-consent";
+
 export type AnalyticsConsent = "granted" | "denied";
 
 declare global {
@@ -31,5 +34,6 @@ export function readAnalyticsConsent(cookieHeader?: string): AnalyticsConsent | 
 export function setAnalyticsConsent(value: AnalyticsConsent): boolean {
   if (typeof window === "undefined" || typeof window.__aladdinAnalyticsConsent !== "function") return false;
   window.__aladdinAnalyticsConsent(value);
+  window.dispatchEvent(new Event(ANALYTICS_CONSENT_CHANGE_EVENT));
   return true;
 }

@@ -2,15 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { isPublicAnalyticsPath } from "@/lib/analytics/gtm";
-import { readAnalyticsConsent, setAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent";
+import { setAnalyticsConsent } from "@/lib/analytics/consent";
+import { Button } from "@/components/ui/controls";
+import { useAnalyticsConsent } from "./use-analytics-consent";
 
 export type AnalyticsConsentLabels = { regionLabel: string; message: string; accept: string; reject: string; policy: string };
-
-/** One class string for both buttons: accepting and rejecting carry exactly the same visual weight. */
-const CHOICE_BUTTON =
-  "inline-flex min-h-10 items-center justify-center rounded-md border border-strong bg-surface px-md text-label font-medium text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
 /**
  * Asks once, on public pages, whether Google Analytics may run. It lives in the root layout (which has no i18n
@@ -19,18 +16,9 @@ const CHOICE_BUTTON =
  */
 export function AnalyticsConsentBanner({ labels }: { labels: AnalyticsConsentLabels }) {
   const pathname = usePathname();
-  const [answered, setAnswered] = useState(true);
+  const { available, choice } = useAnalyticsConsent();
 
-  useEffect(() => {
-    setAnswered(readAnalyticsConsent() !== null || typeof window.__aladdinAnalyticsConsent !== "function");
-  }, []);
-
-  if (answered || !isPublicAnalyticsPath(pathname)) return null;
-
-  const choose = (value: AnalyticsConsent) => {
-    setAnalyticsConsent(value);
-    setAnswered(true);
-  };
+  if (!available || choice !== null || !isPublicAnalyticsPath(pathname)) return null;
 
   return (
     <section
@@ -44,12 +32,12 @@ export function AnalyticsConsentBanner({ labels }: { labels: AnalyticsConsentLab
         </Link>
       </p>
       <div className="flex shrink-0 gap-sm">
-        <button type="button" className={CHOICE_BUTTON} onClick={() => choose("denied")}>
+        <Button variant="outline" onClick={() => setAnalyticsConsent("denied")}>
           {labels.reject}
-        </button>
-        <button type="button" className={CHOICE_BUTTON} onClick={() => choose("granted")}>
+        </Button>
+        <Button variant="outline" onClick={() => setAnalyticsConsent("granted")}>
           {labels.accept}
-        </button>
+        </Button>
       </div>
     </section>
   );

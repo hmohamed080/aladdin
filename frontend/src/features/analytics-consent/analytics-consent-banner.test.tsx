@@ -17,7 +17,9 @@ describe("AnalyticsConsentBanner", () => {
   beforeEach(() => {
     pathname.value = "/market";
     clearCookie();
-    hook = vi.fn();
+    hook = vi.fn((value: string) => {
+      document.cookie = `aladdin_analytics_consent=${value}; Path=/`;
+    });
     window.__aladdinAnalyticsConsent = hook;
   });
   afterEach(() => {

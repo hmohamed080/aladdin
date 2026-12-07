@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n/context";
-import { readAnalyticsConsent, setAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent";
+import { setAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics/consent";
+import { Button } from "@/components/ui/controls";
+import { useAnalyticsConsent } from "./use-analytics-consent";
 
 /**
  * The way back: shows the visitor's analytics choice and lets them change it at any time (Privacy Policy, Cookies).
@@ -10,13 +11,7 @@ import { readAnalyticsConsent, setAnalyticsConsent, type AnalyticsConsent } from
  */
 export function CookieSettingsButton() {
   const { t } = useI18n();
-  const [available, setAvailable] = useState(false);
-  const [choice, setChoice] = useState<AnalyticsConsent | null>(null);
-
-  useEffect(() => {
-    setAvailable(typeof window.__aladdinAnalyticsConsent === "function");
-    setChoice(readAnalyticsConsent());
-  }, []);
+  const { available, choice } = useAnalyticsConsent();
 
   if (!available) return null;
 
@@ -28,16 +23,9 @@ export function CookieSettingsButton() {
       <p className="text-body text-fg-secondary">
         {t("analyticsConsent.settingsLabel")}: <span className="font-medium text-fg">{status}</span>
       </p>
-      <button
-        type="button"
-        className="inline-flex min-h-10 items-center justify-center rounded-md border border-strong bg-surface px-md text-label font-medium text-fg hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        onClick={() => {
-          setAnalyticsConsent(next);
-          setChoice(next);
-        }}
-      >
+      <Button variant="outline" onClick={() => setAnalyticsConsent(next)}>
         {next === "granted" ? t("analyticsConsent.settingsTurnOn") : t("analyticsConsent.settingsTurnOff")}
-      </button>
+      </Button>
     </div>
   );
 }
