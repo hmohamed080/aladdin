@@ -8888,3 +8888,8 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 
 ## 2026-12-07 - Engineer profile showed a raw translation key for "Ready now"
 - Owner test on Acceptance: the profile page showed `onboarding.professional.availabilities.immediate` (the Engineer migration added the `immediate` readiness, the catalogs had no label; the editor special-cased it, the view did not). Added `immediate` to the ar and en catalogs and a test that every readiness value has a label. Frontend only; nothing hosted changed.
+
+## 2026-12-07 - Production snapshot aladdin-production-20261207T011500Z pinned (272, restore PASS)
+- The owner took a Production backup at 272 (run 47727688772, ledger `app.backup_runs`) and ran the restore test (run 47810245070, succeeded). Log read: `RESULT: PASS`, fingerprint, 234 tables / 34671 rows and R2 inventory exact, 1380 files, 21/21 sampled, site bucket 0 objects.
+- Pinned in `PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS` (`acceptance-gate.mjs`); `prod-engineer-site-media` now passes the recovery check with that label; the 271 snapshot stays refused. Tests updated (618 pass).
+- Production is still untouched. A restore to this snapshot loses writes after 01:14Z 2026-12-07; take a fresher backup if activity is heavy. Preflight and apply remain owner-run with an explicit GO.

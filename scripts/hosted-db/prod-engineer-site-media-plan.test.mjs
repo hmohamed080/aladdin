@@ -69,13 +69,14 @@ test("after the push: 282 applied, latest 20261206120001, nothing pending; a par
   assert.ok(bad.some((x) => /expected 282/.test(x)) && bad.some((x) => /still pending/.test(x)), JSON.stringify(bad));
 });
 
-test("recovery needs a restore-verified PRODUCTION snapshot taken at >= 272; none is pinned for 272 yet, so the gate refuses today", () => {
+test("recovery needs a restore-verified PRODUCTION snapshot taken at >= 272: the one of 2026-12-07 (272, restore PASS) is pinned; the 271 one and no label are refused", () => {
   const prod = PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS;
+  const PINNED = "aladdin-production-20261207T011500Z";
+  assert.deepEqual(prod[PINNED], { backupRun: "47727688772", restoreRun: "47810245070", tables: 234, rows: 34671, migrations: 272 });
+  assert.deepEqual(checkRecovery({ plan: NAME, label: PINNED, forwardFixSha256: shas() }), []);
   assert.ok(checkRecovery({ plan: NAME, label: "", forwardFixSha256: shas() }).some((x) => /needs --backup-label/.test(x)));
-  const newest = Math.max(...Object.values(prod).map((s) => s.migrations));
-  assert.ok(newest < P().applied, `a pinned Production snapshot at ${newest} would already satisfy ${P().applied}; re-check the plan`);
-  const label = Object.keys(prod).find((k) => prod[k].migrations === newest);
-  assert.ok(checkRecovery({ plan: NAME, label, forwardFixSha256: shas() }).some((x) => /needs one taken at \d+ or later/.test(x)));
+  // the snapshot of 2026-12-05 was taken at 271: not enough for this plan
+  assert.ok(checkRecovery({ plan: NAME, label: "aladdin-production-20261205T030940Z", forwardFixSha256: shas() }).some((x) => /needs one taken at 272 or later/.test(x)));
   // an Acceptance snapshot is not a Production snapshot
   assert.ok(checkRecovery({ plan: NAME, label: "aladdin-acceptance-20261206T015522Z", forwardFixSha256: shas() }).some((x) => /not a pinned restore-verified PRODUCTION snapshot/.test(x)));
   // every forward-fix is pinned and matches the file in this checkout
@@ -122,7 +123,7 @@ test("scripts: only the Production scripts know the plan, they run the smoke bef
   assert.ok(!/(sb|supabase)[^\n"]*--include-all|migration repair|db reset/.test(apply.replace(/^#.*$/gm, "")));
 });
 
-test("the Production plan document exists and states the order, the missing snapshot and what stays owner-run", () => {
+test("the Production plan document exists and states the order, the snapshot and what stays owner-run", () => {
   const f = "../../docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md";
   assert.ok(existsSync(here(f)), f);
   const doc = read(f);
