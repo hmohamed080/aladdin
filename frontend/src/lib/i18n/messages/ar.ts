@@ -3889,7 +3889,7 @@ export const ar: Messages = {
         key_accounts: "حسابات رئيسية",
       },
       languages: { arabic: "العربية", english: "الإنجليزية", french: "الفرنسية" },
-      availabilities: { within_week: "متاح خلال أسبوع", within_month: "متاح خلال شهر", flexible: "مرن" },
+      availabilities: { immediate: "جاهز الآن", within_week: "متاح خلال أسبوع", within_month: "متاح خلال شهر", flexible: "مرن" },
       location: {
         title: "مناطق الخدمة",
         subtitle: "حدّد أين تقدّم خدماتك، دون طلب عنوان مكتب.",

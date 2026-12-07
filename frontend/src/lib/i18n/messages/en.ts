@@ -4028,7 +4028,7 @@ export const en = {
         key_accounts: "Key accounts",
       },
       languages: { arabic: "Arabic", english: "English", french: "French" },
-      availabilities: { within_week: "Within a week", within_month: "Within a month", flexible: "Flexible" },
+      availabilities: { immediate: "Ready now", within_week: "Within a week", within_month: "Within a month", flexible: "Flexible" },
       location: {
         title: "Service areas",
         subtitle: "Tell us where you work — no office address required.",
