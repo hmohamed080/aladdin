@@ -47,6 +47,16 @@ describe("MediaLibrary uploads", () => {
     expect(screen.getAllByRole("button", { name: /^Use this picture: aladdin-logo/ }).length).toBeGreaterThan(0);
   });
 
+  it("offers no upload or delete to an admin who may only view, but still lists and copies the pictures", async () => {
+    actions.list.mockResolvedValue({ ok: true, items: [item(ID, "Summer sale"), item(ID2, "Used one", true)], uploadEnabled: true });
+    wrap(<MediaLibrary canManage={false} />);
+    expect(await screen.findByRole("button", { name: "Copy path: Summer sale" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Upload a picture" })).toBeNull();
+    expect(screen.queryByTestId("site-media-upload")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Delete: / })).toBeNull();
+    expect(screen.queryByText("Uploading is not switched on in this environment yet.")).toBeNull();
+  });
+
   it("says uploading is off when the environment does not have it", async () => {
     wrap(<MediaLibrary />);
     await waitFor(() => expect(actions.list).toHaveBeenCalled());

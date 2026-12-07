@@ -24,9 +24,10 @@ const nameOf = (src: string) => src.slice(src.lastIndexOf("/") + 1);
 /**
  * The pictures a page may use: the ones uploaded from Admin first, then the bundled ones, with a search box. With `onPick`
  * a picture is chosen by clicking it (the image field of the builder); without it each picture offers its path to copy and
- * an uploaded one can be deleted (the media page). Uploading is offered when the environment has it switched on.
+ * an uploaded one can be deleted (the media page). Uploading is offered when the environment has it switched on, and
+ * uploading and deleting only to an admin who may manage site content (`canManage`); the database refuses anyone else anyway.
  */
-export function MediaLibrary({ onPick, current }: { onPick?: (src: string) => void; current?: string }) {
+export function MediaLibrary({ onPick, current, canManage = true }: { onPick?: (src: string) => void; current?: string; canManage?: boolean }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -107,6 +108,7 @@ export function MediaLibrary({ onPick, current }: { onPick?: (src: string) => vo
         <span className="text-label text-fg-muted" aria-live="polite">{t("siteContent.media.count").replace("{count}", String(total))}</span>
       </div>
 
+      {canManage ? (
       <div className="flex flex-col gap-xs rounded-sm border border-strong p-sm" data-testid="site-media-upload">
         {uploadEnabled ? (
           <>
@@ -124,6 +126,7 @@ export function MediaLibrary({ onPick, current }: { onPick?: (src: string) => vo
         )}
         {notice ? <p role={notice.tone === "error" ? "alert" : "status"} className={`text-label ${notice.tone === "error" ? "text-danger" : "text-success"}`}>{notice.text}</p> : null}
       </div>
+      ) : null}
 
       {total === 0 ? <p className="text-body text-fg-muted">{t("siteContent.media.none")}</p> : null}
 
@@ -149,7 +152,7 @@ export function MediaLibrary({ onPick, current }: { onPick?: (src: string) => vo
                       <Button variant="ghost" size="sm" aria-label={`${t("siteContent.media.copy")}: ${item.label ?? nameOf(item.src)}`} onClick={() => copy(item.src)}>
                         {copied === item.src ? t("siteContent.media.copied") : t("siteContent.media.copy")}
                       </Button>
-                      {item.inUse ? (
+                      {!canManage ? null : item.inUse ? (
                         <span className="text-label text-fg-muted">{t("siteContent.media.inUse")}</span>
                       ) : removing === item.id ? null : (
                         <Button variant="ghost" size="sm" aria-label={`${t("siteContent.media.remove")}: ${item.label ?? nameOf(item.src)}`} disabled={busy} onClick={() => { setRemoving(item.id); setReason(""); }}>

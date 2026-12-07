@@ -13,6 +13,8 @@
  */
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export async function checkScope(client, { allowed, forbidden }) {
   const problems = [];
@@ -41,7 +43,8 @@ export async function checkScope(client, { allowed, forbidden }) {
   return problems;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// fileURLToPath so the direct run also works on Windows (`file://D:\...` never equals import.meta.url there)
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const args = process.argv.slice(2);
   const take = (flag) => args.flatMap((a, i) => (a === flag ? [args[i + 1]] : []));
   const [allowed] = take("--allowed");
