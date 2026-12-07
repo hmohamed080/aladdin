@@ -1,12 +1,13 @@
-import { PlayIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCE_SLUGS, AUDIENCES, isChoiceComingSoon, signUpHref, type AudienceSlug } from "@/lib/taxonomy/audiences";
 import { bukra, hurme } from "../landing/brand/landing-brand-fonts";
 import landing from "../landing/brand/landing-brand.module.css";
+import { BrandIcon } from "../landing/brand/landing-brand-icons";
 import { AUDIENCE_CARDS, AUDIENCE_PAGES, type AudiencePageContent } from "../landing/brand/landing-sections";
 import styles from "./audience-page.module.css";
 import { HowShowcase } from "./how-showcase";
+import { ACCOUNT_DETAILS, ACCOUNTS_COPY, AUDIENCE_DIFFERENCE, DIFFERENCE_COPY, PLATFORM_ABOUT } from "./platform-copy";
 import { Reveal } from "./reveal";
 
 /** The page-to-page nav uses the same audience names as the cards on the landing page (one source). */
@@ -18,12 +19,13 @@ const THUMBS = ["role_home", "room", "role_company", "role_design"] as const;
 /**
  * One audience landing page. Server component, driven entirely by `AudiencePageContent`, so the published copy from the
  * content layer can replace the default without touching this file. Layout: video hero, tag strip, benefits with photo,
- * how-it-works with a showcase card, trust headline, FAQ, closing call to action.
+ * what the platform is, how it differs, how-it-works with a showcase card, trust headline, FAQ, closing call to action.
  */
 export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[slug] }: { slug: AudienceSlug; signedIn?: boolean; content?: AudiencePageContent }) {
   const accounts = AUDIENCES[slug].accounts;
   // Registration is "coming soon" only when every account of the page is; otherwise sign up goes to the first open one.
-  const open = accounts.find((a) => !isChoiceComingSoon(a.choiceKey));
+  const openAccounts = accounts.filter((a) => !isChoiceComingSoon(a.choiceKey));
+  const open = openAccounts[0];
   const tag = accounts.map((a) => a.title).join(" · ");
   const comingSoon = open === undefined;
   return (
@@ -49,7 +51,7 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
           </Reveal>
           <Reveal soft className={styles.heroMedia}>
             <Image src={`/landing-brand/${AUDIENCE_IMG(slug)}.jpg`} alt="" fill priority sizes="(max-width: 900px) 100vw, 560px" />
-            <span className={styles.play} aria-hidden="true"><PlayIcon size={28} weight="fill" /></span>
+            <span className={styles.play} aria-hidden="true"><BrandIcon name="play" size={28} /></span>
             <span className={styles.time} aria-hidden="true">00:35</span>
           </Reveal>
         </section>
@@ -59,6 +61,36 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
           {comingSoon ? <span className={styles.badgePending}>التسجيل يفتح قريبًا</span> : null}
         </Reveal>
 
+        <section className={styles.about} aria-labelledby="aud-about">
+          <Reveal className={styles.aboutCopy}>
+            <h2 id="aud-about">{PLATFORM_ABOUT.title}</h2>
+            <p>{PLATFORM_ABOUT.body}</p>
+          </Reveal>
+          <ul className={styles.pillars}>
+            {PLATFORM_ABOUT.pillars.map((pl, i) => <Reveal as="li" key={pl.title} delay={i * 90}><h3>{pl.title}</h3><p>{pl.body}</p></Reveal>)}
+          </ul>
+        </section>
+
+        <section className={styles.accounts} aria-labelledby="aud-accounts">
+          <h2 id="aud-accounts">{accounts.length > 1 ? ACCOUNTS_COPY.many : ACCOUNTS_COPY.one}</h2>
+          <ul>
+            {accounts.map((a, i) => {
+              const detail = ACCOUNT_DETAILS[a.choiceKey];
+              return (
+                <Reveal as="li" key={a.choiceKey} delay={i * 90}>
+                  <div className={styles.accountHead}>
+                    <h3>{a.title}</h3>
+                    {isChoiceComingSoon(a.choiceKey) ? <span className={styles.badgePending}>{ACCOUNTS_COPY.soon}</span> : null}
+                  </div>
+                  <p>{a.body}</p>
+                  {detail ? <p className={styles.accountDoes}>{detail.does}</p> : null}
+                  {detail?.kinds ? <ul className={styles.kinds} aria-label={ACCOUNTS_COPY.kindsLabel}>{detail.kinds.map((k) => <li key={k}>{k}</li>)}</ul> : null}
+                </Reveal>
+              );
+            })}
+          </ul>
+        </section>
+
         <section className={styles.benefits}>
           <div className={styles.benefitsCopy}>
             <h2>ما الذي تكسبه؟</h2>
@@ -67,6 +99,19 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
             </ul>
           </div>
           <Reveal className={styles.benefitsImg}><Image src={`/landing-brand/${AUDIENCE_IMG(slug)}.jpg`} alt="" fill sizes="(max-width: 900px) 100vw, 520px" /></Reveal>
+        </section>
+
+        <section className={styles.diff} aria-labelledby="aud-diff">
+          <h2 id="aud-diff">{DIFFERENCE_COPY.title}</h2>
+          <div className={styles.diffHead} aria-hidden="true"><span>{DIFFERENCE_COPY.withoutLabel}</span><span>{DIFFERENCE_COPY.withLabel}</span></div>
+          <ul>
+            {AUDIENCE_DIFFERENCE[slug].map((row, i) => (
+              <Reveal as="li" key={row.with} delay={i * 90}>
+                <p className={styles.diffWithout}><span className={styles.srOnly}>{DIFFERENCE_COPY.withoutLabel}: </span>{row.without}</p>
+                <p className={styles.diffWith}><span className={styles.srOnly}>{DIFFERENCE_COPY.withLabel}: </span>{row.with}</p>
+              </Reveal>
+            ))}
+          </ul>
         </section>
 
         <HowShowcase steps={content.how} images={[AUDIENCE_IMG(slug), ...AUDIENCE_SLUGS.filter((a) => a !== slug).map(AUDIENCE_IMG)]} thumbs={[...THUMBS]} cta="تصفح المنصة" ctaHref="/market" />
@@ -88,7 +133,10 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
           <h2>{content.cta}</h2>
           <p>{content.intro}</p>
           <div className={styles.finalActions}>
-            {comingSoon || signedIn ? null : <a className={styles.btnLight} href={signUpHref(open?.choiceKey)}>{content.cta}</a>}
+            {/* One action per open account type: a visitor of a multi-account page (importer, distributor...) must be able to pick their own. */}
+            {comingSoon || signedIn ? null : openAccounts.length > 1
+              ? openAccounts.map((a) => <a key={a.choiceKey} className={styles.btnLight} href={signUpHref(a.choiceKey)}>{`${content.cta}: ${a.title}`}</a>)
+              : <a className={styles.btnLight} href={signUpHref(open?.choiceKey)}>{content.cta}</a>}
             <a className={comingSoon || signedIn ? styles.btnLight : styles.btnGhost} href="/market">تصفح المنصة</a>
           </div>
         </Reveal>

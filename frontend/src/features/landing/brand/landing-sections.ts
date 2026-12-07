@@ -85,12 +85,13 @@ export const HERO_ACCORDION: HeroAccordionContent = {
   ],
 };
 
+/** Order on the landing cards and in the audience nav (the nav reads this list): businesses and professionals first, individuals last. */
 export const AUDIENCE_CARDS: AudienceCardContent[] = [
-  { slug: "individuals", icon: "home", img: "role_home", title: "الأفراد وأصحاب المشاريع", body: "اكتشف المنتجات، واستلهم الأفكار، وتواصل مع أفضل الشركات والمحترفين لتنفيذ مشروعك." },
   { slug: "companies", icon: "building", img: "role_company", title: "الشركات", body: "المصنّعون والمستوردون: اعرض خطوط إنتاجك أمام سوق التشطيبات كله ووسّع شبكة التوزيع." },
   { slug: "showrooms", icon: "bag", img: "room", title: "المعارض والموردون", body: "اعرض منتجاتك وخدماتك للعملاء، واستقبل الطلبات ووسّع نطاق وصولك في السوق." },
   { slug: "designers-engineers", icon: "compass", img: "role_design", title: "المصممون والمهندسون", body: "اعثر على أحدث الخامات والمنتجات، وتواصل مع موردين موثوقين لتنفيذ تصاميمك باحترافية." },
   { slug: "professionals", icon: "wrench", img: "role_tech", title: "الفنيون والمقاولون", body: "اكتشف فرص عمل ومشاريع جديدة، وتواصل مباشرة مع العملاء والشركات في مجالك." },
+  { slug: "individuals", icon: "home", img: "role_home", title: "الأفراد وأصحاب المشاريع", body: "اكتشف المنتجات، واستلهم الأفكار، وتواصل مع أفضل الشركات والمحترفين لتنفيذ مشروعك." },
 ];
 
 export const AUDIENCE_PAGES: Record<AudienceSlug, AudiencePageContent> = {

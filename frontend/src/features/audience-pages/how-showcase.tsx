@@ -1,8 +1,8 @@
 "use client";
 
-import { CaretLeftIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { BrandIcon } from "../landing/brand/landing-brand-icons";
 import styles from "./audience-page.module.css";
 import { Reveal } from "./reveal";
 
@@ -79,7 +79,7 @@ export function HowShowcase({ steps, images, thumbs, cta, ctaHref }: { steps: St
             );
           })}
         </div>
-        <button type="button" className={styles.arrow} onClick={next} aria-label="الخطوة التالية"><CaretLeftIcon size={20} weight="bold" aria-hidden="true" /></button>
+        <button type="button" className={styles.arrow} onClick={next} aria-label="الخطوة التالية"><BrandIcon name="chevron" size={20} strokeWidth={2.4} /></button>
       </div>
     </Reveal>
   );

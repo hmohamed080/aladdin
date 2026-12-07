@@ -66,7 +66,7 @@ describe("homepage: one canonical Landing", () => {
   it("shows five audience cards that open their own pages, not registration", async () => {
     const { container } = render(await RootPage({ searchParams: Promise.resolve({}) }));
     const hrefs = [...container.querySelectorAll("#roles a[href^='/for/']")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/for/individuals", "/for/companies", "/for/showrooms", "/for/designers-engineers", "/for/professionals"]);
+    expect(hrefs).toEqual(["/for/companies", "/for/showrooms", "/for/designers-engineers", "/for/professionals", "/for/individuals"]);
   });
 
   it("Marketplace closed: sample cards, no cart, and the store link points at /market", async () => {
