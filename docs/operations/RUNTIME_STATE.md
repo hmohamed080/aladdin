@@ -1,6 +1,6 @@
 ## Production plan `prod-engineer-site-media` (272 -> 282) prepared, not applied - 2026-12-07
 
-- Production read-only: 272, latest `20261205090001`, no new tables, default ACL gives `service_role` nothing. One plain push of ten migrations (eight Engineer, site content, site media); document `docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md`. **Not applied.** No Production snapshot at 272 or later is pinned yet, so the gate refuses; the owner takes, restore-tests and pins one first.
+- Production read-only: 272, latest `20261205090001`, no new tables, default ACL gives `service_role` nothing. One plain push of ten migrations (eight Engineer, site content, site media); document `docs/operations/ENGINEER_SITE_MEDIA_PRODUCTION_PLAN_20261207.md`. **Not applied.** Production snapshot `aladdin-production-20261207T011500Z` (272, backup run 47727688772, restore run 47810245070, restore PASS) is pinned (PR #360), so the gate accepts it; a restore loses Production writes after 01:14Z 2026-12-07, so take a fresher one if activity is heavy. Preflight and apply remain owner-run with an explicit GO.
 
 ## Acceptance at 282 with site media applied; Production untouched - 2026-12-07
 
