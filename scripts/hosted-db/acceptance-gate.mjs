@@ -1211,6 +1211,12 @@ PLANS["site-media"] = { fixes: ["site-media"], recovery: "forward-fix", freshBac
 PLANS["engineer-site-media"] = { ...PLANS["engineer-account"], fixes: [...PLANS["engineer-account"].fixes, "site-media"], inOrderTail: SITE_MEDIA_PENDING,
   pending: [...ENGINEER_PENDING, ...SITE_MEDIA_PENDING], postContract: SITE_MEDIA_PENDING[0],
   changed: [...new Set([...PLANS["engineer-account"].changed, ...SITE_MEDIA_CHANGED])].sort() };
+// Hosted Acceptance gives service_role NO privileges on a table the migrations create (the default ACL of postgres in public has none; so do site_pages, notifications, ...), while the CI database
+// the lists were measured on does. The first real apply (2026-12-06) therefore reported 88 "expected change missing", all of them service_role column grants on the five new Engineer tables.
+// `changed` stays the measured list (the CI proofs compare it exactly); the hosted catalog diff expects it WITHOUT these entries (see hostedExpected), and still refuses any other missing or unexpected change.
+export const CI_ONLY_SERVICE_ROLE = /^public\.(engineer_collections|engineer_collection_entries|engineer_request_context|known_devices|profile_unavailable_periods)\..+\.service_role\.[A-Z]+$/;
+for (const name of ["engineer-account", "engineer-site-media"]) PLANS[name].hostedDefaultAcl = true;
+export const hostedExpected = (P) => (P.hostedDefaultAcl ? P.changed.filter((x) => !CI_ONLY_SERVICE_ROLE.test(x)) : P.changed);
 // Once 20261206120001 is in the repository, engineer-account alone can no longer pass the gate (nine are pending); it stays for the history of the plan and for a checkout without that migration.
 
 // prod-site-content-media: PRODUCTION, 280 -> 282, ONE plain push of 20261206090001 (site content, PR #345) and 20261206120001 (site media, PR #352). Production is at 272 / 20261205090001 once prod-admin-users-location is applied;
@@ -1436,7 +1442,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       console.log(`PRE_CONTRACT=${P.preContract}\nPOST_CONTRACT=${P.postContract}\nRECOVERY=${P.recovery}
 N_PENDING=${P.pending.length}\nPOST_APPLIED=${P.applied + P.pending.length}\nLATEST=${P.outOfOrder ? (P.inOrderTail?.at(-1) ?? P.latest) : P.pending.at(-1)}\nINCLUDE_ALL=${P.outOfOrder ? 1 : 0}\nPENDING_CSV=${P.pending.join(',')}
 OUT_OF_ORDER_CSV=${P.pending.filter((v) => !(P.inOrderTail ?? []).includes(v)).join(',')}
-PENDING_VERSIONS="${P.pending.join(" ")}"\nEXPECT_CHANGED='${P.changed.join(";")}'`);
+PENDING_VERSIONS="${P.pending.join(" ")}"\nEXPECT_CHANGED='${hostedExpected(P).join(";")}'`);
       process.exit(0);
     }
     if (a === "drift") {
