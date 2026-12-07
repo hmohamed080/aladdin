@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { Card } from "@/components/ui/primitives";
 import { Brand } from "@/components/layout/brand";
+import { CookieSettingsButton } from "@/features/analytics-consent/cookie-settings-button";
 import { LEGAL_UPDATED_AT, legalDocument, type LegalBlock, type LegalDocumentKey } from "@/features/legal/content";
 
 const RELATED: Record<LegalDocumentKey, { href: string; labelKey: "legal.seePrivacy" | "legal.seeDataDeletion" }> = {
@@ -68,6 +69,7 @@ export function LegalDocumentView({ documentKey }: { documentKey: LegalDocumentK
             {section.blocks.map((block, index) => (
               <Block key={index} block={block} />
             ))}
+            {documentKey === "privacy" && section.id === "cookies" ? <CookieSettingsButton /> : null}
           </section>
         ))}
 

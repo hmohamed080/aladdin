@@ -37,6 +37,7 @@ describe("published legal documents", () => {
   it.each(["en", "ar"] as const)("the %s Privacy Policy discloses Google Analytics and no longer denies analytics cookies", (locale) => {
     const text = JSON.stringify(legalDocument("privacy", locale));
     expect(text).toContain("Google Analytics");
+    expect(text).toContain(locale === "en" ? "only if you accept" : "بعد موافقتك فقط");
     expect(text).not.toContain("third-party analytics cookies");
     expect(text).not.toContain("كوكيز تحليلات من جهات أخرى");
   });
