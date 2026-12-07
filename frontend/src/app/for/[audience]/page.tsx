@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ audience:
 export default async function AudienceRoute({ params, searchParams }: { params: Promise<{ audience: string }>; searchParams: Promise<{ draft?: string }> }) {
   const { audience } = await params;
   if (!isAudienceSlug(audience)) notFound();
-  const content = (await loadAudienceSite(audience, (await searchParams).draft === "1")) ?? undefined;
-  // The session only decides whether the call to action says "my account"; the page itself is public.
-  return <AudiencePage slug={audience} signedIn={(await getSessionIdentity()) !== null} content={content} />;
+  // Content and session are independent reads: run them together instead of one after the other.
+  const [stored, identity] = await Promise.all([loadAudienceSite(audience, (await searchParams).draft === "1"), getSessionIdentity()]);
+  // The session only decides whether the header says "my account"; the page itself is public.
+  return <AudiencePage slug={audience} signedIn={identity !== null} content={stored ?? undefined} />;
 }
