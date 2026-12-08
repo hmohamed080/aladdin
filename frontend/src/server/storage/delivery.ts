@@ -35,7 +35,7 @@ export async function deliverMedia(client: SupabaseClient, namespace: MediaNames
       await upstream.body.cancel(); return mediaNotFound();
     }
     // Stored files are served up to the platform ceiling: lowering an upload limit must not break files uploaded under the old one.
-    const maxBytes = storedObjectCeiling("image");
+    const maxBytes = storedObjectCeiling(before.contentType === "application/pdf" ? "pdf" : "image");
     const length = upstream.headers.get("content-length");
     if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes)) {
       await upstream.body.cancel(); return mediaNotFound();
@@ -53,7 +53,8 @@ export async function deliverMedia(client: SupabaseClient, namespace: MediaNames
       "content-disposition": "inline",
       // Verification documents are PDFs reviewers must view in the browser's PDF viewer, which a sandbox CSP blocks
       // (the previous route sent none). Their type is verified from the stored bytes and nosniff is set.
-      ...(namespace === "verification" ? {} : { "content-security-policy": "sandbox" }) } });
+      // A Marketplace PDF opens the same way: the type is verified from the stored bytes and nosniff is set.
+      ...(namespace === "verification" || before.contentType === "application/pdf" ? {} : { "content-security-policy": "sandbox" }) } });
   } catch {
     await upstream?.body?.cancel().catch(() => undefined);
     return mediaNotFound();

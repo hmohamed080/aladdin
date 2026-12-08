@@ -5,7 +5,7 @@ import { PRODUCT_IMAGE_ALLOWED_TYPES, PRODUCT_IMAGE_BUCKET, PRODUCT_IMAGE_MAX_BY
 import { REQUEST_IMAGE_ALLOWED_TYPES, REQUEST_IMAGE_BUCKET, REQUEST_IMAGE_MAX_BYTES } from "./request-images";
 import { BV_ALLOWED_TYPES, BV_BUCKET, BV_MAX_BYTES } from "@/lib/business-verification/contract";
 import { ORGANIZATION_IMAGE_ALLOWED_TYPES, ORGANIZATION_IMAGE_BUCKET, ORGANIZATION_IMAGE_MAX_BYTES } from "./organization-image-assets";
-import { MARKETPLACE_IMAGE_ALLOWED_TYPES, MARKETPLACE_IMAGE_BUCKET, MARKETPLACE_IMAGE_MAX_BYTES } from "./marketplace-images";
+import { MARKETPLACE_IMAGE_ALLOWED_TYPES, MARKETPLACE_IMAGE_BUCKET, MARKETPLACE_IMAGE_MAX_BYTES, MARKETPLACE_PDF_TYPE } from "./marketplace-images";
 
 export function mediaPolicy(namespace: MediaNamespace) {
   if (namespace === "avatar") return { bucket: AVATAR_BUCKET, maxBytes: AVATAR_MAX_BYTES, types: AVATAR_ALLOWED_TYPES };
@@ -13,7 +13,7 @@ export function mediaPolicy(namespace: MediaNamespace) {
   if (namespace === "organization") return { bucket: ORGANIZATION_IMAGE_BUCKET, maxBytes: ORGANIZATION_IMAGE_MAX_BYTES, types: ORGANIZATION_IMAGE_ALLOWED_TYPES };
   if (namespace === "request") return { bucket: REQUEST_IMAGE_BUCKET, maxBytes: REQUEST_IMAGE_MAX_BYTES, types: REQUEST_IMAGE_ALLOWED_TYPES };
   if (namespace === "verification") return { bucket: BV_BUCKET, maxBytes: BV_MAX_BYTES, types: BV_ALLOWED_TYPES };
-  if (namespace === "marketplace") return { bucket: MARKETPLACE_IMAGE_BUCKET, maxBytes: MARKETPLACE_IMAGE_MAX_BYTES, types: MARKETPLACE_IMAGE_ALLOWED_TYPES };
+  if (namespace === "marketplace") return { bucket: MARKETPLACE_IMAGE_BUCKET, maxBytes: MARKETPLACE_IMAGE_MAX_BYTES, types: [...MARKETPLACE_IMAGE_ALLOWED_TYPES, MARKETPLACE_PDF_TYPE] as readonly string[] };
   return ASSET_POLICY[namespace];
 }
 

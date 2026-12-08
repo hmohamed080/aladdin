@@ -16,7 +16,7 @@ import type { StorageProvider } from "@/lib/storage/provider-types";
 import { applicationMediaUrl } from "@/lib/storage/media-url";
 import { readSessionIdentity } from "@/server/auth/session";
 import { consumeRateLimit } from "@/server/cache/rate-limit";
-import { imageMaxBytes } from "@/server/media/limits";
+import { uploadMaxBytes } from "@/server/media/limits";
 
 const descriptor = z.object({ provider: z.enum(["supabase", "r2"]), contentType: z.string(),
   reserved: z.boolean(), state: z.enum(["pending", "ready", "deleted"]), owner: z.string().uuid().nullable() });
@@ -107,7 +107,7 @@ async function grantMediaUpload(client: SupabaseClient, namespace: MediaNamespac
   const provider = media.reserved ? media.provider : env.R2_STORAGE_ENABLED || isR2OnlyMedia(namespace) ? "r2" : "supabase";
   requireWritableProvider(provider, namespace);
   requireWriteApproval(provider);
-  const maxBytes = await imageMaxBytes(namespace); // the stored, admin-configurable limit
+  const maxBytes = await uploadMaxBytes(namespace, media.contentType); // the stored, admin-configurable limit
   if (provider === "r2" && (!expectedBytes || !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > maxBytes)) {
     throw new Error("upload size is outside policy");
   }
@@ -193,7 +193,7 @@ async function runVerification(client: SupabaseClient, namespace: MediaNamespace
   at("provider");
   const provider = await mediaProvider(pending.provider === "supabase" ? privilegedStorageClient() : client, namespace, pending.provider, key);
   requireWriteApproval(pending.provider);
-  const maxBytes = await imageMaxBytes(namespace); // the stored, admin-configurable limit
+  const maxBytes = await uploadMaxBytes(namespace, pending.contentType); // the stored, admin-configurable limit
   // refused content never becomes a file: free its reservation now; a failure a retry can fix keeps it
   const releaseIf = (refused: (error: unknown) => boolean) => async (error: unknown): Promise<never> => {
     if (refused(error)) await releaseReservation(client, namespace, key);

@@ -46,6 +46,16 @@ export async function imageMaxBytes(namespace: MediaNamespace): Promise<number> 
   return resolveLimit(await loadMediaLimits(), "image", namespace);
 }
 
+/** The PDF limit in force for a place (only the Marketplace accepts PDFs with their own limit). */
+export async function pdfMaxBytes(namespace: MediaNamespace): Promise<number> {
+  return resolveLimit(await loadMediaLimits(), "pdf", namespace);
+}
+
+/** The upload limit for one content type: the PDF limit for a PDF of a place that has one, the image limit otherwise. */
+export async function uploadMaxBytes(namespace: MediaNamespace, contentType: string): Promise<number> {
+  return contentType === "application/pdf" && namespace === "marketplace" ? pdfMaxBytes(namespace) : imageMaxBytes(namespace);
+}
+
 /** The video limit in force for a scope. */
 export async function videoMaxBytes(scope: VideoScope): Promise<number> {
   return resolveLimit(await loadMediaLimits(), "video", videoLimitPlace(scope));

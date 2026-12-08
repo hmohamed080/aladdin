@@ -5,7 +5,7 @@ import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
 import { formatDateTime } from "@/lib/ui/format";
 import { can } from "@/lib/permissions/admin";
 import { requireAdminRoute } from "@/server/authorization/admin";
-import { IMAGE_PLACES, MEDIA_LIMIT_CEILING, MEDIA_LIMIT_FLOOR, VIDEO_PLACES, formatLimit, parseLimitRows, type MediaKind } from "@/lib/media/limits";
+import { IMAGE_PLACES, MEDIA_LIMIT_CEILING, MEDIA_LIMIT_FLOOR, PDF_PLACES, VIDEO_PLACES, formatLimit, parseLimitRows, type MediaKind } from "@/lib/media/limits";
 import { AdminHeader } from "@/features/admin/parts";
 import { Card, SectionTitle, StatePanel } from "@/components/ui/primitives";
 import { MediaLimitRow } from "@/features/admin/ops/media-limit-row";
@@ -90,6 +90,7 @@ export default async function MediaLimitsPage() {
       {canManage ? null : <StatePanel tone="neutral" title={t("mediaLimits.viewOnly")} />}
       {section("image", IMAGE_PLACES, t("mediaLimits.imagesTitle"))}
       {section("video", VIDEO_PLACES, t("mediaLimits.videosTitle"))}
+      {section("pdf", PDF_PLACES, t("mediaLimits.pdfTitle"))}
       {uploadLimits ? <UploadAllowances data={uploadLimits} canManage={canManage} /> : <StatePanel tone="danger" title={t("mediaLimits.errors.unavailable")} />}
       <ul className="list-disc ps-lg text-label text-fg-muted">
         <li>{t("mediaLimits.notes.ceiling")}</li>
