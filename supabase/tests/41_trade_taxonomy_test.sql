@@ -394,9 +394,10 @@ select is(
                             'user_trade_specialties_set',
                             'account_basics_set', 'my_account_basics',
                             -- the unchanged completion formula, renamed when the Engineer steps wrapped it (20261205150005)
-                            'profile_completion_before_engineer_steps')),
+                            'profile_completion_before_engineer_steps',
+                            'admin_view_craftsman_profile')),
   0::bigint,
-  'and the ONLY functions that mention it are its writer and two DISPLAY projections — no capability, no can_* predicate');
+  'and the ONLY functions that mention it are its writer and DISPLAY projections (incl. the Admin View-As profile) — no capability, no can_* predicate');
 
 select is(
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace

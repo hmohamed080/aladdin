@@ -62,12 +62,14 @@ export default async function AdminPreviewDashboardPage() {
     loadOrganizationsDirectory(supabase, { search: null, status: null, orgType: null, page: 1, pageSize: 10, sort: "registered:desc" }),
   ]);
 
-  const totalUsers = Object.values(s.usersByStatus).reduce((a, b) => a + b, 0);
+  // Every user number on this page is the Users directory's own count (`admin_users_directory().counts`), never a tally of
+  // fetched rows, so the dashboard and /admin/users cannot disagree. A dash when that read fails.
+  const totalUsers: number | string = tabs.ok ? tabs.data.counts.all : "—";
   // Pending / Verified / Rejected are the Users directory's own tab counts (a dash when that read fails).
   const userCards = dashboardUserCards(tabs);
   const verifiedUsers = userCards.verified;
   const pendingUsers = userCards.pending;
-  const suspendedUsers = s.usersByStatus.suspended ?? 0;
+  const suspendedUsers: number | string = tabs.ok ? tabs.data.counts.suspended : "—";
   // Organization APPROVAL cards are the directory's own tab counts (a dash when that read fails).
   const orgCards = dashboardOrgCards(orgTabs);
   // `orgsTotal` counts every stored organization, archived ones included; the Organizations directory
