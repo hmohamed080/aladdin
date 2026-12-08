@@ -7,7 +7,7 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(28);
+select plan(30);
 
 select set_config('t.pr8', (to_regclass('public.marketplace_seller_delivery_settings') is not null
                             and exists (select 1 from pg_attribute a where a.attrelid = 'public.marketplace_delivery_rates'::regclass and a.attname = 'duration_min_days'))::text, true);
@@ -98,7 +98,7 @@ select case when current_setting('t.pr8')::boolean then is(public.marketplace_pu
 select case when current_setting('t.pr8')::boolean then is((current_setting('t.cairo')::jsonb -> 'next_day' ->> 'fee_egp')::numeric, 60.00, 'J1. Cairo offers next day for its extra fee') else skip(1, 'PR 8 not applied') end;
 select case when current_setting('t.pr8')::boolean then is(current_setting('t.cairo')::jsonb -> 'next_day' ->> 'arrival', to_char(current_setting('t.today')::date + 1, 'YYYY-MM-DD'), 'J2. ...arriving tomorrow') else skip(1, 'PR 8 not applied') end;
 select case when current_setting('t.pr8')::boolean then is(public.marketplace_public_delivery('mkt9-delivery-wallpaper', 'giza') ->> 'next_day', null, 'J3. Giza has no next-day option') else skip(1, 'PR 8 not applied') end;
-select case when current_setting('t.pr8')::boolean then is(current_setting('t.cairo')::jsonb ->> 'pickup_instructions', 'Ask for the front desk', 'J4. pickup instructions are published only as text, no phone or address') else skip(1, 'PR 8 not applied') end;
+select case when current_setting('t.pr8')::boolean then is(current_setting('t.cairo')::jsonb ->> 'pickup_instructions', 'Ask for the front desk', 'J4. pickup instructions are published as the showroom wrote them') else skip(1, 'PR 8 not applied') end;
 
 -- ===========================================================================
 -- K. Free shipping
@@ -110,6 +110,19 @@ select case when current_setting('t.pr8')::boolean then is((select (i -> 'free_s
 select case when current_setting('t.pr8')::boolean then is((select (i -> 'delivery' ->> 'min_days')::int from jsonb_array_elements(public.marketplace_public_browse(p_query => 'delivery wallpaper') -> 'items') i limit 1), 3, 'K5. the card carries the delivery estimate') else skip(1, 'PR 8 not applied') end;
 select case when current_setting('t.pr8')::boolean then is((public.marketplace_public_browse(p_query => 'wallpaper', p_max_days => 3) ->> 'total')::int, 2, 'K6. the delivery-speed filter keeps products arriving within 3 days (both)') else skip(1, 'PR 8 not applied') end;
 select case when current_setting('t.pr8')::boolean then is((public.marketplace_public_browse(p_query => 'delivery wallpaper', p_governorate => 'giza', p_max_days => 3) ->> 'total')::int, 0, 'K7. ...and drops a product whose estimate for the chosen place is slower') else skip(1, 'PR 8 not applied') end;
+
+-- ===========================================================================
+-- L. Pickup address (20261208170001): published only while the showroom offers pickup
+-- ===========================================================================
+set local session_replication_role = replica;
+update public.branches set address_ar = '12 شارع التسعين، التجمع الخامس' where organization_id = current_setting('t.a')::uuid;
+update public.marketplace_stock_locations set supports_pickup = false where organization_id = current_setting('t.a')::uuid;
+set local session_replication_role = origin;
+select is(public.marketplace_public_delivery('mkt9-delivery-wallpaper') ->> 'pickup_address', null, 'L1. no pickup, no address');
+set local session_replication_role = replica;
+update public.marketplace_stock_locations set supports_pickup = true where id = current_setting('t.loc')::uuid;
+set local session_replication_role = origin;
+select is(public.marketplace_public_delivery('mkt9-delivery-wallpaper') ->> 'pickup_address', '12 شارع التسعين، التجمع الخامس', 'L2. with pickup the showroom address is published');
 
 select * from finish();
 rollback;

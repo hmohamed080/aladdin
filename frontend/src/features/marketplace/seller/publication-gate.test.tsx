@@ -26,6 +26,8 @@ vi.mock("@/server/actions/marketplace-seller", () => ({
   getProductPdfAction: vi.fn().mockResolvedValue({ ok: true, pdf: null }),
   setProductPdfAction: vi.fn(),
   clearProductPdfAction: vi.fn(),
+  getProductWarrantyAction: vi.fn().mockResolvedValue({ ok: true, months: null }),
+  setProductWarrantyAction: vi.fn(),
 }));
 
 import { ProductForm } from "./product-form";

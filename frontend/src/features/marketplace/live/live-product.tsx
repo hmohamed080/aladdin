@@ -2,31 +2,30 @@
 
 import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ProductGallery } from "./product-gallery";
 import { RelatedColumn } from "./related-column";
-import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
-import { DeliveryBlock } from "./delivery-block";
+import { termsForPrice } from "./delivery-model";
 import { RETURNABILITY_COPY } from "@/features/marketplace/returns/copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { OfficialBadge } from "./product-card";
 import { useIsOwnShowroom } from "./viewer-context";
 import { liveCartCopy } from "./live-cart-copy";
 import { useLiveCart } from "./live-cart-store";
-import { CART_MAX_QTY, type BuyerPlace, type DeliveryTerms, type PublicCard, type PublicProduct } from "./public-contract";
+import { type DeliveryTerms, type PublicCard, type PublicProduct } from "./public-contract";
 import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import type { Locale } from "../marketplace-types";
-import { attributeSwatch, attributeText as valueText, labelOf as label } from "./live-format";
+import { attributeSwatch, attributeText as valueText, labelOf as label, warrantyText } from "./live-format";
 import styles from "./pdp.module.css";
 import { VideoPlayer } from "@/features/video/video-player";
 import type { VideoPlayback } from "@/server/video/playback";
 
 const copy = {
-  ar: { allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", know: "اعرف قبل أن تشتري", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", buyNow: "اشتري الآن", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", quantity: "الكمية", less: "تقليل الكمية", more: "زيادة الكمية", inStock: "متوفر", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "شحن مجاني", freeFrom: (v: string) => `شحن مجاني للطلبات من ${v}`, delivery: "توصيل من المعرض", pickup: "استلام من المعرض", official: "متجر رسمي موثّق", madeToOrder: "مصنوع حسب الطلب" },
-  en: { allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", know: "Know before you buy", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", buyNow: "Buy now", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", quantity: "Quantity", less: "Decrease quantity", more: "Increase quantity", inStock: "In stock", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free shipping", freeFrom: (v: string) => `Free shipping on orders from ${v}`, delivery: "Delivered by the showroom", pickup: "Pickup from the showroom", official: "Verified official store", madeToOrder: "Made to order" },
+  ar: { know: "اعرف قبل", knowRest: "أن تشتري", returns: "إرجاع سهل خلال 14 يومًا", returnsHow: "اطلب الإرجاع من صفحة طلباتك خلال 14 يومًا من الاستلام.", address: "عنوان المعرض", noAddress: "لم يضف المعرض عنوانه بعد.", allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "توصيل مجاني", freeFrom: (v: string) => `توصيل مجاني للطلبات من ${v}`, pickup: "استلام من المعرض", official: "متجر رسمي موثّق" },
+  en: { know: "Know before", knowRest: "you buy", returns: "Easy returns within 14 days", returnsHow: "Ask for a return from My orders within 14 days of receiving it.", address: "Showroom address", noAddress: "The showroom has not added its address yet.", allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free delivery", freeFrom: (v: string) => `Free delivery on orders from ${v}`, pickup: "Pickup from the showroom", official: "Verified official store" },
 } as const;
 
 /** Specification rows shown before "show all", so delivery stays close to the price. */
@@ -52,12 +51,12 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
 
 /**
  * Live product page, in Noon's order of information: gallery (approved images only) · brand, name, price, key facts,
- * choices, description and specifications · showroom and buy box, with delivery under the gallery; then video, files and
- * other products.
- * Every offer and benefit shown comes from the product or its delivery terms; there are no ratings, warranties,
+ * choices, description and specifications · showroom and buy box (returns, warranty, free delivery and pickup rows); then video,
+ * files and other products.
+ * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
  */
-export function LiveProduct({ product, terms = null, place = null, similar = [], pdfUrl = null, video = null }: { product: PublicProduct; terms?: DeliveryTerms | null; place?: BuyerPlace | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
+export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null }: { product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
@@ -88,7 +87,6 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
   const typeName = locale === "ar" ? product.product_type_name_ar : product.product_type_name_en;
   const categoryName = locale === "ar" ? product.category_name_ar : product.category_name_en;
 
-  const router = useRouter();
   const p = copy[locale];
   const price = variant ? Number(variant.price_egp) : null;
   const canOrder = Boolean(variant) && isMarketplaceOrderingEnabled() && !ownShowroom;
@@ -96,10 +94,9 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
   const specs = [...product.attributes, ...(variant?.attributes ?? [])];
   // measurements stay in the table: a bare number on a chip says nothing
   const chips = specs.filter((a) => a.data_type !== "measurement" && a.value !== false).slice(0, 3);
-  const [quantity, setQuantity] = useState(1);
   const [allSpecs, setAllSpecs] = useState(false);
-  const maxQuantity = variant?.stock_left || CART_MAX_QTY;
-  const qty = Math.min(quantity, maxQuantity);
+  // one row of "know before you buy" is open at a time
+  const [openRow, setOpenRow] = useState<"returns" | "pickup" | null>(null);
   // same type first; the rest of the category fills "you may also like"
   const related = similar.filter((i) => i.product_type_key === product.product_type_key).slice(0, 6);
   const also = similar.filter((i) => !related.includes(i)).slice(0, 6);
@@ -111,35 +108,28 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
     { key: "category", name: p.category, value: categoryName },
     { key: "type", name: p.type, value: typeName },
   ].filter((r) => r !== null);
-  const offers = [
-    product.ships_free || terms?.product_free ? p.freeShip : null,
-    terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null,
-  ].filter((o): o is string => Boolean(o));
-  const benefits = [
-    terms?.configured && terms.status !== "not_available" ? { icon: TruckIcon, text: p.delivery } : null,
-    terms?.pickup_available ? { icon: StorefrontIcon, text: p.pickup } : null,
-    product.seller_official ? { icon: BadgeCheckIcon, text: p.official } : null,
-    product.non_returnable ? { icon: RefreshIcon, text: RETURNABILITY_COPY[locale].notice } : null,
-  ].filter((b) => b !== null);
+  // free for one unit of this variant, else free from an order amount; nothing is said when delivery costs money
+  const shipsFree = Boolean(product.ships_free || (terms && termsForPrice(terms, price).free_shipping));
+  const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
   const typeHref = `/market?category=${product.category_key}&type=${product.product_type_key}`;
 
   const addToCart = () => {
-    if (variant) setAdded(cart.add(product.slug, variant.sku, qty));
-  };
-  // "Buy now" is the cart's own checkout: put the item there once and go.
-  const buyNow = () => {
-    if (!variant) return;
-    if (!cart.has(product.slug, variant.sku)) {
-      const result = cart.add(product.slug, variant.sku, qty);
-      if (result === "cart_full") {
-        setAdded(result);
-        return;
-      }
-    }
-    router.push("/market/cart");
+    if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
   };
   const addLabel = variant ? (variant.purchasable ? (cart.has(product.slug, variant.sku) ? c.inCart : c.addToCart) : t.outOfStock) : "";
+
+  const returnsLabel = product.non_returnable ? RETURNABILITY_COPY[locale].label : p.returns;
+  const row = (key: "returns" | "pickup", Glyph: typeof TruckIcon, text: string, body: ReactNode) => (
+    <li key={key}>
+      <button type="button" aria-expanded={openRow === key} aria-controls={`pdp-${key}`} onClick={() => setOpenRow((current) => (current === key ? null : key))}>
+        <Glyph size={20} aria-hidden="true" />
+        <span>{text}</span>
+        {openRow === key ? <ChevronDownIcon size={18} aria-hidden="true" /> : <Sep size={18} aria-hidden="true" />}
+      </button>
+      <div id={`pdp-${key}`} className={styles.panel} hidden={openRow !== key}>{body}</div>
+    </li>
+  );
 
   // phones: a bottom purchase bar while the real button is off screen
   const actions = useRef<HTMLDivElement>(null);
@@ -165,7 +155,9 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
 
       <div className={styles.grid}>
         <div className={styles.galleryCell}>
-          <ProductGallery images={images} index={index} onSelect={setIndex} title={title} />
+          <div className={styles.pinned}>
+            <ProductGallery images={images} index={index} onSelect={setIndex} title={title} />
+          </div>
         </div>
 
         <div className={styles.info}>
@@ -250,88 +242,79 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
           </section>
         </div>
 
-        {/* under the picture on wide screens, after the information on phones (grid areas) */}
-        {offers.length || terms ? (
-          <div className={styles.shipping}>
-            {offers.length ? (
-              <ul className={styles.offers}>
-                {offers.map((offer) => (
-                  <li key={offer}>
-                    <TruckIcon size={20} aria-hidden="true" />
-                    <strong>{offer}</strong>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {terms ? (
-              <div className={styles.delivery}>
-                <DeliveryBlock locale={locale} terms={terms} place={place} unitPrice={price} />
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
         <aside className={styles.buy}>
           <div className={styles.card}>
             <div className={styles.seller}>
               <span className={styles.sellerIcon}>
-                <StorefrontIcon size={22} aria-hidden="true" />
+                <StorefrontIcon size={24} aria-hidden="true" />
               </span>
-              <dl>
-                <dt>{p.soldBy}</dt>
-                <dd>
-                  {sellerHref ? <Link href={sellerHref}>{product.seller_name}</Link> : <span>{product.seller_name}</span>}
-                  {product.seller_official ? <OfficialBadge locale={locale} href={sellerHref ?? undefined} /> : null}
-                </dd>
-              </dl>
+              <p>
+                {p.soldBy} {sellerHref ? <Link href={sellerHref}>{product.seller_name}</Link> : <strong>{product.seller_name}</strong>}
+                {product.seller_official ? <OfficialBadge locale={locale} href={sellerHref ?? undefined} /> : null}
+              </p>
             </div>
             {sellerHref ? (
               <Link href={sellerHref} className={styles.sellerMore}>
-                {p.fromSeller}
-                <Sep size={16} aria-hidden="true" />
+                <PackageIcon size={18} aria-hidden="true" />
+                <span>{p.fromSeller}</span>
+                <Sep size={18} aria-hidden="true" />
               </Link>
             ) : null}
           </div>
 
-          {benefits.length || (variant && (canOrder || !variant.purchasable)) ? (
-            <div className={styles.card}>
-              {benefits.length ? (
-                <>
-                  <div className={styles.know}>
-                    <h2 data-plain>{p.know}</h2>
-                    <p className={styles.meta}>{p.knowSub}</p>
-                  </div>
-                  <ul className={styles.benefits}>
-                    {benefits.map(({ icon: Glyph, text }) => (
-                      <li key={text}>
-                        <Glyph size={20} aria-hidden="true" />
-                        {text}
-                      </li>
-                    ))}
-                  </ul>
-                </>
+          <div className={`${styles.card} ${styles.knowCard}`}>
+            <div className={styles.know}>
+              <h2 data-plain>
+                <em>{p.know}</em> {p.knowRest}
+              </h2>
+              <p className={styles.meta}>{p.knowSub}</p>
+            </div>
+            <ul className={styles.covers}>
+              {row("returns", RefreshIcon, returnsLabel, <p>{product.non_returnable ? RETURNABILITY_COPY[locale].notice : p.returnsHow}</p>)}
+              {warrantyMonths !== null ? (
+                <li className={styles.fact}>
+                  <ShieldIcon size={20} aria-hidden="true" />
+                  <span>{warrantyText(warrantyMonths, locale)}</span>
+                </li>
               ) : null}
-              {variant && !variant.purchasable && !canOrder ? <p className={styles.stockWarn}>{t.outOfStock}</p> : null}
+              {freeDelivery ? (
+                <li className={styles.fact}>
+                  <TruckIcon size={20} aria-hidden="true" />
+                  <span>{freeDelivery}</span>
+                </li>
+              ) : null}
+              {terms?.pickup_available
+                ? row(
+                    "pickup",
+                    StorefrontIcon,
+                    p.pickup,
+                    <>
+                      {terms.pickup_address ? (
+                        <>
+                          <strong>{p.address}</strong>
+                          <address>{terms.pickup_address}</address>
+                        </>
+                      ) : terms.pickup_address === null ? (
+                        <p>{p.noAddress}</p>
+                      ) : null}
+                      <p className={styles.meta}>{terms.pickup_instructions || d.pickup}</p>
+                    </>,
+                  )
+                : null}
+              {product.seller_official ? (
+                <li className={styles.fact}>
+                  <BadgeCheckIcon size={20} aria-hidden="true" />
+                  <span>{p.official}</span>
+                </li>
+              ) : null}
+            </ul>
+            {variant && !variant.purchasable && !canOrder ? <p className={styles.stockWarn}>{t.outOfStock}</p> : null}
             {variant && canOrder ? (
               <div className={styles.actions} ref={actions}>
-                {variant.purchasable ? (
-                  <div className={styles.quantity}>
-                    <span id="pdp-quantity">{p.quantity}</span>
-                    <div className={styles.stepper} role="group" aria-labelledby="pdp-quantity">
-                      <button type="button" aria-label={p.less} disabled={qty <= 1} onClick={() => setQuantity(qty - 1)}>−</button>
-                      <output>{fmtNum(qty, locale)}</output>
-                      <button type="button" aria-label={p.more} disabled={qty >= maxQuantity} onClick={() => setQuantity(qty + 1)}>+</button>
-                    </div>
-                    <span className={styles.inStock}>{p.inStock}</span>
-                  </div>
-                ) : null}
                 <button type="button" className={styles.primary} disabled={!variant.purchasable} onClick={addToCart}>
                   <ShoppingBagIcon size={20} aria-hidden="true" />
                   {addLabel}
                 </button>
-                {variant.purchasable ? (
-                  <button type="button" className={styles.secondary} onClick={buyNow}>{p.buyNow}</button>
-                ) : null}
                 {added === "cart_full" ? <p className={styles.note} role="status">{c.cartFull}</p> : null}
                 {added === "added" && cart.has(product.slug, variant.sku) ? (
                   <p className={styles.note} role="status">
@@ -340,31 +323,30 @@ export function LiveProduct({ product, terms = null, place = null, similar = [],
                 ) : null}
               </div>
             ) : null}
-            </div>
-          ) : null}
+          </div>
         </aside>
-      </div>
 
-      <div className={styles.sections}>
-        {video ? (
-          <section id="pdp-video" className={styles.column}>
-            <h2>{p.video}</h2>
-            <div className={`${styles.video} relative w-full overflow-hidden rounded-md bg-black aspect-video`} data-testid="product-video">
-              <VideoPlayer fill source={video} title={video.title} width={video.width} height={video.height}
-                labels={{ play: p.playVideo(video.title), unavailable: p.videoUnavailable }} />
-            </div>
-          </section>
-        ) : null}
-        {pdfUrl ? (
-          <section id="pdp-files" className={styles.column}>
-            <h2>{p.files}</h2>
-            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={styles.description}>
-              {p.openPdf}
-            </a>
-          </section>
-        ) : null}
-        <RelatedColumn id="pdp-related" title={p.related} href={typeHref} items={related} locale={locale} />
-        <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
+        <div className={styles.sections}>
+          {video ? (
+            <section id="pdp-video" className={styles.column}>
+              <h2>{p.video}</h2>
+              <div className={`${styles.video} relative w-full overflow-hidden rounded-md bg-black aspect-video`} data-testid="product-video">
+                <VideoPlayer fill source={video} title={video.title} width={video.width} height={video.height}
+                  labels={{ play: p.playVideo(video.title), unavailable: p.videoUnavailable }} />
+              </div>
+            </section>
+          ) : null}
+          {pdfUrl ? (
+            <section id="pdp-files" className={styles.column}>
+              <h2>{p.files}</h2>
+              <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={styles.description}>
+                {p.openPdf}
+              </a>
+            </section>
+          ) : null}
+          <RelatedColumn id="pdp-related" title={p.related} href={typeHref} items={related} locale={locale} />
+          <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
+        </div>
       </div>
 
       {scrolledPast && variant && canOrder ? (
