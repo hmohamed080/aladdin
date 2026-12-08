@@ -23,8 +23,8 @@ import { attributeSwatch, attributeText as valueText, labelOf as label } from ".
 import styles from "./pdp.module.css";
 
 const copy = {
-  ar: { home: "الرئيسية", buyNow: "اشتري الآن", soldBy: "البائع", details: "وصف المنتج", sections: "أقسام الصفحة", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", quantity: "الكمية", less: "تقليل الكمية", more: "زيادة الكمية", inStock: "متوفر", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "شحن مجاني", freeFrom: (v: string) => `شحن مجاني للطلبات من ${v}`, delivery: "توصيل من المعرض", pickup: "استلام من المعرض", official: "متجر رسمي موثّق", madeToOrder: "مصنوع حسب الطلب" },
-  en: { home: "Home", buyNow: "Buy now", soldBy: "Sold by", details: "Product description", sections: "Page sections", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", quantity: "Quantity", less: "Decrease quantity", more: "Increase quantity", inStock: "In stock", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free shipping", freeFrom: (v: string) => `Free shipping on orders from ${v}`, delivery: "Delivered by the showroom", pickup: "Pickup from the showroom", official: "Verified official store", madeToOrder: "Made to order" },
+  ar: { files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", buyNow: "اشتري الآن", soldBy: "البائع", details: "وصف المنتج", sections: "أقسام الصفحة", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", quantity: "الكمية", less: "تقليل الكمية", more: "زيادة الكمية", inStock: "متوفر", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "شحن مجاني", freeFrom: (v: string) => `شحن مجاني للطلبات من ${v}`, delivery: "توصيل من المعرض", pickup: "استلام من المعرض", official: "متجر رسمي موثّق", madeToOrder: "مصنوع حسب الطلب" },
+  en: { files: "Product files", openPdf: "Open the product PDF", home: "Home", buyNow: "Buy now", soldBy: "Sold by", details: "Product description", sections: "Page sections", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", quantity: "Quantity", less: "Decrease quantity", more: "Increase quantity", inStock: "In stock", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free shipping", freeFrom: (v: string) => `Free shipping on orders from ${v}`, delivery: "Delivered by the showroom", pickup: "Pickup from the showroom", official: "Verified official store", madeToOrder: "Made to order" },
 } as const;
 
 /** Large price: accent currency label, navy figure, raised piastres. */
@@ -50,7 +50,7 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
  * other products side by side. Every offer and benefit shown comes from the product or its delivery terms; there are no
  * ratings, instalments or bank offers to show.
  */
-export function LiveProduct({ product, terms = null, place = null, similar = [] }: { product: PublicProduct; terms?: DeliveryTerms | null; place?: BuyerPlace | null; similar?: PublicCard[] }) {
+export function LiveProduct({ product, terms = null, place = null, similar = [], pdfUrl = null }: { product: PublicProduct; terms?: DeliveryTerms | null; place?: BuyerPlace | null; similar?: PublicCard[]; pdfUrl?: string | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
@@ -330,6 +330,14 @@ export function LiveProduct({ product, terms = null, place = null, similar = [] 
             ))}
           </dl>
         </section>
+        {pdfUrl ? (
+          <section id="pdp-files" className={styles.column}>
+            <h2>{p.files}</h2>
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={styles.description}>
+              {p.openPdf}
+            </a>
+          </section>
+        ) : null}
         <RelatedColumn id="pdp-related" title={p.related} href={`/market?category=${product.category_key}&type=${product.product_type_key}`} items={related} locale={locale} />
         <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
       </div>

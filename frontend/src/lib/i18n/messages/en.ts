@@ -2897,6 +2897,7 @@ export const en = {
     viewOnly: "You can see the limits and the history. Only a Super Admin can change a limit.",
     imagesTitle: "Images",
     videosTitle: "Videos",
+    pdfTitle: "PDF documents",
     place: {
       image: {
         avatar: "Profile photos",
@@ -2911,6 +2912,9 @@ export const en = {
       video: {
         portfolio: "Portfolio videos",
         product: "Product and Marketplace videos",
+      },
+      pdf: {
+        marketplace: "Marketplace product PDF (one per product)",
       },
     },
     columns: { place: "Place", current: "Limit now", default: "Default", ceiling: "Hard ceiling", change: "New limit (MB)", reason: "Reason" },
@@ -8550,6 +8554,24 @@ export const en = {
       deleteHint: "The storage they used is freed, and each product loses the same number of images. This cannot be undone.",
       deleteEverywhere: "Delete everywhere",
       deleting: "Deleting…",
+      tabImages: "Images",
+      tabPdf: "PDF files",
+      searchPdf: "Search by file or product name",
+      emptyPdf: "No PDF files yet. PDFs you upload appear here.",
+      uploadPdf: "Upload PDF files to the gallery",
+      pickerPdfTitle: "Choose from the PDF gallery",
+      openPdf: "Open {name}",
+    },
+    pdf: {
+      title: "Product PDF",
+      hint: "One optional PDF per product (catalogue, datasheet). Buyers can open it from the product page. Kept separate from the images.",
+      none: "No PDF attached.",
+      upload: "Upload a PDF",
+      uploading: "Uploading…",
+      fromGallery: "Choose from the PDF gallery",
+      open: "Open the PDF",
+      remove: "Remove the PDF",
+      queued: "This PDF will be attached when the product is saved.",
     },
     image: {
       title: "Product images",
@@ -8656,6 +8678,7 @@ export const en = {
       image_content_invalid: "The file is not a valid JPG, PNG or WebP image and was removed.",
       image_removed: "This image was removed.",
       image_already_added: "This image is already in the product.",
+      pdf_type_invalid: "The file must be a PDF.",
       image_not_replaceable: "Only an approved image can be replaced.",
       replacement_pending: "A replacement for this image is already waiting for review.",
       delete_incomplete: "The image file could not be deleted yet. Try again.",

@@ -40,8 +40,8 @@ describe("media limit defaults", () => {
   it("keep every default inside the hard ceiling and above the floor", () => {
     for (const p of IMAGE_PLACES) expect(DEFAULT_IMAGE_LIMITS[p]).toBeLessThanOrEqual(MEDIA_LIMIT_CEILING.image);
     for (const p of VIDEO_PLACES) expect(DEFAULT_VIDEO_LIMITS[p]).toBeLessThanOrEqual(MEDIA_LIMIT_CEILING.video);
-    expect(MEDIA_LIMIT_CEILING).toEqual({ image: 20 * MIB, video: 1024 * MIB });
-    expect(MEDIA_LIMIT_FLOOR).toEqual({ image: 100 * 1024, video: MIB });
+    expect(MEDIA_LIMIT_CEILING).toEqual({ image: 20 * MIB, video: 1024 * MIB, pdf: 25 * MIB });
+    expect(MEDIA_LIMIT_FLOOR).toEqual({ image: 100 * 1024, video: MIB, pdf: 100 * 1024 });
   });
 });
 

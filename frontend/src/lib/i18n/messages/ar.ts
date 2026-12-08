@@ -2830,6 +2830,7 @@ export const ar: Messages = {
     viewOnly: "يمكنك الاطلاع على الحدود وسجل التغييرات. المدير العام وحده يستطيع تغيير حد.",
     imagesTitle: "الصور",
     videosTitle: "الفيديوهات",
+    pdfTitle: "ملفات PDF",
     place: {
       image: {
         avatar: "صور الملفات الشخصية",
@@ -2844,6 +2845,9 @@ export const ar: Messages = {
       video: {
         portfolio: "فيديوهات الأعمال",
         product: "فيديوهات المنتجات والسوق",
+      },
+      pdf: {
+        marketplace: "ملف PDF للمنتج في السوق (ملف واحد لكل منتج)",
       },
     },
     columns: { place: "المكان", current: "الحد الحالي", default: "الافتراضي", ceiling: "السقف الأقصى", change: "الحد الجديد (ميجابايت)", reason: "السبب" },
@@ -8324,6 +8328,24 @@ export const ar: Messages = {
       deleteHint: "يتحرر المكان الذي كانت تشغله، ويقل عدد صور كل منتج بعدد ما حُذف منه. لا يمكن التراجع.",
       deleteEverywhere: "حذف من كل الأماكن",
       deleting: "جارٍ الحذف…",
+      tabImages: "الصور",
+      tabPdf: "ملفات PDF",
+      searchPdf: "ابحث باسم الملف أو المنتج",
+      emptyPdf: "لا توجد ملفات PDF بعد. الملفات التي ترفعها تظهر هنا.",
+      uploadPdf: "رفع ملفات PDF إلى المعرض",
+      pickerPdfTitle: "اختر من معرض ملفات PDF",
+      openPdf: "فتح {name}",
+    },
+    pdf: {
+      title: "ملف PDF للمنتج",
+      hint: "ملف PDF واحد اختياري لكل منتج (كتالوج، بيانات فنية). يفتحه المشتري من صفحة المنتج. منفصل عن الصور.",
+      none: "لا يوجد ملف PDF مرفق.",
+      upload: "رفع ملف PDF",
+      uploading: "جارٍ الرفع…",
+      fromGallery: "اختر من معرض ملفات PDF",
+      open: "فتح الملف",
+      remove: "إزالة الملف",
+      queued: "سيُرفق هذا الملف عند حفظ المنتج.",
     },
     image: {
       title: "صور المنتج",
@@ -8430,6 +8452,7 @@ export const ar: Messages = {
       image_content_invalid: "محتوى الملف ليس صورة صالحة من الأنواع المسموح بها وتمت إزالته.",
       image_removed: "تمت إزالة هذه الصورة.",
       image_already_added: "هذه الصورة موجودة بالفعل في المنتج.",
+      pdf_type_invalid: "الملف لازم يكون PDF.",
       image_not_replaceable: "لا يمكن استبدال إلا صورة معتمدة.",
       replacement_pending: "يوجد استبدال لهذه الصورة قيد المراجعة بالفعل.",
       delete_incomplete: "تعذر حذف ملف الصورة الآن. حاول مرة أخرى.",

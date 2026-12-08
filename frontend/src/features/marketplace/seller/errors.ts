@@ -53,6 +53,7 @@ export const KNOWN_ERROR_CODES = new Set([
   "image_content_invalid",
   "image_removed",
   "image_already_added",
+  "pdf_type_invalid",
   "image_not_replaceable",
   "replacement_pending",
   "delete_incomplete",

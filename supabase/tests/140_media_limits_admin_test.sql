@@ -47,7 +47,7 @@ $$;
 -- A. Read
 -- ===========================================================================
 select pg_temp.act_as(:'nobody');
-select is((select count(*)::int from public.media_limits_get()), 10, 'A1. a signed-in user reads the ten limits');
+select is((select count(*)::int from public.media_limits_get()), 11, 'A1. a signed-in user reads the eleven limits');
 select is((select max_bytes from public.media_limits_get() where kind = 'image' and place = 'marketplace'), 10485760::bigint,
   'A2. the marketplace image default is the 10 MB cap');
 select is((select array_agg(place || ':' || max_bytes order by place) from public.media_limits_get() where kind = 'video'),

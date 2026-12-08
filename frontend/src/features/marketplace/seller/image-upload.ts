@@ -2,9 +2,9 @@
 
 import { UploadFailure as VideoUploadFailure, uploadVideo } from "@/features/video/upload-engine";
 import { partitionUploadBatch, type UploadRejection } from "@/lib/media/upload-limits";
-import { imageHintBytes, loadMediaLimitHints, videoHintBytes } from "@/lib/media/limits-client";
+import { imageHintBytes, loadMediaLimitHints, pdfHintBytes, videoHintBytes } from "@/lib/media/limits-client";
 import { uploadWithGrant } from "@/lib/storage/browser-upload";
-import { MARKETPLACE_IMAGE_ALLOWED_TYPES } from "@/lib/storage/marketplace-images";
+import { MARKETPLACE_IMAGE_ALLOWED_TYPES, MARKETPLACE_PDF_TYPE } from "@/lib/storage/marketplace-images";
 import {
   confirmGalleryUploadAction,
   confirmImageUploadAction,
@@ -118,6 +118,33 @@ export async function uploadGalleryImages(
   }
   onProgress?.(null);
   return failures;
+}
+
+/** Client-side pre-check of a PDF; the server verifies the stored bytes and the database checks the stored limit again. */
+export function pdfFileProblem(file: File, maxBytes: number = pdfHintBytes("marketplace")): string | null {
+  if (file.type !== MARKETPLACE_PDF_TYPE) return "pdf_type_invalid";
+  if (file.size > maxBytes) return "file_too_large";
+  return null;
+}
+
+/**
+ * Uploads ONE PDF straight to the showroom gallery (the same trusted path as an image: database ticket, R2 grant,
+ * byte verification). Resolves to the new gallery file id, or a failure code.
+ */
+export async function uploadGalleryPdf(organizationId: string, file: File): Promise<{ fileId: string } | { code: string }> {
+  await loadMediaLimitHints();
+  const problem = pdfFileProblem(file, pdfHintBytes("marketplace"));
+  if (problem) return { code: problem };
+  const ticket = await requestGalleryUploadAction(organizationId, file.type, file.size);
+  if (!ticket.ok) return { code: ticket.code };
+  try {
+    await uploadWithGrant(ticket.grant, file, { namespace: "marketplace", key: ticket.objectKey });
+  } catch {
+    await deleteGalleryFilesAction([ticket.fileId]);
+    return { code: "upload_failed" };
+  }
+  const confirmed = await confirmGalleryUploadAction(ticket.fileId, file.name);
+  return confirmed.ok ? { fileId: ticket.fileId } : { code: confirmed.code };
 }
 
 /**

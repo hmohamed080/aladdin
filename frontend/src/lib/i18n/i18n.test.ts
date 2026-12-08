@@ -106,6 +106,19 @@ const LATIN_IN_ARABIC_WHITELIST = new Set<string>([
   "onboarding.professional.serviceItems.tool_autocad",
   "onboarding.professional.serviceItems.tool_3ds_max",
   "showroomSettings.image.errorType",
+  // PDF is a file format name, written PDF in Arabic (the product PDF and the PDF limit).
+  "mediaLimits.pdfTitle",
+  "mediaLimits.place.pdf.marketplace",
+  "marketplaceSeller.gallery.tabPdf",
+  "marketplaceSeller.gallery.emptyPdf",
+  "marketplaceSeller.gallery.uploadPdf",
+  "marketplaceSeller.gallery.pickerPdfTitle",
+  "marketplaceSeller.pdf.title",
+  "marketplaceSeller.pdf.hint",
+  "marketplaceSeller.pdf.none",
+  "marketplaceSeller.pdf.upload",
+  "marketplaceSeller.pdf.fromGallery",
+  "marketplaceSeller.error.pdf_type_invalid",
   // HDF is a board-material name, written HDF in Arabic trade usage.
   "onboarding.professional.specializations.hdf_flooring_installation",
 ]);

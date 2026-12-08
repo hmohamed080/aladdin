@@ -14,11 +14,13 @@ import { GalleryBrowser } from "./gallery-browser";
 export function GalleryPicker({
   organizationId,
   max,
+  kind = "image",
   onPick,
   onClose,
 }: {
   organizationId: string;
   max: number;
+  kind?: "image" | "pdf";
   onPick: (items: GalleryItem[]) => void | Promise<void>;
   onClose: () => void;
 }) {
@@ -54,11 +56,11 @@ export function GalleryPicker({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("marketplaceSeller.gallery.pickerTitle")}
+        aria-label={t(kind === "pdf" ? "marketplaceSeller.gallery.pickerPdfTitle" : "marketplaceSeller.gallery.pickerTitle")}
         className="flex max-h-[90vh] w-full max-w-4xl flex-col gap-md overflow-hidden rounded-md border bg-surface p-md shadow-card"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-title text-fg">{t("marketplaceSeller.gallery.pickerTitle")}</h2>
+        <h2 className="text-title text-fg">{t(kind === "pdf" ? "marketplaceSeller.gallery.pickerPdfTitle" : "marketplaceSeller.gallery.pickerTitle")}</h2>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <GalleryBrowser
             organizationId={organizationId}
@@ -67,6 +69,7 @@ export function GalleryPicker({
             onToggle={toggle}
             onSelectMany={selectMany}
             maxSelected={max}
+            kind={kind}
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-sm">
