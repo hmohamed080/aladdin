@@ -4,6 +4,12 @@
 - Checks: `tsc --noEmit` clean; Vitest on the route, link util, link field, i18n passed. NOT verified: pgTAP 468 and the backfill (CI only); no browser check.
 - Unfinished: after PR #370 merges add `admin_upload_gallery_limit_set(integer,text)` to this contract; subcategory keys; video in the gallery (slice 3b); per-type delivery; merge of product systems; hosted apply plan.
 
+## 2026-12-08 - Admin-set gallery size
+
+- Branch `feat/admin-gallery-file-limit` (from `main` after PR #369). The 2000-file bound of the gallery upload request is now `upload_limit_settings.gallery_max_files` (10..20000), changed by a Super Admin through `admin_upload_gallery_limit_set(max, reason)` with a trail entry; `admin_upload_limits_get` returns it; field on `/admin/media-limits`. Migration `20261208140001_admin_gallery_file_limit.sql` (patches the request function body, widens the events action check), contract `20261208140001.json` (by hand), ADR-0037. Not the per-product five slots.
+- Checks: see the PR. NOT verified: pgTAP 410 (new F1-F8) and the patched function (CI only); no browser check.
+- Unfinished: video in the gallery (slice 3b), product link with copy button, per-type delivery, merge of product systems, hosted apply plan (gallery, PDF, video, gallery size).
+
 ## 2026-12-08 - Marketplace video: one in five slots, buyer player
 
 - Branch `feat/showroom-gallery-video` (from `main` after PR #367). Owner answers: keep admin review; one video = one of the 5 media slots (5 images, or 4 images + 1 video); video shared through the gallery (that part is slice 3b, not built). Migration `20261208120001_marketplace_video_one_in_five_and_buyer.sql`: free slot = 1, `app.marketplace_media_slots_guard` triggers on images and Marketplace videos (5 live media in all), `media_edge_video` serves an approved video of a published product to anyone, `marketplace_public_video(slug)`. Frontend: `server/media/marketplace-video.ts`, player section on the product page, upload form hidden after one video, copy. Test 191 adapted (one video, second product for the limit checks) plus E5a-E5g. ADR-0036, contract `20261208120001.json` (by hand).
