@@ -26,8 +26,8 @@
   --lb-surface: var(--lb-cream);
   --lb-strong-bg: var(--lb-navy);
   --lb-strong-fg: var(--lb-cream);
-  /* The hero frame (header + accordion) follows the theme: a raised, outlined surface in both. */
-  --lb-hero: var(--lb-raised);
+  /* The hero frame (header + accordion) follows the theme: an outlined surface, soft sand by day, raised navy by night. */
+  --lb-hero: var(--lb-sand-soft);
   --lb-hero-fg: var(--lb-navy);
   --lb-hero-line: var(--lb-sand-line);
   --lb-hero-accent: var(--lb-terra-text);

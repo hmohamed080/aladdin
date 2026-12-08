@@ -1,3 +1,8 @@
+## 2026-12-08 - Soft sand landing hero in light
+
+- Branch `style/landing-hero-sand-background`, stacked on `feat/landing-sticky-navbar`. Owner request: the light hero and header background is `#E6DAC1`; it uses `--lb-sand-soft`, the same tone as the closing section. Dark unchanged.
+- Checks: Vitest `src/features/landing` and `src/styles` 73 passed; local screenshots at 1440 and 390 px, Arabic. NOT run: tsc and ESLint (CSS only).
+
 ## 2026-12-08 - Pinned landing header
 
 - Branch `feat/landing-sticky-navbar`, stacked on `fix/dark-mode-surface-separation` (same files): merge that one first. Owner request: the landing navbar stays at the top. The desktop and mobile headers moved out of the hero into a sticky bar that draws the top of the hero frame; the open mobile and tablet menus now lie over the page, and anchor targets have a scroll margin.
