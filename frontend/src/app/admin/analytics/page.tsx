@@ -16,6 +16,13 @@ import { requireAdminRoute } from "@/server/authorization/admin";
 export const dynamic = "force-dynamic";
 
 const DAY = 86_400_000;
+
+/** A YYYY-MM-DD that is a real calendar day (rejects 2026-00-01 and 2026-02-31, which pass the pattern but are not dates). */
+function isRealDay(v: string): boolean {
+  if (!ISO_DAY.test(v)) return false;
+  const t = Date.parse(v);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === v;
+}
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -50,7 +57,7 @@ export default async function PreviewAnalyticsPage({
   if (preset === "today") fromIso = todayIso;
   else if (preset === "30") fromIso = new Date(Date.parse(todayIso) - 29 * DAY).toISOString().slice(0, 10);
   else if (preset === "custom") {
-    if (fromParam && toParam && ISO_DAY.test(fromParam) && ISO_DAY.test(toParam) && fromParam <= toParam && toParam <= todayIso) {
+    if (fromParam && toParam && isRealDay(fromParam) && isRealDay(toParam) && fromParam <= toParam && toParam <= todayIso) {
       fromIso = fromParam;
       toIso = toParam;
     } else {

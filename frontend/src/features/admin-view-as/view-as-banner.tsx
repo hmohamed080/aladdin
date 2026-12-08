@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n/context";
+import { Button } from "@/components/ui/controls";
 import { formatDateTime } from "@/lib/ui/format";
 import { viewAsBasePath, type ViewAsKind } from "@/lib/admin/view-as/registry";
 
@@ -36,9 +37,9 @@ export function ViewAsBanner({
       <span className="text-label text-fg-muted">{t("admin.viewAs.expires", { time: formatDateTime(expiresAt, locale) })}</span>
       <p className="basis-full text-label text-fg-muted">{t("admin.viewAs.notice")}</p>
       <form method="post" action={`${viewAsBasePath(subjectUserId)}/exit`} className="ms-auto">
-        <button type="submit" className="min-h-9 rounded-md border px-3 text-body font-medium hover:bg-surface-hover">
+        <Button type="submit" variant="outline" size="sm">
           {t("admin.viewAs.returnToAdmin")}
-        </button>
+        </Button>
       </form>
     </div>
   );
