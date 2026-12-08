@@ -7,6 +7,9 @@ import { THEME_COOKIE, THEME_BOOTSTRAP, resolveThemePreference } from "@/lib/the
 import { ThemeSync } from "@/components/layout/theme-sync";
 import { Toaster } from "@/components/ui/toast";
 import { createTranslator } from "@/lib/i18n/translate";
+import { GA_MEASUREMENT_ID, gtmBootstrap } from "@/lib/analytics/gtm";
+import { readGtmContainerId } from "@/lib/env";
+import { AnalyticsConsentBanner } from "@/features/analytics-consent/analytics-consent-banner";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
 import "./globals.css";
 import "@/styles/engineer-palette.css";
@@ -39,6 +42,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // rendered onto <html> for the pre-paint script below to act on.
   const themePref = resolveThemePreference(store.get(THEME_COOKIE)?.value);
 
+  const gtmScript = gtmBootstrap(readGtmContainerId(), GA_MEASUREMENT_ID);
+
   const fontVariables = [
     hurme.variable,
     bukra.variable,
@@ -64,12 +69,24 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }}
           />
         ) : null}
+        {gtmScript ? <script dangerouslySetInnerHTML={{ __html: gtmScript }} /> : null}
       </head>
       <body className="min-h-dvh bg-canvas text-fg" suppressHydrationWarning>
         <ThemeSync />
         {children}
         {/* The one toast region (transient confirmations that outlive the dialog or control that raised them). */}
         <Toaster dismissLabel={createTranslator(locale)("common.close")} />
+        {gtmScript ? (
+          <AnalyticsConsentBanner
+            labels={{
+              regionLabel: createTranslator(locale)("analyticsConsent.regionLabel"),
+              message: createTranslator(locale)("analyticsConsent.message"),
+              accept: createTranslator(locale)("analyticsConsent.accept"),
+              reject: createTranslator(locale)("analyticsConsent.reject"),
+              policy: createTranslator(locale)("analyticsConsent.policy"),
+            }}
+          />
+        ) : null}
       </body>
     </html>
   );

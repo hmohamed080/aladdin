@@ -56,6 +56,8 @@ const LATIN_IN_ARABIC_WHITELIST = new Set<string>([
   "entryAuth.oauthConsentPrefix",
   "entryAuth.emailPlaceholder",
   "entryAuth.error.oauth",
+  // The analytics consent banner names the product it asks about (Google Analytics) as Google writes it.
+  "analyticsConsent.message",
   // Video: file-format names (MP4, MOV, WebM) are what the file picker shows.
   "video.fileHint",
   "video.error.type",

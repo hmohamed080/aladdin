@@ -41,6 +41,7 @@
 #   variables: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_PRODUCTION_ENABLED,
 #              NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY  (the LIVE project kkpkgjrweysgvhvkhzun),
 #              NEXT_PUBLIC_TURNSTILE_SITE_KEY                          (the live `aladdin-production` widget)
+#              NEXT_PUBLIC_GTM_ID                                      (optional; unset = no analytics)
 # There are NO defaults: an unset value fails the run. Acceptance values are refused by
 # frontend/scripts/check-cloudflare-production.mjs and by asking the live project to accept the anon key.
 #
@@ -91,6 +92,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      NEXT_PUBLIC_GTM_ID: ${{ vars.NEXT_PUBLIC_GTM_ID }}
       # Public Marketplace and ordering (cart, checkout, orders, returns) are ON from the first day (owner decision 2026-11-28).
       # Client components read the ordering flag, so both are set at BUILD time; frontend/wrangler.jsonc carries the same values for the server.
       NEXT_PUBLIC_MARKETPLACE_PREVIEW: "true"
