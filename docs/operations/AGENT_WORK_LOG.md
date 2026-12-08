@@ -1,6 +1,7 @@
 ## 2026-12-08 - Soft sand landing hero in light
 
 - Branch `style/landing-hero-sand-background`, stacked on `feat/landing-sticky-navbar`. Owner request: the light hero and header background is `#E6DAC1`; it uses `--lb-sand-soft`, the same tone as the closing section. Dark unchanged.
+- Same branch, owner request: the accordion's open text card and panel labels are the same soft sand in light, with navy text and a thin edge (`--lb-card*`); dark unchanged.
 - Checks: Vitest `src/features/landing` and `src/styles` 73 passed; local screenshots at 1440 and 390 px, Arabic. NOT run: tsc and ESLint (CSS only).
 
 ## 2026-12-08 - Pinned landing header
