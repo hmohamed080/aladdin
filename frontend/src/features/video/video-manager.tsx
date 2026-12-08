@@ -16,8 +16,10 @@ import { UploadFailure, cancelUpload, rememberUpload, rememberedUpload, uploadVi
  * after any change the page re-renders (router.refresh), and while something is
  * processing it refreshes every ten seconds until it is ready.
  */
-export function VideoManager({ scope, productId, videos, canPublish, showList = true }: {
+export function VideoManager({ scope, productId, organizationId, videos, canPublish, showList = true }: {
   scope: VideoScope; productId?: string; videos: ManagedVideo[]; canPublish: boolean;
+  /** Marketplace gallery: upload into this showroom's gallery (no product yet). */
+  organizationId?: string;
   /** False where the videos are listed in the shared photo-and-video gallery instead. */
   showList?: boolean;
 }) {
@@ -30,10 +32,10 @@ export function VideoManager({ scope, productId, videos, canPublish, showList = 
       <div className="flex flex-col gap-1">
         <h2 id="video-manager-title" className="text-title text-fg">{t("video.title")}</h2>
         <p className="max-w-prose text-body text-fg-secondary">
-          {t(scope === "portfolio" ? "video.subtitlePortfolio" : scope === "marketplace" ? "video.subtitleMarketplace" : "video.subtitleProduct")}
+          {t(scope === "portfolio" ? "video.subtitlePortfolio" : scope === "marketplace" ? (organizationId ? "video.subtitleGallery" : "video.subtitleMarketplace") : "video.subtitleProduct")}
         </p>
       </div>
-      {scope === "marketplace" && videos.some((v) => v.state !== "uploading") ? null : <VideoUploader scope={scope} productId={productId} onDone={() => router.refresh()} />}
+      <VideoUploader scope={scope} productId={productId} organizationId={organizationId} onDone={() => router.refresh()} />
       {showList && videos.length > 0 && (
         <ul className="grid gap-lg sm:grid-cols-2 xl:grid-cols-3">
           {videos.map((video) => (
@@ -56,8 +58,10 @@ export function useProcessingRefresh(videos: readonly { state: string }[]) {
   }, [processing, router]);
 }
 
-export function VideoCard({ video, canPublish, onChange, extra }: {
+export function VideoCard({ video, canPublish, onChange, extra, onRemove }: {
   video: ManagedVideo; canPublish: boolean; onChange: () => void;
+  /** A product that only USES a gallery video: removes it from the product instead of deleting the video. */
+  onRemove?: () => Promise<boolean>;
   /** Gallery controls (move earlier/later) shown at the end of the action row. */
   extra?: ReactNode;
 }) {
@@ -105,7 +109,12 @@ export function VideoCard({ video, canPublish, onChange, extra }: {
             {video.isPublic ? t("video.actions.unpublish") : t("video.actions.publish")}
           </Button>
         )}
-        {confirming ? (
+        {onRemove ? (
+          <Button size="sm" variant="outline" disabled={busy}
+            onClick={async () => { setBusy(true); setError(null); const ok = await onRemove(); setBusy(false); if (!ok) setError(t("video.error.server")); else onChange(); }}>
+            {t("video.actions.removeFromProduct")}
+          </Button>
+        ) : confirming ? (
           <>
             <Button size="sm" variant="danger" disabled={busy} onClick={() => send("DELETE")}>{t("video.actions.confirmDelete")}</Button>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>{t("common.cancel")}</Button>
@@ -115,6 +124,12 @@ export function VideoCard({ video, canPublish, onChange, extra }: {
         )}
         {extra ? <span className="ms-auto flex items-center gap-1">{extra}</span> : null}
       </div>
+      {!onRemove && confirming && video.productIds && video.productIds.length > 0 && (
+        <p className="text-caption text-fg-secondary" data-testid="video-shared-hint">{t("video.deleteSharedHint", { count: String(video.productIds.length) })}</p>
+      )}
+      {!onRemove && video.productIds && video.productIds.length > 0 && !confirming && (
+        <p className="text-caption text-fg-secondary">{t("video.usedBy", { count: String(video.productIds.length) })}</p>
+      )}
       {video.review?.status === "rejected" && <RejectionNote ar={video.review.messageAr} en={video.review.messageEn} />}
       {error && <InlineError>{error}</InlineError>}
     </Card>
@@ -126,7 +141,7 @@ function formatDuration(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function VideoUploader({ scope, productId, onDone }: { scope: VideoScope; productId?: string; onDone: () => void }) {
+export function VideoUploader({ scope, productId, organizationId, onDone }: { scope: VideoScope; productId?: string; organizationId?: string; onDone: () => void }) {
   const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
@@ -140,7 +155,7 @@ function VideoUploader({ scope, productId, onDone }: { scope: VideoScope; produc
     setProgress(0);
     abort.current = new AbortController();
     try {
-      await uploadVideo({ file, title: title.trim() || file.name.slice(0, VIDEO_TITLE_MAX), scope, productId,
+      await uploadVideo({ file, title: title.trim() || file.name.slice(0, VIDEO_TITLE_MAX), scope, productId, organizationId,
         onProgress: setProgress, signal: abort.current.signal });
       setFile(null);
       setTitle("");

@@ -1,3 +1,15 @@
+## 2026-12-09 - Delivery areas per product type
+
+- Branch `feat/delivery-areas-per-product-type` (from `main` after PR #371). Owner decisions: only the places vary by type (price/duration stay per place), a type with no setting inherits the showroom places, a blocked type blocks that seller's delivery in a mixed cart, set on the existing Delivery areas screen. Migration `20261209110001` (table, coverage rule, get/save RPCs, guarded patches of catalog, product delivery, cart and checkout quote), contract `20261209110001.json`, ADR-0040, `TypeAreasEditor` on the areas page, pgTAP 469.
+- Checks: tsc clean; Vitest on the editor and i18n passed. NOT verified: pgTAP 469 and the four guarded patches (CI only); the checkout quote branch; no browser check; contract hand-derived. The contract is built on `20261208150001`: whichever of this branch and the gallery-video branch merges second must add the other's functions.
+- Unfinished: merging the two product systems; hosted gate plan and one-shot apply of all migrations at the end.
+
+## 2026-12-09 - Marketplace video in the gallery (slice 3b)
+
+- Branch `feat/showroom-gallery-video-library` (from `main` after PR #371). Owner decisions: gallery Video tab, one stored video shared by several products, owned by the gallery until deleted there, admin review kept (once per file). Migration `20261209100001` (link table, guard moved to the link, gallery upload/list/set/clear RPCs, reviewer queue, buyer rule through the link), contract `20261209100001.json`, ADR-0039, frontend (gallery Video tab, product video section, upload with `organizationId`, reviewer page by video), pgTAP 191 adapted (+ section G).
+- Checks: tsc clean; Vitest on video, i18n, seller and actions folders passed. NOT verified: pgTAP 191, the guarded patches of `video_upload_begin` / `media_edge_video` (CI only); no browser check; contract hand-derived; hosted gate plan not updated.
+- Unfinished: per-Product-type delivery areas; merging the two product systems; hosted gate plan and one-shot apply of all migrations (gallery, PDF, video, gallery size, product link, this one) at the end.
+
 ## 2026-12-08 - Product page in Noon's order of information
 
 - Branch `feat/market-product-page-noon-layout` (fast-forwarded to `main` after PR #369). Owner request: the product page shows its details in the order of Noon's. Information column: brand or type link, name, price, key-fact chips with the low-stock chip, variants, "explore more in type", description and specifications (owner: keep them at the top; five rows then "show all"). Delivery details open from the delivery row of the buy box (owner, replacing a first placement under the gallery). Restyle (owner: "professional like Noon"): hairlines (a white surface was refused: the site's own colours stay), squarer controls, related products as scrolling shelves, brand mark for images that fail to load (also those failing before hydration). Side: showroom card, then "Know before you buy" with the quantity and buy buttons. Below, stacked: video, PDF, related, "you may also like" (up to 6 each). Only real data: no ratings, warranty, return window or instalments.

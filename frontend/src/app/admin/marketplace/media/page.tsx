@@ -55,8 +55,8 @@ export default async function AdminProductReviewPage({
   }
 
   // Product videos wait on their own page (same permission); a failed read just hides the link.
-  const pendingVideos = await supabase.rpc("admin_marketplace_pending_videos", { p_limit: 200 });
-  const videosWaiting = (pendingVideos.data ?? []).reduce((n, r) => n + Number(r.pending_count), 0);
+  const pendingVideos = await supabase.rpc("admin_marketplace_video_queue", { p_limit: 200 });
+  const videosWaiting = (pendingVideos.data ?? []).length;
   const counts = summaryRes.data as unknown as ReviewCounts;
   const queue = queueRes.data as unknown as { total: number; items: QueuedProduct[] };
   // PR 5's one preset system: the image rejection reasons are the presets whose action is image_reject
