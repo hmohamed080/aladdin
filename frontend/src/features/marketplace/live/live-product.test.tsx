@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { LiveProduct } from "./live-product";
@@ -108,3 +108,40 @@ describe("LiveProduct v2 header", () => {
   });
 });
 
+
+describe("LiveProduct information order", () => {
+  it("lists name, description, specifications, delivery offer, then the showroom", () => {
+    const full: PublicProduct = { ...product, description_en: "A fine trim", ships_free: true };
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={full} />
+      </I18nProvider>,
+    );
+    const inOrder = [
+      screen.getByRole("heading", { level: 1, name: "Corner trim" }),
+      screen.getByRole("heading", { name: "Product description" }),
+      screen.getByText("A fine trim"),
+      screen.getByRole("heading", { name: "Specifications" }),
+      screen.getByText("Free shipping"),
+      screen.getByText("Sold by"),
+    ];
+    inOrder.slice(1).forEach((node, i) => {
+      expect(inOrder[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
+});
+
+describe("LiveProduct specification preview", () => {
+  it("shows five rows and the rest on request", () => {
+    const many: PublicProduct = { ...product, attributes: [1, 2, 3, 4, 5, 6].map((n) => length(n * 100)) };
+    const { container } = render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={many} />
+      </I18nProvider>,
+    );
+    const hidden = () => container.querySelectorAll("#pdp-spec-rows > div[hidden]").length;
+    expect(hidden()).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Show all specifications" }));
+    expect(hidden()).toBe(0);
+  });
+});

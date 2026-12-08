@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, XIcon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/context";
+import { catchEarlyFailure } from "./early-image-failure";
 import { useMarketplaceImageSrc } from "./image-urls";
 import type { PublicProduct } from "./public-contract";
 import styles from "./pdp.module.css";
@@ -85,6 +86,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
             // eslint-disable-next-line @next/next/no-img-element -- no-store proxy
             <img
               key={img.image_id}
+              ref={(el) => catchEarlyFailure(el, () => fail(img.image_id))}
               className={i === active ? `${styles.slide} ${styles.slideOn}` : styles.slide}
               src={imageSrc(img.image_id, "full")}
               fetchPriority={i === 0 ? "high" : "low"}
