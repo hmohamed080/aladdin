@@ -505,6 +505,27 @@ export async function saveSellerAreasAction(
   return { ok: true, saved: Number((data as { saved?: number }).saved ?? places.length) };
 }
 
+/**
+ * Sets where ONE product type is delivered (an exception inside the showroom's places). A non-empty list narrows the
+ * type to those places; null clears the exception, so the type inherits the showroom places again.
+ */
+export async function saveSellerTypeAreasAction(
+  organizationId: string,
+  typeKey: string,
+  places: DeliveryPlace[] | null,
+): Promise<SellerResult<{ saved: number }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_delivery_type_areas_save", {
+    p_organization_id: organizationId,
+    p_type_key: typeKey,
+    p_places: (places && places.length > 0 ? places : null) as unknown as Json,
+  });
+  if (error || !data) return { ok: false, ...fail(error) };
+  revalidatePath(AREAS_PATH);
+  revalidatePath("/market");
+  return { ok: true, saved: Number((data as { saved?: number }).saved ?? 0) };
+}
+
 /** Sets WHAT the showroom charges for places it already covers (null clears a price). */
 export async function saveSellerPricesAction(
   organizationId: string,

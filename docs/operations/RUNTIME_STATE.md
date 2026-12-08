@@ -1,3 +1,8 @@
+## Delivery areas per product type: implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/delivery-areas-per-product-type`): migration `20261209110001_marketplace_delivery_type_areas.sql`, its permission contract, ADR-0040 and the per-type section of the Delivery areas screen. Earlier gallery, PDF, video, gallery-size and product-link migrations are in `main` and still not applied to Acceptance or Production.
+- Hosted deployment: none. Verification: Vitest and tsc locally; pgTAP 469 and the guarded patches only in CI; no browser check; contract hand-derived; the hosted gate plan is deferred by the owner.
+
 ## Marketplace gallery, PDF, video, gallery size and product link: implemented in the repository, NOT applied to any hosted database - 2026-12-08
 
 - Repository state (`feat/admin-gallery-file-limit`, on top of `main` with PRs #366 gallery, #367 PDF and #369 video slice 3a merged): migration `20261208140001_admin_gallery_file_limit.sql` adds `upload_limit_settings.gallery_max_files` (default 2000, 10..20000), the `gallery_limit_changed` event action, `admin_upload_gallery_limit_set(integer,text)`, the extended `admin_upload_limits_get()`, and makes `marketplace_gallery_file_request_upload` read the limit from the setting instead of the fixed 2000. Admin UI, server action, i18n, types, `permissions/20261208140001.json`, pgTAP `410` F1-F8 and ADR-0037 are in the branch. PR #371 (`feat/product-link-code`, migration `20261208150001`, product code and link) is a separate open branch and is not part of this state.

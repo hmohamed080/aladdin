@@ -11790,6 +11790,14 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: undefined
       }
+      marketplace_seller_delivery_type_areas_get: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
+      marketplace_seller_delivery_type_areas_save: {
+        Args: { p_organization_id: string; p_type_key: string; p_places: Json }
+        Returns: Json
+      }
       marketplace_public_video: {
         Args: { p_slug: string }
         Returns: {
