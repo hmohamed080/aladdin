@@ -9,7 +9,7 @@ Let a showroom type length, width, thickness, weight and volume in the unit it u
 ## Current decision
 
 1. Values are still stored in the canonical unit of their kind (mm, g, ml). Search, filters and imports are unchanged.
-2. The chosen unit is stored per product and per field (`marketplace_product_units`, migration `20261208190001`), so all variants of a product read a field in the same unit.
+2. The chosen unit is stored per product and per field (`marketplace_product_units`, migration `20261209140001`), so all variants of a product read a field in the same unit.
 3. Units: cm, m, inch, foot; kg, pound, litre (1 L = 1000 g); ml, litre, gallon (US, 3.785 L).
 4. A field with no stored choice starts in the form as cm, kg and litres.
 
@@ -32,5 +32,5 @@ Until a showroom saves a product again, its page keeps showing the standard unit
 ## Related files
 
 - `frontend/src/features/marketplace/units.ts`
-- `supabase/migrations/20261208190001_marketplace_product_units.sql`
+- `supabase/migrations/20261209140001_marketplace_product_units.sql`
 - `frontend/src/features/marketplace/seller/attribute-input.tsx`
