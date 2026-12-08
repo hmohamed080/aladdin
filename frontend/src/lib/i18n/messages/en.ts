@@ -7900,7 +7900,7 @@ export const en = {
     title: "Videos",
     subtitlePortfolio: "Videos of finished work, any length. New videos start private; you choose which ones appear on your public profile, and where they sit among your photos.",
     subtitleProduct: "Videos of this product, any length. They count toward the 3 photos and videos a product can show, and are shown to the same people who can see the product.",
-    subtitleMarketplace: "Videos of this product. Up to 3 per product, MP4, MOV or WebM. Each video is reviewed before shoppers can see it; until then only you and the reviewers can watch it.",
+    subtitleMarketplace: "The video of this product. One video per product, MP4, MOV or WebM; it takes one of the 5 media slots (5 images, or 4 images and 1 video). The video is reviewed before shoppers can see it; until then only you and the reviewers can watch it.",
     review: {
       pending: "Waiting for review",
       approved: "Approved",

@@ -11781,6 +11781,17 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: undefined
       }
+      marketplace_public_video: {
+        Args: { p_slug: string }
+        Returns: {
+          video_id: string
+          title: string
+          duration_seconds: number
+          width: number
+          height: number
+          has_poster: boolean
+        }[]
+      }
       marketplace_public_pdf_ref: {
         Args: { p_slug: string }
         Returns: {
