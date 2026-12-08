@@ -1,6 +1,7 @@
 ## 2026-12-08 - Pinned landing header
 
 - Branch `feat/landing-sticky-navbar`, stacked on `fix/dark-mode-surface-separation` (same files): merge that one first. Owner request: the landing navbar stays at the top. The desktop and mobile headers moved out of the hero into a sticky bar that draws the top of the hero frame; the open mobile and tablet menus now lie over the page, and anchor targets have a scroll margin.
+- Same branch, owner request: the closing call to action is soft sand in light (`--lb-sand-soft`, the asked `#E6DAC1`) with navy text and buttons; dark unchanged.
 - Checks: `tsc --noEmit` clean; ESLint 0 errors (2 existing warnings); Vitest `src/features/landing` and `src/styles` 73 passed; local browser run at 1440, 820 and 390 px, Arabic (header stays on scroll, menu and anchor links). NOT checked: English, the signed-in header, a real phone.
 
 ## 2026-12-08 - Landing hero surfaces in light and dark
