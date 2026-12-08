@@ -3,7 +3,7 @@
 --
 -- Owner decision (2026-12-08): the showroom's street address is shown to ANY visitor of a product page, not only to a
 -- buyer who has ordered. It is published only when the showroom offers pickup, and only for a publicly visible product.
--- No phone or other contact is published. The cards and the cart keep reading app.marketplace_delivery_terms, which is
+-- No phone or other contact is published. The product page reads the terms of the product type (20261209110001); the cards and cart read app.marketplace_delivery_terms, which is
 -- unchanged and carries no address.
 
 create or replace function public.marketplace_public_delivery(
@@ -41,7 +41,7 @@ begin
   from public.marketplace_product_variants v
   where v.product_id = v_p.id and v.status = 'active' and (p_sku is null or v.sku = p_sku)
   order by v.price_egp limit 1;
-  v_terms := app.marketplace_delivery_terms(v_p.seller_organization_id, v_gov, v_area);
+  v_terms := app.marketplace_delivery_terms_for_type(v_p.seller_organization_id, v_p.product_type_id, v_gov, v_area);
   if (v_terms ->> 'pickup_available')::boolean then
     v_address := coalesce(
       -- the branch behind a pickup location (the main location first)
