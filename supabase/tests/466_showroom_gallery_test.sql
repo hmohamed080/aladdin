@@ -16,6 +16,16 @@ create extension if not exists pgtap;
 begin;
 select plan(57);
 
+-- the storage backend reserves a key and attests the uploaded bytes (what the media server does after an R2 upload)
+create function pg_temp.backend_upload(p_key text, p_owner uuid, p_size bigint) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform public.media_storage_reserve('marketplace', p_key, 'r2', p_owner);
+  perform public.media_storage_attest('marketplace', p_key, p_owner, 'r2', p_size, 'image/png', repeat('c', 64));
+end;
+$$;
+
 update auth.users set email_confirmed_at = now()
   where id in ('70000001-0000-4000-8000-000000000001', '71000005-0000-4000-8000-000000000005');
 select set_config('t.a', '9c000000-cccc-4ccc-8ccc-000000000001', true);
@@ -82,14 +92,18 @@ select set_config('t.pb', (public.marketplace_seller_product_save(jsonb_build_ob
       'attributes', jsonb_build_object('color', 'beige')))))->>'id'), true);
 select set_config('t.ib', (public.marketplace_seller_image_request_upload(current_setting('t.pb')::uuid, 'image/png') ->> 'image_id'), true);
 reset role;
--- i1, i2, i3, ib are confirmed (verified bytes); each confirmed file also lives in the gallery, as the confirm function does it
-update public.marketplace_product_images set upload_state = 'confirmed', status = 'verified',
-       is_primary = (id = current_setting('t.i1')::uuid or id = current_setting('t.i3')::uuid or id = current_setting('t.ib')::uuid)
-  where id in (current_setting('t.i1')::uuid, current_setting('t.i2')::uuid, current_setting('t.i3')::uuid, current_setting('t.ib')::uuid);
 select set_config('t.k1', (select object_key from public.marketplace_product_images where id = current_setting('t.i1')::uuid), true);
 select set_config('t.k2', (select object_key from public.marketplace_product_images where id = current_setting('t.i2')::uuid), true);
 select set_config('t.k3', (select object_key from public.marketplace_product_images where id = current_setting('t.i3')::uuid), true);
 select set_config('t.kb', (select object_key from public.marketplace_product_images where id = current_setting('t.ib')::uuid), true);
+select pg_temp.backend_upload(current_setting('t.k1'), current_setting('t.owner')::uuid, 100);
+select pg_temp.backend_upload(current_setting('t.k2'), current_setting('t.owner')::uuid, 100);
+select pg_temp.backend_upload(current_setting('t.k3'), current_setting('t.owner')::uuid, 100);
+select pg_temp.backend_upload(current_setting('t.kb'), '71000005-0000-4000-8000-000000000005'::uuid, 100);
+-- i1, i2, i3, ib are confirmed (verified bytes); each confirmed file also lives in the gallery, as the confirm function does it
+update public.marketplace_product_images set upload_state = 'confirmed', status = 'verified',
+       is_primary = (id = current_setting('t.i1')::uuid or id = current_setting('t.i3')::uuid or id = current_setting('t.ib')::uuid)
+  where id in (current_setting('t.i1')::uuid, current_setting('t.i2')::uuid, current_setting('t.i3')::uuid, current_setting('t.ib')::uuid);
 insert into public.marketplace_gallery_files (organization_id, kind, object_key, mime_type, upload_state, created_by)
 select p.seller_organization_id, 'image', i.object_key, i.mime_type, 'confirmed', i.created_by
   from public.marketplace_product_images i join public.marketplace_products p on p.id = i.product_id
@@ -246,9 +260,8 @@ select throws_ok(format($$select public.marketplace_gallery_file_request_upload(
 select throws_ok(format($$select public.marketplace_gallery_file_confirm_upload(%L)$$, current_setting('t.fs')),
   '23514', 'mp:upload_not_found', 'G4. a file cannot be confirmed before its bytes are verified in storage');
 reset role;
-insert into public.media_storage_locations (namespace, object_key, owner_user_id, provider, content_type, size_bytes, sha256, verified_at)
-select 'marketplace', object_key, created_by, 'r2', 'image/png', 1234, repeat('b', 64), now()
-  from public.marketplace_gallery_files where id = current_setting('t.fs')::uuid;
+select pg_temp.backend_upload((select object_key from public.marketplace_gallery_files where id = current_setting('t.fs')::uuid),
+                              current_setting('t.owner')::uuid, 1234);
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","role":"authenticated"}';
 select is(public.marketplace_gallery_file_confirm_upload(current_setting('t.fs')::uuid) ->> 'upload_state', 'confirmed',
