@@ -1,3 +1,8 @@
+## 2026-12-08 - Landing hero surfaces in light and dark
+
+- Branch `fix/dark-mode-surface-separation` (from `main` after PR #375). Owner report: in dark mode the landing hero, header and open panel melted into the page; in light mode the panels ended flush with the hero frame, and the owner asked for a light frame. The hero frame is now a raised, outlined surface that follows the theme (`--lb-hero*` roles), with room under the accordion; header text, logo and buttons follow it. Dark also raises and outlines the CTA and outlines the mobile cards. Landing palette only.
+- Checks: `tsc --noEmit` clean; ESLint 0 errors (2 existing warnings); Vitest `src/features/landing` and `src/styles` 73 passed; local screenshots at 1440 and 390 px, Arabic, both themes. NOT checked: English, tablet widths, the signed-in header.
+
 ## 2026-12-09 - Delivery areas per product type
 
 - Branch `feat/delivery-areas-per-product-type` (from `main` after PR #371). Owner decisions: only the places vary by type (price/duration stay per place), a type with no setting inherits the showroom places, a blocked type blocks that seller's delivery in a mixed cart, set on the existing Delivery areas screen. Migration `20261209110001` (table, coverage rule, get/save RPCs, guarded patches of catalog, product delivery, cart and checkout quote), contract `20261209110001.json`, ADR-0040, `TypeAreasEditor` on the areas page, pgTAP 469.
