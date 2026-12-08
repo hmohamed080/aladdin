@@ -163,7 +163,7 @@ grant execute on function public.marketplace_seller_delivery_type_areas_save(uui
 -- ---------------------------------------------------------------------------
 -- 4. Where it takes effect (guarded text patches of the live definitions)
 -- ---------------------------------------------------------------------------
-create function pg_temp.patch_function_once(p_regproc text, p_old text, p_new text)
+create function pg_temp.patch_delivery_type_function_once(p_regproc text, p_old text, p_new text)
 returns void language plpgsql as $$
 declare v_def text := pg_get_functiondef(p_regproc::regprocedure); v_out text;
 begin
@@ -178,17 +178,17 @@ $$;
 do $do$
 begin
   -- the catalog: a product shows the delivery terms of ITS type
-  perform pg_temp.patch_function_once(
+  perform pg_temp.patch_delivery_type_function_once(
     'public.marketplace_public_browse(text, text, text, text, integer, integer, numeric, numeric, jsonb, boolean, integer, text, text, text)',
     'app.marketplace_delivery_terms(p.seller_organization_id, pr.gov, pr.area) as terms',
     'app.marketplace_delivery_terms_for_type(p.seller_organization_id, p.product_type_id, pr.gov, pr.area) as terms');
   -- the product page
-  perform pg_temp.patch_function_once(
+  perform pg_temp.patch_delivery_type_function_once(
     'public.marketplace_public_delivery(text, text, text, text)',
     'app.marketplace_delivery_terms(v_p.seller_organization_id, v_gov, v_area)',
     'app.marketplace_delivery_terms_for_type(v_p.seller_organization_id, v_p.product_type_id, v_gov, v_area)');
   -- the cart: a showroom does not deliver to the place when one of its items is blocked there
-  perform pg_temp.patch_function_once(
+  perform pg_temp.patch_delivery_type_function_once(
     'public.marketplace_public_cart(jsonb, text, text)',
     'where dr.seller_organization_id = s.seller_id and dr.governorate_key = v_gov and dr.fee_egp is not null',
     'where dr.seller_organization_id = s.seller_id and dr.governorate_key = v_gov and dr.fee_egp is not null
@@ -196,7 +196,7 @@ begin
                                       where rr.seller_id = s.seller_id and rr.variant_id is not null
                                         and not app.marketplace_type_delivers(s.seller_id, rp.product_type_id, v_gov, v_area))');
   -- the checkout quote: the same refusal for the chosen address
-  perform pg_temp.patch_function_once(
+  perform pg_temp.patch_delivery_type_function_once(
     'app.marketplace_checkout_quote(uuid, jsonb, text, uuid, text, text)',
     'if v_terms ->> ''status'' <> ''available'' or not coalesce((v_terms ->> ''configured'')::boolean, false) then',
     'if v_terms ->> ''status'' <> ''available'' or not coalesce((v_terms ->> ''configured'')::boolean, false)
