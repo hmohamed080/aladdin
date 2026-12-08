@@ -33,7 +33,7 @@ export function VideoManager({ scope, productId, videos, canPublish, showList = 
           {t(scope === "portfolio" ? "video.subtitlePortfolio" : scope === "marketplace" ? "video.subtitleMarketplace" : "video.subtitleProduct")}
         </p>
       </div>
-      {scope === "marketplace" && videos.length > 0 ? null : <VideoUploader scope={scope} productId={productId} onDone={() => router.refresh()} />}
+      {scope === "marketplace" && videos.some((v) => v.state !== "uploading") ? null : <VideoUploader scope={scope} productId={productId} onDone={() => router.refresh()} />}
       {showList && videos.length > 0 && (
         <ul className="grid gap-lg sm:grid-cols-2 xl:grid-cols-3">
           {videos.map((video) => (

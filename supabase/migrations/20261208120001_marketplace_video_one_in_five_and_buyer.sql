@@ -7,7 +7,8 @@
 --
 --   1. app.marketplace_video_free_slot offers slot 1 only (new videos; existing rows are untouched).
 --   2. app.marketplace_media_slots_guard: a BEFORE INSERT trigger on the product images and on the Marketplace videos
---      refuses a new LIVE row when the product already holds five live media in all (images + videos). It is the single
+--      refuses a new LIVE row when the product already holds five live media in all (images + videos; released media
+--      such as failed, rejected, deleted or abandoned ones take no slot). It is the single
 --      rule behind the image upload, the gallery attach and the video upload.
 --   3. media_edge_video: the media Worker may serve an approved Marketplace video of a published product of a public
 --      seller to anyone (the same "public" answer as a published portfolio video, no ticket needed).
@@ -49,10 +50,15 @@ begin
   end if;
   -- serialise concurrent uploads of one product
   perform 1 from public.marketplace_products where id = v_product for update;
+  -- Released media take no slot (ADR-0032): a withdrawn or rejected image, an image whose upload window passed, a
+  -- deleted, failed or rejected video, a video whose upload was abandoned.
   select (select count(*) from public.marketplace_product_images i
-           where i.product_id = v_product and i.status <> 'rejected' and i.upload_state <> 'deleting')
+           where i.product_id = v_product and i.status <> 'rejected' and i.upload_state <> 'deleting'
+             and not (i.upload_state = 'awaiting_upload' and i.created_at <= now() - app.upload_abandon_after()))
        + (select count(*) from public.media_videos v
-           where v.scope = 'marketplace' and v.marketplace_product_id = v_product and v.state <> 'deleted')
+           where v.scope = 'marketplace' and v.marketplace_product_id = v_product
+             and v.state not in ('deleted', 'failed') and v.review_status is distinct from 'rejected'
+             and not (v.state = 'uploading' and v.created_at <= now() - app.upload_abandon_after()))
     into v_live;
   if v_live >= 5 then
     raise exception 'mp:too_many_images' using errcode = '23514';
