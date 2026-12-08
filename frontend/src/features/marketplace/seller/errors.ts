@@ -48,6 +48,8 @@ export const KNOWN_ERROR_CODES = new Set([
   "stock_changed",
   "image_type_invalid",
   "too_many_images",
+  "too_many_videos",
+  "video_unusable",
   "too_many_pending_uploads",
   "upload_rate_limited",
   "image_content_invalid",

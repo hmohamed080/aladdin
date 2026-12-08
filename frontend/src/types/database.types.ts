@@ -11833,6 +11833,59 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: undefined
       }
+      marketplace_seller_delivery_type_areas_get: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
+      marketplace_seller_delivery_type_areas_save: {
+        Args: { p_organization_id: string; p_type_key: string; p_places: Json }
+        Returns: Json
+      }
+      admin_marketplace_video_queue: {
+        Args: { p_limit?: number }
+        Returns: {
+          video_id: string
+          organization_id: string
+          organization_name: string
+          title: string
+          uploaded_at: string
+          duration_seconds: number
+          width: number
+          height: number
+          has_poster: boolean
+          used_by: number
+        }[]
+      }
+      marketplace_gallery_video_begin: {
+        Args: { p_organization_id: string; p_title: string; p_content_type: string; p_bytes: number }
+        Returns: string
+      }
+      marketplace_product_video_set: {
+        Args: { p_product_id: string; p_video_id: string }
+        Returns: undefined
+      }
+      marketplace_product_video_clear: {
+        Args: { p_product_id: string }
+        Returns: undefined
+      }
+      marketplace_gallery_video_list: {
+        Args: { p_organization_id: string }
+        Returns: {
+          id: string
+          title: string
+          state: Database["public"]["Enums"]["media_video_state"]
+          review_status: string
+          review_message_ar: string
+          review_message_en: string
+          duration_seconds: number
+          width: number
+          height: number
+          has_poster: boolean
+          failure_code: string
+          created_at: string
+          product_ids: string[]
+        }[]
+      }
       marketplace_public_video: {
         Args: { p_slug: string }
         Returns: {

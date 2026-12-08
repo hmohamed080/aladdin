@@ -486,6 +486,28 @@ export async function clearProductPdfAction(productId: string): Promise<SellerRe
   return { ok: true };
 }
 
+/* ---------- the optional video of a product (ADR-0039): the gallery owns it, the product uses it ---------- */
+
+/** Makes a gallery video the product's video (replacing the one it had). */
+export async function setProductVideoAction(productId: string, videoId: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_product_video_set", { p_product_id: productId, p_video_id: videoId });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
+/** Takes the video off the product; it stays in the gallery. */
+export async function clearProductVideoAction(productId: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_product_video_clear", { p_product_id: productId });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
 /**
  * Deletes gallery files EVERYWHERE: every product that shows one of them loses it, then the stored bytes are deleted
  * (freeing the storage). This is the only way a file leaves the gallery.
@@ -531,6 +553,27 @@ export async function saveSellerAreasAction(
   revalidatePath(AREAS_PATH);
   revalidatePath(DELIVERY_PATH);
   return { ok: true, saved: Number((data as { saved?: number }).saved ?? places.length) };
+}
+
+/**
+ * Sets where ONE product type is delivered (an exception inside the showroom's places). A non-empty list narrows the
+ * type to those places; null clears the exception, so the type inherits the showroom places again.
+ */
+export async function saveSellerTypeAreasAction(
+  organizationId: string,
+  typeKey: string,
+  places: DeliveryPlace[] | null,
+): Promise<SellerResult<{ saved: number }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_delivery_type_areas_save", {
+    p_organization_id: organizationId,
+    p_type_key: typeKey,
+    p_places: (places && places.length > 0 ? places : null) as unknown as Json,
+  });
+  if (error || !data) return { ok: false, ...fail(error) };
+  revalidatePath(AREAS_PATH);
+  revalidatePath("/market");
+  return { ok: true, saved: Number((data as { saved?: number }).saved ?? 0) };
 }
 
 /** Sets WHAT the showroom charges for places it already covers (null clears a price). */
