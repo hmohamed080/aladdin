@@ -2934,6 +2934,9 @@ export const en = {
       attempts: "Attempts per hour (failed ones included)",
       quota: "Storage per account (MB)",
       save: "Save allowances",
+      gallery: "Files per showroom gallery",
+      galleryHint: "How many files (images and PDFs) a showroom may keep in its gallery. Separate from the five media slots of one product.",
+      saveGallery: "Save gallery size",
       saved: "The allowances were saved.",
       unchanged: "Those are already the allowances.",
       exemptionsTitle: "Exempt accounts",
@@ -8572,6 +8575,12 @@ export const en = {
       open: "Open the PDF",
       remove: "Remove the PDF",
       queued: "This PDF will be attached when the product is saved.",
+    },
+    link: {
+      title: "Product link",
+      hint: "The public link of this product. It opens once the product is published.",
+      copy: "Copy link",
+      copied: "Link copied",
     },
     image: {
       title: "Product images",

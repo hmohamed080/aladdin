@@ -171,5 +171,19 @@ select throws_ok($$select public.admin_upload_exemption_add('user', gen_random_u
 select pg_temp.as_owner();
 select throws_ok($$delete from public.upload_limit_events$$, '23514', null, 'E15. the history is append-only');
 
+-- F. The gallery size (20261208140001): an admin setting, not a constant
+select pg_temp.act_as(:'adm');
+select is((public.admin_upload_limits_get() -> 'settings' ->> 'gallery_max_files')::int, 2000, 'F1. the gallery size starts at 2000 and is readable');
+select throws_ok($$select public.admin_upload_gallery_limit_set(500, 'because')$$, '42501', 'permission media_limits is required', 'F2. an Administrator cannot change it');
+select pg_temp.act_as(:'sup');
+select throws_ok($$select public.admin_upload_gallery_limit_set(9, 'because')$$, '22023', 'the limits are outside the allowed range', 'F3. below 10 is refused');
+select throws_ok($$select public.admin_upload_gallery_limit_set(500, ' ')$$, '22023', 'a reason of 3-500 characters is required', 'F4. a reason is mandatory');
+select is(public.admin_upload_gallery_limit_set(500, 'small showrooms') ->> 'changed', 'true', 'F5. the Super Admin changes it');
+select is(public.admin_upload_gallery_limit_set(500, 'small showrooms') ->> 'changed', 'false', 'F6. no change writes no history');
+select is((select count(*)::int from jsonb_array_elements(public.admin_upload_limits_get() -> 'events') e
+  where e ->> 'action' = 'gallery_limit_changed'), 1, 'F7. one history entry');
+select ok((select p.prosrc like '%gallery_max_files%' from pg_proc p where p.oid = 'public.marketplace_gallery_file_request_upload(uuid,text)'::regprocedure),
+  'F8. the gallery upload request reads the setting');
+
 select * from finish();
 rollback;

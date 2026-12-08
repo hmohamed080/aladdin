@@ -119,6 +119,7 @@ const LATIN_IN_ARABIC_WHITELIST = new Set<string>([
   "marketplaceSeller.pdf.upload",
   "marketplaceSeller.pdf.fromGallery",
   "marketplaceSeller.error.pdf_type_invalid",
+  "mediaLimits.allowances.galleryHint",
   // HDF is a board-material name, written HDF in Arabic trade usage.
   "onboarding.professional.specializations.hdf_flooring_installation",
 ]);
