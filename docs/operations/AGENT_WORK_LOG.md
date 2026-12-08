@@ -4,6 +4,12 @@
 - Checks: tsc clean; Vitest on the editor and i18n passed. NOT verified: pgTAP 469 and the four guarded patches (CI only); the checkout quote branch; no browser check; contract hand-derived. The contract is built on `20261208150001`: whichever of this branch and the gallery-video branch merges second must add the other's functions.
 - Unfinished: merging the two product systems; hosted gate plan and one-shot apply of all migrations at the end.
 
+## 2026-12-09 - Marketplace video in the gallery (slice 3b)
+
+- Branch `feat/showroom-gallery-video-library` (from `main` after PR #371). Owner decisions: gallery Video tab, one stored video shared by several products, owned by the gallery until deleted there, admin review kept (once per file). Migration `20261209100001` (link table, guard moved to the link, gallery upload/list/set/clear RPCs, reviewer queue, buyer rule through the link), contract `20261209100001.json`, ADR-0039, frontend (gallery Video tab, product video section, upload with `organizationId`, reviewer page by video), pgTAP 191 adapted (+ section G).
+- Checks: tsc clean; Vitest on video, i18n, seller and actions folders passed. NOT verified: pgTAP 191, the guarded patches of `video_upload_begin` / `media_edge_video` (CI only); no browser check; contract hand-derived; hosted gate plan not updated.
+- Unfinished: per-Product-type delivery areas; merging the two product systems; hosted gate plan and one-shot apply of all migrations (gallery, PDF, video, gallery size, product link, this one) at the end.
+
 ## 2026-12-08 - Marketplace product link (automatic code)
 
 - Branch `feat/product-link-code` (from `main` after PR #369). Owner decision: link = `/market/products/<type>/<code>` (deeper keys in front of the code later). Migration `20261208150001_marketplace_product_code.sql`: `public_code` (AL-XXXXX, backfill, unique, immutable, insert trigger), `marketplace_seller_product_link`, `marketplace_public_product_by_code`. Frontend: route `market/products/[slug]/[...rest]` (renders the normal page, redirects a wrong path or lower-case code), `lib/marketplace/product-link.ts`, link field with copy button on the product edit page, copy ar/en. Test 125 counts 52 seller RPCs; new 468. ADR-0038, contract `20261208150001.json` (by hand, built on 120001).

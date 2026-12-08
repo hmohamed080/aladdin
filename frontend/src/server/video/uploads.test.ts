@@ -60,6 +60,10 @@ describe("beginSchema", () => {
     expect(beginSchema.safeParse({ ...base, scope: "marketplace" }).success).toBe(false);
     expect(beginSchema.safeParse({ ...base, scope: "marketplace", productId: ID }).success).toBe(true);
     expect(beginSchema.safeParse({ ...base, scope: "marketplace", productId: ID, projectId: ID }).success).toBe(false);
+    // from the gallery (no product yet): exactly one of productId and organizationId
+    expect(beginSchema.safeParse({ ...base, scope: "marketplace", organizationId: ID }).success).toBe(true);
+    expect(beginSchema.safeParse({ ...base, scope: "marketplace", productId: ID, organizationId: ID }).success).toBe(false);
+    expect(beginSchema.safeParse({ ...base, scope: "product", productId: ID, organizationId: ID }).success).toBe(false);
   });
   it("refuses other types, and sizes beyond the platform ceiling (the limit of the place is checked when the upload begins)", () => {
     expect(beginSchema.safeParse({ scope: "portfolio", title: "t", contentType: "video/x-msvideo", bytes: 10 }).success).toBe(false);
@@ -88,6 +92,14 @@ describe("beginVideoUpload", () => {
     expect(c.rpc).toHaveBeenCalledWith("video_upload_begin", { p_scope: "marketplace", p_product_id: "bbbbbbbb-1111-4111-8111-bbbbbbbbbbbb",
       p_title: "t", p_content_type: "video/mp4", p_bytes: 20 });
     expect(mocks.admin).toHaveBeenCalledWith("video_upload_attach", { p_id: ID, p_upload_id: "up-1" });
+  });
+
+  it("uploads into the GALLERY when only the showroom is given (no product)", async () => {
+    mocks.videoMax.mockResolvedValueOnce(Number.MAX_SAFE_INTEGER);
+    const c = client({ marketplace_gallery_video_begin: { data: ID, error: null } });
+    await beginVideoUpload(c, { scope: "marketplace", organizationId: ID, title: "t", contentType: "video/mp4", bytes: 20 }, uploads());
+    expect(c.rpc).toHaveBeenCalledWith("marketplace_gallery_video_begin", { p_organization_id: ID, p_title: "t", p_content_type: "video/mp4", p_bytes: 20 });
+    expect(c.rpc).not.toHaveBeenCalledWith("video_upload_begin", expect.anything());
   });
 
   it("refuses a marketplace video for someone without org.manage, before any R2 work", async () => {
