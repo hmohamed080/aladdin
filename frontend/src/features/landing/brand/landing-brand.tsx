@@ -9,6 +9,7 @@ import { brandCopy, PARTNER_BRANDS, type PartnerBrand } from "./landing-brand-co
 import { bukra, hurme } from "./landing-brand-fonts";
 import { LandingBrandFaq } from "./landing-brand-faq";
 import { LandingBrandHeader } from "./landing-brand-header";
+import { LandingBrandMobileHeader } from "./landing-brand-mobile-header";
 import { BrandIcon, SocialIcon } from "./landing-brand-icons";
 import { MobileCta, MobileExperience, MobileFooter, MobileHero, MobileHow, MobileRoles, MobileServices, MobileWhy } from "./landing-brand-mobile";
 import { LandingBrandMarket } from "./landing-brand-market";
@@ -40,15 +41,21 @@ export function LandingBrand({ site = {}, market = { open: false, live: [], imag
   return (
     <div id="top" lang={locale} dir={dir} className={`${styles.page} ${styles.themed} ${hurme.variable} ${bukra.variable}`}>
       <h1 className={styles.srOnly}>{c.hero.title} {c.hero.accent} {c.hero.titleTail}</h1>
+      {/* The header sits outside the hero so it stays pinned for the whole page; together they draw one frame. */}
+      <div className={`${styles.onlyDesktop} ${styles.stickyBar}`}>
+        <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} theme={theme} />
+      </div>
+      <div className={`${styles.onlyMobile} ${styles.stickyBar}`}>
+        <div className={styles.mBar}><LandingBrandMobileHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} theme={theme} /></div>
+      </div>
       <div className={styles.onlyDesktop}>
       <section className={styles.heroWrap}>
         <div className={styles.hero}>
-          <LandingBrandHeader showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} theme={theme} />
           <HeroAccordion content={hero} priorityImage />
         </div>
       </section>
       </div>
-      <div className={styles.onlyMobile}><MobileHero showCart={market.open && isMarketplaceOrderingEnabled()} signedIn={signedIn} locale={locale} theme={theme} hero={site.hero ?? undefined} /></div>
+      <div className={styles.onlyMobile}><MobileHero locale={locale} hero={site.hero ?? undefined} /></div>
 
       <div className={styles.onlyDesktop}>
       <section id="roles" className={styles.section}>

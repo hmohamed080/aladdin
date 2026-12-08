@@ -13,6 +13,9 @@ import type { ThemePreference } from "@/lib/theme/config";
 
 const link = { padding: "13px 4px", fontSize: "16px", color: "var(--lb-hero-fg)", borderBottom: "1px solid color-mix(in srgb, var(--lb-hero-fg) 10%, transparent)" } as const;
 
+/** The open menu lies over the page: pushing the page down would move the anchor a menu link has just scrolled to. */
+const menu = { position: "absolute", top: "100%", insetInline: "-1px", maxHeight: "calc(100dvh - 76px)", overflowY: "auto", padding: "0 22px 20px", display: "flex", flexDirection: "column", background: "var(--lb-hero)", border: "1px solid var(--lb-hero-line)", borderTop: 0, borderRadius: "0 0 28px 28px" } as const;
+
 /** The nav anchors point at desktop sections; the mobile layout has its own ids. Anything else (a real route like `/market`) is kept. */
 const MOBILE_ANCHORS: Record<string, string> = { "#roles": "#m-roles", "#why": "#m-why", "#footer": "#m-footer" };
 
@@ -38,7 +41,7 @@ export function LandingBrandMobileHeader({ showCart = false, signedIn = false, l
         </a>
       </header>
       {open ? (
-        <nav id="m-nav" aria-label={t.label} style={{ padding: "0 22px 20px", display: "flex", flexDirection: "column" }}>
+        <nav id="m-nav" aria-label={t.label} style={menu}>
           {items.map(([label, href]) => (
             <a key={label} href={href} onClick={() => setOpen(false)} style={{ ...link, textDecoration: "none" }}>{label}</a>
           ))}

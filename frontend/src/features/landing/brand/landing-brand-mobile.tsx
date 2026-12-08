@@ -1,9 +1,7 @@
 import Image from "next/image";
 import type { Locale } from "@/lib/i18n/locales";
-import type { ThemePreference } from "@/lib/theme/config";
 import { AUDIENCE_CARDS_EN, HERO_ACCORDION_EN } from "./landing-sections.en";
 import styles from "./landing-brand.module.css";
-import { LandingBrandMobileHeader } from "./landing-brand-mobile-header";
 import { HeroAccordion } from "./hero-accordion";
 import { AUDIENCE_CARDS, HERO_ACCORDION, type AudienceCardContent, type HeroAccordionContent } from "./landing-sections";
 import { LandingBrandLegalBar } from "./landing-brand-legal-bar";
@@ -76,11 +74,10 @@ const translator = (locale: Locale) => (ar: string) => (locale === "en" ? (MOBIL
  * to the mockup; ids are prefixed `m-` so they never collide with the desktop tree.
  */
 
-export function MobileHero({ showCart = false, signedIn = false, locale = "ar", theme = "system", hero }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference; hero?: HeroAccordionContent }) {
+export function MobileHero({ locale = "ar", hero }: { locale?: Locale; hero?: HeroAccordionContent }) {
   return (
-    <section id="m-top" style={{ padding: "12px 12px 0" }}>
-      <div style={{ position: "relative", background: "var(--lb-hero)", border: "1px solid var(--lb-hero-line)", color: "var(--lb-hero-fg)", borderRadius: "28px", overflow: "hidden", paddingBottom: "12px" }}>
-        <LandingBrandMobileHeader showCart={showCart} signedIn={signedIn} locale={locale} theme={theme} />
+    <section id="m-top" style={{ padding: "0 12px" }}>
+      <div style={{ position: "relative", background: "var(--lb-hero)", border: "1px solid var(--lb-hero-line)", borderTop: 0, color: "var(--lb-hero-fg)", borderRadius: "0 0 28px 28px", overflow: "hidden", paddingBottom: "12px" }}>
         <HeroAccordion content={locale === "en" ? HERO_ACCORDION_EN : (hero ?? HERO_ACCORDION)} />
       </div>
     </section>
