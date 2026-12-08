@@ -269,8 +269,8 @@ select ok((select object_key ~ ('^' || current_setting('t.a') || '/[0-9a-f-]{36}
   'G2. its key has the three-UUID shape of every marketplace image key');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","role":"authenticated"}';
-select throws_ok(format($$select public.marketplace_gallery_file_request_upload(%L, 'application/pdf')$$, current_setting('t.a')),
-  '22023', 'mp:image_type_invalid', 'G3. only the image types are accepted');
+select throws_ok(format($$select public.marketplace_gallery_file_request_upload(%L, 'text/plain')$$, current_setting('t.a')),
+  '22023', 'mp:image_type_invalid', 'G3. only the image and PDF types are accepted');
 select throws_ok(format($$select public.marketplace_gallery_file_confirm_upload(%L)$$, current_setting('t.fs')),
   '23514', 'mp:upload_not_found', 'G4. a file cannot be confirmed before its bytes are verified in storage');
 reset role;

@@ -1,3 +1,21 @@
+## 2026-12-08 - Admin-set gallery size
+
+- Branch `feat/admin-gallery-file-limit` (from `main` after PR #369). The 2000-file bound of the gallery upload request is now `upload_limit_settings.gallery_max_files` (10..20000), changed by a Super Admin through `admin_upload_gallery_limit_set(max, reason)` with a trail entry; `admin_upload_limits_get` returns it; field on `/admin/media-limits`. Migration `20261208140001_admin_gallery_file_limit.sql` (patches the request function body, widens the events action check), contract `20261208140001.json` (by hand), ADR-0037. Not the per-product five slots.
+- Checks: see the PR. NOT verified: pgTAP 410 (new F1-F8) and the patched function (CI only); no browser check.
+- Unfinished: video in the gallery (slice 3b), product link with copy button, per-type delivery, merge of product systems, hosted apply plan (gallery, PDF, video, gallery size).
+
+## 2026-12-08 - Marketplace video: one in five slots, buyer player
+
+- Branch `feat/showroom-gallery-video` (from `main` after PR #367). Owner answers: keep admin review; one video = one of the 5 media slots (5 images, or 4 images + 1 video); video shared through the gallery (that part is slice 3b, not built). Migration `20261208120001_marketplace_video_one_in_five_and_buyer.sql`: free slot = 1, `app.marketplace_media_slots_guard` triggers on images and Marketplace videos (5 live media in all), `media_edge_video` serves an approved video of a published product to anyone, `marketplace_public_video(slug)`. Frontend: `server/media/marketplace-video.ts`, player section on the product page, upload form hidden after one video, copy. Test 191 adapted (one video, second product for the limit checks) plus E5a-E5g. ADR-0036, contract `20261208120001.json` (by hand).
+- Checks: `tsc --noEmit` clean; Vitest on video, marketplace/live, i18n 161 passed. NOT verified: pgTAP 191 and the trigger/edge changes (CI only); no browser check.
+- Unfinished: slice 3b (video in the gallery, shared between products), admin gallery count, product link with copy button, per-type delivery, merge of product systems, hosted apply plan (gallery, PDF, video).
+
+## 2026-12-08 - Showroom product PDF
+
+- Branch `feat/showroom-product-pdf` (from `main` after PR #366). Optional PDF per product, separate from the media slots: gallery kind `pdf`, table `marketplace_product_pdfs` (one per product), admin limit kind `pdf` (10 MB default, 25 MiB ceiling, admin page section), seller RPCs `marketplace_seller_pdf_set/get/clear`, public `marketplace_public_pdf_ref(slug)`, byte route `/market/pdf/[slug]`, seller route `/showroom/marketplace/pdf/[fileId]`, product-form section, gallery Images | PDF tabs, buyer link on the product page. Owner decisions: visible right after verification (no review); one PDF per product. Migration `20261208100001_showroom_product_pdf.sql`, contract `20261208100001.json` (by hand), ADR-0035. Edited suites 125 (51 seller RPCs) and 140 (11 limits).
+- Checks: `tsc --noEmit` clean. NOT verified: pgTAP `467_showroom_product_pdf_test.sql` and the edited 125/140 never run (CI only); no browser check; contract derived by hand.
+- Unfinished: video phase, admin gallery count, product link with copy button, per-type delivery, merge of product systems, hosted apply.
+
 ## 2026-12-07 - Showroom gallery (the gallery owns the files)
 
 - Branch `feat/showroom-media-gallery` (from `origin/main`). Removed the read-only "Category" field from the product form. Gallery page `/showroom/marketplace/gallery` (upload straight to the gallery, search, rename, select, delete everywhere with a warning listing the products) and a picker in the product form. Owner decisions: products SHARE one stored file (no copy, no extra storage); the gallery OWNS a file until it is deleted from the gallery (removing from a product removes only that row). Migration `20261207100001_showroom_gallery.sql` (single merged file): table `marketplace_gallery_files` + backfill, per-product unique key, `app.marketplace_key_held`, release and rejection triggers, the central media functions extended with the new upload place, replaced `image_remove` / `image_confirm_upload` / `media_upload_abandon` / `rejected_images_purge` / `media_retire`, nine public gallery functions. ADR-0034, contract `20261207100001.json` (by hand).

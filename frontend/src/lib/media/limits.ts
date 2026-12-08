@@ -14,20 +14,24 @@ import { MIB } from "./upload-limits";
  */
 export const IMAGE_PLACES = ["avatar", "organization", "portfolio", "certificate", "product", "request", "verification", "marketplace"] as const;
 export const VIDEO_PLACES = ["portfolio", "product"] as const;
+/** Places that accept PDF documents with their own limit: a product's optional PDF (ADR-0035). */
+export const PDF_PLACES = ["marketplace"] as const;
 export type ImagePlace = (typeof IMAGE_PLACES)[number];
 export type VideoPlace = (typeof VIDEO_PLACES)[number];
-export type MediaKind = "image" | "video";
+export type PdfPlace = (typeof PDF_PLACES)[number];
+export type MediaKind = "image" | "video" | "pdf";
 
 /** What the platform can carry: 20 MiB = the Workers image binding input limit (BINDING_INPUT_LIMIT), image decode memory / 25 MP pixel budget, transcode worker disk and time. */
-export const MEDIA_LIMIT_CEILING: Readonly<Record<MediaKind, number>> = { image: 20 * MIB, video: 1024 * MIB };
+export const MEDIA_LIMIT_CEILING: Readonly<Record<MediaKind, number>> = { image: 20 * MIB, video: 1024 * MIB, pdf: 25 * MIB };
 /** Keeps a typo from locking a place out. */
-export const MEDIA_LIMIT_FLOOR: Readonly<Record<MediaKind, number>> = { image: 100 * 1024, video: MIB };
+export const MEDIA_LIMIT_FLOOR: Readonly<Record<MediaKind, number>> = { image: 100 * 1024, video: MIB, pdf: 100 * 1024 };
 
 export const DEFAULT_IMAGE_LIMITS: Readonly<Record<ImagePlace, number>> = {
   avatar: 3 * MIB, organization: 3 * MIB, portfolio: 10 * MIB, certificate: 10 * MIB,
   product: 10 * MIB, request: 10 * MIB, verification: 10 * MIB, marketplace: 10 * MIB,
 };
 export const DEFAULT_VIDEO_LIMITS: Readonly<Record<VideoPlace, number>> = { portfolio: 100 * MIB, product: 100 * MIB };
+export const DEFAULT_PDF_LIMITS: Readonly<Record<PdfPlace, number>> = { marketplace: 10 * MIB };
 
 export type MediaLimitRow = {
   kind: MediaKind;
@@ -45,9 +49,14 @@ export function isVideoPlace(value: unknown): value is VideoPlace {
   return typeof value === "string" && (VIDEO_PLACES as readonly string[]).includes(value);
 }
 
+export function isPdfPlace(value: unknown): value is PdfPlace {
+  return typeof value === "string" && (PDF_PLACES as readonly string[]).includes(value);
+}
+
 /** The compiled default of a place, or null when the place does not exist. */
 export function defaultLimit(kind: MediaKind, place: string): number | null {
   if (kind === "image") return isImagePlace(place) ? DEFAULT_IMAGE_LIMITS[place] : null;
+  if (kind === "pdf") return isPdfPlace(place) ? DEFAULT_PDF_LIMITS[place] : null;
   return isVideoPlace(place) ? DEFAULT_VIDEO_LIMITS[place] : null;
 }
 
@@ -78,7 +87,7 @@ export function parseLimitRows(data: unknown): MediaLimitRow[] {
     if (!raw || typeof raw !== "object") continue;
     const r = raw as Record<string, unknown>;
     const kind = r.kind;
-    if (kind !== "image" && kind !== "video") continue;
+    if (kind !== "image" && kind !== "video" && kind !== "pdf") continue;
     const max = Number(r.max_bytes ?? r.maxBytes);
     const def = Number(r.default_bytes ?? r.defaultBytes);
     const ceiling = Number(r.ceiling_bytes ?? r.ceilingBytes);

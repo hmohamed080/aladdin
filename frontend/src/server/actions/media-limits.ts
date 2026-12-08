@@ -19,7 +19,7 @@ export async function saveMediaLimitAction(_previous: FormState, fd: FormData): 
   const place = String(fd.get("place") ?? "");
   const megabytes = String(fd.get("megabytes") ?? "").trim();
   const reason = String(fd.get("reason") ?? "").trim();
-  if (kind !== "image" && kind !== "video") return { ok: false, code: "mediaLimits.errors.unknownPlace" };
+  if (kind !== "image" && kind !== "video" && kind !== "pdf") return { ok: false, code: "mediaLimits.errors.unknownPlace" };
   if (!NUMBER.test(megabytes)) return { ok: false, code: "mediaLimits.errors.number" };
   if (reason.length < 3 || reason.length > 500) return { ok: false, code: "mediaLimits.errors.reason" };
   const bytes = Math.round(Number(megabytes) * MIB);

@@ -8,7 +8,7 @@ import { isMarketplaceImageKey } from "@/lib/storage/marketplace-images";
 import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, removeMedia, resolveMedia, verifyPendingMedia } from "@/server/storage/media";
 import type { Json } from "@/types/database.types";
-import { imageMaxBytes } from "@/server/media/limits";
+import { imageMaxBytes, uploadMaxBytes } from "@/server/media/limits";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
 
 /**
@@ -285,6 +285,7 @@ export async function listGalleryAction(
   organizationId: string,
   query: string,
   offset: number,
+  kind: "image" | "pdf" = "image",
 ): Promise<SellerResult<{ total: number; items: GalleryItem[] }>> {
   const supabase = await getServerSupabase();
   const { data, error } = await supabase.rpc("marketplace_seller_gallery_list", {
@@ -292,6 +293,7 @@ export async function listGalleryAction(
     p_query: query.trim().slice(0, 100) || undefined,
     p_limit: 48,
     p_offset: Math.max(0, Math.floor(offset)),
+    p_kind: kind,
   });
   if (error || !data) return { ok: false, ...fail(error) };
   const r = data as {
@@ -304,7 +306,8 @@ export async function listGalleryAction(
       uses: { image_id: string; product_id: string; name_ar: string; name_en: string }[];
     }[];
   };
-  const cards = await marketplacePrivateImageUrls(supabase, r.items.map((i) => i.object_key), "card");
+  // a PDF has no thumbnail: it opens through the PDF route instead
+  const cards = kind === "pdf" ? new Map<string, string>() : await marketplacePrivateImageUrls(supabase, r.items.map((i) => i.object_key), "card");
   return {
     ok: true,
     total: r.total,
@@ -382,7 +385,7 @@ export async function requestGalleryUploadAction(
   contentType: string,
   expectedBytes: number,
 ): Promise<SellerResult<{ fileId: string; objectKey: string; grant: UploadGrant }>> {
-  if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > (await imageMaxBytes("marketplace"))) {
+  if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > (await uploadMaxBytes("marketplace", contentType))) {
     return { ok: false, code: "file_too_large" };
   }
   const supabase = await getServerSupabase();
@@ -420,6 +423,39 @@ export async function confirmGalleryUploadAction(fileId: string, name: string): 
   await supabase.rpc("marketplace_gallery_file_set_name", { p_file_id: fileId, p_name: name });
   revalidatePath(GALLERY_PATH);
   return { ok: true, fileId };
+}
+
+/* ---------- the optional PDF of a product (ADR-0035) ---------- */
+
+export type ProductPdf = { fileId: string; name: string | null };
+
+export async function getProductPdfAction(productId: string): Promise<SellerResult<{ pdf: ProductPdf | null }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_pdf_get", { p_product_id: productId });
+  if (error) return { ok: false, ...fail(error) };
+  const r = data as { file_id: string; display_name: string | null } | null;
+  return { ok: true, pdf: r ? { fileId: r.file_id, name: r.display_name } : null };
+}
+
+/** Makes a gallery PDF the product's PDF (replacing the one it had). */
+export async function setProductPdfAction(productId: string, fileId: string): Promise<SellerResult<{ pdf: ProductPdf }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_pdf_set", { p_product_id: productId, p_file_id: fileId });
+  if (error || !data) return { ok: false, ...fail(error) };
+  const r = data as { file_id: string; display_name: string | null };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true, pdf: { fileId: r.file_id, name: r.display_name } };
+}
+
+/** Takes the PDF off the product; the file stays in the gallery. */
+export async function clearProductPdfAction(productId: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_seller_pdf_clear", { p_product_id: productId });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
 }
 
 /**

@@ -1,4 +1,4 @@
-import { parseLimitRows, resolveLimit, type ImagePlace, type MediaLimitRow, type VideoPlace } from "./limits";
+import { parseLimitRows, resolveLimit, type ImagePlace, type MediaLimitRow, type PdfPlace, type VideoPlace } from "./limits";
 
 /**
  * The stored upload limits as the BROWSER knows them: a hint, loaded once per page from
@@ -25,6 +25,10 @@ export function loadMediaLimitHints(fetcher: typeof fetch = (...args) => fetch(.
 
 export function imageHintBytes(place: ImagePlace): number {
   return resolveLimit(rows, "image", place);
+}
+
+export function pdfHintBytes(place: PdfPlace): number {
+  return resolveLimit(rows, "pdf", place);
 }
 
 export function videoHintBytes(place: VideoPlace): number {

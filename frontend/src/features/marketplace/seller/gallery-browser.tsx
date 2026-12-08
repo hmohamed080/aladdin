@@ -5,7 +5,8 @@ import { useI18n } from "@/lib/i18n/context";
 import { Button, Input } from "@/components/ui/controls";
 import { cn } from "@/lib/ui/cn";
 import { deleteGalleryFilesAction, listGalleryAction, setGalleryFileNameAction, type GalleryItem } from "@/server/actions/marketplace-seller";
-import { ACCEPTED_IMAGE_TYPES, uploadGalleryImages } from "./image-upload";
+import { ACCEPTED_IMAGE_TYPES, uploadGalleryImages, uploadGalleryPdf } from "./image-upload";
+import { MARKETPLACE_PDF_TYPE } from "@/lib/storage/marketplace-images";
 import { errorKey } from "./errors";
 
 /**
@@ -22,6 +23,7 @@ export function GalleryBrowser({
   onToggle,
   onSelectMany,
   maxSelected,
+  kind = "image",
 }: {
   organizationId: string;
   selectable?: boolean;
@@ -30,6 +32,8 @@ export function GalleryBrowser({
   /** Picker only: select (or clear) every image shown, as far as the free slots allow. */
   onSelectMany?: (items: GalleryItem[], select: boolean) => void;
   maxSelected?: number;
+  /** Which files the gallery shows: images (default) or the PDFs. */
+  kind?: "image" | "pdf";
 }) {
   const { t, locale } = useI18n();
   const ar = locale === "ar";
@@ -48,7 +52,17 @@ export function GalleryBrowser({
     const files = list ? [...list] : [];
     if (files.length === 0) return;
     setError(null);
-    const failures = await uploadGalleryImages(organizationId, files, setUploadingName);
+    const failures: { name: string; code: string }[] = [];
+    if (kind === "pdf") {
+      for (const file of files) {
+        setUploadingName(file.name);
+        const r = await uploadGalleryPdf(organizationId, file);
+        if ("code" in r) failures.push({ name: file.name, code: r.code });
+      }
+      setUploadingName(null);
+    } else {
+      failures.push(...(await uploadGalleryImages(organizationId, files, setUploadingName)));
+    }
     if (failures.length > 0) setError(failures.map((f) => `${f.name}: ${t(errorKey(f.code))}`).join(" · "));
     await load(query, 0);
   };
@@ -58,7 +72,7 @@ export function GalleryBrowser({
       const mine = ++request.current;
       setLoading(true);
       setError(null);
-      const r = await listGalleryAction(organizationId, q, offset);
+      const r = await listGalleryAction(organizationId, q, offset, kind);
       if (mine !== request.current) return; // a newer search replaced this one
       setLoading(false);
       if (!r.ok) return setError(t(errorKey(r.code)));
@@ -67,7 +81,7 @@ export function GalleryBrowser({
       if (offset === 0) setChecked(new Set());
       setItems((prev) => (offset === 0 ? r.items : [...prev, ...r.items]));
     },
-    [organizationId, t],
+    [organizationId, t, kind],
   );
 
   // Typing searches after a short pause, from the first page.
@@ -124,16 +138,16 @@ export function GalleryBrowser({
           type="search"
           value={query}
           className="min-w-48 flex-1"
-          placeholder={t("marketplaceSeller.gallery.search")}
+          placeholder={t(kind === "pdf" ? "marketplaceSeller.gallery.searchPdf" : "marketplaceSeller.gallery.search")}
           aria-label={t("marketplaceSeller.gallery.search")}
           onChange={(e) => setQuery(e.target.value)}
         />
         <label className={cn("inline-flex cursor-pointer items-center rounded-md border px-3 py-1.5 text-label text-fg", uploadingName !== null && "pointer-events-none opacity-60")}>
-          {uploadingName !== null ? t("marketplaceSeller.gallery.uploading", { name: uploadingName }) : t("marketplaceSeller.gallery.upload")}
+          {uploadingName !== null ? t("marketplaceSeller.gallery.uploading", { name: uploadingName }) : t(kind === "pdf" ? "marketplaceSeller.gallery.uploadPdf" : "marketplaceSeller.gallery.upload")}
           <input
             type="file"
             multiple
-            accept={ACCEPTED_IMAGE_TYPES.join(",")}
+            accept={kind === "pdf" ? MARKETPLACE_PDF_TYPE : ACCEPTED_IMAGE_TYPES.join(",")}
             className="sr-only"
             disabled={uploadingName !== null}
             onChange={(e) => {
@@ -164,7 +178,7 @@ export function GalleryBrowser({
         </p>
       ) : null}
       {!loading && items.length === 0 && !error ? (
-        <p className="text-body text-fg-muted">{query ? t("marketplaceSeller.gallery.noResults") : t("marketplaceSeller.gallery.empty")}</p>
+        <p className="text-body text-fg-muted">{query ? t("marketplaceSeller.gallery.noResults") : t(kind === "pdf" ? "marketplaceSeller.gallery.emptyPdf" : "marketplaceSeller.gallery.empty")}</p>
       ) : null}
       <ul className="grid grid-cols-2 gap-sm tablet:grid-cols-3 desktop:grid-cols-4">
         {items.map((item) => {
@@ -175,7 +189,17 @@ export function GalleryBrowser({
           return (
             <li key={item.id} className={cn("flex flex-col overflow-hidden rounded-md border bg-surface", chosen && "ring-2 ring-accent")}>
               <div className="relative aspect-square w-full bg-surface-2">
-                {item.url ? (
+                {kind === "pdf" ? (
+                  <a
+                    href={`/showroom/marketplace/pdf/${item.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="grid h-full w-full place-items-center text-title text-fg-muted hover:text-fg"
+                    aria-label={t("marketplaceSeller.gallery.openPdf", { name: label })}
+                  >
+                    PDF
+                  </a>
+                ) : item.url ? (
                   // eslint-disable-next-line @next/next/no-img-element -- a ticketed private URL, not a static asset
                   <img src={item.url} alt={label} className="h-full w-full object-cover" loading="lazy" />
                 ) : null}

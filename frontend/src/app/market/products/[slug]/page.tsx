@@ -12,6 +12,8 @@ import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { publicMarketplacePdfExists } from "@/server/media/marketplace-pdf-bytes";
+import { loadPublicMarketplaceVideo } from "@/server/media/marketplace-video";
 import { loadPublicCatalogPage, loadPublicDelivery, loadPublicOpen, loadPublicProduct } from "@/server/queries/marketplace-public";
 
 export const dynamic = "force-dynamic";
@@ -52,13 +54,14 @@ export default async function MarketplaceProductPage({ params, searchParams }: {
     loadMarketFrame(locale, { activeType: product.product_type_key, contained: true }),
   ]);
   const similar = (related?.items ?? []).filter((item) => item.slug !== product.slug);
+  const [hasPdf, video] = await Promise.all([publicMarketplacePdfExists(slug), loadPublicMarketplaceVideo(slug)]);
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...product.images, ...similar].map((image) => image.image_id));
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell {...frame}>
         <MarketplaceImagesProvider images={images}>
           {/* keyed: moving to another product must restart the gallery and the variant choice */}
-          <LiveProduct key={product.slug} product={product} terms={terms} place={place} similar={similar} />
+          <LiveProduct key={product.slug} product={product} terms={terms} place={place} similar={similar} pdfUrl={hasPdf ? `/market/pdf/${slug}` : null} video={video} />
         </MarketplaceImagesProvider>
       </MarketplaceShell>
     </I18nProvider>

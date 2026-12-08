@@ -10524,6 +10524,7 @@ export type Database = {
       }
       admin_upload_exemption_add: { Args: { p_reason: string; p_subject_id: string; p_subject_type: string }; Returns: Json }
       admin_upload_exemption_remove: { Args: { p_id: string; p_reason: string }; Returns: Json }
+      admin_upload_gallery_limit_set: { Args: { p_max_files: number; p_reason: string }; Returns: Json }
       admin_upload_limits_get: { Args: never; Returns: Json }
       admin_upload_limits_set: {
         Args: { p_hourly_attempts: number; p_hourly_uploads: number; p_reason: string; p_storage_quota_mb: number }
@@ -11788,12 +11789,45 @@ export type Database = {
         Args: { p_file_id: string; p_name: string }
         Returns: undefined
       }
+      marketplace_seller_pdf_set: {
+        Args: { p_file_id: string; p_product_id: string }
+        Returns: Json
+      }
+      marketplace_seller_pdf_get: {
+        Args: { p_product_id: string }
+        Returns: Json
+      }
+      marketplace_seller_pdf_clear: {
+        Args: { p_product_id: string }
+        Returns: undefined
+      }
+      marketplace_public_video: {
+        Args: { p_slug: string }
+        Returns: {
+          video_id: string
+          title: string
+          duration_seconds: number
+          width: number
+          height: number
+          has_poster: boolean
+        }[]
+      }
+      marketplace_public_pdf_ref: {
+        Args: { p_slug: string }
+        Returns: {
+          object_key: string
+          mime_type: string
+          checksum_sha256: string
+          display_name: string
+        }[]
+      }
       marketplace_seller_image_attach: {
         Args: { p_product_id: string; p_source_file_id: string; p_variant_id?: string }
         Returns: Json
       }
       marketplace_seller_gallery_list: {
         Args: {
+          p_kind?: string
           p_limit?: number
           p_offset?: number
           p_organization_id: string

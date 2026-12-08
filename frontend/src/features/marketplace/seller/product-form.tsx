@@ -12,7 +12,9 @@ import {
   ensureDefaultLocationAction,
   publishProductAction,
   saveSellerProductAction,
+  setProductPdfAction,
   type GalleryItem,
+  type ProductPdf,
 } from "@/server/actions/marketplace-seller";
 import type { SellerProductDetail } from "@/server/queries/marketplace-seller-catalog";
 import { AttributeInput } from "./attribute-input";
@@ -20,6 +22,7 @@ import { ImagesPanel } from "./images-panel";
 import { QueuedImages } from "./queued-images";
 import { MAX_IMAGES_PER_BATCH, MAX_MEDIA_SLOTS, uploadProductImages } from "./image-upload";
 import { GalleryPicker } from "./gallery-picker";
+import { ProductPdfSection } from "./product-pdf-section";
 import { AddStockAtMain, QuantityStepper } from "./stock-editor";
 import { errorKey } from "./errors";
 import { RED_FIELD } from "./red-field";
@@ -156,6 +159,8 @@ export function ProductForm({
   const [pickingFromGallery, setPickingFromGallery] = useState(false);
   /** New product only: gallery files chosen before the first save, shown in the product right after it. */
   const [queuedGallery, setQueuedGallery] = useState<GalleryItem[]>([]);
+  /** New product only: the PDF chosen before the first save, attached right after it. */
+  const [queuedPdf, setQueuedPdf] = useState<ProductPdf | null>(null);
 
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setVariant = (uid: string, patch: Partial<VariantDraft>) =>
@@ -262,6 +267,10 @@ export function ProductForm({
           const a = await attachGalleryImageAction(r.id, item.id);
           if (!a.ok) imageFailures += 1;
         }
+      }
+      if (!editing && queuedPdf) {
+        const a = await setProductPdfAction(r.id, queuedPdf.fileId);
+        if (!a.ok) imageFailures += 1;
       }
       if (mode === "draft" && !imageFailures) {
         router.push(LIST);
@@ -596,6 +605,11 @@ export function ProductForm({
           )}
           {bad("images") ? <p className="mt-xs text-label text-danger">{t("marketplaceSeller.image.mainRequired")}</p> : null}
         </Req>
+      </Section>
+
+      {/* ---------------- The optional PDF: its own section, apart from the images ---------------- */}
+      <Section title={t("marketplaceSeller.pdf.title")} hint={t("marketplaceSeller.pdf.hint")}>
+        <ProductPdfSection organizationId={organizationId} productId={product?.id} value={queuedPdf} onChange={setQueuedPdf} disabled={pending} />
       </Section>
 
       {/* ---------------- Store setup: payment + delivery (set once for the whole store) ---------------- */}
