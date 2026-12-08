@@ -148,8 +148,8 @@ end;
 $$;
 revoke all on function app.marketplace_video_new(uuid, text, text, bigint) from public, anon, authenticated, service_role;
 
--- Use a video on a product. The product row is locked by the caller. A failed, rejected or deleted video that still holds the
--- product's slot is released; p_replace also releases a live one (the seller chose another video).
+-- Use a video on a product. The product row is locked by the caller. A failed, rejected, deleted or abandoned (expired upload)
+-- video that still holds the product's slot is released; p_replace also releases a live one (the seller chose another video).
 create function app.marketplace_video_link(p_product uuid, p_video uuid, p_org uuid, p_replace boolean)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare r public.marketplace_product_videos; v public.media_videos;
@@ -157,7 +157,9 @@ begin
   select * into r from public.marketplace_product_videos where product_id = p_product;
   if found then
     select * into v from public.media_videos where id = r.video_id;
-    if p_replace or v.id is null or v.state in ('deleted', 'failed') or v.review_status = 'rejected' then
+    -- an upload nobody finished (its window passed) is released too, whoever started it
+    if p_replace or v.id is null or v.state in ('deleted', 'failed') or v.review_status = 'rejected'
+       or (v.state = 'uploading' and app.video_upload_expired(v)) then
       delete from public.marketplace_product_videos where product_id = p_product;
       perform app.marketplace_video_event(r.video_id, p_product, p_org, 'unlinked', '{}'::jsonb);
     else

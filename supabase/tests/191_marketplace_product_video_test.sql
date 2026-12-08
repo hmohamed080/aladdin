@@ -357,6 +357,20 @@ reset role;
 select is((select count(*)::int from public.marketplace_product_videos where video_id = current_setting('t.g1')::uuid), 0,
   'G18. ...removes the video from every product that used it');
 select ok(pg_temp.edge(current_setting('t.g1')::uuid, :'hana', :'s_hana', null, :exp) is null, 'G19. and delivery stops at once');
+-- an abandoned upload does not hold the product's slot, whoever started it
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select set_config('t.g2', public.video_upload_begin('marketplace', %L, 'Abandoned', 'video/mp4', 1000)::text, true)$q$, current_setting('t.p2')),
+  'G20. a product takes a new video');
+select throws_ok(format($q$select public.video_upload_begin('marketplace', %L, 'Second', 'video/mp4', 1000)$q$, current_setting('t.p2')),
+  '23514', 'mp:too_many_videos', 'G21. while the upload is fresh the slot is held');
+reset role;
+update public.media_videos set upload_touched_at = now() - interval '25 hours' where id = current_setting('t.g2')::uuid;
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select public.video_upload_begin('marketplace', %L, 'Replacement', 'video/mp4', 1000)$q$, current_setting('t.p2')),
+  'G22. once the upload expired, a replacement takes the slot');
+reset role;
 
 -- A suspended seller can no longer add, but can still remove its own video.
 select set_config('app.marketplace_seller_write', 'on', true);
