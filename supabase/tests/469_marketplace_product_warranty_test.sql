@@ -1,4 +1,4 @@
--- pgTAP: the product warranty a showroom states (20261208180001). Months, 0 = "no warranty", no row = not stated.
+-- pgTAP: the product warranty a showroom states (20261209130001). Months, 0 = "no warranty", no row = not stated.
 create extension if not exists pgtap;
 
 begin;

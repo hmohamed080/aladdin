@@ -425,7 +425,7 @@ export async function confirmGalleryUploadAction(fileId: string, name: string): 
   return { ok: true, fileId };
 }
 
-/* ---------- the warranty a showroom states (ADR-0039) ---------- */
+/* ---------- the warranty a showroom states (ADR-0041) ---------- */
 
 export async function getProductWarrantyAction(productId: string): Promise<SellerResult<{ months: number | null }>> {
   const supabase = await getServerSupabase();

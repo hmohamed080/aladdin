@@ -112,7 +112,7 @@ select case when current_setting('t.pr8')::boolean then is((public.marketplace_p
 select case when current_setting('t.pr8')::boolean then is((public.marketplace_public_browse(p_query => 'delivery wallpaper', p_governorate => 'giza', p_max_days => 3) ->> 'total')::int, 0, 'K7. ...and drops a product whose estimate for the chosen place is slower') else skip(1, 'PR 8 not applied') end;
 
 -- ===========================================================================
--- L. Pickup address (20261208170001): published only while the showroom offers pickup
+-- L. Pickup address (20261209120001): published only while the showroom offers pickup
 -- ===========================================================================
 set local session_replication_role = replica;
 update public.branches set address_ar = '12 شارع التسعين، التجمع الخامس' where organization_id = current_setting('t.a')::uuid;
