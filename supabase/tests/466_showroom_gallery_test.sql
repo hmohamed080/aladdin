@@ -280,8 +280,10 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","role":"authenticated"}';
 select is(public.marketplace_gallery_file_confirm_upload(current_setting('t.fs')::uuid) ->> 'upload_state', 'confirmed',
   'G5. once the bytes are verified the file is confirmed');
+reset role;
 select is((select byte_size from public.marketplace_gallery_files where id = current_setting('t.fs')::uuid), 1234::bigint,
   'G6. ...with the verified size recorded');
+set local role authenticated;
 set local request.jwt.claims = '{"sub":"71000005-0000-4000-8000-000000000005","role":"authenticated"}';
 select throws_ok(format($$select public.marketplace_gallery_file_key(%L)$$, current_setting('t.fs')),
   '42501', null, 'G7. another showroom cannot ask for the key of this file');
