@@ -197,7 +197,7 @@ jobs:
           {
             echo "### Frontend version uploaded, NOT deployed (0% of traffic)"
             grep -i "version id" "$RUNNER_TEMP/upload.txt" || true
-            echo "Test with the header Cloudflare-Workers-Version-Overrides: aladdin-frontend-production=\"<version id>\"; before promoting run node frontend/scripts/check-cloudflare-production.mjs --verify-version <version id>, then wrangler versions deploy <version id>@100% --env production (separate approval)."
+            echo "First add it to the deployment at 0% (wrangler versions deploy <live id>@100% <version id>@0% --env production): an override for a version outside the deployment is ignored. Then test with the header Cloudflare-Workers-Version-Overrides: aladdin-frontend-production=\"<version id>\" and confirm the new version really answered; before promoting run node frontend/scripts/check-cloudflare-production.mjs --verify-version <version id>, then wrangler versions deploy <version id>@100% --env production (separate approval)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Verify the uploaded version carries the live media flags (fails the run otherwise; do NOT promote a version this step rejected)
         if: inputs.stage == 'frontend-upload' && env.UPLOAD == 'true'
