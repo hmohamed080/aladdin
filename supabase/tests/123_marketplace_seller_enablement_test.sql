@@ -81,8 +81,8 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like '%marketplace%' and has_function_privilege('anon', p.oid, 'execute')),
   array['marketplace_public_browse', 'marketplace_public_cart', 'marketplace_public_catalog', 'marketplace_public_catalog_page', 'marketplace_public_delivery',
-         'marketplace_public_facets', 'marketplace_public_product', 'marketplace_public_seller', 'marketplace_public_status'],
-  'A5. anon can execute exactly the public-read functions (catalog, page, facets, product, the cart read from Migration 12 — and browse, delivery, seller, status from PR 9)');
+         'marketplace_public_facets', 'marketplace_public_product', 'marketplace_public_seller', 'marketplace_public_status', 'marketplace_public_warranty'],
+  'A5. anon can execute exactly the public-read functions (catalog, page, facets, product, the cart read from Migration 12 — and browse, delivery, seller, status from PR 9, and the warranty read)');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace,
           unnest(array['anon', 'authenticated', 'service_role']) r
