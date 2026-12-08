@@ -24,6 +24,13 @@ function deps(over: Partial<RemovalDeps> = {}): RemovalDeps & { calls: string[] 
 }
 
 describe("removeImageLifecycle", () => {
+  it("a share of a file other products still show: the database already forgot the row, so nothing is deleted", async () => {
+    const d = deps({ mark: vi.fn(async () => ({ key: "" })) });
+    expect(await removeImageLifecycle(d, "img")).toEqual({ ok: true, alreadyRemoved: false });
+    expect(d.deleteObject).not.toHaveBeenCalled();
+    expect(d.finalize).not.toHaveBeenCalled();
+  });
+
   it("marks, deletes the bytes, then finalizes — in that order", async () => {
     const d = deps();
     expect(await removeImageLifecycle(d, "img")).toEqual({ ok: true, alreadyRemoved: false });

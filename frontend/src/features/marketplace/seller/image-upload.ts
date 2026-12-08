@@ -6,10 +6,14 @@ import { imageHintBytes, loadMediaLimitHints, videoHintBytes } from "@/lib/media
 import { uploadWithGrant } from "@/lib/storage/browser-upload";
 import { MARKETPLACE_IMAGE_ALLOWED_TYPES } from "@/lib/storage/marketplace-images";
 import {
+  confirmGalleryUploadAction,
   confirmImageUploadAction,
   removeImageAction,
+  requestGalleryUploadAction,
   requestImageReplacementAction,
   requestImageUploadAction,
+  deleteGalleryFilesAction,
+  setImageNameAction,
 } from "@/server/actions/marketplace-seller";
 
 /** The image formats and size the `marketplace` media namespace accepts (Migration 13). */
@@ -69,6 +73,47 @@ export async function uploadProductImages(
       continue;
     }
     const confirmed = await confirmImageUploadAction(ticket.imageId);
+    if (!confirmed.ok) failures.push({ name: file.name, code: confirmed.code });
+    // The file name is what the gallery shows under the image; a failed naming never fails the upload.
+    else await setImageNameAction(ticket.imageId, file.name).catch(() => undefined);
+  }
+  onProgress?.(null);
+  return failures;
+}
+
+/**
+ * Uploads images straight to the showroom gallery (no product): same trusted path as a product upload (database
+ * ticket, R2 grant, byte verification), but the file just waits in the gallery until it is added to a product or
+ * deleted there. Returns the files that did not make it, with a reason code.
+ */
+export async function uploadGalleryImages(
+  organizationId: string,
+  files: File[],
+  onProgress?: (name: string | null) => void,
+): Promise<UploadFailure[]> {
+  const failures: UploadFailure[] = [];
+  await loadMediaLimitHints();
+  const maxBytes = imageHintBytes("marketplace");
+  for (const [index, file] of files.entries()) {
+    const problem = imageFileProblem(file, maxBytes);
+    if (problem) {
+      failures.push({ name: file.name, code: problem });
+      continue;
+    }
+    onProgress?.(file.name);
+    const ticket = await requestGalleryUploadAction(organizationId, file.type, file.size);
+    if (!ticket.ok) {
+      for (const rest of files.slice(index)) failures.push({ name: rest.name, code: ticket.code });
+      break;
+    }
+    try {
+      await uploadWithGrant(ticket.grant, file, { namespace: "marketplace", key: ticket.objectKey });
+    } catch {
+      failures.push({ name: file.name, code: "upload_failed" });
+      await deleteGalleryFilesAction([ticket.fileId]);
+      continue;
+    }
+    const confirmed = await confirmGalleryUploadAction(ticket.fileId, file.name);
     if (!confirmed.ok) failures.push({ name: file.name, code: confirmed.code });
   }
   onProgress?.(null);

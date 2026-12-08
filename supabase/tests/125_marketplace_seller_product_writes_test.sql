@@ -317,6 +317,9 @@ select lives_ok(format($$ select public.marketplace_seller_images_update(%L::uui
                     jsonb_build_object('id', current_setting('t.img'), 'sort_order', 1, 'is_primary', false))),
   'G7. images can be reordered and the primary changed');
 reset role;
+-- Rows confirmed through the RPC also enter the showroom gallery (ADR-0034), and the gallery then owns the file. This suite proves the
+-- LEGACY byte lifecycle (a row that no gallery file holds), so the gallery files are dropped here; 466 covers the gallery-owned lifecycle.
+delete from public.marketplace_gallery_files;
 select is((select array_agg(id::text || ':' || sort_order || ':' || is_primary order by sort_order) from public.marketplace_product_images
            where product_id = current_setting('t.p1')::uuid),
   array[current_setting('t.img2') || ':0:true', current_setting('t.img') || ':1:false'], 'G8. ...and that is what was stored');

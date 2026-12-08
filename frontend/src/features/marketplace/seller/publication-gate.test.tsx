@@ -111,13 +111,14 @@ describe("product page (PR 7)", () => {
     expect(screen.getByText("Enable at least one payment method")).toBeTruthy();
   });
 
-  it("lets the seller change the type of a saved product and sends it; the category follows", async () => {
+  it("lets the seller change the type of a saved product; the form has no category field", async () => {
     save.mockResolvedValue({ ok: true, id: "p1", created: false, status: "draft", blockers: [], variants: [] });
     renderForm("en", { product: product() });
     const type = screen.getByLabelText("Product type") as HTMLSelectElement;
     expect(type.disabled).toBe(false);
     fireEvent.change(type, { target: { value: "cornice" } });
-    expect((screen.getByLabelText("Category") as HTMLInputElement).value).toBe("Ceilings");
+    expect(type.value).toBe("cornice");
+    expect(screen.queryByLabelText("Category")).toBeNull();
   });
 
   it("Save as draft saves and returns to the products list", async () => {

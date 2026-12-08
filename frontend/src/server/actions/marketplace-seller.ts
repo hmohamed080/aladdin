@@ -9,6 +9,7 @@ import type { UploadGrant } from "@/lib/storage/provider-types";
 import { authorizeMediaUpload, removeMedia, resolveMedia, verifyPendingMedia } from "@/server/storage/media";
 import type { Json } from "@/types/database.types";
 import { imageMaxBytes } from "@/server/media/limits";
+import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
 
 /**
  * Marketplace seller writers. Thin wrappers over the trusted SECURITY DEFINER
@@ -21,6 +22,7 @@ import { imageMaxBytes } from "@/server/media/limits";
 export type SellerResult<T> = ({ ok: true } & T) | ({ ok: false } & SellerActionError);
 
 const PRODUCTS_PATH = "/showroom/marketplace/products";
+const GALLERY_PATH = "/showroom/marketplace/gallery";
 
 export type SavedProduct = {
   id: string;
@@ -263,6 +265,179 @@ export async function finishPendingImageRemovalsAction(productId: string): Promi
   }
   revalidatePath(PRODUCTS_PATH);
   return failed > 0 ? { ok: false, code: "delete_incomplete" } : { ok: true, finished, failed };
+}
+
+/* ---------- gallery: every stored file of the showroom once, with the products that show it (ADR-0034) ---------- */
+
+export type GalleryUse = { imageId: string; productId: string; nameAr: string; nameEn: string };
+export type GalleryItem = {
+  /** The gallery file's id: the id to attach, to name and to delete. */
+  id: string;
+  /** The name shown under the file: the one the seller gave it, else the file name recorded at upload. */
+  name: string | null;
+  status: "pending" | "verified";
+  /** Every product that shows this file. */
+  uses: GalleryUse[];
+  url: string | null;
+};
+
+export async function listGalleryAction(
+  organizationId: string,
+  query: string,
+  offset: number,
+): Promise<SellerResult<{ total: number; items: GalleryItem[] }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_gallery_list", {
+    p_organization_id: organizationId,
+    p_query: query.trim().slice(0, 100) || undefined,
+    p_limit: 48,
+    p_offset: Math.max(0, Math.floor(offset)),
+  });
+  if (error || !data) return { ok: false, ...fail(error) };
+  const r = data as {
+    total: number;
+    items: {
+      id: string;
+      object_key: string;
+      display_name: string | null;
+      status: GalleryItem["status"];
+      uses: { image_id: string; product_id: string; name_ar: string; name_en: string }[];
+    }[];
+  };
+  const cards = await marketplacePrivateImageUrls(supabase, r.items.map((i) => i.object_key), "card");
+  return {
+    ok: true,
+    total: r.total,
+    items: r.items.map((i) => ({
+      id: i.id,
+      name: i.display_name,
+      status: i.status,
+      uses: i.uses.map((u) => ({ imageId: u.image_id, productId: u.product_id, nameAr: u.name_ar, nameEn: u.name_en })),
+      url: cards.get(i.object_key) ?? null,
+    })),
+  };
+}
+
+/** Names (or, with a blank name, un-names) a gallery file; every product showing it gets the name. */
+export async function setGalleryFileNameAction(fileId: string, name: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_gallery_file_set_name", { p_file_id: fileId, p_name: name });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
+/** Names the file behind a product image (right after a product upload). */
+export async function setImageNameAction(imageId: string, name: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_seller_image_set_name", { p_image_id: imageId, p_name: name });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
+/** Shows a gallery file in a product: a new image row, the SAME stored file (no copy, no extra storage). */
+export async function attachGalleryImageAction(productId: string, fileId: string): Promise<SellerResult<{ imageId: string }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_image_attach", { p_product_id: productId, p_source_file_id: fileId });
+  if (error || !data) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true, imageId: String((data as { image_id: string }).image_id) };
+}
+
+/** mark -> delete the bytes -> finalize, for a gallery file (the same shape as a product image removal). */
+async function runGalleryFileRemoval(supabase: Supabase, fileId: string): Promise<RemovalResult> {
+  return removeImageLifecycle(
+    {
+      async mark(id) {
+        const { data, error } = await supabase.rpc("marketplace_gallery_file_remove", { p_file_id: id });
+        if (error) return { error: parseSellerError(error.message).code };
+        return { key: String(data) };
+      },
+      async deleteObject(key) {
+        try {
+          if (!(await resolveMedia(supabase, "marketplace", key, "delete")).reserved) return {};
+          await removeMedia(supabase, "marketplace", key);
+          return {};
+        } catch (error) {
+          return { error: error instanceof Error ? error.message : "delete failed" };
+        }
+      },
+      async finalize(id) {
+        const { error } = await supabase.rpc("marketplace_gallery_file_remove_finalize", { p_file_id: id });
+        return error ? { error: parseSellerError(error.message).code } : { ok: true as const };
+      },
+    },
+    fileId,
+  );
+}
+
+/**
+ * Upload ticket for a file that goes STRAIGHT to the gallery (no product): the database issues the key, then the
+ * central media layer reserves it and returns the grant. The file stays in the gallery until it is deleted there.
+ */
+export async function requestGalleryUploadAction(
+  organizationId: string,
+  contentType: string,
+  expectedBytes: number,
+): Promise<SellerResult<{ fileId: string; objectKey: string; grant: UploadGrant }>> {
+  if (!Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > (await imageMaxBytes("marketplace"))) {
+    return { ok: false, code: "file_too_large" };
+  }
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_gallery_file_request_upload", {
+    p_organization_id: organizationId,
+    p_content_type: contentType,
+  });
+  if (error || !data) return { ok: false, ...fail(error) };
+  const r = data as { file_id: string; object_key: string };
+  if (!isMarketplaceImageKey(r.object_key)) return { ok: false, code: "unexpected" };
+  try {
+    return { ok: true, fileId: r.file_id, objectKey: r.object_key,
+      grant: await authorizeMediaUpload(supabase, "marketplace", r.object_key, expectedBytes) };
+  } catch {
+    await runGalleryFileRemoval(supabase, r.file_id);
+    return { ok: false, code: "upload_failed" };
+  }
+}
+
+/** Confirms a gallery upload after the central verifier read and decoded the stored bytes; bad bytes are withdrawn. */
+export async function confirmGalleryUploadAction(fileId: string, name: string): Promise<SellerResult<{ fileId: string }>> {
+  const supabase = await getServerSupabase();
+  const { data: key, error: keyError } = await supabase.rpc("marketplace_gallery_file_key", { p_file_id: fileId });
+  if (keyError || !key) return { ok: false, ...fail(keyError) };
+  if (!isMarketplaceImageKey(key)) return { ok: false, code: "unexpected" };
+  try {
+    await verifyPendingMedia(supabase, "marketplace", key);
+  } catch {
+    await runGalleryFileRemoval(supabase, fileId);
+    revalidatePath(GALLERY_PATH);
+    return { ok: false, code: "image_content_invalid" };
+  }
+  const { error } = await supabase.rpc("marketplace_gallery_file_confirm_upload", { p_file_id: fileId });
+  if (error) return { ok: false, ...fail(error) };
+  await supabase.rpc("marketplace_gallery_file_set_name", { p_file_id: fileId, p_name: name });
+  revalidatePath(GALLERY_PATH);
+  return { ok: true, fileId };
+}
+
+/**
+ * Deletes gallery files EVERYWHERE: every product that shows one of them loses it, then the stored bytes are deleted
+ * (freeing the storage). This is the only way a file leaves the gallery.
+ */
+export async function deleteGalleryFilesAction(fileIds: string[]): Promise<SellerResult<{ removed: number }>> {
+  const supabase = await getServerSupabase();
+  let removed = 0;
+  let failed = 0;
+  for (const id of fileIds) {
+    const r = await runGalleryFileRemoval(supabase, id);
+    if (r.ok) removed += 1;
+    else failed += 1;
+  }
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return failed > 0 ? { ok: false, code: "delete_incomplete" } : { ok: true, removed };
 }
 
 /* ---------- delivery areas, delivery prices and pickup (Migration 12) ---------- */
