@@ -20,7 +20,7 @@ import {
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { sanitizeNext, postAuthDestination } from "@/server/auth/next";
 import { captchaTokenFrom, isCaptchaFailure } from "@/server/auth/captcha";
-import { type GoTrueError, isAccountExistsError, isRateLimitError, padToRegistrationFloor } from "@/server/auth/signup-guards";
+import { type GoTrueError, isAccountExistsError, isExistingConfirmedAccountResponse, isRateLimitError, padToRegistrationFloor } from "@/server/auth/signup-guards";
 import { resolveActiveLanding } from "@/server/queries/landing";
 import { accountBasicsPath, needsAccountBasics } from "@/server/queries/account-basics";
 import { hasAppAccess, type RegistrationState } from "@/server/queries/registration";
@@ -353,17 +353,15 @@ export async function requestPasswordSignUp(
       return { ok: false, code: "authPasswordPreview.error.passwordRejected", email: parsed.data.email };
     }
     // GoTrue that answers a confirmed existing address with an ERROR (the local stack): see existingAccountReply.
-    if (isAccountExistsError(error as GoTrueError)) return existingAccountReply();
+    if (isExistingConfirmedAccountResponse(error as GoTrueError, null)) return existingAccountReply();
     logSignUpSendFailure("sign_up", error as GoTrueError);
     return { ok: false, code: "authPasswordPreview.error.sendFailed", email: parsed.data.email };
   }
 
-  // GoTrue that answers a confirmed existing address with SUCCESS (hosted Supabase, email confirmations ON): to stop user enumeration it returns an
-  // OBFUSCATED user - a made-up id, no mail sent - whose `identities` array is EMPTY. A genuinely new registration, and a re-sign-up of a still
-  // UNCONFIRMED address (GoTrue re-sends the code and returns the real user), both come back with their identity, so only the confirmed case is
-  // caught. If a GoTrue version omits `identities` altogether the registration is treated as new (the safe default: never block a real sign-up).
-  // The made-up id must never be staged, or the pending-registration table would hold a row for a user that does not exist.
-  if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) return existingAccountReply();
+  // GoTrue that answers a confirmed existing address with SUCCESS (hosted Supabase, email confirmations ON): an OBFUSCATED user, see
+  // isExistingConfirmedAccountResponse. The made-up id must never be staged, or the pending-registration table would hold a row for a user
+  // that does not exist.
+  if (isExistingConfirmedAccountResponse(null, data?.user)) return existingAccountReply();
 
   // Stage the account-type choice NOW, keyed by the user id signUp() just returned — before any confirmation, so a refresh/restart on
   // the OTP step does not lose the choice (see Increment 6, supabase/migrations/20260924090006_pending_registrations.sql). Never the

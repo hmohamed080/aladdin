@@ -31,6 +31,24 @@ export function isAccountExistsError(error: GoTrueError): boolean {
   return error.code === "user_already_exists" || error.code === "email_exists";
 }
 
+/** The part of GoTrue's sign-up user the classifier reads. */
+export type SignUpUser = { identities?: unknown } | null | undefined;
+
+/**
+ * Did GoTrue's answer to `signUp()` say "this email already belongs to a CONFIRMED account"? GoTrue has two ways of saying it, and which one
+ * you get depends on its version and configuration (the local stack answers the first, hosted Supabase with email confirmations ON the second):
+ *   1. an ERROR, `user_already_exists` / `email_exists` (see `isAccountExistsError`);
+ *   2. SUCCESS with an OBFUSCATED user (made-up id, no mail sent) whose `identities` array is EMPTY. A genuinely new registration and a re-sign-up
+ *      of a still UNCONFIRMED address both come back with their identity, so they are not caught. A response with no `identities` at all is
+ *      treated as new (the safe default: never block a real sign-up).
+ * The sign-up action and the CI contract probe (`e2e-gotrue-captcha/existing-email-contract.spec.ts`, which feeds this function the raw answer of
+ * a real GoTrue) use this one function, so a third shape cannot appear unnoticed.
+ */
+export function isExistingConfirmedAccountResponse(error: GoTrueError | null | undefined, user: SignUpUser): boolean {
+  if (error) return isAccountExistsError(error);
+  return Array.isArray(user?.identities) && user.identities.length === 0;
+}
+
 /**
  * Minimum wall-clock duration `requestPasswordSignUp`/`resendPasswordSignUpCode`
  * enforce for their enumeration-relevant outcomes — closes the timing
