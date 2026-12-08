@@ -6,12 +6,20 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { Button, ButtonLink, Input, LabeledField, Select, Textarea } from "@/components/ui/controls";
 import { cn } from "@/lib/ui/cn";
-import { adjustStockAction, ensureDefaultLocationAction, publishProductAction, saveSellerProductAction } from "@/server/actions/marketplace-seller";
+import {
+  adjustStockAction,
+  attachGalleryImageAction,
+  ensureDefaultLocationAction,
+  publishProductAction,
+  saveSellerProductAction,
+  type GalleryItem,
+} from "@/server/actions/marketplace-seller";
 import type { SellerProductDetail } from "@/server/queries/marketplace-seller-catalog";
 import { AttributeInput } from "./attribute-input";
 import { ImagesPanel } from "./images-panel";
 import { QueuedImages } from "./queued-images";
-import { uploadProductImages } from "./image-upload";
+import { MAX_IMAGES_PER_BATCH, MAX_MEDIA_SLOTS, uploadProductImages } from "./image-upload";
+import { GalleryPicker } from "./gallery-picker";
 import { AddStockAtMain, QuantityStepper } from "./stock-editor";
 import { errorKey } from "./errors";
 import { RED_FIELD } from "./red-field";
@@ -145,6 +153,9 @@ export function ProductForm({
   /** New product only: images picked before the first save, uploaded right after it. */
   const [queued, setQueued] = useState<File[]>([]);
   const [uploadingQueued, setUploadingQueued] = useState<{ done: number; total: number } | null>(null);
+  const [pickingFromGallery, setPickingFromGallery] = useState(false);
+  /** New product only: gallery files chosen before the first save, shown in the product right after it. */
+  const [queuedGallery, setQueuedGallery] = useState<GalleryItem[]>([]);
 
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setVariant = (uid: string, patch: Partial<VariantDraft>) =>
@@ -152,7 +163,17 @@ export function ProductForm({
 
   const storedStock = (product?.variants ?? []).some((v) => v.status === "active" && v.stock.some((s) => s.location_active && s.available > 0));
   const confirmedImages = (product?.images ?? []).filter((i) => i.uploadState === "confirmed");
-  const hasImage = editing ? confirmedImages.some((i) => i.isPrimary && !i.variantId) : queued.length > 0;
+  /** Files chosen from the gallery: kept until the first save of a new product, shown at once in a saved one. No upload, no copy. */
+  const addFromGallery = async (items: GalleryItem[]) => {
+    if (!product) return setQueuedGallery((q) => [...q, ...items.filter((i) => !q.some((x) => x.id === i.id))]);
+    for (const item of items) {
+      const r = await attachGalleryImageAction(product.id, item.id);
+      if (!r.ok) setError(describe(r.code, r.detail));
+    }
+    router.refresh();
+  };
+  const galleryRoom = editing ? MAX_MEDIA_SLOTS - confirmedImages.length : MAX_IMAGES_PER_BATCH - queued.length - queuedGallery.length;
+  const hasImage = editing ? confirmedImages.some((i) => i.isPrimary && !i.variantId) : queued.length > 0 || queuedGallery.length > 0;
   const issues = useMemo(
     () => requiredIssues(draft, schema, { storedStock, hasImage }),
     [draft, schema, storedStock, hasImage],
@@ -235,6 +256,13 @@ export function ProductForm({
         imageFailures = failures.length;
         setUploadingQueued(null);
       }
+      // Gallery files chosen before the product existed: show them in it now (the same stored file).
+      if (!editing) {
+        for (const item of queuedGallery) {
+          const a = await attachGalleryImageAction(r.id, item.id);
+          if (!a.ok) imageFailures += 1;
+        }
+      }
       if (mode === "draft" && !imageFailures) {
         router.push(LIST);
         return;
@@ -306,9 +334,6 @@ export function ProductForm({
               </Select>
             </LabeledField>
           </Req>
-          <LabeledField label={t("marketplaceSeller.form.category")} htmlFor="mp-category">
-            <Input id="mp-category" value={schema ? (ar ? schema.categoryNameAr : schema.categoryNameEn) : "—"} readOnly disabled />
-          </LabeledField>
           <LabeledField label={t("marketplaceSeller.form.descriptionAr")} htmlFor="mp-desc-ar" optional={t("marketplaceSeller.form.optional")}>
             <Textarea id="mp-desc-ar" dir="rtl" rows={3} value={draft.descriptionAr} maxLength={5000} onChange={(e) => set("descriptionAr", e.target.value)} />
           </LabeledField>
@@ -520,11 +545,48 @@ export function ProductForm({
       {/* ---------------- Media: up to 5 slots, one is the main image ---------------- */}
       <Section title={t("marketplaceSeller.image.title")}>
         <Req invalid={bad("images")}>
+          <div className="mb-sm">
+            <Button variant="outline" size="sm" disabled={pending || galleryRoom <= 0} onClick={() => setPickingFromGallery(true)}>
+              {t("marketplaceSeller.gallery.fromGallery")}
+            </Button>
+          </div>
+          {pickingFromGallery ? (
+            <GalleryPicker
+              organizationId={organizationId}
+              max={Math.max(galleryRoom, 0)}
+              onPick={addFromGallery}
+              onClose={() => setPickingFromGallery(false)}
+            />
+          ) : null}
           {product ? (
             <ImagesPanel productId={product.id} images={product.images} pendingRemovals={product.pendingRemovals.length} variants={savedVariants} />
           ) : (
             <>
               <QueuedImages files={queued} onChange={setQueued} disabled={pending} />
+              {queuedGallery.length ? (
+                <ul className="mt-sm grid grid-cols-2 gap-sm tablet:grid-cols-3 desktop:grid-cols-5">
+                  {queuedGallery.map((g) => (
+                    <li key={g.id} className="relative overflow-hidden rounded-md border bg-surface">
+                      {g.url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- a ticketed private URL, not a static asset
+                        <img src={g.url} alt={g.name ?? ""} className="aspect-square w-full object-cover" />
+                      ) : null}
+                      <p className="truncate px-2 py-1 text-label text-fg-muted" dir="auto">
+                        {g.name ?? ""}
+                      </p>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-label={t("marketplaceSeller.image.removeQueued", { name: g.name ?? "" })}
+                        className="absolute end-2 top-2 grid h-7 w-7 place-items-center rounded-pill bg-surface/90 text-fg-secondary hover:text-danger"
+                        onClick={() => setQueuedGallery((q) => q.filter((x) => x.id !== g.id))}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {uploadingQueued ? (
                 <p role="status" className="text-label text-fg-secondary">
                   {t("marketplaceSeller.image.uploadingQueued", { done: uploadingQueued.done, total: uploadingQueued.total })}

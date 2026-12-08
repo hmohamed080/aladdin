@@ -40,14 +40,14 @@ select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'marketplace\_seller\_%'
      and p.prosecdef and exists (select 1 from unnest(p.proconfig) c where c = 'search_path=""')),
-  45, 'A1. the forty-five seller RPCs (nine from Migration 06, two from 07, three from 09, four from 12, six from 14, one from PR 12 checkout, one from seller approval v2, one from PR 6, four from PR 8, one from PR 7, three from PR 13, nine from PR 15, one for cancelled-order refunds) are SECURITY DEFINER with an empty search_path');
+  48, 'A1. the forty-eight seller RPCs (three from the showroom gallery, nine from Migration 06, two from 07, three from 09, four from 12, six from 14, one from PR 12 checkout, one from seller approval v2, one from PR 6, four from PR 8, one from PR 7, three from PR 13, nine from PR 15, one for cancelled-order refunds) are SECURITY DEFINER with an empty search_path');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname like 'marketplace\_seller\_%'
      and has_function_privilege('authenticated', p.oid, 'execute')
      and not has_function_privilege('anon', p.oid, 'execute')
      and not has_function_privilege('service_role', p.oid, 'execute')),
-  45, 'A2. ...executable by authenticated only (never anon, never a service credential)');
+  48, 'A2. ...executable by authenticated only (never anon, never a service credential)');
 select is(
   (select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'app' and p.proname like 'marketplace\_%' and has_function_privilege('authenticated', p.oid, 'execute')),
@@ -317,6 +317,9 @@ select lives_ok(format($$ select public.marketplace_seller_images_update(%L::uui
                     jsonb_build_object('id', current_setting('t.img'), 'sort_order', 1, 'is_primary', false))),
   'G7. images can be reordered and the primary changed');
 reset role;
+-- Rows confirmed through the RPC also enter the showroom gallery (ADR-0034), and the gallery then owns the file. This suite proves the
+-- LEGACY byte lifecycle (a row that no gallery file holds), so the gallery files are dropped here; 466 covers the gallery-owned lifecycle.
+delete from public.marketplace_gallery_files;
 select is((select array_agg(id::text || ':' || sort_order || ':' || is_primary order by sort_order) from public.marketplace_product_images
            where product_id = current_setting('t.p1')::uuid),
   array[current_setting('t.img2') || ':0:true', current_setting('t.img') || ':1:false'], 'G8. ...and that is what was stored');

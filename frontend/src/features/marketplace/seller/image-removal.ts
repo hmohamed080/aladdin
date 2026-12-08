@@ -39,6 +39,10 @@ export async function removeImageLifecycle(deps: RemovalDeps, imageId: string): 
     return { ok: false, code: marked.error, stage: "mark" };
   }
 
+  // An empty key: the image was only a share of a file other products still show. The database already forgot the row and
+  // keeps the file, so there is nothing to delete.
+  if (marked.key === "") return { ok: true, alreadyRemoved: false };
+
   const deleted = await deps.deleteObject(marked.key);
   if (deleted.error) {
     // The row stays marked; the next attempt resumes here. Not reported as removed.

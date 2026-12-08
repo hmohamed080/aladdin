@@ -52,6 +52,7 @@ export const KNOWN_ERROR_CODES = new Set([
   "upload_rate_limited",
   "image_content_invalid",
   "image_removed",
+  "image_already_added",
   "image_not_replaceable",
   "replacement_pending",
   "delete_incomplete",

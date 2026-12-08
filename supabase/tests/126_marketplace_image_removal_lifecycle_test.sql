@@ -113,6 +113,9 @@ select public.marketplace_seller_image_confirm_upload(current_setting('t.i1')::u
 select public.marketplace_seller_image_confirm_upload(current_setting('t.i2')::uuid);
 select public.marketplace_seller_image_confirm_upload(current_setting('t.iv')::uuid);
 reset role;
+-- Rows confirmed through the RPC also enter the showroom gallery (ADR-0034), and the gallery then owns the file. This suite proves the
+-- LEGACY byte lifecycle (a row that no gallery file holds), so the gallery files are dropped here; 466 covers the gallery-owned lifecycle.
+delete from public.marketplace_gallery_files;
 select is((select is_primary from public.marketplace_product_images where id = current_setting('t.i1')::uuid), true,
   'B0. fixture: the first confirmed image is primary');
 

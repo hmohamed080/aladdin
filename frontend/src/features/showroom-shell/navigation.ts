@@ -59,6 +59,7 @@ export const SHOWROOM_GROUPS = [
     // an approved seller sees the five modules below instead. Without this item an unapproved owner had no way to the page from the UI.
     legacy("marketplace-approval", "/showroom/marketplace", "اعتماد المتجر", "Marketplace approval", StorefrontIcon, [MARKETPLACE_REQUEST_ENTITLEMENT]),
     legacy("marketplace-products", "/showroom/marketplace/products", "منتجات الماركت", "Marketplace products", StorefrontIcon, [MARKETPLACE_SELL_ENTITLEMENT]),
+    legacy("marketplace-gallery", "/showroom/marketplace/gallery", "معرض الصور", "Image gallery", StorefrontIcon, [MARKETPLACE_SELL_ENTITLEMENT]),
     legacy("marketplace-orders", "/showroom/marketplace/orders", "طلبات الماركت", "Marketplace orders", ReceiptIcon, [MARKETPLACE_SELL_ENTITLEMENT]),
     legacy("marketplace-returns", "/showroom/marketplace/returns", "المرتجعات", "Returns", ReceiptIcon, [MARKETPLACE_SELL_ENTITLEMENT]),
     legacy("marketplace-areas", "/showroom/marketplace/areas", "المناطق", "Delivery areas", MapPinIcon, [MARKETPLACE_SELL_ENTITLEMENT]),

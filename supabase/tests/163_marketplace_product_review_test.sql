@@ -71,6 +71,8 @@ begin
   perform pg_temp.act_as('70000001-0000-4000-8000-000000000001');
   perform public.marketplace_seller_image_confirm_upload(v_id);
   perform pg_temp.back();
+-- the gallery owns confirmed files (ADR-0034); this suite proves the legacy byte lifecycle, so drop them (466 covers the gallery)
+delete from public.marketplace_gallery_files;
   return v_id;
 end;
 $$;
@@ -320,6 +322,8 @@ select pg_temp.backend_upload((select object_key from public.marketplace_product
 select pg_temp.act_as('70000001-0000-4000-8000-000000000001');
 select public.marketplace_seller_image_confirm_upload(current_setting('t.r1')::uuid);
 select pg_temp.back();
+-- the gallery owns confirmed files (ADR-0034); this suite proves the legacy byte lifecycle, so drop them (466 covers the gallery)
+delete from public.marketplace_gallery_files;
 select is((select status || '/' || is_primary::text from public.marketplace_product_images where id = current_setting('t.r1')::uuid), 'pending/false',
   'F5. the replacement waits as a normal pending image, not primary');
 select is((select status || '/' || upload_state from public.marketplace_product_images where id = current_setting('t.a2')::uuid), 'verified/confirmed',
@@ -341,6 +345,8 @@ select pg_temp.backend_upload((select object_key from public.marketplace_product
 select pg_temp.act_as('70000001-0000-4000-8000-000000000001');
 select public.marketplace_seller_image_confirm_upload(current_setting('t.r2')::uuid);
 select pg_temp.back();
+-- the gallery owns confirmed files (ADR-0034); this suite proves the legacy byte lifecycle, so drop them (466 covers the gallery)
+delete from public.marketplace_gallery_files;
 select pg_temp.validate(current_setting('t.r2')::uuid);
 select set_config('t.old_sort', (select sort_order::text from public.marketplace_product_images where id = current_setting('t.a2')::uuid), true);
 select pg_temp.act_as('55555555-5555-4555-8555-555555555555');

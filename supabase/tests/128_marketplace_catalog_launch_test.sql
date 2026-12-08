@@ -93,6 +93,9 @@ set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","r
 select public.marketplace_seller_image_confirm_upload(current_setting('t.img')::uuid);
 select public.marketplace_seller_image_confirm_upload(current_setting('t.img2')::uuid);
 reset role;
+-- Rows confirmed through the RPC also enter the showroom gallery (ADR-0034), and the gallery then owns the file. This suite proves the
+-- LEGACY byte lifecycle (a row that no gallery file holds), so the gallery files are dropped here; 466 covers the gallery-owned lifecycle.
+delete from public.marketplace_gallery_files;
 
 -- ===========================================================================
 -- B. Sellers overview

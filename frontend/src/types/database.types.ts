@@ -3230,6 +3230,51 @@ export type Database = {
           },
         ]
       }
+      marketplace_gallery_files: {
+        Row: {
+          byte_size: number | null
+          checksum_sha256: string | null
+          created_at: string
+          created_by: string | null
+          display_name: string | null
+          id: string
+          kind: string
+          mime_type: string | null
+          object_key: string
+          organization_id: string
+          updated_at: string
+          upload_state: string
+        }
+        Insert: {
+          byte_size?: number | null
+          checksum_sha256?: string | null
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          object_key: string
+          organization_id: string
+          updated_at?: string
+          upload_state?: string
+        }
+        Update: {
+          byte_size?: number | null
+          checksum_sha256?: string | null
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          object_key?: string
+          organization_id?: string
+          updated_at?: string
+          upload_state?: string
+        }
+        Relationships: []
+      }
       marketplace_product_images: {
         Row: {
           alt_text_ar: string | null
@@ -3241,6 +3286,7 @@ export type Database = {
           content_valid: boolean | null
           created_at: string
           created_by: string | null
+          display_name: string | null
           height_px: number | null
           id: string
           is_primary: boolean
@@ -3268,6 +3314,7 @@ export type Database = {
           content_valid?: boolean | null
           created_at?: string
           created_by?: string | null
+          display_name?: string | null
           height_px?: number | null
           id?: string
           is_primary?: boolean
@@ -3295,6 +3342,7 @@ export type Database = {
           content_valid?: boolean | null
           created_at?: string
           created_by?: string | null
+          display_name?: string | null
           height_px?: number | null
           id?: string
           is_primary?: boolean
@@ -11697,6 +11745,43 @@ export type Database = {
         Args: { p_organization_id: string; p_prices: Json }
         Returns: Json
       }
+      marketplace_gallery_file_confirm_upload: {
+        Args: { p_file_id: string }
+        Returns: Json
+      }
+      marketplace_gallery_file_key: {
+        Args: { p_file_id: string }
+        Returns: string
+      }
+      marketplace_gallery_file_remove: {
+        Args: { p_file_id: string }
+        Returns: string
+      }
+      marketplace_gallery_file_remove_finalize: {
+        Args: { p_file_id: string }
+        Returns: Json
+      }
+      marketplace_gallery_file_request_upload: {
+        Args: { p_content_type: string; p_organization_id: string }
+        Returns: Json
+      }
+      marketplace_gallery_file_set_name: {
+        Args: { p_file_id: string; p_name: string }
+        Returns: undefined
+      }
+      marketplace_seller_image_attach: {
+        Args: { p_product_id: string; p_source_file_id: string; p_variant_id?: string }
+        Returns: Json
+      }
+      marketplace_seller_gallery_list: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_organization_id: string
+          p_query?: string
+        }
+        Returns: Json
+      }
       marketplace_seller_image_confirm_upload: {
         Args: { p_image_id: string }
         Returns: Json
@@ -11720,6 +11805,10 @@ export type Database = {
           p_variant_id?: string
         }
         Returns: Json
+      }
+      marketplace_seller_image_set_name: {
+        Args: { p_image_id: string; p_name: string }
+        Returns: undefined
       }
       marketplace_seller_images_pending_removal: {
         Args: { p_product_id: string }
