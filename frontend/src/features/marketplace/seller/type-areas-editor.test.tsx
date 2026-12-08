@@ -44,6 +44,14 @@ describe("TypeAreasEditor", () => {
     await waitFor(() => expect(mocks.save).toHaveBeenCalledWith(ORG, "wallpaper", null));
   });
 
+  it("does not save a restriction whose places the showroom no longer covers as 'no restriction'", async () => {
+    renderWithI18n(<TypeAreasEditor organizationId={ORG} rates={[{ governorate_key: "giza", area_key: null, fee_egp: 120 }]} types={types}
+      initial={[{ product_type_key: "wallpaper", places: [{ governorate_key: "cairo", area_key: null }] }]} />, "en");
+    fireEvent.click(screen.getAllByRole("button", { name: "Save" })[0]!);
+    expect(await screen.findByText(/Choose at least one place/)).toBeTruthy();
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+
   it("asks for delivery places first when the showroom has none", () => {
     renderWithI18n(<TypeAreasEditor organizationId={ORG} rates={[]} types={types} initial={[]} />, "en");
     expect(screen.getByText(/Add your delivery places above first/)).toBeTruthy();

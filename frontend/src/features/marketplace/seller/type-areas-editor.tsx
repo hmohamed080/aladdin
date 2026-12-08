@@ -80,8 +80,9 @@ function TypeRow({ organizationId, type, title, places, label, initial }: {
 
   const save = () => {
     setMessage(null);
-    if (narrow && chosen.size === 0) return setMessage({ ok: false, text: t("marketplaceSeller.areas.typeNeedOne") });
     const list = narrow ? places.filter((p) => chosen.has(placeKey(p))) : null;
+    // Validate the places still on offer, not the stored selection: an obsolete choice must not save as "no restriction".
+    if (list && list.length === 0) return setMessage({ ok: false, text: t("marketplaceSeller.areas.typeNeedOne") });
     start(async () => {
       const r = await saveSellerTypeAreasAction(organizationId, type.key, list);
       if (!r.ok) return setMessage({ ok: false, text: t(errorKey(r.code)).replace("{detail}", r.detail ?? "") });

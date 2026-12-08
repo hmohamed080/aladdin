@@ -136,5 +136,33 @@ select is(public.marketplace_public_delivery('type-areas-wallpaper', 'giza') ->>
   'D14. ...puts the type back on all the showroom places');
 select is((select count(*)::int from public.marketplace_delivery_type_areas), 0, 'D15. and leaves no rows behind');
 
+-- ===========================================================================
+-- E. Direct reads (the two RLS policies)
+-- ===========================================================================
+\set staff '55555555-5555-4555-8555-555555555555'
+\set c_staff '{"sub":"55555555-5555-4555-8555-555555555555","role":"authenticated"}'
+\set s_staff 'ea000000-0000-4000-8000-000000000005'
+insert into auth.sessions(id, user_id, created_at, aal) values (:'s_staff', :'staff', now(), 'aal1');
+insert into public.marketplace_delivery_type_areas (seller_organization_id, product_type_id, governorate_key)
+values (:'org', current_setting('t.wall')::uuid, 'cairo');
+insert into public.marketplace_delivery_type_areas (seller_organization_id, product_type_id, governorate_key)
+select o.id, current_setting('t.wall')::uuid, 'giza' from public.organizations o where o.id <> :'org' limit 1;
+
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select is((select count(*)::int from public.marketplace_delivery_type_areas), 1, 'E1. the owner reads only the rows of their own showroom');
+set local request.jwt.claims = :'c_sara';
+select is((select count(*)::int from public.marketplace_delivery_type_areas where seller_organization_id = :'org'), 1, 'E2. a member of the showroom reads its rows');
+set local request.jwt.claims = :'c_pro';
+select is((select count(*)::int from public.marketplace_delivery_type_areas where seller_organization_id = :'org'), 0, 'E3. an unrelated member sees none of them');
+set local request.jwt.claims = :'c_staff';
+select ok((select count(*)::int from public.marketplace_delivery_type_areas where seller_organization_id = :'org') = 1, 'E4. staff read them');
+select throws_ok(format($q$insert into public.marketplace_delivery_type_areas (seller_organization_id, product_type_id, governorate_key) values (%L, %L, 'cairo')$q$, :'org', current_setting('t.wall')),
+  '42501', null, 'E5. nobody writes the table directly');
+reset role;
+set local role anon;
+select throws_ok($q$select count(*) from public.marketplace_delivery_type_areas$q$, '42501', null, 'E6. anonymous callers have no access');
+reset role;
+
 select * from finish();
 rollback;
