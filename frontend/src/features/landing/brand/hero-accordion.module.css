@@ -1,8 +1,8 @@
-/* Hero accordion (Change Proposal §03). Image panels; the open one shows a solid message card (no gradients, no
- * scrim over the photo); closed ones carry a vertical label chip. Card and chip follow the theme (--lb-card*). */
+/* Hero accordion (Change Proposal §03). Image panels; the open one shows a solid navy message card (no gradients, no
+ * scrim over the photo); closed ones carry a vertical navy label chip. Colours from the landing brand scope (--lb-*). */
 .root { interpolate-size: allow-keywords; position: relative; display: flex; flex-direction: column; gap: var(--space-3, 12px); padding: var(--space-5, 24px) var(--space-5, 24px) 0; }
 .track { display: flex; flex-direction: row; gap: var(--ha-gap, 8px); height: clamp(440px, 62vh, 600px); margin: 0; padding: 0; list-style: none; }
-.panel { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; overflow: hidden; --panel-r: var(--ha-radius, 32px); border-radius: var(--panel-r); clip-path: inset(0 round var(--panel-r)); border: 1px solid var(--lb-card-line); background: var(--lb-card); color: var(--lb-card-fg); transition: flex-grow 0.6s cubic-bezier(0.65, 0, 0.35, 1); --px: 0; --py: 0; }
+.panel { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; overflow: hidden; --panel-r: var(--ha-radius, 32px); border-radius: var(--panel-r); clip-path: inset(0 round var(--panel-r)); background: var(--lb-navy); color: var(--lb-cream); transition: flex-grow 0.6s cubic-bezier(0.65, 0, 0.35, 1); --px: 0; --py: 0; }
 .panel[data-open] { flex-grow: 6; }
 .img { object-fit: cover; z-index: -1; transform: scale(1.12); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 /* Open image settles to full size and drifts with the pointer; closed ones stay slightly zoomed. */
@@ -10,13 +10,14 @@
 
 /* The dock holds the header and the message; it sits at the bottom of every panel. */
 .dock { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; align-items: center; }
-.header { display: flex; flex-direction: column; align-items: center; gap: var(--space-2, 8px); margin: var(--space-3, 12px); padding: var(--space-4, 16px) var(--space-2, 8px); border: 0; border-radius: var(--brand-radius-md, 12px); background: var(--lb-card); color: var(--lb-card-fg); font: inherit; font-weight: 800; cursor: pointer; }
-.header b { font-size: var(--brand-text-caption, 13px); color: var(--lb-hero-accent); font-variant-numeric: tabular-nums; }
+.header { display: flex; flex-direction: column; align-items: center; gap: var(--space-2, 8px); margin: var(--space-3, 12px); padding: var(--space-4, 16px) var(--space-2, 8px); border: 0; border-radius: var(--brand-radius-md, 12px); background: var(--lb-navy); color: var(--lb-cream); font: inherit; font-weight: 800; cursor: pointer; }
+.header b { font-size: var(--brand-text-caption, 13px); color: var(--lb-sand); font-variant-numeric: tabular-nums; }
 .header span { font-size: 15px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 
 .body { display: none; }
-.panel[data-open] .dock { animation: dockIn 0.6s ease both; align-items: stretch; padding: var(--space-5, 24px) var(--space-6, 32px) var(--space-6, 32px); background: var(--lb-card); }
+.panel[data-open] .dock { animation: dockIn 0.6s ease both; align-items: stretch; padding: var(--space-5, 24px) var(--space-6, 32px) var(--space-6, 32px); background: var(--lb-navy); }
 .panel[data-open] .header { flex-direction: row; align-self: flex-start; gap: 0; margin: 0 0 var(--space-3, 12px); padding: 0; background: transparent; pointer-events: none; }
+.panel[data-open] .header b { color: var(--lb-sand); }
 .panel[data-open] .header b::after { content: "·"; margin-inline: var(--space-2, 8px); }
 .panel[data-open] .header span { writing-mode: horizontal-tb; transform: none; font-size: var(--brand-text-caption, 13px); letter-spacing: 0.04em; }
 .panel[data-open] .body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3, 12px); max-width: 520px; animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
@@ -26,8 +27,7 @@
 .cta:hover { background: color-mix(in srgb, var(--landing-accent-text) 88%, var(--lb-navy)); }
 @keyframes dockIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.header:focus-visible, .cta:focus-visible { outline: 3px solid var(--lb-hero-accent); outline-offset: 2px; }
-.toggle:focus-visible { outline: 3px solid var(--lb-sand); outline-offset: 2px; }
+.header:focus-visible, .cta:focus-visible, .toggle:focus-visible { outline: 3px solid var(--lb-sand); outline-offset: 2px; }
 
 /* Autoplay control: a progress circle around the pause / play glyph, over the top corner of the row. */
 .toggle { position: absolute; inset-block-start: var(--space-3, 12px); inset-inline-end: var(--space-3, 12px); z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--lb-navy); color: var(--lb-cream); cursor: pointer; }

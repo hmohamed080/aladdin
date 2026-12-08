@@ -34,10 +34,6 @@
   --lb-hero-btn-line: var(--lb-control-border);
   /* Closing call to action: soft sand by day. Its text and buttons use the hero roles. */
   --lb-cta: var(--lb-sand-soft);
-  /* The accordion's text card and labels. They share the frame's sand by day, so they carry an edge. */
-  --lb-card: var(--lb-sand-soft);
-  --lb-card-fg: var(--lb-navy);
-  --lb-card-line: color-mix(in srgb, var(--lb-control-border) 55%, var(--lb-sand-soft));
   background: var(--lb-page);
   color: var(--lb-ink);
   font-family: var(--lb-font);
@@ -60,9 +56,6 @@
   --lb-hero-accent: var(--lb-sand);
   --lb-hero-btn-line: var(--lb-sand);
   --lb-cta: var(--landing-navy-raised);
-  --lb-card: var(--lb-navy);
-  --lb-card-fg: var(--lb-cream);
-  --lb-card-line: transparent;
   /* Set in dark only: card outlines that light does not need. */
   --lb-panel-line: var(--lb-sand-line);
 }
