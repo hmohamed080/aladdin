@@ -1,3 +1,4 @@
+-- migration-policy: destructive-reviewed - the only drop is marketplace_seller_gallery_list(uuid,text,integer,integer), added one day earlier by the gallery release (PR #366); it is re-created in the same atomic migration with one extra trailing parameter that has a default (p_kind), so the old application's four-argument call still resolves and returns images as before; the other statements only replace function bodies and widen CHECK constraints.
 -- Showroom product PDF (docs/decisions/ADR-0035-showroom-product-pdf.md).
 --
 -- A product may carry ONE optional PDF (a catalogue, a data sheet) that buyers open from the Marketplace. It is a
@@ -100,6 +101,16 @@ begin
   if v_existing.verified_at is not null and
     (v_existing.sha256<>p_sha256 or v_existing.size_bytes<>p_size) then
     raise exception 'immutable receipt conflict' using errcode='42501';
+  end if;
+  -- a reservation that stopped counting (abandoned) must fit the storage quota again when it is confirmed late
+  -- (kept from 20261126110001_upload_limits_release_and_exemptions.sql)
+  if v_existing.verified_at is null and v_existing.created_at <= now() - app.upload_abandon_after()
+    and not app.upload_exempt(p_owner, v_existing.organization_id)
+    and (app.upload_used_bytes(p_owner, null) + p_size
+           > (select storage_quota_mb::bigint * 1048576 from public.upload_limit_settings)
+         or (v_existing.organization_id is not null and app.upload_used_bytes(null, v_existing.organization_id) + p_size
+           > (select storage_quota_mb::bigint * 1048576 from public.upload_limit_settings))) then
+    raise exception 'upload quota exceeded' using errcode='54000';
   end if;
   update public.media_storage_locations set size_bytes=p_size,sha256=p_sha256,verified_at=now()
     where namespace=p_namespace and object_key=p_key;
