@@ -379,7 +379,7 @@ as $$
     and f.kind = 'pdf' and f.upload_state = 'confirmed' and f.checksum_sha256 is not null
     and app.marketplace_media_verification_ready()
     and p.status = 'published'
-    and app.marketplace_seller_is_enabled(p.seller_organization_id);
+    and app.marketplace_seller_is_public(p.seller_organization_id);
 $$;
 
 -- ---------------------------------------------------------------------------
