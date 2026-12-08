@@ -1,27 +1,16 @@
 import { cookies } from "next/headers";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { adminSummary } from "@/server/queries/admin";
-import {
-  previewTrafficForRange,
-  PREVIEW_PAGE_HITS,
-  PREVIEW_TOP_EVENTS,
-  previewVisitorRows,
-  type PreviewVisitorRow,
-} from "@/features/admin/preview/fixtures";
 import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
-import { formatAdminDate, formatAdminDateTime, formatNumber } from "@/lib/ui/format";
+import { formatAdminDate, formatNumber } from "@/lib/ui/format";
 import { AdminHeader } from "@/features/admin/parts";
-import { Card, SectionTitle, StatePanel, Badge } from "@/components/ui/primitives";
+import { Card, SectionTitle } from "@/components/ui/primitives";
 import { StatTiles, type Tile } from "@/components/ui/stat-tiles";
-import { DonutSplit, RankedBars } from "@/components/ui/charts";
-import { DataTable, RecordCell, Monogram, type Column } from "@/components/ui/data-table";
-import { AutoFilters } from "@/features/admin/preview/auto-filters";
+import { DonutSplit } from "@/components/ui/charts";
 import { AnalyticsRange, type RangePreset } from "@/features/admin/preview/analytics-range";
 import { InteractiveTrendChart } from "@/features/admin/preview/interactive-trend-chart";
-import { PreviewLegend, PREVIEW_MARK } from "@/features/admin/preview/preview-legend";
-import { canonicalRoute } from "@/features/admin/preview/table-state";
-import { EyeIcon, LogOutIcon, TrendingUpIcon, UsersIcon, ClockIcon } from "@/components/ui/icons";
+import { TrendingUpIcon, UsersIcon } from "@/components/ui/icons";
 import { requireAdminRoute } from "@/server/authorization/admin";
 
 export const dynamic = "force-dynamic";
@@ -29,27 +18,11 @@ export const dynamic = "force-dynamic";
 const DAY = 86_400_000;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-type PageRow = { path: string; views: number; clicks: number; avgTimeSeconds: number };
-
 /**
- * Analytics — Phase 0D (revised). Aladdin still has NO product-usage tracking
- * table (grepped every migration for `user_events`/`page_view`/`click_event`/
- * `last_active_at`/`ip_address` — zero matches), so everything except "Total
- * registered" and "Registrations by account type" (both real, from
- * `adminSummary()`) is fixture data behind a permanent banner. This page never
- * starts tracking anything and never collects an IP.
- *
- * What changed in Phase 0D:
- *  - **Range presets** Today / Last 7 days / Last 30 days / Custom (From–To).
- *  - **Landing Page Views** is the primary KPI. Profile Views, Searches, Job
- *    Applications and Clicks cards are gone; Signups, Logins, Page Engagement,
- *    Total Registered and visitor-to-signup conversion stay.
- *  - **Top Pages are grouped by canonical route**: `/profile/1204` and
- *    `/profile/88` are ONE page, `/profile/[id]`.
- *  - **Visitors** use `DD/MM/YYYY HH:mm:ss`.
- *  - **Interactive chart** — legend toggles, hover/keyboard tooltip, range
- *    controls — that never calls itself "Live".
- * Admin Audit (admin/system actions) and Analytics (product usage) are never mixed.
+ * Analytics. Aladdin has NO product-usage tracking table (no page views, clicks, logins or visitor IPs), so this page
+ * shows only what the database really holds: total registered users, registrations by account type, and new
+ * registrations over the selected range (counted from `users.created_at`). It never invents traffic numbers and never
+ * starts tracking anything.
  */
 export default async function PreviewAnalyticsPage({
   searchParams,
@@ -61,7 +34,7 @@ export default async function PreviewAnalyticsPage({
   const store = await cookies();
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
-  const { range: rangeParam, from: fromParam, to: toParam, event: eventFilter, persona: personaFilter } = await searchParams;
+  const { range: rangeParam, from: fromParam, to: toParam } = await searchParams;
   const s = await adminSummary(supabase);
   const totalUsers = Object.values(s.usersByStatus).reduce((a, b) => a + b, 0);
   const t = m.admin.preview.analytics;
@@ -85,159 +58,83 @@ export default async function PreviewAnalyticsPage({
     }
   }
 
-  const buckets = previewTrafficForRange(new Date(fromIso), new Date(toIso));
-  const hourly = buckets.length === 24 && fromIso === toIso;
-  const bucketLabel = (iso: string) =>
+  const hourly = fromIso === toIso;
+  const rangeStart = Date.parse(fromIso);
+  const rangeEnd = Date.parse(toIso) + DAY;
+  const bucketCount = hourly ? 24 : Math.round((rangeEnd - rangeStart) / DAY);
+  const bucketMs = hourly ? 3_600_000 : DAY;
+  const signupBuckets = new Array<number>(bucketCount).fill(0);
+  const registered = await registrationTimestamps(supabase, new Date(rangeStart).toISOString(), new Date(rangeEnd).toISOString());
+  for (const at of registered) {
+    const i = Math.floor((Date.parse(at) - rangeStart) / bucketMs);
+    if (i >= 0 && i < bucketCount) signupBuckets[i] = (signupBuckets[i] ?? 0) + 1;
+  }
+  const bucketLabel = (i: number) =>
     hourly
-      ? `${formatNumber(new Date(iso).getUTCHours(), locale, { minimumIntegerDigits: 2, useGrouping: false })}:00`
-      : formatAdminDate(iso, locale).slice(0, 5);
-
-  const landingPageViews = buckets.reduce((sum, b) => sum + b.landingPageViews, 0);
-  const signups = buckets.reduce((sum, b) => sum + b.signups, 0);
-  const logins = buckets.reduce((sum, b) => sum + b.logins, 0);
-  const engagement = Math.round(buckets.reduce((sum, b) => sum + b.engagementSeconds, 0) / Math.max(1, buckets.length));
-  const conversion = landingPageViews > 0 ? Math.round((signups / landingPageViews) * 1000) / 10 : 0;
+      ? `${formatNumber(i, locale, { minimumIntegerDigits: 2, useGrouping: false })}:00`
+      : formatAdminDate(new Date(rangeStart + i * DAY).toISOString(), locale).slice(0, 5);
+  const signupsInRange = registered.length;
 
   const tiles: Tile[] = [
-    { label: t.kpi.signups, value: signups, Icon: TrendingUpIcon, tone: "success" },
-    { label: t.kpi.logins, value: logins, Icon: LogOutIcon, tone: "neutral" },
-    { label: t.pageEngagement, value: t.engagementValue.replace("{seconds}", formatNumber(engagement, locale)), Icon: ClockIcon, tone: "info" },
+    { label: t.kpi.signups, value: signupsInRange, Icon: TrendingUpIcon, tone: "success" },
     { label: t.kpi.totalRegistered, value: totalUsers, Icon: UsersIcon, tone: "success", href: "/admin/users" },
-    { label: t.kpi.conversionRate, value: `${formatNumber(conversion, locale)}%`, Icon: TrendingUpIcon, tone: "info" },
   ];
 
-  // Top pages: group concrete URLs by canonical route, summing views/clicks and
-  // weighting the average time by views.
-  const grouped = new Map<string, { views: number; clicks: number; timeWeighted: number }>();
-  for (const hit of PREVIEW_PAGE_HITS) {
-    const route = canonicalRoute(hit.path);
-    const g = grouped.get(route) ?? { views: 0, clicks: 0, timeWeighted: 0 };
-    g.views += hit.views;
-    g.clicks += hit.clicks;
-    g.timeWeighted += hit.avgTimeSeconds * hit.views;
-    grouped.set(route, g);
-  }
-  const topPages: PageRow[] = [...grouped.entries()]
-    .map(([path, g]) => ({ path, views: g.views, clicks: g.clicks, avgTimeSeconds: Math.round(g.timeWeighted / g.views) }))
-    .sort((a, b) => b.views - a.views);
-
-  const topEvents = eventFilter ? PREVIEW_TOP_EVENTS.filter((e) => e.event === eventFilter) : PREVIEW_TOP_EVENTS;
-  const visitors = previewVisitorRows().filter((v) => !personaFilter || v.personaType === personaFilter);
   const registrationsSlices = Object.entries(s.usersByType).map(([k, v]) => ({
     label: k === "unknown" ? m.admin.users.businessOnly : (typeLabels[k] ?? k),
     value: v,
   }));
 
-  const topPagesColumns: Column<PageRow>[] = [
-    { key: "path", header: t.topPagesColumns.page, minWidth: "14rem", grow: true, cell: (p) => <code dir="ltr" className="text-label">{p.path}</code> },
-    { key: "views", header: t.topPagesColumns.views, minWidth: "6rem", numeric: true, cell: (p) => formatNumber(p.views, locale) },
-    { key: "clicks", header: t.topPagesColumns.clicks, minWidth: "6rem", numeric: true, secondary: true, cell: (p) => formatNumber(p.clicks, locale) },
-    { key: "avgTime", header: t.topPagesColumns.avgTime, minWidth: "7rem", numeric: true, secondary: true, cell: (p) => `${formatNumber(p.avgTimeSeconds, locale)}s` },
-  ];
-
-  const visitorColumns: Column<PreviewVisitorRow>[] = [
-    {
-      key: "userOrGuest",
-      header: t.visitorColumns.userOrGuest,
-      minWidth: "9rem",
-      nowrap: true,
-      cell: (v) => (v.personaType ? <Badge tone="success">{t.registered}</Badge> : <Badge tone="neutral">{t.guest}</Badge>),
-    },
-    {
-      key: "identity",
-      header: t.visitorColumns.identity,
-      minWidth: "14rem",
-      grow: true,
-      cell: (v) =>
-        v.personaType ? (
-          <RecordCell wrap title={v.label} meta={typeLabels[v.personaType] ?? v.personaType} avatar={<Monogram name={v.label} size={28} />} />
-        ) : (
-          <span className="text-fg-muted">{t.unresolvedIdentity}</span>
-        ),
-    },
-    { key: "ip", header: `${t.ipAddress}${PREVIEW_MARK}`, minWidth: "9rem", nowrap: true, secondary: true, cell: () => <span className="text-fg-muted">{t.ipNotTracked}</span> },
-    { key: "firstSeen", header: t.visitorColumns.firstSeen, minWidth: "11.5rem", nowrap: true, cell: (v) => formatAdminDateTime(v.firstSeen, locale) },
-    { key: "lastActivity", header: t.visitorColumns.lastActivity, minWidth: "11.5rem", nowrap: true, cell: (v) => formatAdminDateTime(v.lastActive, locale) },
-    { key: "events", header: t.visitorColumns.events, minWidth: "6rem", numeric: true, cell: (v) => formatNumber(v.totalEvents, locale) },
-  ];
-
   return (
     <div className="flex flex-col gap-lg">
       <AdminHeader locale={locale} title={t.title} subtitle={t.subtitle} />
 
-      <p role="note" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-label text-fg-secondary">
-        {t.fixtureBanner}
+      <p role="note" className="text-label text-fg-muted">
+        {t.noTrackingNote}
       </p>
 
       <AnalyticsRange current={preset} from={fromIso} to={toIso} max={todayIso} />
 
-      <section className="grid gap-md desktop:grid-cols-[minmax(0,20rem)_1fr]">
-        {/* The primary KPI: how many people reached the landing page. */}
-        <Card className="flex flex-col justify-center gap-1">
-          <p className="flex items-center gap-1.5 text-label font-medium text-fg-secondary">
-            <EyeIcon size={16} />
-            {t.landingPageViews}
-          </p>
-          <p className="text-display tabular-nums text-fg">{formatNumber(landingPageViews, locale)}</p>
-        </Card>
-        <StatTiles tiles={tiles} locale={locale} layout="grid" columns={3} />
-      </section>
-      <PreviewLegend>{t.kpiFixtureNote}</PreviewLegend>
+      <StatTiles tiles={tiles} locale={locale} layout="grid" columns={2} />
 
       <Card className="flex flex-col gap-md">
-        <SectionTitle>{t.trafficOverTime}</SectionTitle>
+        <SectionTitle>{t.kpi.signups}</SectionTitle>
         <InteractiveTrendChart
           rangeControls={!hourly}
-          ariaLabel={t.trafficOverTime}
-          series={[
-            { key: "landing", label: t.landingPageViews, points: buckets.map((b) => ({ label: bucketLabel(b.at), value: b.landingPageViews })) },
-            { key: "signups", label: t.kpi.signups, points: buckets.map((b) => ({ label: bucketLabel(b.at), value: b.signups })) },
-            { key: "logins", label: t.kpi.logins, points: buckets.map((b) => ({ label: bucketLabel(b.at), value: b.logins })) },
-          ]}
+          ariaLabel={t.kpi.signups}
+          series={[{ key: "signups", label: t.kpi.signups, points: signupBuckets.map((value, i) => ({ label: bucketLabel(i), value })) }]}
         />
       </Card>
 
-      <AutoFilters
-        fields={[
-          { kind: "select", name: "event", anyLabel: t.anyEvent, options: PREVIEW_TOP_EVENTS.map((e) => ({ value: e.event, label: e.event })) },
-          { kind: "select", name: "persona", anyLabel: t.personaFilter, options: Object.entries(typeLabels).map(([value, label]) => ({ value, label })) },
-        ]}
-      />
-
-      <section className="grid gap-lg tablet:grid-cols-2">
-        <Card className="flex flex-col gap-md">
-          <SectionTitle>{t.registrationsByPersona}</SectionTitle>
-          <DonutSplit
-            slices={registrationsSlices}
-            emptyLabel={m.admin.preview.duplicates.none}
-            ariaLabel={t.registrationsByPersona}
-            centerLabel={m.admin.dashboard.totalUsers}
-            formatValue={(v) => formatNumber(v, locale)}
-            formatShare={(pct) => `${formatNumber(pct, locale)}%`}
-          />
-        </Card>
-
-        <Card className="flex flex-col gap-md">
-          <SectionTitle>{t.topEvents}</SectionTitle>
-          <RankedBars items={topEvents.map((e) => ({ label: e.event, value: e.count }))} locale={locale} emptyLabel={m.admin.preview.duplicates.none} bar="iris" rank />
-        </Card>
-      </section>
-
-      <section className="flex flex-col gap-md">
-        <SectionTitle>{t.topPages}</SectionTitle>
-        <p className="text-label text-fg-muted">{t.canonicalNote}</p>
-        <DataTable columns={topPagesColumns} rows={topPages} rowKey={(p) => p.path} caption={t.topPages} minWidth="34rem" empty={<StatePanel title={m.admin.preview.duplicates.none} />} />
-      </section>
-
-      <section className="flex flex-col gap-md">
-        <SectionTitle>{t.visitorTable}</SectionTitle>
-        {visitors.length === 0 ? (
-          <StatePanel title={m.admin.preview.duplicates.none} />
-        ) : (
-          <DataTable columns={visitorColumns} rows={visitors} rowKey={(v) => v.id} caption={t.visitorTable} minWidth="62rem" stackBelow="desktop" empty={<StatePanel title={m.admin.preview.duplicates.none} />} />
-        )}
-        <PreviewLegend>{t.ipPrivacyNote}</PreviewLegend>
-      </section>
+      <Card className="flex flex-col gap-md">
+        <SectionTitle>{t.registrationsByPersona}</SectionTitle>
+        <DonutSplit
+          slices={registrationsSlices}
+          emptyLabel={m.admin.preview.duplicates.none}
+          ariaLabel={t.registrationsByPersona}
+          centerLabel={m.admin.dashboard.totalUsers}
+          formatValue={(v) => formatNumber(v, locale)}
+          formatShare={(pct) => `${formatNumber(pct, locale)}%`}
+        />
+      </Card>
     </div>
   );
+}
+
+/** Every registration timestamp in [from, to), paged so the 1000-row PostgREST cap can never truncate it. */
+async function registrationTimestamps(supabase: Awaited<ReturnType<typeof getServerSupabase>>, from: string, to: string): Promise<string[]> {
+  const out: string[] = [];
+  const PAGE = 1000;
+  for (let offset = 0; ; offset += PAGE) {
+    const { data, error } = await supabase
+      .from("users")
+      .select("created_at")
+      .gte("created_at", from)
+      .lt("created_at", to)
+      .order("created_at", { ascending: true })
+      .range(offset, offset + PAGE - 1);
+    if (error) throw error;
+    for (const r of data ?? []) out.push(r.created_at);
+    if (!data || data.length < PAGE) return out;
+  }
 }

@@ -40,6 +40,7 @@ export const ACCOUNT_VIEWS: Readonly<Record<ViewAsKind, AccountViewDefinition>> 
       { key: "work", segment: "work" },
       { key: "points", segment: "points" },
       { key: "reviews", segment: "reviews" },
+      { key: "settings", segment: "settings" },
     ],
   },
 };

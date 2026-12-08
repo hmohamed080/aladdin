@@ -195,6 +195,37 @@ export function ProfileSection({ data }: { data: ProfileData }) {
   );
 }
 
+/**
+ * Account settings, read-only. Shows what the owner's Settings page holds (sign-in phone, verification, secondary phone,
+ * public-profile visibility, account status) as plain text. No password, token, session or auth metadata is read at all,
+ * and the secondary phone arrives already masked from the database.
+ */
+export function SettingsSection({ data }: { data: ProfileData }) {
+  const { t, locale } = useI18n();
+  return (
+    <div className="flex flex-col gap-lg">
+      <Card>
+        <SectionTitle>{t("admin.viewAs.sections.settings")}</SectionTitle>
+        <dl className="grid grid-cols-1 gap-md tablet:grid-cols-3">
+          <Field label={t("admin.viewAs.f.fullName")}>{data.displayName ?? dash(t)}</Field>
+          <Field label={t("admin.viewAs.f.phone")}>
+            <span dir="ltr">{data.phone ?? dash(t)}</span>
+          </Field>
+          <Field label={t("admin.viewAs.f.phoneVerified")}>{data.phone ? yesNo(t, data.phoneVerified) : dash(t)}</Field>
+          <Field label={t("admin.viewAs.f.secondaryPhone")}>
+            {data.secondaryPhoneMasked ? <span dir="ltr">{data.secondaryPhoneMasked}</span> : dash(t)}
+            {data.secondaryPhoneMasked ? <span className="ms-2 text-label text-fg-muted">{t("admin.viewAs.masked")}</span> : null}
+          </Field>
+          <Field label={t("admin.viewAs.f.publicProfile")}>{data.publicProfileStatus ? val(t, data.publicProfileStatus) : dash(t)}</Field>
+          <Field label={t("admin.viewAs.f.status")}>{data.accountStatus ? val(t, data.accountStatus) : dash(t)}</Field>
+          <Field label={t("admin.viewAs.f.memberSince")}>{formatDate(data.memberSince, locale)}</Field>
+        </dl>
+        <p className="mt-md text-label text-fg-muted">{t("admin.viewAs.settingsNote")}</p>
+      </Card>
+    </div>
+  );
+}
+
 export function PortfolioSection({ data }: { data: PortfolioData }) {
   const { t, locale } = useI18n();
   return (

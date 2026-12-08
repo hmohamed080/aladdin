@@ -66,10 +66,10 @@ describe("craftsman read-only sections", () => {
     }
   });
 
-  it("navigation: six sections, every link stays under the view base path, current page marked", () => {
+  it("navigation: seven sections, every link stays under the view base path, current page marked", () => {
     const { container } = wrap(<ViewAsNav userId="u1" kind="craftsman" />);
     const links = [...container.querySelectorAll("a")];
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(7);
     for (const a of links) expect(a.getAttribute("href")).toMatch(/^\/admin\/users\/u1\/view(\/|$)/);
     expect(links.some((a) => /^\/home/.test(a.getAttribute("href") ?? ""))).toBe(false);
     expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBe("page");
