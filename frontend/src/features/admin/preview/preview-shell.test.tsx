@@ -32,7 +32,7 @@ afterEach(cleanup);
 
 describe("PreviewShell banners", () => {
   it("pages that still show demo data keep the Preview banner", () => {
-    for (const path of ["/admin/analytics", "/admin/points", "/admin/settings"]) {
+    for (const path of ["/admin/points", "/admin/settings"]) {
       expect(titleAt(path)).toBe(P.bannerTitle);
       expect(titleAt(path, "ar")).toBe(ar.admin.preview.bannerTitle);
     }
@@ -40,6 +40,7 @@ describe("PreviewShell banners", () => {
 
   it.each([
     "/admin",
+    "/admin/analytics",
     "/admin/review",
     "/admin/users",
     "/admin/organizations/abc",

@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { listUsers } from "@/server/queries/admin";
 import { previewUserPointsLedger, previewLatestPointsUserId } from "@/server/queries/admin-preview";
-import { PREVIEW_POINTS_FIXTURE } from "@/features/admin/preview/fixtures";
 import { derivePointsLevel } from "@/lib/network/points-level";
 import { getMessages } from "@/lib/i18n/translate";
 import { resolveLocale, LOCALE_COOKIE } from "@/lib/i18n/config";
@@ -74,14 +73,12 @@ export default async function PreviewPointsPage({
 
   const users = await listUsers(supabase, q);
 
-  // Explicit choice wins; otherwise the most recently active REAL ledger; else fixture.
+  // Explicit choice wins; otherwise the most recently active real ledger; with no ledger rows anywhere the page shows its empty state (never sample data).
   const latestUserId = userParam ? null : await previewLatestPointsUserId(supabase);
   const selectedId = userParam ?? latestUserId;
   const selectedUser: AdminUserRow | null = selectedId
     ? (users.find((u) => u.id === selectedId) ?? (await listUsers(supabase)).find((u) => u.id === selectedId) ?? null)
     : null;
-  // Fixture ONLY when the environment has no ledger row anywhere (and nobody was chosen).
-  const usingFixture = !userParam && !selectedId;
 
   let ledger: { entries: LedgerRow[]; balance: number } | null = null;
   if (selectedId) {
@@ -93,10 +90,6 @@ export default async function PreviewPointsPage({
       actorNames = new Map((data ?? []).map((r) => [r.user_id, r.display_name]));
     }
     ledger = { entries: withRunningBalance(raw.entries, raw.balance, (e) => (e.awardedByUserId ? (actorNames.get(e.awardedByUserId) ?? null) : null)), balance: raw.balance };
-  } else if (usingFixture) {
-    const balance = PREVIEW_POINTS_FIXTURE.reduce((sum, e) => sum + e.pointsDelta, 0);
-    const byId = new Map(PREVIEW_POINTS_FIXTURE.map((e) => [e.id, e.actorName]));
-    ledger = { entries: withRunningBalance(PREVIEW_POINTS_FIXTURE, balance, (e) => byId.get(e.id) ?? null), balance };
   }
 
   let filtered: LedgerRow[] = ledger?.entries ?? [];
@@ -116,7 +109,7 @@ export default async function PreviewPointsPage({
   const levelInfo = ledger ? derivePointsLevel(ledger.balance) : null;
   const eventTypes = Array.from(new Set(entries.map((e) => e.eventType)));
   const sourceTypes = Array.from(new Set(entries.map((e) => e.sourceType)));
-  const displayName = usingFixture ? pt.fixtureUserName : (selectedUser?.displayName || m.admin.users.unnamed);
+  const displayName = selectedUser?.displayName || m.admin.users.unnamed;
   const lc = pt.ledgerColumns;
 
   const pickerColumns: Column<AdminUserRow>[] = [
@@ -191,21 +184,13 @@ export default async function PreviewPointsPage({
 
       {ledger && levelInfo ? (
         <div className="flex flex-col gap-lg">
-          <p
-            role="note"
-            className={
-              usingFixture
-                ? "rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-label text-fg-secondary"
-                : "text-label text-fg-muted"
-            }
-          >
-            {usingFixture ? pt.fixtureLedgerNotice : userParam ? pt.realDataNote : `${pt.defaultUserNote} ${pt.realDataNote}`}
+          <p role="note" className="text-label text-fg-muted">
+            {userParam ? pt.realDataNote : `${pt.defaultUserNote} ${pt.realDataNote}`}
           </p>
 
           <Card>
             <div className="flex flex-wrap items-center gap-2">
               <SectionTitle>{displayName}</SectionTitle>
-              {usingFixture ? <Badge tone="warning">{m.admin.preview.previewOnlyBadge}</Badge> : null}
             </div>
             <dl className="mt-md grid gap-md tablet:grid-cols-3 desktop:grid-cols-6">
               <Field label={pt.balance}>{formatNumber(ledger.balance, locale)}</Field>

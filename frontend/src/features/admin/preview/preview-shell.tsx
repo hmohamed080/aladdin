@@ -11,7 +11,7 @@ import { AlertIcon } from "@/components/ui/icons";
  * Pages that still show demo (fixture / Preview-dialog) data. Only these carry the Preview banner;
  * every other admin page is real and shows no banner (owner decision, marketplace walkthrough Part 2).
  */
-const DEMO_DATA_ROUTES = ["/admin/analytics", "/admin/points", "/admin/settings"];
+const DEMO_DATA_ROUTES = ["/admin/points", "/admin/settings"];
 
 /**
  * The Admin console's content chrome: a Preview banner on pages that still show demo data, plus the Command Palette. Rendered inside `app/admin/layout.tsx`, so
