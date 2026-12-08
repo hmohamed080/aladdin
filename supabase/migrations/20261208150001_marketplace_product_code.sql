@@ -43,6 +43,7 @@ end $$;
 
 alter table public.marketplace_products
   alter column public_code set not null,
+  alter column public_code set default app.marketplace_new_product_code(),
   add constraint ck_marketplace_products_public_code check (public_code ~ '^AL-[2-9A-HJ-NP-Z]{5}$');
 create unique index ux_marketplace_products_public_code on public.marketplace_products (public_code);
 comment on column public.marketplace_products.public_code is
