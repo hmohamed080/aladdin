@@ -240,7 +240,7 @@ select ok(pg_temp.edge(current_setting('t.v1')::uuid, null, null, null, null) is
 -- buyers: an approved video of a PUBLISHED product of a public seller is public (20261208120001)
 -- the publication gate (a trigger) is not under test here: switch it off for this one fixture update
 set local session_replication_role = replica;
-update public.marketplace_products set status = 'published' where id = current_setting('t.p')::uuid;
+update public.marketplace_products set status = 'published', published_at = now() where id = current_setting('t.p')::uuid;
 set local session_replication_role = origin;
 select is((select review_status from public.media_videos where id = current_setting('t.v1')::uuid), 'approved', 'E5a. the video was approved by the reviewer');
 select ok((pg_temp.edge(current_setting('t.v1')::uuid, null, null, null, null) ->> 'public')::boolean,
@@ -252,7 +252,7 @@ select ok(pg_temp.edge(current_setting('t.v1')::uuid, null, null, null, null) is
   'E5d. back in review (a rename), it is hidden from buyers again');
 update public.media_videos set review_status = 'approved' where id = current_setting('t.v1')::uuid;
 set local session_replication_role = replica;
-update public.marketplace_products set status = 'draft' where id = current_setting('t.p')::uuid;
+update public.marketplace_products set status = 'draft', published_at = null where id = current_setting('t.p')::uuid;
 set local session_replication_role = origin;
 select is((select count(*)::int from public.marketplace_public_video((select slug from public.marketplace_products where id = current_setting('t.p')::uuid))), 0,
   'E5e. a draft product offers no video');
