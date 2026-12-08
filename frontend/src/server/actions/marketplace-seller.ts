@@ -458,6 +458,28 @@ export async function clearProductPdfAction(productId: string): Promise<SellerRe
   return { ok: true };
 }
 
+/* ---------- the optional video of a product (ADR-0039): the gallery owns it, the product uses it ---------- */
+
+/** Makes a gallery video the product's video (replacing the one it had). */
+export async function setProductVideoAction(productId: string, videoId: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_product_video_set", { p_product_id: productId, p_video_id: videoId });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
+/** Takes the video off the product; it stays in the gallery. */
+export async function clearProductVideoAction(productId: string): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_product_video_clear", { p_product_id: productId });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  revalidatePath(GALLERY_PATH);
+  return { ok: true };
+}
+
 /**
  * Deletes gallery files EVERYWHERE: every product that shows one of them loses it, then the stored bytes are deleted
  * (freeing the storage). This is the only way a file leaves the gallery.
