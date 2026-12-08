@@ -10524,6 +10524,7 @@ export type Database = {
       }
       admin_upload_exemption_add: { Args: { p_reason: string; p_subject_id: string; p_subject_type: string }; Returns: Json }
       admin_upload_exemption_remove: { Args: { p_id: string; p_reason: string }; Returns: Json }
+      admin_upload_gallery_limit_set: { Args: { p_max_files: number; p_reason: string }; Returns: Json }
       admin_upload_limits_get: { Args: never; Returns: Json }
       admin_upload_limits_set: {
         Args: { p_hourly_attempts: number; p_hourly_uploads: number; p_reason: string; p_storage_quota_mb: number }

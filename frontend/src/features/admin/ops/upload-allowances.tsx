@@ -7,7 +7,7 @@ import { Card, SectionTitle } from "@/components/ui/primitives";
 import type { UploadExemption, UploadLimits, UploadSubject } from "@/lib/media/upload-allowances";
 import type { FormState } from "@/server/actions/sales-forms";
 import {
-  addUploadExemptionAction, removeUploadExemptionAction, saveUploadAllowancesAction, searchUploadSubjectsAction,
+  addUploadExemptionAction, removeUploadExemptionAction, saveGalleryLimitAction, saveUploadAllowancesAction, searchUploadSubjectsAction,
 } from "@/server/actions/upload-allowances";
 import { useKeptFormAction } from "./use-kept-form-action";
 
@@ -22,9 +22,9 @@ export function UploadAllowances({ data, canManage }: { data: UploadLimits; canM
       <Card>
         <SectionTitle>{t("mediaLimits.allowances.title")}</SectionTitle>
         <p className="mt-sm text-label text-fg-secondary">{t("mediaLimits.allowances.intro")}</p>
-        {canManage ? <AllowanceForm data={data} /> : (
+        {canManage ? <><AllowanceForm data={data} /><GalleryLimitForm data={data} /></> : (
           <dl className="mt-md grid gap-sm text-body text-fg">
-            {([["uploads", data.hourlyUploads], ["attempts", data.hourlyAttempts], ["quota", data.storageQuotaMb]] as const).map(([name, value]) => (
+            {([["uploads", data.hourlyUploads], ["attempts", data.hourlyAttempts], ["quota", data.storageQuotaMb], ["gallery", data.galleryMaxFiles]] as const).map(([name, value]) => (
               <div key={name} className="flex flex-wrap justify-between gap-md"><dt>{t(`mediaLimits.allowances.${name}`)}</dt><dd dir="ltr">{value}</dd></div>
             ))}
           </dl>
@@ -74,6 +74,23 @@ function AllowanceForm({ data }: { data: UploadLimits }) {
       ))}
       <div className="md:col-span-2"><Reason id="upload-allowances-reason" value={valueOf("reason")} /></div>
       <SubmitButton pendingLabel={t("mediaLimits.saving")}>{t("mediaLimits.allowances.save")}</SubmitButton>
+      <Message state={state} />
+    </form>
+  );
+}
+
+function GalleryLimitForm({ data }: { data: UploadLimits }) {
+  const { t } = useI18n();
+  const { state, formAction, valueOf } = useKeptFormAction(saveGalleryLimitAction, ["gallery", "reason"]);
+  return (
+    <form action={formAction} className="mt-md grid items-end gap-md md:grid-cols-3">
+      <label htmlFor="upload-gallery" className="grid gap-1 text-label text-fg-secondary">
+        {t("mediaLimits.allowances.gallery")}
+        <Input id="upload-gallery" key={data.galleryMaxFiles} name="gallery" inputMode="numeric" dir="ltr" required pattern="[0-9]{1,6}" defaultValue={valueOf("gallery", String(data.galleryMaxFiles))} />
+      </label>
+      <div className="md:col-span-2"><Reason id="upload-gallery-reason" value={valueOf("reason")} /></div>
+      <p className="text-label text-fg-muted md:col-span-3">{t("mediaLimits.allowances.galleryHint")}</p>
+      <SubmitButton pendingLabel={t("mediaLimits.saving")}>{t("mediaLimits.allowances.saveGallery")}</SubmitButton>
       <Message state={state} />
     </form>
   );

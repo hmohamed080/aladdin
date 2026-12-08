@@ -40,6 +40,18 @@ export async function saveUploadAllowancesAction(_previous: FormState, fd: FormD
   return { ok: true, code: changed(data) ? "mediaLimits.allowances.saved" : "mediaLimits.allowances.unchanged" };
 }
 
+export async function saveGalleryLimitAction(_previous: FormState, fd: FormData): Promise<FormState> {
+  const files = String(fd.get("gallery") ?? "").trim();
+  if (!WHOLE.test(files)) return { ok: false, code: "mediaLimits.allowances.errors.range" };
+  const reason = reasonOf(fd);
+  if (badReason(reason)) return { ok: false, code: "mediaLimits.errors.reason" };
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("admin_upload_gallery_limit_set", { p_max_files: Number(files), p_reason: reason });
+  if (error) return refusal(error);
+  revalidatePath(PATH);
+  return { ok: true, code: changed(data) ? "mediaLimits.allowances.saved" : "mediaLimits.allowances.unchanged" };
+}
+
 export async function searchUploadSubjectsAction(query: string): Promise<{ ok: true; subjects: UploadSubject[] } | { ok: false; code: string }> {
   const q = String(query ?? "").trim().slice(0, 200);
   const supabase = await getServerSupabase();
