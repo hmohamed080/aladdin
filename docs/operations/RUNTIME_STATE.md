@@ -1,3 +1,10 @@
+## Google Tag Manager and analytics consent live on Production (2026-12-08)
+
+- Production frontend version `4573586a-bbb3-430d-915a-8a913ef6daae` (workflow run 48016200427, `main` `d832f2e5`, `frontend-upload`, `match-live`) was promoted to 100% by the owner. The previous live version is the one before it in `wrangler versions list --env production` (rollback: `wrangler versions deploy <previous id>@100% --env production --yes`).
+- `NEXT_PUBLIC_GTM_ID=GTM-5R38XTNF` is a variable of the GitHub environment `cloudflare-production`; it is read at build time, so analytics exists only in builds made with it. GA4 property `G-BD7DJVNLPN`: Google signals off, ad personalization off, URL query redaction on. The GTM Google tag is published (Version 1).
+- Verified on the live domain (2026-12-08): the banner shows on `/market` before a choice; Reject sends nothing to Google; Accept loads GTM and the visit shows in GA4 Realtime; `/auth/sign-in` and `/auth/sign-up` send nothing and show no banner.
+- Details: [legal pages](../frontend/legal-pages.md), [AGENT_WORK_LOG](AGENT_WORK_LOG.md).
+
 ## Production plan `prod-admin-users-location` (271 -> 272) prepared, not applied - 2026-12-05
 
 - [Plan and runbook](ADMIN_USERS_LOCATION_PRODUCTION_PLAN_20261205.md) for `20261205090001`. Nothing was applied or deployed. Restore-tested snapshot pinned: `aladdin-production-20261205T030940Z` (271).

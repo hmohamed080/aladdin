@@ -8449,3 +8449,11 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Why: on Production `/market` showed the empty results view, unlike local and the preview, which use sample content.
 - The home now shows on the unfiltered first page even with nothing published, with an evergreen introduction (no price, discount, date or countdown), shortcuts and the catalog categories. Sample content is unchanged and still never runs on Production.
 - Evidence: marketplace tests and typecheck passed; viewed locally with sample content off at 1366px and 375px. Not seen against an empty catalog.
+
+## 2026-12-08 - Google Tag Manager and analytics consent banner (PR #361, live on Production)
+
+- Added GTM (`GTM-5R38XTNF`, GA4 `G-BD7DJVNLPN`) to public pages only, with a consent banner (Accept and Reject equal weight, 6-month first-party cookie, withdrawal in the Privacy Policy). Privacy Policy en/ar updated (date 2026-12-07). Private pages never reach Google: once a private page is shown in a document, Google Analytics stays off until a full reload, and GTM does not load when the same-origin referrer is a private page.
+- Review comments fixed before merge: both consent controls use the canonical `Button`, and the banner and the Privacy Policy control share one live state (`useAnalyticsConsent`).
+- Merged as `d832f2e5`. Production frontend version `4573586a-bbb3-430d-915a-8a913ef6daae` (run 48016200427, `match-live`) was uploaded, then promoted to 100% by the owner on 2026-12-08.
+- Checked on the live site: banner shows before a choice with no Google script or cookie; Reject stores `denied` and makes no Google request; Accept loads GTM without a reload and the visit appears in GA4 Realtime on `/market`; `/auth/sign-in` and `/auth/sign-up` load no Google script and show no banner, and did not appear in Realtime.
+- Not done: policy wording and banner text are not legally reviewed; the GTM Preview mode was not tried; one test visit (hostname `aladdindecore.com`, plus earlier local hits as `localhost`) is in the GA4 data. The CI check `gotrue-direct (fail)` failed once on a Supabase stack start and passed on rerun, cause not investigated.
