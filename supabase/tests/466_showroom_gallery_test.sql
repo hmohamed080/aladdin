@@ -14,8 +14,16 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(57);
+select plan(58);
 
+-- the media server records that the R2 bytes are gone
+create function pg_temp.backend_cleaned(p_key text, p_owner uuid) returns void
+language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform public.media_cleanup_complete('marketplace', p_key, p_owner);
+end;
+$$;
 -- the storage backend reserves a key and attests the uploaded bytes (what the media server does after an R2 upload)
 create function pg_temp.backend_upload(p_key text, p_owner uuid, p_size bigint) returns void
 language plpgsql as $$
@@ -236,8 +244,14 @@ select is((select count(*)::int from app.marketplace_media_cleanup_rows() where 
   'H4. now the file is listed for byte cleanup');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","role":"authenticated"}';
+select throws_ok(format($$select public.marketplace_gallery_file_remove_finalize(%L)$$, current_setting('t.f3')),
+  '23514', 'mp:object_still_present', 'H4b. finalize is refused while the stored object is still there');
+reset role;
+select pg_temp.backend_cleaned(current_setting('t.k3'), current_setting('t.owner')::uuid);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"70000001-0000-4000-8000-000000000001","role":"authenticated"}';
 select is((public.marketplace_gallery_file_remove_finalize(current_setting('t.f3')::uuid) ->> 'removed')::boolean, true,
-  'H5. finalize confirms the removal once no stored object is left');
+  'H5. finalize confirms the removal once the backend recorded the bytes as deleted');
 reset role;
 select is((select count(*)::int from public.marketplace_gallery_files where id = current_setting('t.f3')::uuid), 0, 'H6. the gallery file is forgotten');
 set local role authenticated;
