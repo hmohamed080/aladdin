@@ -43,7 +43,7 @@ reset role;
 set local session_replication_role = replica;
 update public.marketplace_products set status = 'published', published_at = now() where id = current_setting('t.p')::uuid;
 set local session_replication_role = origin;
-select set_config('t.tiles', (select id::text from public.marketplace_product_types where key = 'tiles'), true);
+select set_config('t.tiles', (select id::text from public.marketplace_product_types where key = 'sheeboard'), true);
 select set_config('t.wall', (select id::text from public.marketplace_product_types where key = 'wallpaper'), true);
 
 -- ===========================================================================
@@ -105,7 +105,7 @@ select is(public.marketplace_public_delivery('type-areas-wallpaper') ->> 'status
   'D6. with no place chosen the product page asks for one, as before');
 select ok(not (public.marketplace_public_delivery('type-areas-wallpaper', 'giza') ? 'fee_egp'), 'D7. a blocked place shows no fee');
 select ok(app.marketplace_type_delivers(:'org', current_setting('t.tiles')::uuid, 'giza', null),
-  'D8. a type with no exception is untouched (tiles still goes to Giza)');
+  'D8. a type with no exception is untouched (sheeboard still goes to Giza)');
 select ok(not app.marketplace_type_delivers(:'org', current_setting('t.wall')::uuid, 'giza', null)
   and app.marketplace_type_delivers(:'org', current_setting('t.wall')::uuid, 'cairo', 'new-cairo'),
   'D9. a whole-governorate row covers every area inside it');
