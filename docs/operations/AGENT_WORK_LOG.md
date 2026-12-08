@@ -1,3 +1,9 @@
+## 2026-12-08 - Marketplace product link (automatic code)
+
+- Branch `feat/product-link-code` (from `main` after PR #369). Owner decision: link = `/market/products/<type>/<code>` (deeper keys in front of the code later). Migration `20261208150001_marketplace_product_code.sql`: `public_code` (AL-XXXXX, backfill, unique, immutable, insert trigger), `marketplace_seller_product_link`, `marketplace_public_product_by_code`. Frontend: route `market/products/[slug]/[...rest]` (renders the normal page, redirects a wrong path or lower-case code), `lib/marketplace/product-link.ts`, link field with copy button on the product edit page, copy ar/en. Test 125 counts 52 seller RPCs; new 468. ADR-0038, contract `20261208150001.json` (by hand, built on 120001).
+- Checks: `tsc --noEmit` clean; Vitest on the route, link util, link field, i18n passed. NOT verified: pgTAP 468 and the backfill (CI only); no browser check.
+- Unfinished: after PR #370 merges add `admin_upload_gallery_limit_set(integer,text)` to this contract; subcategory keys; video in the gallery (slice 3b); per-type delivery; merge of product systems; hosted apply plan.
+
 ## 2026-12-08 - Admin-set gallery size
 
 - Branch `feat/admin-gallery-file-limit` (from `main` after PR #369). The 2000-file bound of the gallery upload request is now `upload_limit_settings.gallery_max_files` (10..20000), changed by a Super Admin through `admin_upload_gallery_limit_set(max, reason)` with a trail entry; `admin_upload_limits_get` returns it; field on `/admin/media-limits`. Migration `20261208140001_admin_gallery_file_limit.sql` (patches the request function body, widens the events action check), contract `20261208140001.json` (by hand), ADR-0037. Not the per-product five slots.

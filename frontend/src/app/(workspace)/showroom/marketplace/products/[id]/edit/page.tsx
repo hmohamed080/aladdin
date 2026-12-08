@@ -6,10 +6,11 @@ import { StorefrontIcon } from "@/components/ui/icons";
 import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
 import { ProductForm } from "@/features/marketplace/seller/product-form";
 import { ReturnabilityToggle } from "@/features/marketplace/returns/returnability-toggle";
+import { ProductLinkField } from "@/features/marketplace/seller/product-link-field";
 import { VideoManager } from "@/features/video/video-manager";
 import { listMarketplaceVideos } from "@/server/queries/videos";
 import { videoEnabled } from "@/server/video/playback";
-import { loadProductTypeSchemas, loadSellerProduct, loadStoreSetup } from "@/server/queries/marketplace-seller-catalog";
+import { loadProductTypeSchemas, loadSellerProduct, loadSellerProductLink, loadStoreSetup } from "@/server/queries/marketplace-seller-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,9 @@ export default async function EditMarketplaceProductPage({
   const { supabase, org, locale } = await requireApprovedSeller();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [product, schemas, storeSetup, sp] = await Promise.all([
+  const [product, link, schemas, storeSetup, sp] = await Promise.all([
     loadSellerProduct(supabase, id),
+    loadSellerProductLink(supabase, id),
     loadProductTypeSchemas(supabase),
     loadStoreSetup(supabase, org.organizationId),
     searchParams,
@@ -53,6 +55,7 @@ export default async function EditMarketplaceProductPage({
           {t.image.queuedFailed.replace("{count}", formatCount(Math.min(99, Number(sp.imagesFailed)), locale))}
         </p>
       ) : null}
+      {link ? <ProductLinkField path={link.path} code={link.code} /> : null}
       <ProductForm
         key={product.id}
         organizationId={org.organizationId}
