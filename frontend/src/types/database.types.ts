@@ -11774,6 +11774,14 @@ export type Database = {
         Args: { p_file_id: string; p_product_id: string }
         Returns: Json
       }
+      marketplace_seller_product_link: {
+        Args: { p_product_id: string }
+        Returns: Json
+      }
+      marketplace_public_product_by_code: {
+        Args: { p_code: string }
+        Returns: { slug: string; path: string[] }[]
+      }
       marketplace_seller_pdf_get: {
         Args: { p_product_id: string }
         Returns: Json
