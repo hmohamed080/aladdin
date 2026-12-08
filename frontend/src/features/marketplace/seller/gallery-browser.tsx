@@ -63,6 +63,8 @@ export function GalleryBrowser({
       setLoading(false);
       if (!r.ok) return setError(t(errorKey(r.code)));
       setTotal(r.total);
+      // a new result set replaces the old one: a selection never outlives the files the deletion warning is built from
+      if (offset === 0) setChecked(new Set());
       setItems((prev) => (offset === 0 ? r.items : [...prev, ...r.items]));
     },
     [organizationId, t],

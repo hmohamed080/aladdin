@@ -754,7 +754,6 @@ declare
   v_key   text;
   v_open  integer;
   v_fresh integer;
-  v_hour  integer;
 begin
   v_uid := app.marketplace_assert_seller_writer(p_organization_id);
   v_ext := case p_content_type when 'image/jpeg' then 'jpg' when 'image/png' then 'png' when 'image/webp' then 'webp' end;
@@ -768,20 +767,16 @@ begin
 
   select count(*) into v_open from public.marketplace_gallery_files
    where organization_id = p_organization_id and upload_state <> 'deleting';
-  if v_open >= 2000 then
+  -- safety bound on the library size (the admin-set gallery size comes later); a Super Admin exemption lifts it
+  if v_open >= 2000 and not app.upload_exempt(v_uid, p_organization_id) then
     raise exception 'mp:too_many_images' using errcode = '23514';
   end if;
   select count(*) into v_fresh from public.marketplace_gallery_files
    where organization_id = p_organization_id and upload_state = 'awaiting_upload';
-  if v_fresh >= 10 then
+  if v_fresh >= 10 and not app.upload_exempt(v_uid, p_organization_id) then
     raise exception 'mp:too_many_pending_uploads' using errcode = '23514';
   end if;
-  -- NOT a serialization-failure SQLSTATE (PostgREST would retry it). P0001 is an immediate refusal.
-  select count(*) into v_hour from public.marketplace_gallery_files
-   where organization_id = p_organization_id and created_at > now() - interval '1 hour';
-  if v_hour >= 200 then
-    raise exception 'mp:upload_rate_limited' using errcode = 'P0001';
-  end if;
+  -- no private hourly or storage quota here: the central reservation applies the admin settings and the exemptions
 
   -- <organization>/<file>/<file>.<ext>: the same three-UUID shape as a product image key
   v_key := p_organization_id::text || '/' || v_id::text || '/' || v_id::text || '.' || v_ext;
