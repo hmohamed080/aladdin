@@ -5,7 +5,6 @@ import type { Database } from "@/types/database.types";
 import { listVerifications, listAudit as listAuditBase, type VerificationRow, type AuditEntry } from "@/server/queries/admin";
 import { listAdminReferrals, type AdminReferralRow } from "@/server/queries/affiliation";
 import { listAdminNetworkReferrals, type AdminNetworkReferralRow } from "@/server/queries/network-referrals";
-import { previewCompletenessFor } from "@/features/admin/preview/fixtures";
 
 /**
  * Phase 0 — Admin Frontend Blueprint / Preview. Read-only query layer.
@@ -240,47 +239,26 @@ export function flagDuplicateOrgNames<T extends { id: string; name: string; orgT
 /* query stays untouched, per Phase 0's "existing Admin remains unaffected"  */
 /* rule — this is an ADDITIONAL read, not a change to a shared one.         */
 /* Referral counts reuse the same admin RPCs the Review Center already      */
-/* calls with `pendingOnly: true`. Incomplete-profile counts are the one    */
-/* fixture in this function (see `previewCompletenessFor`'s own doc comment */
-/* for why no real completeness read path exists yet for another user's or  */
-/* organization's onboarding answers).                                      */
+/* calls with `pendingOnly: true`. Every number here is a real count; the   */
+/* old placeholder "incomplete profile" figures were removed.               */
 /* ---------------------------------------------------------------------- */
 
 export type DashboardExtras = {
   newRegistrationsThisWeek: number;
   pendingReferralsTotal: number;
-  duplicateOrgCandidateCount: number;
-  incompleteUserProfileCount: number;
-  incompleteOrgProfileCount: number;
 };
 
 export async function previewDashboardExtras(supabase: Client): Promise<DashboardExtras> {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  const [
-    { count: newRegistrationsThisWeek },
-    salesReferrals,
-    networkReferrals,
-    { data: orgRows },
-    { data: userRows },
-  ] = await Promise.all([
+  const [{ count: newRegistrationsThisWeek }, salesReferrals, networkReferrals] = await Promise.all([
     supabase.from("users").select("id", { count: "exact", head: true }).gte("created_at", sevenDaysAgo),
     listAdminReferrals(supabase, true),
     listAdminNetworkReferrals(supabase, true),
-    supabase.from("organizations").select("id, name, org_type").is("deleted_at", null),
-    supabase.from("users").select("id"),
   ]);
-
-  const orgs = (orgRows ?? []).map((o) => ({ id: o.id, name: o.name, orgType: o.org_type }));
-  const duplicateOrgCandidateCount = flagDuplicateOrgNames(orgs).size;
-  const incompleteOrgProfileCount = orgs.filter((o) => previewCompletenessFor(o.id) < 70).length;
-  const incompleteUserProfileCount = (userRows ?? []).filter((u) => previewCompletenessFor(u.id) < 70).length;
 
   return {
     newRegistrationsThisWeek: newRegistrationsThisWeek ?? 0,
     pendingReferralsTotal: salesReferrals.length + networkReferrals.length,
-    duplicateOrgCandidateCount,
-    incompleteUserProfileCount,
-    incompleteOrgProfileCount,
   };
 }
