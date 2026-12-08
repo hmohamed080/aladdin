@@ -138,6 +138,16 @@ export type SellerProductDetail = {
   pendingRemovals: { imageId: string; variantId: string | null }[];
 };
 
+export type SellerProductLink = { code: string; path: string[] };
+
+/** The parts of the product's public link (its automatic code and its type path); null when the RPC refuses. */
+export async function loadSellerProductLink(supabase: Client, productId: string): Promise<SellerProductLink | null> {
+  const { data, error } = await supabase.rpc("marketplace_seller_product_link", { p_product_id: productId });
+  const r = data as { code?: unknown; path?: unknown } | null;
+  if (error || !r || typeof r.code !== "string" || !Array.isArray(r.path)) return null;
+  return { code: r.code, path: r.path.map(String) };
+}
+
 /** The seller''s own product for editing (the RPC enforces membership), with short-lived image URLs. */
 export async function loadSellerProduct(supabase: Client, productId: string): Promise<SellerProductDetail | null> {
   const { data, error } = await supabase.rpc("marketplace_seller_product_get", { p_product_id: productId });

@@ -8573,6 +8573,12 @@ export const en = {
       remove: "Remove the PDF",
       queued: "This PDF will be attached when the product is saved.",
     },
+    link: {
+      title: "Product link",
+      hint: "The public link of this product. It opens once the product is published.",
+      copy: "Copy link",
+      copied: "Link copied",
+    },
     image: {
       title: "Product images",
       hint: "Up to 5 files: 5 images, or 1 video and 4 images. Images up to 10 MB, video up to 100 MB, per file.",
