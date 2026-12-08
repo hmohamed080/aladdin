@@ -103,6 +103,8 @@ export type PublicAttribute = {
   unit_ar: string | null;
   unit_en: string | null;
   value: AttrValue;
+  /** the unit the showroom chose for this measurement (ADR-0040) */
+  display_unit?: string;
 };
 
 export type PublicVariant = {
