@@ -8662,6 +8662,13 @@ export const en = {
       pickerPdfTitle: "Choose from the PDF gallery",
       openPdf: "Open {name}",
     },
+    warranty: {
+      title: "Warranty",
+      hint: "Buyers see it on the product page. Leave it “Not stated” to say nothing about warranty.",
+      label: "Warranty period",
+      unset: "Not stated",
+      saved: "Warranty saved.",
+    },
     pdf: {
       title: "Product PDF",
       hint: "One optional PDF per product (catalogue, datasheet). Buyers can open it from the product page. Kept separate from the images.",

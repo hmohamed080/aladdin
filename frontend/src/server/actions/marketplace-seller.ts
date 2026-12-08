@@ -425,6 +425,25 @@ export async function confirmGalleryUploadAction(fileId: string, name: string): 
   return { ok: true, fileId };
 }
 
+/* ---------- the warranty a showroom states (ADR-0041) ---------- */
+
+export async function getProductWarrantyAction(productId: string): Promise<SellerResult<{ months: number | null }>> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_seller_warranty_get", { p_product_id: productId });
+  if (error) return { ok: false, ...fail(error) };
+  return { ok: true, months: data ?? null };
+}
+
+/** `null` removes the statement; 0 states "no warranty". */
+export async function setProductWarrantyAction(productId: string, months: number | null): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  // the generated type has no nullable arguments; the function takes null to remove the statement
+  const { error } = await supabase.rpc("marketplace_seller_warranty_set", { p_product_id: productId, p_months: months as number });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  return { ok: true };
+}
+
 /* ---------- the optional PDF of a product (ADR-0035) ---------- */
 
 export type ProductPdf = { fileId: string; name: string | null };

@@ -11801,6 +11801,18 @@ export type Database = {
         Args: { p_code: string }
         Returns: { slug: string; path: string[] }[]
       }
+      marketplace_public_warranty: {
+        Args: { p_slug: string }
+        Returns: number
+      }
+      marketplace_seller_warranty_get: {
+        Args: { p_product_id: string }
+        Returns: number
+      }
+      marketplace_seller_warranty_set: {
+        Args: { p_product_id: string; p_months: number }
+        Returns: Json
+      }
       marketplace_seller_pdf_get: {
         Args: { p_product_id: string }
         Returns: Json

@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { LiveProduct } from "./live-product";
-import type { PublicAttribute, PublicProduct } from "./public-contract";
+import type { DeliveryTerms, PublicAttribute, PublicProduct } from "./public-contract";
 
 const length = (value: number): PublicAttribute => ({
   key: "length", name_ar: "الطول", name_en: "Length", data_type: "measurement", unit_kind: "length", unit_ar: null, unit_en: null, value,
@@ -108,3 +108,133 @@ describe("LiveProduct v2 header", () => {
   });
 });
 
+
+describe("LiveProduct information order", () => {
+  it("lists name, description, specifications, the showroom, then the free delivery", () => {
+    const full: PublicProduct = { ...product, description_en: "A fine trim", ships_free: true };
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={full} />
+      </I18nProvider>,
+    );
+    const inOrder = [
+      screen.getByRole("heading", { level: 1, name: "Corner trim" }),
+      screen.getByRole("heading", { name: "Product description" }),
+      screen.getByText("A fine trim"),
+      screen.getByRole("heading", { name: "Specifications" }),
+      screen.getByText("Sold by"),
+      screen.getByText("Free delivery"),
+    ];
+    inOrder.slice(1).forEach((node, i) => {
+      expect(inOrder[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
+});
+
+describe("LiveProduct specification preview", () => {
+  it("shows five rows and the rest on request", () => {
+    const many: PublicProduct = { ...product, attributes: [1, 2, 3, 4, 5, 6].map((n) => length(n * 100)) };
+    const { container } = render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={many} />
+      </I18nProvider>,
+    );
+    const hidden = () => container.querySelectorAll("#pdp-spec-rows > div[hidden]").length;
+    expect(hidden()).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Show all specifications" }));
+    expect(hidden()).toBe(0);
+  });
+});
+
+describe("LiveProduct free delivery row", () => {
+  const show = (p: PublicProduct) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={p} />
+      </I18nProvider>,
+    );
+
+  it("appears only on a product that ships free", () => {
+    const { unmount } = show({ ...product, ships_free: true });
+    expect(screen.getByText("Free delivery")).toBeInTheDocument();
+    unmount();
+    show(product);
+    expect(screen.queryByText(/Free delivery/)).toBeNull();
+  });
+});
+
+describe("LiveProduct pickup row", () => {
+  const terms: DeliveryTerms = {
+    configured: true, status: "needs_area", fee_egp: null, fee_min_egp: 50, fee_max_egp: 50, prep_days: 1, min_days: 3, max_days: 4,
+    earliest: null, latest: null, free_min_egp: null, next_day: null, pickup_available: true, pickup_instructions: "Ask at the front desk",
+    pickup_address: "12 Ninety Street, New Cairo", free_shipping: false, free_reason: null, product_free: false,
+  };
+  const show = (t: DeliveryTerms) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={product} terms={t} />
+      </I18nProvider>,
+    );
+
+  it("opens the address, one row at a time", () => {
+    show(terms);
+    const returns = screen.getByRole("button", { name: "Easy returns within 14 days" });
+    fireEvent.click(returns);
+    expect(screen.getByText("12 Ninety Street, New Cairo")).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Pickup from the showroom" }));
+    expect(screen.getByText("12 Ninety Street, New Cairo")).toBeVisible();
+    expect(screen.getByText("Ask at the front desk")).toBeVisible();
+    expect(returns).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("says when the showroom has no address, and offers no row without pickup", () => {
+    const { unmount } = show({ ...terms, pickup_address: null });
+    fireEvent.click(screen.getByRole("button", { name: "Pickup from the showroom" }));
+    expect(screen.getByText("The showroom has not added its address yet.")).toBeVisible();
+    unmount();
+    show({ ...terms, pickup_available: false });
+    expect(screen.queryByRole("button", { name: "Pickup from the showroom" })).toBeNull();
+  });
+});
+
+describe("LiveProduct returns row", () => {
+  const show = (p: PublicProduct) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={p} />
+      </I18nProvider>,
+    );
+
+  it("promises 14 days, and never on a made-to-order product", () => {
+    const { unmount } = show(product);
+    expect(screen.getByRole("button", { name: "Easy returns within 14 days" })).toBeInTheDocument();
+    unmount();
+    show({ ...product, non_returnable: true });
+    expect(screen.queryByText(/14 days/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Made to order: cannot be returned" })).toBeInTheDocument();
+  });
+});
+
+describe("LiveProduct warranty row", () => {
+  const show = (months: number | null, locale: "en" | "ar" = "en") =>
+    render(
+      <I18nProvider locale={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <LiveProduct product={product} warrantyMonths={months} />
+      </I18nProvider>,
+    );
+
+  it("says what the showroom states, and nothing when it states nothing", () => {
+    for (const [months, text] of [[24, "2-year warranty"], [6, "6-month warranty"], [0, "No warranty"]] as const) {
+      const { unmount } = show(months);
+      expect(screen.getByText(text)).toBeInTheDocument();
+      unmount();
+    }
+    show(null);
+    expect(screen.queryByText(/warranty/i)).toBeNull();
+  });
+
+  it("counts months and years in Arabic", () => {
+    show(36, "ar");
+    expect(screen.getByText(/ضمان .* سنوات/)).toBeInTheDocument();
+  });
+});

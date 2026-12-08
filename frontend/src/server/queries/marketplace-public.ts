@@ -62,6 +62,13 @@ export async function loadPublicOpen(): Promise<boolean> {
   return (data as { open?: boolean }).open !== false;
 }
 
+/** The warranty the showroom states, in months (0 = none); null when it says nothing. */
+export async function loadPublicWarranty(slug: string): Promise<number | null> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_public_warranty", { p_slug: slug });
+  return error || typeof data !== "number" ? null : data;
+}
+
 export async function loadPublicSeller(slug: string): Promise<PublicSeller | null> {
   const supabase = await getServerSupabase();
   const { data, error } = await supabase.rpc("marketplace_public_seller", { p_slug: slug });

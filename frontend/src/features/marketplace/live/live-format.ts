@@ -42,3 +42,13 @@ export function attributeSwatch(a: PublicAttribute): string | null {
   const v = a.value;
   return v !== null && typeof v === "object" ? v.swatch_hex : null;
 }
+
+/** A stated warranty in words: whole years where the months make them, and "no warranty" for 0. */
+export function warrantyText(months: number, locale: Locale): string {
+  if (months === 0) return locale === "ar" ? "بدون ضمان" : "No warranty";
+  const years = months % 12 === 0;
+  const n = years ? months / 12 : months;
+  if (locale === "en") return `${n}-${years ? "year" : "month"} warranty`;
+  const [one, two, few, many] = years ? ["سنة", "سنتين", "سنوات", "سنة"] : ["شهر", "شهرين", "أشهر", "شهرًا"];
+  return `ضمان ${n === 1 ? one : n === 2 ? two : `${fmtNum(n, "ar")} ${n <= 10 ? few : many}`}`;
+}

@@ -13,6 +13,7 @@ import {
   publishProductAction,
   saveSellerProductAction,
   setProductPdfAction,
+  setProductWarrantyAction,
   type GalleryItem,
   type ProductPdf,
 } from "@/server/actions/marketplace-seller";
@@ -23,6 +24,7 @@ import { QueuedImages } from "./queued-images";
 import { MAX_IMAGES_PER_BATCH, MAX_MEDIA_SLOTS, uploadProductImages } from "./image-upload";
 import { GalleryPicker } from "./gallery-picker";
 import { ProductPdfSection } from "./product-pdf-section";
+import { ProductWarrantySection } from "./product-warranty-section";
 import { AddStockAtMain, QuantityStepper } from "./stock-editor";
 import { errorKey } from "./errors";
 import { RED_FIELD } from "./red-field";
@@ -161,6 +163,7 @@ export function ProductForm({
   const [queuedGallery, setQueuedGallery] = useState<GalleryItem[]>([]);
   /** New product only: the PDF chosen before the first save, attached right after it. */
   const [queuedPdf, setQueuedPdf] = useState<ProductPdf | null>(null);
+  const [queuedWarranty, setQueuedWarranty] = useState<number | null>(null);
 
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setVariant = (uid: string, patch: Partial<VariantDraft>) =>
@@ -271,6 +274,10 @@ export function ProductForm({
       if (!editing && queuedPdf) {
         const a = await setProductPdfAction(r.id, queuedPdf.fileId);
         if (!a.ok) imageFailures += 1;
+      }
+      if (!editing && queuedWarranty !== null) {
+        const w = await setProductWarrantyAction(r.id, queuedWarranty);
+        if (!w.ok) imageFailures += 1;
       }
       if (mode === "draft" && !imageFailures) {
         router.push(LIST);
@@ -610,6 +617,11 @@ export function ProductForm({
       {/* ---------------- The optional PDF: its own section, apart from the images ---------------- */}
       <Section title={t("marketplaceSeller.pdf.title")} hint={t("marketplaceSeller.pdf.hint")}>
         <ProductPdfSection organizationId={organizationId} productId={product?.id} value={queuedPdf} onChange={setQueuedPdf} disabled={pending} />
+      </Section>
+
+      {/* ---------------- The warranty buyers see on the product page ---------------- */}
+      <Section title={t("marketplaceSeller.warranty.title")} hint={t("marketplaceSeller.warranty.hint")}>
+        <ProductWarrantySection productId={product?.id} value={queuedWarranty} onChange={setQueuedWarranty} disabled={pending} />
       </Section>
 
       {/* ---------------- Store setup: payment + delivery (set once for the whole store) ---------------- */}
