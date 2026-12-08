@@ -1,3 +1,9 @@
+## 2026-12-09 - Delivery areas per product type
+
+- Branch `feat/delivery-areas-per-product-type` (from `main` after PR #371). Owner decisions: only the places vary by type (price/duration stay per place), a type with no setting inherits the showroom places, a blocked type blocks that seller's delivery in a mixed cart, set on the existing Delivery areas screen. Migration `20261209110001` (table, coverage rule, get/save RPCs, guarded patches of catalog, product delivery, cart and checkout quote), contract `20261209110001.json`, ADR-0040, `TypeAreasEditor` on the areas page, pgTAP 469.
+- Checks: tsc clean; Vitest on the editor and i18n passed. NOT verified: pgTAP 469 and the four guarded patches (CI only); the checkout quote branch; no browser check; contract hand-derived. The contract is built on `20261208150001`: whichever of this branch and the gallery-video branch merges second must add the other's functions.
+- Unfinished: merging the two product systems; hosted gate plan and one-shot apply of all migrations at the end.
+
 ## 2026-12-09 - Marketplace video in the gallery (slice 3b)
 
 - Branch `feat/showroom-gallery-video-library` (from `main` after PR #371). Owner decisions: gallery Video tab, one stored video shared by several products, owned by the gallery until deleted there, admin review kept (once per file). Migration `20261209100001` (link table, guard moved to the link, gallery upload/list/set/clear RPCs, reviewer queue, buyer rule through the link), contract `20261209100001.json`, ADR-0039, frontend (gallery Video tab, product video section, upload with `organizationId`, reviewer page by video), pgTAP 191 adapted (+ section G).

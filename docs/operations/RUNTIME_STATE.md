@@ -1,3 +1,8 @@
+## Delivery areas per product type: implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/delivery-areas-per-product-type`): migration `20261209110001_marketplace_delivery_type_areas.sql`, its permission contract, ADR-0040 and the per-type section of the Delivery areas screen. Earlier gallery, PDF, video, gallery-size and product-link migrations are in `main` and still not applied to Acceptance or Production.
+- Hosted deployment: none. Verification: Vitest and tsc locally; pgTAP 469 and the guarded patches only in CI; no browser check; contract hand-derived; the hosted gate plan is deferred by the owner.
+
 ## Marketplace video in the gallery: implemented in the repository, NOT applied to any hosted database - 2026-12-09
 
 - Repository state (`feat/showroom-gallery-video-library`): migration `20261209100001_marketplace_video_gallery.sql` (gallery-owned videos, `marketplace_product_videos` link, reviewer queue, buyer rule through the link), its permission contract, ADR-0039, the Video tab, the product video section and the reviewer page by video. Migrations `20261208150001` (product code) and the earlier gallery, PDF, video and gallery-size ones are merged in `main` and are still not applied to Acceptance or Production.
