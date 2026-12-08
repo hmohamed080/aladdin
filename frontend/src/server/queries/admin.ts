@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/types/database.types";
+import { Constants, type Database } from "@/types/database.types";
 
 /**
  * Read-models for the Admin console. Every query runs as the caller — a platform
@@ -71,15 +71,6 @@ export type AuditEntry = {
   createdAt: string;
 };
 
-function tally(rows: { k: string | null }[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const { k } of rows) {
-    const key = k ?? "unknown";
-    out[key] = (out[key] ?? 0) + 1;
-  }
-  return out;
-}
-
 /** Resolve display names for a mixed set of user + org subject ids. */
 async function resolveSubjectNames(
   supabase: Client,
@@ -99,25 +90,46 @@ async function resolveSubjectNames(
   return { users, orgs };
 }
 
+/**
+ * Exact row counts. PostgREST caps every plain SELECT at `max_rows` (1000), so tallying fetched rows silently
+ * under-reports any table that grows past it (the dashboard once showed 1,000 users for 1,131). A `head: true`
+ * count is computed by the database and is not subject to that cap.
+ */
+async function countRows(query: PromiseLike<{ count: number | null; error: unknown }>): Promise<number> {
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
+}
+
+async function countsBy<K extends string>(keys: readonly K[], one: (key: K) => PromiseLike<{ count: number | null; error: unknown }>) {
+  const entries = await Promise.all(keys.map(async (k) => [k, await countRows(one(k))] as const));
+  return Object.fromEntries(entries.filter(([, n]) => n > 0)) as Record<string, number>;
+}
+
 export async function adminSummary(supabase: Client): Promise<AdminSummary> {
-  const [usersRes, orgsRes, verRes] = await Promise.all([
-    supabase.from("users").select("status, primary_account_type"),
-    supabase.from("organizations").select("status, is_verified"),
-    supabase.from("verifications").select("status"),
+  const { user_status, org_status, persona_type } = Constants.public.Enums;
+  const head = { count: "exact", head: true } as const;
+
+  const [usersByStatus, usersByTypeKnown, usersNoType, orgsByStatus, orgsVerified, pendingA, pendingB, recentAudit] = await Promise.all([
+    countsBy(user_status, (k) => supabase.from("users").select("id", head).eq("status", k)),
+    countsBy(persona_type, (k) => supabase.from("users").select("id", head).eq("primary_account_type", k)),
+    countRows(supabase.from("users").select("id", head).is("primary_account_type", null)),
+    countsBy(org_status, (k) => supabase.from("organizations").select("id", head).is("deleted_at", null).eq("status", k)),
+    countRows(supabase.from("organizations").select("id", head).is("deleted_at", null).eq("is_verified", true)),
+    countRows(supabase.from("verifications").select("id", head).eq("status", "submitted")),
+    countRows(supabase.from("verifications").select("id", head).eq("status", "under_review")),
+    listAudit(supabase, 8),
   ]);
 
-  const users = usersRes.data ?? [];
-  const orgs = orgsRes.data ?? [];
-  const vers = verRes.data ?? [];
-
+  const usersByType = { ...usersByTypeKnown, ...(usersNoType > 0 ? { unknown: usersNoType } : {}) };
   return {
-    usersByStatus: tally(users.map((u) => ({ k: u.status }))),
-    usersByType: tally(users.map((u) => ({ k: u.primary_account_type }))),
-    orgsByStatus: tally(orgs.map((o) => ({ k: o.status }))),
-    orgsVerified: orgs.filter((o) => o.is_verified).length,
-    orgsTotal: orgs.length,
-    pendingVerifications: vers.filter((v) => v.status === "submitted" || v.status === "under_review").length,
-    recentAudit: await listAudit(supabase, 8),
+    usersByStatus,
+    usersByType,
+    orgsByStatus,
+    orgsVerified,
+    orgsTotal: Object.values(orgsByStatus).reduce((a, b) => a + b, 0),
+    pendingVerifications: pendingA + pendingB,
+    recentAudit,
   };
 }
 
