@@ -33,6 +33,8 @@ const UUID = z.string().uuid();
 export const beginSchema = z.object({
   scope: z.enum(["portfolio", "product", "marketplace"]),
   productId: UUID.optional(),
+  /** Marketplace gallery upload (no product yet): the showroom whose gallery receives the video. */
+  organizationId: UUID.optional(),
   /** A portfolio project to put the video in (at most 6 photos and videos each). */
   projectId: UUID.optional(),
   title: z.string().trim().min(1).max(VIDEO_TITLE_MAX),
@@ -40,7 +42,9 @@ export const beginSchema = z.object({
   // Site-wide per-file cap (100 MB).
   // Shape only: the platform ceiling. The limit of the place (stored, admin-configurable) is checked in beginVideoUpload.
   bytes: z.number().int().positive().max(MEDIA_LIMIT_CEILING.video),
-}).refine((v) => (v.scope !== "portfolio") === (v.productId !== undefined), { message: "productId belongs to product and marketplace scope" })
+}).refine((v) => v.scope === "marketplace" ? (v.productId === undefined) !== (v.organizationId === undefined)
+    : (v.scope !== "portfolio") === (v.productId !== undefined) && v.organizationId === undefined,
+    { message: "a product video needs productId; a marketplace video needs productId (from the product) or organizationId (from the gallery)" })
   .refine((v) => v.projectId === undefined || v.scope === "portfolio", { message: "projectId belongs to portfolio scope" });
 export const partsSchema = z.object({ parts: z.array(z.number().int().min(1)).min(1).max(VIDEO_PARTS_PER_REQUEST) });
 
@@ -77,8 +81,11 @@ export async function beginVideoUpload(client: SupabaseClient, input: z.infer<ty
   requireVideo();
   if (input.bytes > await videoMaxBytes(input.scope)) throw new VideoUploadError("too_large");
   // p_product_id is always sent: it has no SQL default, and PostgREST matches functions by argument names.
-  const { data: id, error } = await client.rpc("video_upload_begin", { p_scope: input.scope, p_product_id: input.productId ?? null,
-    p_title: input.title, p_content_type: input.contentType, p_bytes: input.bytes });
+  const { data: id, error } = input.organizationId
+    ? await client.rpc("marketplace_gallery_video_begin", { p_organization_id: input.organizationId,
+        p_title: input.title, p_content_type: input.contentType, p_bytes: input.bytes })
+    : await client.rpc("video_upload_begin", { p_scope: input.scope, p_product_id: input.productId ?? null,
+        p_title: input.title, p_content_type: input.contentType, p_bytes: input.bytes });
   if (error || typeof id !== "string") throw fromDatabase(error);
   if (input.projectId) {
     // Before any R2 work: a full project refuses the video and its row goes away.

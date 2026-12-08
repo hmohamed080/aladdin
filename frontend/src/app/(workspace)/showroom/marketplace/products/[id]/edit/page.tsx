@@ -7,8 +7,8 @@ import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate
 import { ProductForm } from "@/features/marketplace/seller/product-form";
 import { ReturnabilityToggle } from "@/features/marketplace/returns/returnability-toggle";
 import { ProductLinkField } from "@/features/marketplace/seller/product-link-field";
-import { VideoManager } from "@/features/video/video-manager";
-import { listMarketplaceVideos } from "@/server/queries/videos";
+import { ProductVideoSection } from "@/features/marketplace/seller/product-video-section";
+import { listMarketplaceGalleryVideos, listMarketplaceVideos } from "@/server/queries/videos";
 import { videoEnabled } from "@/server/video/playback";
 import { loadProductTypeSchemas, loadSellerProduct, loadSellerProductLink, loadStoreSetup } from "@/server/queries/marketplace-seller-catalog";
 
@@ -41,7 +41,9 @@ export default async function EditMarketplaceProductPage({
   if (!product || product.organizationId !== org.organizationId) notFound();
   const t = getMessages(locale).marketplaceSeller;
   // Product video (R2 + HLS). Hidden while video delivery is off, so a seller never uploads into a path that cannot play.
-  const videos = videoEnabled() ? await listMarketplaceVideos(product.id) : null;
+  const videos = videoEnabled()
+    ? await Promise.all([listMarketplaceVideos(product.id), listMarketplaceGalleryVideos(org.organizationId)])
+    : null;
   return (
     <div className="flex flex-col gap-lg">
       <PageHeader
@@ -65,7 +67,7 @@ export default async function EditMarketplaceProductPage({
         notice={sp.created ? t.created : undefined}
         beforeActions={<ReturnabilityToggle key={`returns-${product.id}`} organizationId={org.organizationId} productId={product.id} initial={product.nonReturnable === true} locale={locale} />}
       />
-      {videos ? <VideoManager scope="marketplace" productId={product.id} videos={videos} canPublish={false} /> : null}
+      {videos ? <ProductVideoSection productId={product.id} current={videos[0][0] ?? null} gallery={videos[1]} /> : null}
     </div>
   );
 }
