@@ -133,7 +133,7 @@ function CardMedia({ item, locale, href, title }: { item: PublicCard; locale: Lo
 }
 
 /**
- * Amazon-sized product card (browse-only): image, showroom (with the official-store mark), name, price, free-shipping
+ * Amazon-sized product card (browse-only): image (with the official-store mark of a verified showroom), name, price, free-shipping
  * mark, the delivery estimate and «Only N left» from 3 units or fewer. No «in stock» label (a product with no units is
  * withdrawn from the catalog), no «sold by» sentence, no rating (ratings come later). Everything shown is database output.
  */
@@ -148,6 +148,11 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
     <article className={compact ? `${styles.card} ${styles.compact}` : styles.card} data-product-type={item.product_type_key}>
       <div className={styles.mediaBox}>
         <CardMedia item={item} locale={locale} href={href} title={title} />
+        {item.seller_official ? (
+          <span className={styles.officialTag}>
+            <OfficialBadge locale={locale} />
+          </span>
+        ) : null}
       {compact && isMarketplaceOrderingEnabled() ? (
         <div className={styles.quickAdd}>
           <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={styles.quick} doneClassName={styles.quickDone} quick />
@@ -155,10 +160,6 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
       ) : null}
       </div>
       <div className={styles.body}>
-        <p className={styles.sellerLine}>
-          {item.seller_slug ? <Link href={`/market/sellers/${item.seller_slug}`}>{item.seller_name}</Link> : <span>{item.seller_name}</span>}
-          {item.seller_official ? <OfficialBadge locale={locale} /> : null}
-        </p>
         <h3 className={styles.title}>
           <Link href={href}>{title}</Link>
         </h3>
@@ -166,13 +167,15 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
           {labelOf({ name_ar: item.product_type_name_ar, name_en: item.product_type_name_en }, locale)}
           {item.variant_count > 1 ? ` · ${t.variants(fmtNum(item.variant_count, locale))}` : ""}
         </p>
-        {item.colors?.length ? (
-          <ul className={cart.dots} aria-hidden="true">
-            {item.colors.slice(0, 8).map((hex) => (
-              <li key={hex} className={cart.dot} style={{ background: hex }} />
-            ))}
-          </ul>
-        ) : null}
+        <div className={styles.dotsRow}>
+          {item.colors?.length ? (
+            <ul className={cart.dots} aria-hidden="true">
+              {item.colors.slice(0, 8).map((hex) => (
+                <li key={hex} className={cart.dot} style={{ background: hex }} />
+              ))}
+            </ul>
+          ) : null}
+        </div>
         {item.from_price_egp !== null ? (
           <p className={styles.price}>
             {item.variant_count > 1 ? <span className={styles.from}>{t.from}</span> : null}
