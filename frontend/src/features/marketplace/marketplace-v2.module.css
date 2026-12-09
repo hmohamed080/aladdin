@@ -89,9 +89,9 @@ a.official:hover { text-decoration: underline; }
 .quick:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 .quick:disabled { color: color-mix(in srgb, var(--landing-navy) 35%, transparent); cursor: not-allowed; }
 .quickDone, .quickDone:hover { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
-/* Quick add on a compact card: one box, three faces ("+", stepper, cart mark). Colour and width change with a transition and the faces cross-fade. Blue is as on Noon (owner reference), matched by eye. */
+/* Quick add on a compact card: one box, three faces ("+", stepper, cart mark). Colour and width change with a transition and the faces cross-fade. Navy and cream, the site colours (the owner first asked for Noon's blue, then for the site colours). */
 .morph { position: relative; width: 48px; height: 48px; overflow: hidden; border: 1px solid var(--landing-sand); border-radius: 12px; background: var(--landing-raised); color: var(--landing-navy); box-shadow: 0 1px 3px color-mix(in srgb, var(--landing-navy) 18%, transparent); transition: width .28s cubic-bezier(.22, .61, .36, 1), background-color .25s ease, border-color .25s ease, color .25s ease; }
-.morph[data-face="steps"], .morph[data-face="mark"] { border-color: #0a7cff; background: #0a7cff; color: #fff; }
+.morph[data-face="steps"], .morph[data-face="mark"] { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
 .morph[data-face="steps"] { width: 132px; }
 .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: inherit; opacity: 0; visibility: hidden; cursor: pointer; transition: opacity .15s ease, visibility 0s .15s; }
 .morph[data-face="plus"] .facePlus, .morph[data-face="steps"] .faceSteps, .morph[data-face="mark"] .faceMark { opacity: 1; visibility: visible; transition: opacity .2s ease .1s, visibility 0s; }
@@ -99,9 +99,9 @@ a.official:hover { text-decoration: underline; }
 .faceMark { padding-block-start: 8px; }
 .faceSteps { justify-content: space-between; cursor: default; }
 .face:focus-visible, .stepBtn:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: -4px; }
-.morph[data-face="steps"] :is(.stepBtn:focus-visible) { outline-color: #fff; }
+.morph[data-face="steps"] :is(.stepBtn:focus-visible) { outline-color: var(--landing-cream); }
 .stepBtn { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
-.stepBtn:hover { background: rgb(255 255 255 / .16); }
+.stepBtn:hover { background: color-mix(in srgb, var(--landing-cream) 16%, transparent); }
 .stepCount, .cartCount { display: inline-block; font-weight: 700; animation: countRoll .22s ease-out; }
 .stepCount { flex: 1; text-align: center; font-size: 1.125rem; }
 .cartCount { position: absolute; inset-block-start: 5px; inset-inline-start: 15px; min-width: 14px; font-size: .9375rem; line-height: 1; text-align: center; }
