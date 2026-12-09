@@ -11,24 +11,24 @@
 .image { width: 100%; height: 100%; object-fit: contain; background: var(--quartz-raised); }
 .placeholder { display: grid; height: 100%; place-items: center; color: var(--stone); }
 .body { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
-.sellerLine { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .75rem; color: var(--stone); min-width: 0; }
+.sellerLine { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .875rem; color: var(--stone); min-width: 0; }
 .sellerLine a { color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sellerLine a:hover { text-decoration: underline; }
-.title { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.title { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .title a:hover { text-decoration: underline; }
-.meta { margin: 0; font-size: .75rem; color: var(--stone); }
+.meta { margin: 0; font-size: .875rem; color: var(--stone); }
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 4px 0 0; }
-.price strong { font-size: 1.25rem; color: var(--ink); }
-.from { font-size: .75rem; color: var(--stone); }
-.freeBadge { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); font-size: .75rem; font-weight: 700; }
-.estimate { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .8125rem; color: var(--ink); }
+.price strong { font-size: 1.375rem; color: var(--ink); }
+.from { font-size: .875rem; color: var(--stone); }
+.freeBadge { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); font-size: .875rem; font-weight: 700; }
+.estimate { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .9375rem; color: var(--ink); }
 .estimate svg { flex: none; color: var(--stone); }
-.lowStock { margin: 0; font-size: .8125rem; font-weight: 700; color: var(--danger); }
-.pickup { margin: 0; font-size: .75rem; color: var(--stone); }
+.lowStock { margin: 0; font-size: .9375rem; font-weight: 700; color: var(--danger); }
+.pickup { margin: 0; font-size: .875rem; color: var(--stone); }
 .cardAction { margin-block-start: auto; padding-block-start: 8px; display: grid; }
 
 /* ---- official store badge (blue) ---- */
-.official { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--info) 14%, transparent); color: var(--info); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.official { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--info) 14%, transparent); color: var(--info); font-size: .875rem; font-weight: 700; white-space: nowrap; }
 a.official:hover { text-decoration: underline; }
 .officialIcon { flex: none; color: var(--info); }
 
@@ -37,24 +37,24 @@ a.official:hover { text-decoration: underline; }
 
 /* delivery details block */
 .delivery { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--quartz-line); border-radius: 12px; background: var(--quartz-raised); }
-.deliveryTitle { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; }
+.deliveryTitle { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.125rem; font-weight: 700; }
 .deliveryTitle svg { color: var(--stone); }
-.deliveryLine { margin: 0; font-size: .9375rem; line-height: 1.5; }
+.deliveryLine { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
 .deliveryStrong { font-weight: 700; }
-.deliveryMuted { margin: 0; font-size: .8125rem; color: var(--stone); }
-.deliveryWarn { margin: 0; font-size: .8125rem; color: var(--danger); }
+.deliveryMuted { margin: 0; font-size: .9375rem; color: var(--stone); }
+.deliveryWarn { margin: 0; font-size: .9375rem; color: var(--danger); }
 .faster { border-block-start: 1px solid var(--quartz-line); padding-block-start: 8px; }
-.faster summary { cursor: pointer; font-size: .875rem; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
-.faster p { margin: 6px 0 0; font-size: .875rem; }
+.faster summary { cursor: pointer; font-size: 1rem; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.faster p { margin: 6px 0 0; font-size: 1rem; }
 
 /* seller storefront */
 .storeHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px clamp(16px, 3vw, 32px); border: 1px solid var(--quartz-line); border-radius: 16px; background: var(--quartz-raised); }
-.storeName { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.5rem; color: var(--shell-deep); }
-.storeCount { margin: 4px 0 0; color: var(--stone); font-size: .9375rem; }
+.storeName { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.625rem; color: var(--shell-deep); }
+.storeCount { margin: 4px 0 0; color: var(--stone); font-size: 1.0625rem; }
 
 /* closed state */
 .closed { display: grid; justify-items: center; gap: 8px; padding: 64px 16px; margin-block: 32px; text-align: center; border-radius: var(--brand-radius-lg); background: var(--quartz-raised); }
-.closed h1 { margin: 0; font-size: 1.5rem; }
+.closed h1 { margin: 0; font-size: 1.625rem; }
 .closed p { margin: 0; color: var(--stone); }
 
 @media (max-width: 767px) {
@@ -69,4 +69,4 @@ a.official:hover { text-decoration: underline; }
   --border: var(--quartz-line); --border-strong: var(--quartz-line-strong); color: var(--ink); }
 
 .similar { display: grid; gap: 14px; padding-block: 32px; }
-.similar h2 { margin: 0; font-size: 1.25rem; }
+.similar h2 { margin: 0; font-size: 1.375rem; }
