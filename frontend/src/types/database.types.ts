@@ -11739,6 +11739,10 @@ export type Database = {
       }
       marketplace_public_facets: { Args: { p_type?: string }; Returns: Json }
       marketplace_public_seller: { Args: { p_slug: string }; Returns: Json }
+      marketplace_public_reviews: { Args: { p_slug: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      marketplace_review_pending: { Args: { p_order_id?: string }; Returns: Json }
+      marketplace_review_submit: { Args: { p_slug: string; p_rating: number; p_title?: string; p_body?: string }; Returns: Json }
+      admin_marketplace_review_set_hidden: { Args: { p_review_id: string; p_hidden: boolean; p_reason?: string }; Returns: Json }
       marketplace_public_status: { Args: never; Returns: Json }
       marketplace_public_image_ref: {
         Args: { p_image_id: string }
