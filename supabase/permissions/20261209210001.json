@@ -1,6 +1,6 @@
 {
  "version": "20261209210001",
- "source": "Exact function permission contract after 20261209210001_unified_product_b2b_catalog_page.sql: the contract of 20261209200001 plus b2b_catalog_page(uuid,text,text,uuid,integer,integer) and b2b_catalog_product_get(uuid,uuid) (authenticated).",
+ "source": "Exact function permission contract after 20261209210001_unified_product_b2b_catalog_page.sql: the contract of 20261209200001 plus b2b_catalog_page(uuid,text,text,uuid,integer,integer,boolean) and b2b_catalog_product_get(uuid,uuid) (authenticated).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",
@@ -24249,7 +24249,7 @@
     "supabase_auth_admin": false,
     "supabase_storage_admin": false
    },
-   "signature": "public.b2b_catalog_page(uuid,text,text,uuid,integer,integer)",
+   "signature": "public.b2b_catalog_page(uuid,text,text,uuid,integer,integer,boolean)",
    "schemaUsage": {
     "anon": true,
     "service_role": true,

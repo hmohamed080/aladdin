@@ -41,12 +41,17 @@ select is(public.b2b_catalog_page(:'orgb') -> 'items' -> 0 ->> 'category_key' is
 select is(public.b2b_catalog_product_get(:'orgb', current_setting('t.p')::uuid) ->> 'name_en', 'Catalog page wallpaper', 'B2. the detail returns it');
 select is(jsonb_array_length(public.b2b_catalog_product_get(:'orgb', current_setting('t.p')::uuid) -> 'variants'), 1, 'B3. with its sellable SKU');
 select is((public.b2b_catalog_product_get(:'orgb', current_setting('t.p')::uuid) -> 'variants' -> 0) ? 'price_egp', false, 'B4. and no price');
+select is((public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) ->> 'total')::int, 0, 'C1. nothing saved yet: the shortlist page is empty');
+select public.save_marketplace_product(:'orgb', current_setting('t.p')::uuid);
+select is(public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) -> 'items' -> 0 ->> 'name_en', 'Catalog page wallpaper', 'C2. a saved product is on the shortlist page');
+select is((public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) ->> 'total')::int, 1, 'C3. with the right total');
 reset role;
 
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
 set local role authenticated;
 set local request.jwt.claims = :'c_buyer';
 select is((public.b2b_catalog_page(:'orgb') ->> 'total')::int, 0, 'A6. hidden by the seller: gone from the page');
+select is((public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) ->> 'total')::int, 0, 'C4. and from the shortlist page');
 select is(public.b2b_catalog_product_get(:'orgb', current_setting('t.p')::uuid), null, 'B5. and from the detail');
 reset role;
 

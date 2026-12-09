@@ -13,7 +13,7 @@ import { ProductMedia } from "@/features/commerce/product-media";
 import { SaveProductButton } from "@/features/commerce/save-product-button";
 import { ViewToggle } from "@/features/showroom-shell/view-toggle";
 import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
-import { loadUnifiedCatalogBatchAction } from "@/server/actions/unified-catalog-feed";
+import { loadUnifiedCatalogBatchAction, type UnifiedCatalogBatchResult } from "@/server/actions/unified-catalog-feed";
 import type { UnifiedCatalogCard } from "./unified-catalog-data";
 
 const detailHref = (id: string) => `${SHOWROOM_ROOT}/catalog/${id}`;
@@ -32,7 +32,8 @@ function Supplier({ card }: { card: UnifiedCatalogCard }) {
 
 /** Browse products over the UNIFIED product (ADR-0042): the same grid/list, save control and paging; no price, ever. */
 export function UnifiedCatalogResults({
-  products, total, filters, orgId, savedIds, initialView, imageUrls: initialImageUrls = {},
+  products, total, filters, orgId, savedIds, initialView, imageUrls: initialImageUrls = {}, savedOnly = false,
+  loadMore = loadUnifiedCatalogBatchAction,
 }: {
   products: UnifiedCatalogCard[];
   total: number;
@@ -41,6 +42,9 @@ export function UnifiedCatalogResults({
   savedIds: string[];
   initialView: CatalogView;
   imageUrls?: Record<string, string>;
+  /** The shortlist page: every card is saved, and un-saving removes it in place. */
+  savedOnly?: boolean;
+  loadMore?: (filters: { q?: string; category?: string; supplier?: string }, offset: number) => Promise<UnifiedCatalogBatchResult>;
 }) {
   const { t } = useI18n();
   const [view, setView] = useState<CatalogView>(initialView);
@@ -49,7 +53,7 @@ export function UnifiedCatalogResults({
 
   const load = useCallback<PagedLoad<UnifiedCatalogCard>>(
     async (offset) => {
-      const res = await loadUnifiedCatalogBatchAction(filters, offset);
+      const res = await loadMore(filters, offset);
       if (!res.ok) return null;
       setImageUrls((prev) => ({ ...prev, ...res.imageUrls }));
       setSaved((prev) => {
@@ -60,22 +64,24 @@ export function UnifiedCatalogResults({
       });
       return { items: res.products, total: res.total };
     },
-    [filters],
+    [filters, loadMore],
   );
   const list = usePagedList(products, total, load);
   const items = list.items;
-  const onSavedChange = (id: string) => (next: boolean) =>
+  const onSavedChange = (id: string) => (next: boolean) => {
+    if (savedOnly && !next) list.remove(id);
     setSaved((prev) => {
       const set = new Set(prev);
       if (next) set.add(id);
       else set.delete(id);
       return set;
     });
+  };
 
   return (
     <section className="flex flex-col gap-md" aria-label={t("showroomCatalog.title")}>
       <div className="flex items-center justify-between gap-sm">
-        <p className="text-label text-fg-muted" data-testid="showroom-catalog-count">{t("showroomCatalog.count", { count: String(list.total) })}</p>
+        <p className="text-label text-fg-muted" data-testid={savedOnly ? "showroom-saved-count" : "showroom-catalog-count"}>{t(savedOnly ? "showroomSaved.count" : "showroomCatalog.count", { count: String(list.total) })}</p>
         <ViewToggle view={view} onChange={setView} testIdPrefix="showroom-catalog" />
       </div>
       {view === "grid" ? (

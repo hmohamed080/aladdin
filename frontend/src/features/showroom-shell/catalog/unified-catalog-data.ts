@@ -45,6 +45,7 @@ export async function loadUnifiedCatalogBatch(
   offset: number,
   limit: number,
   locale: Locale,
+  savedOnly = false,
 ): Promise<UnifiedCatalogBatch> {
   const { data } = await supabase.rpc("b2b_catalog_page", {
     p_org_id: orgId,
@@ -53,6 +54,7 @@ export async function loadUnifiedCatalogBatch(
     p_supplier: params.supplier,
     p_limit: limit,
     p_offset: offset,
+    p_saved_only: savedOnly,
   });
   const page = (data ?? null) as { total?: number; items?: Item[] } | null;
   const items = page?.items ?? [];

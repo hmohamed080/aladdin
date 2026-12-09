@@ -10,7 +10,7 @@
 
 create or replace function public.b2b_catalog_page(
   p_org_id uuid, p_query text default null, p_category text default null, p_supplier uuid default null,
-  p_limit integer default 24, p_offset integer default 0)
+  p_limit integer default 24, p_offset integer default 0, p_saved_only boolean default false)
 returns jsonb
 language plpgsql
 stable
@@ -24,11 +24,11 @@ declare
   v_q      text := nullif(lower(btrim(coalesce(p_query, ''))), '');
   v_result jsonb;
 begin
-  if v_aud is null then
+  if v_aud is null or not app.is_org_member(p_org_id) then
     return jsonb_build_object('total', 0, 'items', '[]'::jsonb);
   end if;
   with base as (
-    select p.id, p.seller_organization_id, p.name_ar, p.name_en, p.brand, p.external_ref, p.created_at,
+    select p.id, p.seller_organization_id, ss.created_at as saved_at, p.name_ar, p.name_en, p.brand, p.external_ref, p.created_at,
            o.name as supplier_name, coalesce(o.is_verified, true) as supplier_verified, o.slug as supplier_slug,
            t.key as type_key, t.name_ar as type_name_ar, t.name_en as type_name_en,
            c.key as category_key, c.name_ar as category_name_ar, c.name_en as category_name_en,
@@ -40,15 +40,17 @@ begin
       join public.marketplace_categories c on c.id = t.category_id
       join public.organizations o on o.id = p.seller_organization_id and o.deleted_at is null
                                   and o.status = 'active'::public.org_status
+      left join public.marketplace_saved_products ss on ss.marketplace_product_id = p.id and ss.organization_id = p_org_id
      where app.marketplace_product_b2b_visible_to_viewer(p.id, p_org_id)
-       and p.seller_organization_id <> p_org_id          -- the browser's own products are not in its catalog
+       and (p.seller_organization_id <> p_org_id or coalesce(p_saved_only, false))   -- the browser's own products are not in its catalog
+       and (not coalesce(p_saved_only, false) or ss.marketplace_product_id is not null)
        and (coalesce(p_category, '') = '' or c.key = p_category)
        and (p_supplier is null or p.seller_organization_id = p_supplier)
        and (v_q is null or position(v_q in lower(p.name_ar)) > 0 or position(v_q in lower(p.name_en)) > 0
             or position(v_q in lower(coalesce(p.brand, ''))) > 0 or position(v_q in lower(coalesce(p.external_ref, ''))) > 0
             or position(v_q in lower(o.name)) > 0)
   ),
-  page as (select b.* from base b order by b.created_at desc, b.id limit v_limit offset v_offset)
+  page as (select b.* from base b order by case when coalesce(p_saved_only, false) then b.saved_at else b.created_at end desc, b.id limit v_limit offset v_offset)
   select jsonb_build_object(
     'total', (select count(*) from base),
     'items', coalesce((
@@ -58,14 +60,14 @@ begin
                'supplier_verified', s.supplier_verified, 'supplier_slug', s.supplier_slug,
                'type_key', s.type_key, 'type_name_ar', s.type_name_ar, 'type_name_en', s.type_name_en,
                'category_key', s.category_key, 'category_name_ar', s.category_name_ar, 'category_name_en', s.category_name_en,
-               'cover_key', s.cover_key) order by s.created_at desc, s.id)
+               'cover_key', s.cover_key) order by case when coalesce(p_saved_only, false) then s.saved_at else s.created_at end desc, s.id)
       from page s), '[]'::jsonb))
   into v_result;
   return v_result;
 end;
 $$;
-revoke all on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer) from public, anon;
-grant execute on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer) to authenticated;
+revoke all on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean) from public, anon;
+grant execute on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean) to authenticated;
 
 create or replace function public.b2b_catalog_product_get(p_org_id uuid, p_product_id uuid)
 returns jsonb

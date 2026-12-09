@@ -7,12 +7,13 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { StatePanel } from "@/components/ui/primitives";
 import { BookmarkIcon, SearchIcon } from "@/components/ui/icons";
-import { CANONICAL_CATEGORY_CODES } from "@/features/commerce/constants";
+import { loadProductTypeSchemas } from "@/server/queries/marketplace-seller-catalog";
 import { PAGE_BATCH } from "@/lib/pagination/batches";
 import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
 import { parseShowroomCatalogParams } from "@/features/showroom-shell/catalog/catalog-params";
-import { loadSavedBatch } from "./saved-data";
-import { SavedResults } from "./saved-results";
+import { loadUnifiedCatalogBatch } from "@/features/showroom-shell/catalog/unified-catalog-data";
+import { UnifiedCatalogResults } from "@/features/showroom-shell/catalog/unified-catalog-results";
+import { loadShowroomSavedBatchAction } from "@/server/actions/showroom-saved-feed";
 import type { requireShowroomContext } from "../context";
 
 type Ctx = Awaited<ReturnType<typeof requireShowroomContext>>;
@@ -30,7 +31,11 @@ export async function ShowroomSaved({ ctx, locale, searchParams }: { ctx: Ctx; l
   const t = createTranslator(locale);
   const params = parseShowroomCatalogParams(searchParams);
   const view = resolveCatalogView((await cookies()).get(CATALOG_VIEW_COOKIE)?.value);
-  const batch = await loadSavedBatch(supabase, org.organizationId, params, 0, PAGE_BATCH);
+  const [batch, schemas] = await Promise.all([
+    loadUnifiedCatalogBatch(supabase, org.organizationId, params, 0, PAGE_BATCH, locale, true),
+    loadProductTypeSchemas(supabase),
+  ]);
+  const categories = [...new Map(schemas.map((s) => [s.categoryKey, locale === "ar" ? s.categoryNameAr : s.categoryNameEn])).entries()];
   const filtered = Boolean(params.q || params.category);
   const filterKey = JSON.stringify([params.q ?? "", params.category ?? ""]);
 
@@ -47,7 +52,7 @@ export async function ShowroomSaved({ ctx, locale, searchParams }: { ctx: Ctx; l
             label: m.commerce.fields.category,
             value: params.category ?? "",
             anyLabel: m.commerce.catalog.allCategories,
-            options: CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: m.commerce.canonicalCategories[c] })),
+            options: categories.map(([value, label]) => ({ value, label })),
           },
         ]}
         clearLabel={t("showroomCatalog.clearFilters")}
@@ -64,7 +69,7 @@ export async function ShowroomSaved({ ctx, locale, searchParams }: { ctx: Ctx; l
           }
         />
       ) : (
-        <SavedResults key={filterKey} products={batch.products} total={batch.total} filters={{ q: params.q, category: params.category }} orgId={org.organizationId} initialView={view} imageUrls={batch.imageUrls} />
+        <UnifiedCatalogResults key={filterKey} savedOnly loadMore={loadShowroomSavedBatchAction} products={batch.products} total={batch.total} filters={{ q: params.q, category: params.category }} orgId={org.organizationId} savedIds={batch.savedIds} initialView={view} imageUrls={batch.imageUrls} />
       )}
     </div>
   );

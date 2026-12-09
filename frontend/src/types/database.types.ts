@@ -11836,7 +11836,7 @@ export type Database = {
         Returns: { image_id: string; is_primary: boolean; object_key: string; product_id: string; sort_order: number; variant_id: string }[]
       }
       b2b_catalog_page: {
-        Args: { p_category?: string; p_limit?: number; p_offset?: number; p_org_id: string; p_query?: string; p_supplier?: string }
+        Args: { p_category?: string; p_limit?: number; p_offset?: number; p_org_id: string; p_query?: string; p_saved_only?: boolean; p_supplier?: string }
         Returns: Json
       }
       b2b_catalog_product_get: { Args: { p_org_id: string; p_product_id: string }; Returns: Json }
