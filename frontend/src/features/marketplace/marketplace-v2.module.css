@@ -81,6 +81,21 @@ a.official:hover { text-decoration: underline; }
 .compact .price { margin-block-start: var(--space-1); color: var(--danger); }
 .compact .price strong { color: var(--danger); font-size: 1.4375rem; font-weight: 700; }
 .mediaBox { position: relative; }
+/* card photo flip: the photos stack and fade; grey (#dbdbdb, as on the product page) arrow tabs show while the pointer is over the photo, dots mark the position */
+.flip { position: relative; }
+.flipImage { position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease; }
+.flipImage.flipOn { opacity: 1; }
+.flipArrow { position: absolute; inset-block-start: 50%; z-index: 2; display: grid; place-items: center; width: 30px; height: 60px; padding: 0; border: 0; background: #dbdbdb; color: var(--landing-navy); cursor: pointer; transform: translateY(-50%); opacity: 0; transition: opacity .2s ease, background-color .2s ease; }
+.flip:hover .flipArrow, .flip:focus-within .flipArrow { opacity: 1; }
+@media (hover: none) { .flipArrow { opacity: 1; width: 24px; height: 48px; } }
+.flipArrow:hover { background: color-mix(in srgb, #dbdbdb 82%, var(--landing-navy)); }
+.flipArrow:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: -2px; }
+.flipPrev { inset-inline-start: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.flipNext { inset-inline-end: 0; border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.flipDots { position: absolute; inset-block-end: var(--space-2); inset-inline: 0; z-index: 1; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.flipDots i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--landing-navy) 30%, transparent); transition: width .25s ease, background-color .25s ease; }
+.flipDots i[data-on] { width: 16px; border-radius: 3px; background: var(--landing-navy); }
+@media (prefers-reduced-motion: reduce) { .flipImage, .flipArrow, .flipDots i { transition: none; } }
 /* Noon-style quick add: a "+" square in the corner of the photo instead of a full-width button */
 .quickAdd { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); z-index: 2; display: grid; }
 .quick { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--landing-sand); border-radius: 10px; background: var(--landing-raised); color: var(--landing-navy); box-shadow: 0 1px 3px color-mix(in srgb, var(--landing-navy) 18%, transparent); cursor: pointer; transition: background-color .2s ease, color .2s ease, transform .1s ease; }
