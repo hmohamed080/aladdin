@@ -55,6 +55,22 @@ describe("LiveProduct gallery layout", () => {
     expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
   });
 
+  it("never advances on its own; only the thumbnails change the image", () => {
+    vi.useFakeTimers();
+    try {
+      render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
+      vi.advanceTimersByTime(30_000);
+      expect(screen.getByRole("button", { name: "1 / 2" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("button", { name: /pause|play/i })).toBeNull();
+
+      expect(screen.queryByRole("button", { name: /next image|previous image/i })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "2 / 2" }));
+      expect(screen.getByRole("button", { name: "2 / 2" })).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("zooms the shown image while a mouse is over it, around the pointer, and never for touch", () => {
     const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
     const el = container.querySelector<HTMLElement>("[data-gallery=\"strip\"] > div")!;

@@ -112,7 +112,7 @@
 .placeholder img { width: 88px; height: 88px; opacity: .3; }
 .round { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--pdp-line); border-radius: 50%; background: var(--pdp-surface); color: var(--landing-navy); cursor: pointer; }
 .expand { inset-block-end: 14px; inset-inline-end: 14px; }
-.pause { inset-block-end: 14px; inset-inline-start: 14px; }
+
 .viewer { width: min(960px, 94vw); max-height: 94vh; padding: 16px; border: 0; border-radius: 22px; background: var(--landing-raised); color: var(--landing-navy); }
 .viewer::backdrop { background: color-mix(in srgb, var(--landing-navy) 80%, transparent); }
 .viewer > img { display: block; width: 100%; max-height: 76vh; object-fit: contain; }

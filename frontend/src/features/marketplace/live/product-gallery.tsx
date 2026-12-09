@@ -2,31 +2,27 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, XIcon } from "@/components/ui/icons";
+import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/context";
 import { catchEarlyFailure } from "./early-image-failure";
 import { useMarketplaceImageSrc } from "./image-urls";
 import type { PublicProduct } from "./public-contract";
 import styles from "./pdp.module.css";
 
-const SLIDE_MS = 2800;
-
 const copy = {
-  ar: { list: "صور المنتج", pause: "إيقاف العرض التلقائي", play: "تشغيل العرض التلقائي", expand: "تكبير الصورة", close: "إغلاق", prev: "الصورة السابقة", next: "الصورة التالية", none: "لا توجد صورة" },
-  en: { list: "Product images", pause: "Pause slideshow", play: "Play slideshow", expand: "Enlarge image", close: "Close", prev: "Previous image", next: "Next image", none: "No image available" },
+  ar: { list: "صور المنتج", expand: "تكبير الصورة", close: "إغلاق", prev: "الصورة السابقة", next: "الصورة التالية", none: "لا توجد صورة" },
+  en: { list: "Product images", expand: "Enlarge image", close: "Close", prev: "Previous image", next: "Next image", none: "No image available" },
 } as const;
 
 /**
- * Thumbnails plus a large preview that cross-fades to the next image on its own. It waits while the pointer or keyboard
- * focus is on the gallery or the viewer is open, can be paused, and never starts for a visitor who asked for reduced
- * motion. An image that fails to load gives way to the branded placeholder.
+ * Thumbnails beside a large preview, as on Noon. The visitor changes the image themselves (thumbnail or the
+ * enlarged viewer); nothing advances on its own. A mouse over the preview zooms it around the pointer. An image that fails to load
+ * gives way to the branded placeholder.
  */
 export function ProductGallery({ images, index, onSelect, title }: { images: PublicProduct["images"]; index: number; onSelect: (index: number) => void; title: string }) {
   const imageSrc = useMarketplaceImageSrc();
   const { locale } = useI18n();
   const t = copy[locale];
-  const [paused, setPaused] = useState(false);
-  const [held, setHeld] = useState(false);
   const [open, setOpen] = useState(false);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const viewer = useRef<HTMLDialogElement>(null);
@@ -53,14 +49,6 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
     if (stage.current) delete stage.current.dataset.zoomed;
   };
 
-  // `active` is a dependency, so a thumbnail click restarts the wait
-  useEffect(() => {
-    if (!several || paused || held || open) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => onSelect((active + 1) % images.length), SLIDE_MS);
-    return () => window.clearTimeout(timer);
-  }, [active, held, images.length, onSelect, open, paused, several]);
-
   useEffect(() => {
     if (open) viewer.current?.showModal?.();
   }, [open]);
@@ -76,10 +64,6 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
     <div
       className={several ? styles.gallery : `${styles.gallery} ${styles.single}`}
       data-gallery={several ? "strip" : "single"}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
     >
       {several ? (
         <ul className={styles.thumbs} aria-label={t.list}>
@@ -122,11 +106,6 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
         ) : (
           placeholder
         )}
-        {several ? (
-          <button type="button" className={`${styles.round} ${styles.pause}`} aria-label={paused ? t.play : t.pause} title={paused ? t.play : t.pause} onClick={() => setPaused((v) => !v)}>
-            {paused ? <PlayIcon size={18} aria-hidden="true" /> : <PauseIcon size={18} aria-hidden="true" />}
-          </button>
-        ) : null}
       </div>
       {open && current ? (
         <dialog ref={viewer} className={styles.viewer} aria-label={title} onClose={() => setOpen(false)}>
