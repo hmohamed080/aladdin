@@ -44,7 +44,7 @@ insert into auth.sessions (id, user_id, created_at, updated_at) values
 -- ===========================================================================
 -- A. Binding
 -- ===========================================================================
-select pg_temp.act_as(:'adminA');
+select pg_temp.act_as(:'adminA', 'a0000000-0000-4000-8000-000000000001');
 select lives_ok(format($$select public.admin_view_as_begin(%L)$$, :'craft'), 'the Administrator opens a view of the craftsman');
 select throws_ok(format($$select public.admin_view_as_attach_session(%L, 'craftsman', %L)$$, :'craft', :'s_plain'), '42501', 'not permitted',
   'a session that belongs to someone else cannot be bound to the view');
@@ -89,7 +89,7 @@ select throws_ok($$select app.api_pre_request()$$, '42501', 'view session ended'
 -- ===========================================================================
 -- E. A live view is READ ONLY (last: the transaction stays read-only afterwards)
 -- ===========================================================================
-select pg_temp.act_as(:'adminA');
+select pg_temp.act_as(:'adminA', 'a0000000-0000-4000-8000-000000000001');
 select public.admin_view_as_begin(:'craft');
 select is(public.admin_view_as_attach_session(:'craft', 'craftsman', :'s_craft2'), true, 'a new view binds its own session');
 select pg_temp.as_dba();
