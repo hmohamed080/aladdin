@@ -26,6 +26,14 @@
   --lb-surface: var(--lb-cream);
   --lb-strong-bg: var(--lb-navy);
   --lb-strong-fg: var(--lb-cream);
+  /* The hero frame (header + accordion) follows the theme: an outlined surface, soft sand by day, raised navy by night. */
+  --lb-hero: var(--lb-sand-soft);
+  --lb-hero-fg: var(--lb-navy);
+  --lb-hero-line: var(--lb-sand-line);
+  --lb-hero-accent: var(--lb-terra-text);
+  --lb-hero-btn-line: var(--lb-control-border);
+  /* Closing call to action: soft sand by day. Its text and buttons use the hero roles. */
+  --lb-cta: var(--lb-sand-soft);
   background: var(--lb-page);
   color: var(--lb-ink);
   font-family: var(--lb-font);
@@ -39,13 +47,20 @@
   --lb-ink: var(--lb-cream);
   --lb-ink-2: color-mix(in srgb, var(--lb-cream) 76%, var(--lb-navy));
   --lb-sand-soft: color-mix(in srgb, var(--landing-navy-raised) 91%, var(--lb-sand));
-  --lb-sand-line: color-mix(in srgb, var(--lb-sand) 22%, var(--landing-navy-raised));
+  --lb-sand-line: color-mix(in srgb, var(--lb-sand) 30%, var(--landing-navy-raised));
   --lb-terra-text: color-mix(in srgb, var(--lb-terra) 60%, var(--lb-cream));
   --lb-strong-bg: var(--lb-cream);
   --lb-strong-fg: var(--lb-navy);
+  --lb-hero: var(--landing-navy-raised);
+  --lb-hero-fg: var(--lb-cream);
+  --lb-hero-accent: var(--lb-sand);
+  --lb-hero-btn-line: var(--lb-sand);
+  --lb-cta: var(--landing-navy-raised);
+  /* Set in dark only: card outlines that light does not need. */
+  --lb-panel-line: var(--lb-sand-line);
 }
-/* The navy panels would melt into the navy page, so they get a hairline. */
-:global(html[data-theme-pref="dark"]) .themed .hero, :global(html[data-theme-pref="dark"]) .themed .cta { box-shadow: inset 0 0 0 1px var(--lb-sand-line); }
+/* The CTA's navy would melt into the navy page: raised one step and outlined (a real border, so the photo never covers it). */
+:global(html[data-theme-pref="dark"]) .themed .cta { border: 1px solid var(--lb-panel-line); }
 .markDark { display: none !important; }
 :global(html[data-theme-pref="dark"]) .themed .markLight { display: none !important; }
 :global(html[data-theme-pref="dark"]) .themed .markDark { display: block !important; }
@@ -66,28 +81,33 @@
 .lead { font-size: 15px; line-height: 1.9; color: var(--lb-ink-2); max-width: 560px; }
 
 /* ---- hero ---- */
-.heroWrap { padding: 20px 24px 0; }
-.hero { position: relative; isolation: isolate;  margin: 0 auto; border-radius: 30px; background: var(--lb-navy); color: var(--lb-cream); }
-.header { position: relative; z-index: var(--z-header); border-start-start-radius: 30px; border-start-end-radius: 30px; display: flex; align-items: center; gap: 32px; min-height: 68px; padding: 0 40px; background: color-mix(in srgb, var(--lb-navy) 87%, transparent); }
-.brand { flex: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 800; font-size: 24px; color: var(--lb-cream); }
+/* Pinned header: it draws the top of the hero frame and stays on screen while the page scrolls under it. */
+.stickyBar { position: sticky; inset-block-start: 0; z-index: var(--z-header); padding: 12px 24px 0; background: var(--lb-page); }
+.mBar { position: relative; border: 1px solid var(--lb-hero-line); border-radius: 28px 28px 0 0; background: var(--lb-hero); }
+.page :is(section, footer)[id] { scroll-margin-top: 96px; }
+.heroWrap { padding: 0 24px; }
+/* The bottom padding keeps the accordion inside the frame instead of ending flush with its edge. */
+.hero { position: relative; isolation: isolate;  margin: 0 auto; padding-bottom: var(--space-5, 24px); border: 1px solid var(--lb-hero-line); border-top: 0; border-radius: 0 0 30px 30px; background: var(--lb-hero); color: var(--lb-hero-fg); }
+.header { position: relative; display: flex; align-items: center; gap: 32px; min-height: 68px; padding: 0 40px; border: 1px solid var(--lb-hero-line); border-radius: 30px 30px 0 0; background: var(--lb-hero); color: var(--lb-hero-fg); }
+.brand { flex: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 800; font-size: 24px; color: var(--lb-hero-fg); }
 .brand img { height: 44px; width: auto; }
-.nav { display: flex; flex: 1; justify-content: center; flex-wrap: nowrap; white-space: nowrap; gap: 30px; font-size: 15px; color: var(--lb-cream); }
+.nav { display: flex; flex: 1; justify-content: center; flex-wrap: nowrap; white-space: nowrap; gap: 30px; font-size: 15px; color: var(--lb-hero-fg); }
 .nav a { padding: 8px 0; transition: color 0.2s; }
-.nav a:hover { color: var(--lb-sand); }
+.nav a:hover { color: var(--lb-hero-accent); }
 @media (max-width: 1200px) { .nav { gap: 16px; } .header { gap: 16px; padding: 0 24px; } }
 @media (max-width: 1100px) { .nav { gap: 14px; font-size: 14px; } .register, .signIn { padding: 0 14px; } .brand { font-size: 21px; } }
 /* One-row header with the language and theme controls (Arabic labels are the widest): tighten as the width drops. */
 @media (min-width: 961px) and (max-width: 1420px) { .header { gap: 12px; padding: 0 16px; } .nav { gap: 12px; font-size: 14px; } .actions { gap: 6px; } .register, .signIn { padding: 0 12px; } .brand { font-size: 21px; } }
 @media (min-width: 961px) and (max-width: 1200px) { .header { gap: 8px; padding: 0 12px; } .nav { gap: 8px; font-size: 13px; } .actions { gap: 4px; } .register span { display: none; } .brand { gap: 6px; font-size: 18px; } .brand img { height: 36px; } .language { min-width: 36px; padding: 0 4px; } }
 @media (min-width: 961px) and (max-width: 999px) { .brand span { display: none; } }
-.navActive { color: var(--lb-cream); font-weight: 700; border-bottom: 2px solid var(--lb-sand); }
-.burger { display: none; margin-inline-start: auto; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--lb-cream); }
+.navActive { color: var(--lb-hero-fg); font-weight: 700; border-bottom: 2px solid var(--lb-hero-accent); }
+.burger { display: none; margin-inline-start: auto; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: var(--lb-hero-fg); }
 .actions { display: flex; align-items: center; gap: 10px; }
 .register, .signIn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 14px; font-weight: 700; }
 .register { background: var(--lb-navy-2); color: var(--lb-cream); border: 1px solid var(--lb-sand); }
-.signIn { border: 1px solid var(--lb-sand); color: var(--lb-cream); }
-.language { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--lb-cream); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.language:hover { color: var(--lb-sand); }
+.signIn { border: 1px solid var(--lb-hero-btn-line); color: var(--lb-hero-fg); }
+.language { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--lb-hero-fg); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.language:hover { color: var(--lb-hero-accent); }
 .language:disabled { opacity: 0.6; }
 /* Phone top bar: text only, so language, theme, cart and menu fit beside the logo. */
 .languageCompact { min-width: 40px; padding: 0 4px; }
@@ -102,11 +122,11 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 .registerLabel small { font-size: 11px; font-weight: 700; color: var(--lb-navy); background: var(--lb-sand); border-radius: 999px; padding: 1px 8px; }
 .registerDesc { font-size: 12.5px; line-height: 1.5; color: var(--lb-ink-2); }
 
-.cta h2 span { color: var(--lb-sand); }
+.cta h2 span { color: var(--lb-hero-accent); }
 .heroButtons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; animation: fadeUp 0.8s 0.3s both; }
 .btnLight, .btnOutline, .btnDark { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 28px; border-radius: 999px; font-size: 15px; font-weight: 800; transition: transform 0.2s, box-shadow 0.2s; }
-.btnLight { background: var(--lb-cream); color: var(--lb-navy); border: 1px solid color-mix(in srgb, var(--lb-cream) 55%, transparent); padding: 0 30px; }
-.btnOutline { border: 1px solid var(--lb-sand); color: var(--lb-cream); background: color-mix(in srgb, var(--lb-navy) 85%, transparent); font-weight: 700; }
+.btnLight { background: var(--lb-strong-bg); color: var(--lb-strong-fg); padding: 0 30px; }
+.btnOutline { border: 1px solid var(--lb-hero-btn-line); color: var(--lb-hero-fg); background: color-mix(in srgb, var(--lb-page) 85%, transparent); font-weight: 700; }
 .btnDark { background: var(--lb-strong-bg); color: var(--lb-strong-fg); }
 .btnLight:hover, .btnOutline:hover, .btnDark:hover { transform: translateY(-2px); box-shadow: 0 12px 26px color-mix(in srgb, var(--lb-navy) 20%, transparent); }
 .videoBtn { display: inline-flex; align-items: center; gap: 14px; padding: 6px 24px 6px 6px; border: 0; border-radius: 999px; background: var(--lb-navy-2); border: 1px solid var(--lb-sand); color: var(--lb-cream); font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
@@ -233,9 +253,9 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 .faqItem button span:last-child { flex: none; font-size: 22px; line-height: 1; color: var(--lb-terra-text); }
 .faqItem p { padding: 0 20px 16px; font-size: 15px; line-height: 1.9; color: var(--lb-ink-2); }
 .ctaWrap { padding: 0 24px; }
-.cta {  margin: 0 auto; display: flex; flex-wrap: wrap; overflow: hidden; border-radius: 30px; background: var(--lb-navy); color: var(--lb-cream); }
+.cta {  margin: 0 auto; display: flex; flex-wrap: wrap; overflow: hidden; border-radius: 30px; background: var(--lb-cta); color: var(--lb-hero-fg); }
 .cta > div:first-child { flex: 1.1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 30px 48px; }
-.cta h2 { font-size: clamp(24px, 2.5vw, 32px); font-weight: 800; line-height: 1.4; color: var(--lb-cream); }
+.cta h2 { font-size: clamp(24px, 2.5vw, 32px); font-weight: 800; line-height: 1.4; color: var(--lb-hero-fg); }
 .cta p { font-size: 15px; line-height: 1.8; }
 .ctaImg { position: relative; flex: 1 1 420px; min-height: 170px; }
 .ctaImg img { object-fit: cover; object-position: left center; }
@@ -280,10 +300,10 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
   .header { flex-wrap: wrap; padding: 0 20px; gap: 12px; }
   .burger { display: inline-flex; order: 3; margin-inline-start: 0; }
   .actions { order: 2; margin-inline-start: auto; }
-  .nav { display: none; order: 5; flex-basis: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 12px; font-size: 16px; white-space: normal; }
+  .nav { display: none; position: absolute; inset-block-start: 100%; inset-inline: -1px; max-height: calc(100dvh - 90px); overflow-y: auto; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 0; padding: 0 20px 12px; font-size: 16px; white-space: normal; background: var(--lb-hero); border: 1px solid var(--lb-hero-line); border-top: 0; border-radius: 0 0 24px 24px; }
   .nav a { min-height: 44px; display: flex; align-items: center; }
   .nav[data-open="true"] { display: flex; }
-  .navActive { border-bottom: 0; color: var(--lb-sand); }
+  .navActive { border-bottom: 0; color: var(--lb-hero-accent); }
   .hero { aspect-ratio: auto; min-height: 0; }
   .experience > div:first-child, .devices { flex-basis: 100%; }
   .devices { border-radius: 28px; }
@@ -297,7 +317,9 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 @media (max-width: 700px) {
   .onlyDesktop { display: none; }
   .onlyMobile { display: block; }
-  .heroWrap { padding: 12px 12px 0; }
+  .stickyBar { padding: 8px 12px 0; }
+  .page :is(section, footer)[id] { scroll-margin-top: 76px; }
+  .heroWrap { padding: 0 12px; }
   .hero { border-radius: 24px; aspect-ratio: auto; min-height: 0; }
   .header { padding: 0 16px; gap: 12px; flex-wrap: wrap; }
   .register span { display: none; }
@@ -388,7 +410,7 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; } }
 
 /* Live Marketplace: header cart and real product cards (shown only while the Marketplace is open). */
-.cartLink { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--lb-sand); color: var(--lb-cream); }
+.cartLink { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--lb-hero-btn-line); color: var(--lb-hero-fg); }
 .cartBadge { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--lb-terra); color: var(--lb-cream); font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; }
 .cardLive .cardBody { flex-direction: column; align-items: stretch; }
 .cardLive .cardBody a, .cardLive .cardBody > div > a { color: inherit; }

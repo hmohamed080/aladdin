@@ -1,3 +1,19 @@
+## 2026-12-08 - Soft sand landing hero in light
+
+- Branch `style/landing-hero-sand-background`, stacked on `feat/landing-sticky-navbar`. Owner request: the light hero and header background is `#E6DAC1`; it uses `--lb-sand-soft`, the same tone as the closing section. Dark unchanged.
+- Checks: Vitest `src/features/landing` and `src/styles` 73 passed; local screenshots at 1440 and 390 px, Arabic. NOT run: tsc and ESLint (CSS only).
+
+## 2026-12-08 - Pinned landing header
+
+- Branch `feat/landing-sticky-navbar`, stacked on `fix/dark-mode-surface-separation` (same files): merge that one first. Owner request: the landing navbar stays at the top. The desktop and mobile headers moved out of the hero into a sticky bar that draws the top of the hero frame; the open mobile and tablet menus now lie over the page, and anchor targets have a scroll margin.
+- Same branch, owner request: the closing call to action is soft sand in light (`--lb-sand-soft`, the asked `#E6DAC1`) with navy text and buttons; dark unchanged.
+- Checks: `tsc --noEmit` clean; ESLint 0 errors (2 existing warnings); Vitest `src/features/landing` and `src/styles` 73 passed; local browser run at 1440, 820 and 390 px, Arabic (header stays on scroll, menu and anchor links). NOT checked: English, the signed-in header, a real phone.
+
+## 2026-12-08 - Landing hero surfaces in light and dark
+
+- Branch `fix/dark-mode-surface-separation` (from `main` after PR #375). Owner report: in dark mode the landing hero, header and open panel melted into the page; in light mode the panels ended flush with the hero frame, and the owner asked for a light frame. The hero frame is now a raised, outlined surface that follows the theme (`--lb-hero*` roles), with room under the accordion; header text, logo and buttons follow it. Dark also raises and outlines the CTA and outlines the mobile cards. Landing palette only.
+- Checks: `tsc --noEmit` clean; ESLint 0 errors (2 existing warnings); Vitest `src/features/landing` and `src/styles` 73 passed; local screenshots at 1440 and 390 px, Arabic, both themes. NOT checked: English, tablet widths, the signed-in header.
+
 ## 2026-12-09 - Delivery areas per product type
 
 - Branch `feat/delivery-areas-per-product-type` (from `main` after PR #371). Owner decisions: only the places vary by type (price/duration stay per place), a type with no setting inherits the showroom places, a blocked type blocks that seller's delivery in a mixed cart, set on the existing Delivery areas screen. Migration `20261209110001` (table, coverage rule, get/save RPCs, guarded patches of catalog, product delivery, cart and checkout quote), contract `20261209110001.json`, ADR-0040, `TypeAreasEditor` on the areas page, pgTAP 469.
