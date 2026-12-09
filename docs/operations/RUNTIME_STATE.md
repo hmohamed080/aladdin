@@ -1,3 +1,8 @@
+## Unified product, step 3 (B2B image door): implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/unified-product-b2b-images`): migration `20261209180001_unified_product_b2b_images.sql` (private read door for B2B-visible product images, `b2b_product_images`), its contract, pgTAP 473, ADR-0042 step 3. Steps 1 and 2 are in `main`; none applied to Acceptance or Production.
+- Hosted deployment: none. Verification: pgTAP only in CI; the frontend does not call the new list yet; the public image door is unchanged.
+
 ## Unified product, step 2 (B2B readers and references): implemented in the repository, NOT applied to any hosted database - 2026-12-09
 
 - Repository state (`feat/unified-product-b2b-references`): migration `20261209170001_unified_product_b2b_references.sql` (B2B catalog reader, RFQ items naming a unified product, shortlist), its contract, pgTAP 472, ADR-0042 step 2. Step 1 (#379) is in `main`; none of it is applied to Acceptance or Production.

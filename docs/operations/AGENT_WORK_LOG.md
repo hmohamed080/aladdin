@@ -9001,3 +9001,9 @@ Next steps (not started): B2B readers and RFQ/quotation/offer/saved references o
 Branch `feat/unified-product-b2b-references`. Owner decisions: independent publishers are deferred and keep their legacy tables; offers will move to the unified product (later step). Done: migration `20261209170001` (`b2b_catalog_products`, `rfq_items.marketplace_product_id` and `add_rfq_item` accepting a unified product, `saved_marketplace_products` with save/unsave/list), contract, pgTAP 472, ADR step 2. pgTAP NOT run locally; nothing applied to any database; no screen yet. Finding: the media read path serves product images only to the seller's members and moderators (the buyer-facing path is the public Marketplace one), so B2B-only products need a buyer image path before their pages can show pictures.
 
 Next: that image path; offers on the unified product; then the frontend (B2B catalog, RFQ and saved pages) and the unified My products form.
+
+## 2026-12-09 - Unified product catalog, step 3 (B2B image door)
+
+Branch `feat/unified-product-b2b-images`. Finding from step 2: product images were readable only by the seller's members and moderators (private) or by anyone once published in the Marketplace (public). Done: migration `20261209180001` adds a third door on the private path for signed-in buyers while the product is B2B-visible and the image verified (`app.marketplace_b2b_image_visible`, patched into `app.marketplace_media_can_read`; the media Worker and the app proxy ask the same rule on every request) and `b2b_product_images`; contract, pgTAP 473, ADR step 3. The public door is untouched. pgTAP NOT run locally; nothing applied to any database; the frontend does not use it yet.
+
+Next: offers on the unified product; then the frontend (B2B catalog, RFQ and saved pages with images through `marketplacePrivateImageUrls`) and the unified My products form.
