@@ -36,7 +36,7 @@ select ok('invalid_variant_price' = any (app.marketplace_publication_blockers(cu
   'B1. the Marketplace still refuses an unpriced variant');
 -- a published fixture without going through the Marketplace publication gate (the price trigger stays enabled)
 set local session_replication_role = replica;
-update public.marketplace_products set status = 'published' where id = current_setting('t.p')::uuid;
+update public.marketplace_products set status = 'published', published_at = now() where id = current_setting('t.p')::uuid;
 set local session_replication_role = origin;
 select throws_ok($$update public.marketplace_product_variants set price_egp = null where product_id = current_setting('t.p')::uuid$$,
   '22023', null, 'B2. a published product cannot lose its price');

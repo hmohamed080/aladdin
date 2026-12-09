@@ -110,9 +110,10 @@ select throws_ok($$ insert into public.marketplace_products (seller_organization
 select throws_ok($$ insert into public.marketplace_products (seller_organization_id, product_type_id, slug, name_ar, name_en)
                     select current_setting('t.org_a')::uuid, id, 'blank-name', '  ', 'x' from public.marketplace_product_types where key = 'wallpaper' $$,
   '23514', null, 'B3. a blank Arabic name is rejected');
-select throws_ok($$ insert into public.marketplace_products (seller_organization_id, product_type_id, slug, name_ar, name_en)
+-- ADR-0042: a product (the unified catalog) belongs to ANY live organization; only LISTING in the Marketplace stays showroom-only.
+select lives_ok($$ insert into public.marketplace_products (seller_organization_id, product_type_id, slug, name_ar, name_en)
                     select current_setting('t.org_supplier')::uuid, id, 'supplier-product', 'x', 'x' from public.marketplace_product_types where key = 'wallpaper' $$,
-  '23514', null, 'B4. a non-showroom organization cannot be a seller (V1)');
+  'B4. a non-showroom organization can own a product (the Marketplace gate still lists showroom sellers only)');
 select throws_ok($$ insert into public.marketplace_products (seller_organization_id, product_type_id, slug, name_ar, name_en)
                     select gen_random_uuid(), id, 'ghost-seller', 'x', 'x' from public.marketplace_product_types where key = 'wallpaper' $$,
   '23514', null, 'B5. an unknown seller organization is rejected');
@@ -424,7 +425,7 @@ insert into public.platform_role_grants (user_id, role, granted_by)
 values ('11111111-1111-4111-8111-111111111111', 'moderator', '11111111-1111-4111-8111-111111111111');
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}';
-select is((select count(*)::int from public.marketplace_products), 3, 'H15. platform staff read every product');
+select is((select count(*)::int from public.marketplace_products), 4, 'H15. platform staff read every product');
 reset role;
 
 -- ===========================================================================
