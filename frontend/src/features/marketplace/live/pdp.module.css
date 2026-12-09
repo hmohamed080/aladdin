@@ -103,10 +103,13 @@
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 .main { position: relative; aspect-ratio: 1; border: 1px solid var(--pdp-line); border-radius: 16px; overflow: hidden; background: var(--pdp-surface); }
 /* all images are stacked and only the active one is opaque, which makes the dissolve */
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s ease-in-out; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.22, .61, .36, 1); }
+/* flipping: the image leaves and arrives along the thumbnail strip (down for a later thumbnail, up for an earlier one) while it fades */
+.slideBefore { transform: translateY(-6%) scale(.98); }
+.slideAfter { transform: translateY(6%) scale(.98); }
 .slideOn { opacity: 1; }
 /* hover zoom: scales the shown image around the pointer; the stage clips it. Only a mouse sets data-zoomed. */
-.main[data-zoomed="on"] .slideOn { transform: scale(2.2); transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%); transition: opacity .6s ease-in-out, transform .15s ease-out; }
+.main[data-zoomed="on"] .slideOn { transform: scale(2.2); transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%); transition: opacity .45s ease, transform .15s ease-out; }
 .zoom { position: absolute; inset: 0; width: 100%; border: 0; background: none; cursor: zoom-in; border-radius: inherit; }
 .placeholder { display: grid; height: 100%; place-content: center; justify-items: center; gap: 12px; background: var(--pdp-tint); color: var(--pdp-muted); font-size: .875rem; }
 .placeholder img { width: 88px; height: 88px; opacity: .3; }
@@ -162,4 +165,7 @@
   .stickyBar .price strong { font-size: 1.25rem; }
   .stickyBar .primary { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .slide, .cards a, .main[data-zoomed="on"] .slideOn { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .slide, .cards a, .main[data-zoomed="on"] .slideOn { transition: none; }
+  .slideBefore, .slideAfter { transform: none; }
+}

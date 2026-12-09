@@ -86,7 +86,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
             <img
               key={img.image_id}
               ref={(el) => catchEarlyFailure(el, () => fail(img.image_id))}
-              className={i === active ? `${styles.slide} ${styles.slideOn}` : styles.slide}
+              className={`${styles.slide} ${i === active ? styles.slideOn : i < active ? styles.slideBefore : styles.slideAfter}`}
               src={imageSrc(img.image_id, "full")}
               fetchPriority={i === 0 ? "high" : "low"}
               decoding="async"
