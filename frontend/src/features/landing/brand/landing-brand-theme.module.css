@@ -3,6 +3,8 @@
 .track { position: relative; display: block; width: 72px; height: 36px; overflow: hidden; border-radius: 999px; border: 2px solid var(--landing-cream); box-sizing: content-box; background: var(--landing-cream); box-shadow: 0 6px 14px color-mix(in srgb, var(--landing-navy) 40%, transparent); transition: background 0.4s ease, transform 0.2s ease; }
 .switch:active .track { transform: scale(0.97); }
 .switch[aria-checked="true"] .track { background: var(--landing-navy-raised); }
+/* By day the pill sits on a cream header: a sand rim keeps its edge. */
+.switch[aria-checked="false"] .track { border-color: var(--landing-sand); }
 /* Sun: terracotta, on the right. Moon: cream with two soft craters, sliding to the left. */
 .knob { position: absolute; top: var(--pad); left: var(--pad); width: var(--knob); height: var(--knob); border-radius: 50%; background: var(--landing-terra); box-shadow: 0 1px 4px color-mix(in srgb, var(--landing-navy) 35%, transparent); transform: translateX(var(--travel)); transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1), background 0.4s ease; }
 .knob::before, .knob::after { content: ""; position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--landing-navy) 14%, var(--landing-cream)); opacity: 0; transition: opacity 0.4s ease; }

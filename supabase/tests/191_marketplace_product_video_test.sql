@@ -68,8 +68,19 @@ select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.
   'A5. no app.marketplace_video_* helper is executable by a client');
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.proname like 'admin\_marketplace\_%video%' and p.prosecdef
-              and exists (select 1 from unnest(p.proconfig) c where c = 'search_path=""')), 3,
-  'A6. the three admin video RPCs are SECURITY DEFINER with an empty search_path');
+              and exists (select 1 from unnest(p.proconfig) c where c = 'search_path=""')), 4,
+  'A6. the four admin video RPCs (queue included) are SECURITY DEFINER with an empty search_path');
+select ok(not has_table_privilege('authenticated', 'public.marketplace_product_videos', 'SELECT')
+  and not has_table_privilege('anon', 'public.marketplace_product_videos', 'SELECT')
+  and not has_table_privilege('service_role', 'public.marketplace_product_videos', 'INSERT')
+  and has_function_privilege('authenticated', 'public.marketplace_gallery_video_begin(uuid,text,text,bigint)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.marketplace_product_video_set(uuid,uuid)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.marketplace_product_video_clear(uuid)', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.marketplace_gallery_video_list(uuid)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.marketplace_gallery_video_begin(uuid,text,text,bigint)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.marketplace_product_video_set(uuid,uuid)', 'EXECUTE')
+  and not has_function_privilege('anon', 'public.marketplace_gallery_video_list(uuid)', 'EXECUTE'),
+  'A7. the link table has no client grant; the gallery video RPCs are for signed-in callers only');
 
 -- A marketplace product (draft) of showroom A.
 set local role authenticated;
@@ -113,9 +124,11 @@ select throws_ok($q$select public.video_upload_begin('marketplace', null, 'Tour'
 select lives_ok(format($q$select set_config('t.v1', public.video_upload_begin('marketplace', %L, 'Front view', 'video/mp4', 1000)::text, true)$q$, current_setting('t.p')),
   'B6. the owner (org.manage) of the seller adds a video');
 reset role;
-select is((select scope::text || '/' || slot || '/' || review_status || '/' || (seller_organization_id = :'org'::uuid)
+select is((select scope::text || '/' || coalesce(slot::text, '-') || '/' || review_status || '/' || (seller_organization_id = :'org'::uuid)
              from public.media_videos where id = current_setting('t.v1')::uuid),
-  'marketplace/1/pending/true', 'B7. it takes slot 1, starts pending, and belongs to the seller organization');
+  'marketplace/-/pending/true', 'B7. it belongs to the gallery of the seller organization (no slot of its own) and starts pending');
+select is((select video_id::text from public.marketplace_product_videos where product_id = current_setting('t.p')::uuid),
+  current_setting('t.v1'), 'B7b. uploading from the product page also uses it on that product');
 select is((select count(*)::int from public.marketplace_video_events where video_id = current_setting('t.v1')::uuid and action = 'added'),
   1, 'B8. the trail records it');
 
@@ -148,7 +161,8 @@ set local request.jwt.claims = :'c_hana';
 select lives_ok(format($q$select set_config('t.v3', public.video_upload_begin('marketplace', %L, 'Third again', 'video/mp4', 3000)::text, true)$q$, current_setting('t.p2')),
   'C8. the freed slot is reused');
 reset role;
-select is((select slot::int from public.media_videos where id = current_setting('t.v3')::uuid), 1, 'C9. ...it is slot 1 again');
+select is((select count(*)::int from public.marketplace_product_videos
+            where product_id = current_setting('t.p2')::uuid and video_id = current_setting('t.v3')::uuid), 1, 'C9. ...and is used on the product again');
 
 -- An archived product takes no new video (its slot is free here: delete the video first).
 select set_config('t.arch', (select status from public.marketplace_products where id = current_setting('t.p2')::uuid), true);
@@ -220,7 +234,7 @@ reset role;
 select is((select review_status || '/' || coalesce(review_reason, '-') || '/' || coalesce(review_message_en, '-') from public.media_videos where id = current_setting('t.v1')::uuid),
   'approved/-/-', 'D14. approval clears the rejection texts');
 select is((select string_agg(action, ',' order by sequence) from public.marketplace_video_events where video_id = current_setting('t.v1')::uuid),
-  'added,rejected,approved', 'D15. every decision is in the trail, in order');
+  'added,linked,rejected,approved', 'D15. every decision is in the trail, in order');
 select is((select detail ->> 'reason' from public.marketplace_video_events where video_id = current_setting('t.v1')::uuid and action = 'rejected'),
   'blurry footage', 'D16. the trail keeps the internal reason');
 
@@ -283,6 +297,80 @@ select is((select title || '/' || review_status || '/' || (reviewed_at is null) 
   'Front view v2/pending/true', 'F3. the new title sends it back to review');
 select is((select count(*)::int from public.marketplace_video_events where video_id = current_setting('t.v1')::uuid and action = 'renamed'), 1,
   'F4. the rename is in the trail');
+
+-- ===========================================================================
+-- G. The gallery owns the video, products use it
+-- ===========================================================================
+set local role authenticated;
+set local request.jwt.claims = :'c_sara';
+select throws_ok($q$select public.marketplace_gallery_video_begin('9c000000-cccc-4ccc-8ccc-000000000001', 'Gallery tour', 'video/mp4', 1000)$q$,
+  '42501', 'mp:not_permitted', 'G1. a sales-only member cannot upload into the gallery');
+select throws_ok($q$select * from public.marketplace_gallery_video_list('9c000000-cccc-4ccc-8ccc-000000000001')$q$,
+  '42501', 'mp:not_permitted', 'G2. nor list it');
+set local request.jwt.claims = :'c_hana';
+select lives_ok($q$select set_config('t.g1', public.marketplace_gallery_video_begin('9c000000-cccc-4ccc-8ccc-000000000001', 'Gallery tour', 'video/mp4', 1000)::text, true)$q$,
+  'G3. the owner uploads a video into the gallery, with no product');
+select is((select count(*)::int from public.marketplace_gallery_video_list('9c000000-cccc-4ccc-8ccc-000000000001')
+            where id = current_setting('t.g1')::uuid and product_ids = '{}'), 1, 'G4. it is listed, used by no product');
+select lives_ok(format($q$select public.marketplace_product_video_set(%L, %L)$q$, current_setting('t.p2'), current_setting('t.g1')),
+  'G5. a product uses it (replacing the video it had)');
+select lives_ok(format($q$select public.marketplace_product_video_set(%L, %L)$q$, current_setting('t.p'), current_setting('t.g1')),
+  'G6. a second product uses the SAME video: one stored file for both');
+select is((select array_length(product_ids, 1) from public.marketplace_gallery_video_list('9c000000-cccc-4ccc-8ccc-000000000001') where id = current_setting('t.g1')::uuid),
+  2, 'G7. the gallery shows it is used on two products');
+select throws_ok(format($q$select public.marketplace_product_video_set(%L, %L)$q$, current_setting('t.p'), '00000000-0000-4000-8000-0000000000ff'),
+  '42501', 'mp:not_found', 'G8. an unknown video is refused');
+set local request.jwt.claims = :'c_sara';
+select throws_ok(format($q$select public.marketplace_product_video_set(%L, %L)$q$, current_setting('t.p'), current_setting('t.g1')),
+  '42501', 'mp:not_permitted', 'G9. a sales-only member cannot choose the video of a product');
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select public.marketplace_product_video_clear(%L)$q$, current_setting('t.p2')), 'G10. a product lets go of the video');
+select is((select count(*)::int from public.media_videos where id = current_setting('t.g1')::uuid and state <> 'deleted'), 1,
+  'G11. ...the video stays in the gallery');
+select lives_ok(format($q$select public.marketplace_product_video_set(%L, %L)$q$, current_setting('t.p2'), current_setting('t.g1')),
+  'G12. and can be used again');
+reset role;
+-- one review for the file, wherever it is used
+update public.media_videos set state = 'ready', revision = :'rev', renditions = '{360p}', duration_seconds = 3, width = 640, height = 360,
+  has_poster = false, uploaded_at = now(), ready_at = now() where id = current_setting('t.g1')::uuid;
+set local role authenticated;
+set local request.jwt.claims = :'c_staff';
+select is((select used_by::int from public.admin_marketplace_video_queue(10) where video_id = current_setting('t.g1')::uuid), 2,
+  'G13. the reviewer queue lists the video once, with the number of products using it');
+select lives_ok(format($q$select public.admin_marketplace_video_review(%L, 'approve', null, null, null)$q$, current_setting('t.g1')),
+  'G14. one approval covers every product');
+reset role;
+set local session_replication_role = replica;
+update public.marketplace_products set status = 'published', published_at = now() where id = current_setting('t.p2')::uuid;
+set local session_replication_role = origin;
+select ok((pg_temp.edge(current_setting('t.g1')::uuid, null, null, null, null) ->> 'public')::boolean,
+  'G15. once ANY product that uses it is published (by a public seller), buyers get the approved video');
+select is((select count(*)::int from public.marketplace_public_video((select slug from public.marketplace_products where id = current_setting('t.p2')::uuid))), 1,
+  'G16. ...the published product offers it');
+set local session_replication_role = replica;
+update public.marketplace_products set status = 'draft', published_at = null where id = current_setting('t.p2')::uuid;
+set local session_replication_role = origin;
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select public.video_delete(%L)$q$, current_setting('t.g1')), 'G17. deleting from the gallery...');
+reset role;
+select is((select count(*)::int from public.marketplace_product_videos where video_id = current_setting('t.g1')::uuid), 0,
+  'G18. ...removes the video from every product that used it');
+select ok(pg_temp.edge(current_setting('t.g1')::uuid, :'hana', :'s_hana', null, :exp) is null, 'G19. and delivery stops at once');
+-- an abandoned upload does not hold the product's slot, whoever started it
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select set_config('t.g2', public.video_upload_begin('marketplace', %L, 'Abandoned', 'video/mp4', 1000)::text, true)$q$, current_setting('t.p2')),
+  'G20. a product takes a new video');
+select throws_ok(format($q$select public.video_upload_begin('marketplace', %L, 'Second', 'video/mp4', 1000)$q$, current_setting('t.p2')),
+  '23514', 'mp:too_many_videos', 'G21. while the upload is fresh the slot is held');
+reset role;
+update public.media_videos set upload_touched_at = now() - interval '25 hours' where id = current_setting('t.g2')::uuid;
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select lives_ok(format($q$select public.video_upload_begin('marketplace', %L, 'Replacement', 'video/mp4', 1000)$q$, current_setting('t.p2')),
+  'G22. once the upload expired, a replacement takes the slot');
+reset role;
 
 -- A suspended seller can no longer add, but can still remove its own video.
 select set_config('app.marketplace_seller_write', 'on', true);

@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/controls";
 import { ChevronLeftIcon, ChevronRightIcon, MapPinIcon } from "@/components/ui/icons";
 import { requireApprovedSeller } from "@/features/marketplace/seller/seller-gate";
 import { AreasEditor } from "@/features/marketplace/seller/areas-editor";
+import { TypeAreasEditor, type StoredTypeAreas } from "@/features/marketplace/seller/type-areas-editor";
 import { unpricedCount, type StoredRate } from "@/features/marketplace/seller/delivery-model";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,12 @@ export default async function MarketplaceAreasPage() {
   const t = getMessages(locale).marketplaceSeller.areas;
   const { data } = await supabase.rpc("marketplace_seller_delivery_get", { p_organization_id: org.organizationId });
   const rates = ((data as unknown as { rates?: StoredRate[] } | null)?.rates ?? []) as StoredRate[];
+  const [typeAreas, typeRows] = await Promise.all([
+    supabase.rpc("marketplace_seller_delivery_type_areas_get", { p_organization_id: org.organizationId }),
+    supabase.from("marketplace_product_types").select("key, name_ar, name_en").eq("is_active", true).order("sort_order"),
+  ]);
+  const initialTypes = ((typeAreas.data as unknown as { types?: StoredTypeAreas[] } | null)?.types ?? []) as StoredTypeAreas[];
+  const types = (typeRows.data ?? []).map((r) => ({ key: r.key, nameAr: r.name_ar, nameEn: r.name_en }));
   return (
     <div className="flex flex-col gap-lg pb-16 tablet:pb-0">
       <PageHeader
@@ -33,6 +40,7 @@ export default async function MarketplaceAreasPage() {
         }
       />
       <AreasEditor organizationId={org.organizationId} initialRates={rates} unpriced={unpricedCount(rates)} />
+      <TypeAreasEditor organizationId={org.organizationId} rates={rates} types={types} initial={initialTypes} />
     </div>
   );
 }

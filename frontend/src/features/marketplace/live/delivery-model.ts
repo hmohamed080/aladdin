@@ -68,3 +68,9 @@ export function freeReasonText(terms: DeliveryTerms, locale: Locale): string | n
   if (terms.free_reason === "threshold" && terms.free_min_egp !== null) return t.freeOver(fmtEgp(Number(terms.free_min_egp), locale));
   return t.freeShipping;
 }
+
+/** Terms as the buyer sees them for the chosen variant: a unit that reaches the free-shipping threshold ships free. */
+export function termsForPrice(terms: DeliveryTerms, unitPrice: number | null): DeliveryTerms {
+  if (terms.free_shipping || terms.free_min_egp === null || unitPrice === null || unitPrice < Number(terms.free_min_egp)) return terms;
+  return { ...terms, free_shipping: true, free_reason: "threshold" };
+}

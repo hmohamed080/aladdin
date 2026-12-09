@@ -46,7 +46,8 @@ export function LandingBrandHeader({ showCart = false, signedIn = false, theme =
       }}
     >
       <a className={styles.brand} href="#top" aria-label="Aladdin | علاء الدين">
-        <Image src="/landing-brand/mark-cream.png" alt="" width={34} height={52} sizes="34px" priority />
+        <Image className={styles.markLight} src="/landing-brand/mark-navy.png" alt="" width={34} height={52} sizes="34px" priority />
+        <Image className={styles.markDark} src="/landing-brand/mark-cream.png" alt="" width={34} height={52} sizes="34px" priority />
         <span>{copy.brand}</span>
       </a>
       <button type="button" className={styles.burger} aria-label={t.menu} aria-expanded={menuOpen} aria-controls="brand-nav" onClick={() => setMenuOpen(!menuOpen)}>

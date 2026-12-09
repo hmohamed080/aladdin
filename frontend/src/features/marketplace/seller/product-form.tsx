@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
@@ -13,6 +13,8 @@ import {
   publishProductAction,
   saveSellerProductAction,
   setProductPdfAction,
+  setProductWarrantyAction,
+  setProductUnitsAction,
   type GalleryItem,
   type ProductPdf,
 } from "@/server/actions/marketplace-seller";
@@ -23,6 +25,7 @@ import { QueuedImages } from "./queued-images";
 import { MAX_IMAGES_PER_BATCH, MAX_MEDIA_SLOTS, uploadProductImages } from "./image-upload";
 import { GalleryPicker } from "./gallery-picker";
 import { ProductPdfSection } from "./product-pdf-section";
+import { ProductWarrantySection } from "./product-warranty-section";
 import { AddStockAtMain, QuantityStepper } from "./stock-editor";
 import { errorKey } from "./errors";
 import { RED_FIELD } from "./red-field";
@@ -35,21 +38,24 @@ import {
   fieldsAt,
   requiredIssues,
   toSavePayload,
+  unitFor,
+  unitsPayload,
   type AttrValue,
   type ProductDraft,
   type ProductTypeSchema,
   type StoreSetup,
   type VariantDraft,
 } from "./form-model";
+import type { UnitMap } from "../units";
 
 const LIST = "/showroom/marketplace/products";
 const PAYMENTS = "/showroom/marketplace/payments";
 const DELIVERY = "/showroom/marketplace/delivery";
 
-function draftFrom(detail: SellerProductDetail, schema: ProductTypeSchema | undefined): ProductDraft {
+function draftFrom(detail: SellerProductDetail, schema: ProductTypeSchema | undefined, units: UnitMap): ProductDraft {
   const byKey = new Map((schema?.fields ?? []).map((f) => [f.key, f]));
   const toValues = (raw: Record<string, unknown>) =>
-    Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, fromStoredValue(byKey.get(k), v)])) as Record<string, AttrValue>;
+    Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, fromStoredValue(byKey.get(k), v, units)])) as Record<string, AttrValue>;
   return {
     id: detail.id,
     organizationId: detail.organizationId,
@@ -62,6 +68,7 @@ function draftFrom(detail: SellerProductDetail, schema: ProductTypeSchema | unde
     externalRef: detail.externalRef ?? "",
     slug: detail.slug,
     lowStockThreshold: String(detail.publication?.lowStockThreshold ?? 5),
+    units,
     attributes: toValues(detail.attributes),
     variants: detail.variants.map((v) => ({
       uid: v.id,
@@ -109,6 +116,7 @@ export function ProductForm({
   organizationId,
   schemas,
   product,
+  units: storedUnits,
   storeSetup,
   notice,
   beforeActions,
@@ -116,6 +124,8 @@ export function ProductForm({
   organizationId: string;
   schemas: ProductTypeSchema[];
   product?: SellerProductDetail;
+  /** The units stored for this product's measurement fields. */
+  units?: UnitMap;
   /** Payment / delivery facts for a product that does not exist yet (a saved product carries its own). */
   storeSetup?: StoreSetup;
   notice?: string;
@@ -130,7 +140,7 @@ export function ProductForm({
   const initialSchema = schemas.find((s) => s.key === product?.productTypeKey);
   const [draft, setDraft] = useState<ProductDraft>(() =>
     product
-      ? draftFrom(product, initialSchema)
+      ? draftFrom(product, initialSchema, storedUnits ?? {})
       : {
           organizationId,
           typeKey: "",
@@ -161,6 +171,11 @@ export function ProductForm({
   const [queuedGallery, setQueuedGallery] = useState<GalleryItem[]>([]);
   /** New product only: the PDF chosen before the first save, attached right after it. */
   const [queuedPdf, setQueuedPdf] = useState<ProductPdf | null>(null);
+  const [queuedWarranty, setQueuedWarranty] = useState<number | null>(null);
+
+  /** The units the database holds, so a save writes them only when they changed. */
+  const savedUnits = useRef(JSON.stringify(storedUnits ?? {}));
+  const setUnit = (key: string, code: string) => setDraft((d) => ({ ...d, units: { ...d.units, [key]: code } }));
 
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const setVariant = (uid: string, patch: Partial<VariantDraft>) =>
@@ -272,15 +287,28 @@ export function ProductForm({
         const a = await setProductPdfAction(r.id, queuedPdf.fileId);
         if (!a.ok) imageFailures += 1;
       }
-      if (mode === "draft" && !imageFailures) {
+      if (!editing && queuedWarranty !== null) {
+        const w = await setProductWarrantyAction(r.id, queuedWarranty);
+        if (!w.ok) imageFailures += 1;
+      }
+      // The units the measurement numbers were typed in. The numbers are already saved in the standard unit.
+      const units = unitsPayload(draft, schema);
+      let unitsFailed = false;
+      if (JSON.stringify(units) !== savedUnits.current && (editing || Object.keys(units).length)) {
+        const u = await setProductUnitsAction(r.id, units);
+        if (u.ok) savedUnits.current = JSON.stringify(units);
+        else unitsFailed = true;
+      }
+      if (mode === "draft" && !imageFailures && !unitsFailed) {
         router.push(LIST);
         return;
       }
       if (!editing) {
-        router.replace(`${LIST}/${r.id}/edit?created=1${imageFailures ? `&imagesFailed=${imageFailures}` : ""}`);
+        router.replace(`${LIST}/${r.id}/edit?created=1${imageFailures ? `&imagesFailed=${imageFailures}` : ""}${unitsFailed ? "&unitsFailed=1" : ""}`);
         return;
       }
-      setOk(t("marketplaceSeller.saved"));
+      if (unitsFailed) setError(t("marketplaceSeller.form.unitsFailed"));
+      else setOk(t("marketplaceSeller.saved"));
       setAction(null);
       router.refresh();
     });
@@ -386,6 +414,8 @@ export function ProductForm({
                 idPrefix="mp-attr"
                 invalid={bad(`attr:${f.key}`)}
                 value={draft.attributes[f.key]}
+                unit={unitFor(f, draft.units)}
+                onUnitChange={(code) => setUnit(f.key, code)}
                 onChange={(v) => set("attributes", { ...draft.attributes, [f.key]: v })}
               />
             ))}
@@ -471,6 +501,8 @@ export function ProductForm({
                       idPrefix={`mp-vattr-${v.uid}`}
                       invalid={bad(`v:${v.uid}:${f.key}`)}
                       value={v.attributes[f.key]}
+                      unit={unitFor(f, draft.units)}
+                      onUnitChange={(code) => setUnit(f.key, code)}
                       onChange={(val) => setVariant(v.uid, { attributes: { ...v.attributes, [f.key]: val } })}
                     />
                   ))}
@@ -610,6 +642,11 @@ export function ProductForm({
       {/* ---------------- The optional PDF: its own section, apart from the images ---------------- */}
       <Section title={t("marketplaceSeller.pdf.title")} hint={t("marketplaceSeller.pdf.hint")}>
         <ProductPdfSection organizationId={organizationId} productId={product?.id} value={queuedPdf} onChange={setQueuedPdf} disabled={pending} />
+      </Section>
+
+      {/* ---------------- The warranty buyers see on the product page ---------------- */}
+      <Section title={t("marketplaceSeller.warranty.title")} hint={t("marketplaceSeller.warranty.hint")}>
+        <ProductWarrantySection productId={product?.id} value={queuedWarranty} onChange={setQueuedWarranty} disabled={pending} />
       </Section>
 
       {/* ---------------- Store setup: payment + delivery (set once for the whole store) ---------------- */}

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { UnitMap } from "@/features/marketplace/units";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { PUBLIC_PAGE_SIZE, type BuyerPlace, type DeliveryTerms, type Facets, type PublicPage, type PublicProduct, type PublicSeller, type PublicSort } from "@/features/marketplace/live/public-contract";
 
@@ -60,6 +61,20 @@ export async function loadPublicOpen(): Promise<boolean> {
   const { data, error } = await supabase.rpc("marketplace_public_status");
   if (error || !data) return true;
   return (data as { open?: boolean }).open !== false;
+}
+
+/** The warranty the showroom states, in months (0 = none); null when it says nothing. */
+export async function loadPublicWarranty(slug: string): Promise<number | null> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_public_warranty", { p_slug: slug });
+  return error || typeof data !== "number" ? null : data;
+}
+
+/** The unit the showroom chose for each measurement field; empty when it chose none. */
+export async function loadPublicUnits(slug: string): Promise<UnitMap> {
+  const supabase = await getServerSupabase();
+  const { data, error } = await supabase.rpc("marketplace_public_units", { p_slug: slug });
+  return !error && data && typeof data === "object" ? (data as UnitMap) : {};
 }
 
 export async function loadPublicSeller(slug: string): Promise<PublicSeller | null> {

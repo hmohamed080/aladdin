@@ -5,6 +5,7 @@ import { Input, LabeledField, Select } from "@/components/ui/controls";
 import { cn } from "@/lib/ui/cn";
 import type { AttrValue, AttributeField } from "./form-model";
 import { RED_FIELD } from "./red-field";
+import { MEASUREMENT_UNITS } from "../units";
 
 /**
  * One dynamic specification field, drawn from its DATABASE definition: an option
@@ -27,6 +28,9 @@ type AttributeInputProps = {
   disabled?: boolean;
   /** A required field that is still empty: drawn in red. */
   invalid?: boolean;
+  /** measurement fields: the unit the number is typed in, and how to change it (for the whole product) */
+  unit?: string;
+  onUnitChange?: (code: string) => void;
 };
 
 function AttributeControl({
@@ -35,12 +39,15 @@ function AttributeControl({
   onChange,
   idPrefix,
   disabled,
+  unit: chosenUnit,
+  onUnitChange,
 }: Omit<AttributeInputProps, "invalid">) {
   const { t, locale } = useI18n();
   const ar = locale === "ar";
   const id = `${idPrefix}-${field.key}`;
   const label = ar ? field.nameAr : field.nameEn;
   const unit = ar ? field.unitAr : field.unitEn;
+  const choices = field.dataType === "measurement" && field.unitKind ? MEASUREMENT_UNITS[field.unitKind] : undefined;
   const hint = field.required ? t("marketplaceSeller.form.required") : undefined;
 
   if (field.dataType === "option") {
@@ -101,6 +108,26 @@ function AttributeControl({
   }
 
   const numeric = field.dataType === "number" || field.dataType === "measurement";
+  if (choices) {
+    return (
+      <LabeledField label={label} htmlFor={id} hint={hint}>
+        <div className="flex gap-xs">
+          <div className="min-w-0 flex-1">
+            <Input id={id} value={typeof value === "string" ? value : ""} inputMode="decimal" dir="ltr" disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+          </div>
+          <div className="w-28 shrink-0">
+            <Select aria-label={t("marketplaceSeller.form.unitOf", { field: label })} value={chosenUnit ?? ""} disabled={disabled} onChange={(e) => onUnitChange?.(e.target.value)}>
+              {choices.map((u) => (
+                <option key={u.code} value={u.code}>
+                  {ar ? u.ar : u.en}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+      </LabeledField>
+    );
+  }
   return (
     <LabeledField label={unit ? `${label} (${unit})` : label} htmlFor={id} hint={hint}>
       <Input

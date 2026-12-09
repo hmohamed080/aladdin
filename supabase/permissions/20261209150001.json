@@ -1,6 +1,6 @@
 {
-  "version": "20261209090001",
-  "source": "Exact function permission contract after 20261209090001_admin_view_as_impersonation.sql: the contract of 20261208160002 plus the View-As impersonation functions (ADR-0039). app.api_pre_request keeps its signature and grants. The CI permission gate on a clean replay is the authority.",
+  "version": "20261209150001",
+  "source": "Exact function permission contract after 20261209150001_admin_view_as_impersonation.sql: the contract of 20261208160002 plus the View-As impersonation functions (ADR-0039). app.api_pre_request keeps its signature and grants. The CI permission gate on a clean replay is the authority.",
   "publicRPCs": [
     "public.invitation_lookup(text)",
     "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",

@@ -69,6 +69,8 @@ export type DeliveryTerms = {
   next_day: { fee_egp: number; arrival: string } | null;
   pickup_available: boolean;
   pickup_instructions: string | null;
+  /** the showroom's street address while it offers pickup; absent from a database without 20261209120001 */
+  pickup_address?: string | null;
   free_shipping: boolean;
   free_reason: "product" | "free_delivery" | "threshold" | null;
   product_free: boolean;
@@ -101,6 +103,8 @@ export type PublicAttribute = {
   unit_ar: string | null;
   unit_en: string | null;
   value: AttrValue;
+  /** the unit the showroom chose for this measurement (ADR-0040) */
+  display_unit?: string;
 };
 
 export type PublicVariant = {

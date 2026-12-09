@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { LiveProduct } from "./live-product";
-import type { PublicAttribute, PublicProduct } from "./public-contract";
+import type { DeliveryTerms, PublicAttribute, PublicProduct } from "./public-contract";
 
 const length = (value: number): PublicAttribute => ({
   key: "length", name_ar: "الطول", name_en: "Length", data_type: "measurement", unit_kind: "length", unit_ar: null, unit_en: null, value,
@@ -53,6 +53,47 @@ describe("LiveProduct gallery layout", () => {
   it("with several images the thumbnail strip stays beside the preview", () => {
     const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
     expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
+  });
+
+  it("never advances on its own; the thumbnails and the arrows change the image", () => {
+    vi.useFakeTimers();
+    try {
+      render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
+      vi.advanceTimersByTime(30_000);
+      expect(screen.getByRole("button", { name: "1 / 2" })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByRole("button", { name: /pause|play/i })).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Next image" }));
+      expect(screen.getByRole("button", { name: "2 / 2" })).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(screen.getByRole("button", { name: "Previous image" }));
+      expect(screen.getByRole("button", { name: "1 / 2" })).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(screen.getByRole("button", { name: "2 / 2" }));
+      expect(screen.getByRole("button", { name: "2 / 2" })).toHaveAttribute("aria-pressed", "true");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("zooms the shown image while a mouse is over it, around the pointer, and never for touch", () => {
+    const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
+    const el = container.querySelector<HTMLElement>("[data-gallery=\"strip\"] > div")!;
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400, right: 400, bottom: 400, x: 0, y: 0, toJSON: () => ({}) });
+    const move = (pointerType: string, x: number, y: number) => {
+      const e = new Event("pointermove", { bubbles: true });
+      Object.assign(e, { pointerType, clientX: x, clientY: y });
+      fireEvent(el, e);
+    };
+
+    move("touch", 100, 100);
+    expect(el.dataset.zoomed).toBeUndefined();
+
+    move("mouse", 100, 300);
+    expect(el.dataset.zoomed).toBe("on");
+    expect(el.style.getPropertyValue("--zoom-x")).toBe("25%");
+    expect(el.style.getPropertyValue("--zoom-y")).toBe("75%");
+
+    fireEvent.pointerLeave(el);
+    expect(el.dataset.zoomed).toBeUndefined();
   });
 });
 
@@ -108,3 +149,133 @@ describe("LiveProduct v2 header", () => {
   });
 });
 
+
+describe("LiveProduct information order", () => {
+  it("lists name, description, specifications, the showroom, then the free delivery", () => {
+    const full: PublicProduct = { ...product, description_en: "A fine trim", ships_free: true };
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={full} />
+      </I18nProvider>,
+    );
+    const inOrder = [
+      screen.getByRole("heading", { level: 1, name: "Corner trim" }),
+      screen.getByRole("heading", { name: "Product description" }),
+      screen.getByText("A fine trim"),
+      screen.getByRole("heading", { name: "Specifications" }),
+      screen.getByText("Sold by"),
+      screen.getByText("Free delivery"),
+    ];
+    inOrder.slice(1).forEach((node, i) => {
+      expect(inOrder[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
+});
+
+describe("LiveProduct specification preview", () => {
+  it("shows five rows and the rest on request", () => {
+    const many: PublicProduct = { ...product, attributes: [1, 2, 3, 4, 5, 6].map((n) => length(n * 100)) };
+    const { container } = render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={many} />
+      </I18nProvider>,
+    );
+    const hidden = () => container.querySelectorAll("#pdp-spec-rows > div[hidden]").length;
+    expect(hidden()).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "Show all specifications" }));
+    expect(hidden()).toBe(0);
+  });
+});
+
+describe("LiveProduct free delivery row", () => {
+  const show = (p: PublicProduct) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={p} />
+      </I18nProvider>,
+    );
+
+  it("appears only on a product that ships free", () => {
+    const { unmount } = show({ ...product, ships_free: true });
+    expect(screen.getByText("Free delivery")).toBeInTheDocument();
+    unmount();
+    show(product);
+    expect(screen.queryByText(/Free delivery/)).toBeNull();
+  });
+});
+
+describe("LiveProduct pickup row", () => {
+  const terms: DeliveryTerms = {
+    configured: true, status: "needs_area", fee_egp: null, fee_min_egp: 50, fee_max_egp: 50, prep_days: 1, min_days: 3, max_days: 4,
+    earliest: null, latest: null, free_min_egp: null, next_day: null, pickup_available: true, pickup_instructions: "Ask at the front desk",
+    pickup_address: "12 Ninety Street, New Cairo", free_shipping: false, free_reason: null, product_free: false,
+  };
+  const show = (t: DeliveryTerms) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={product} terms={t} />
+      </I18nProvider>,
+    );
+
+  it("opens the address, one row at a time", () => {
+    show(terms);
+    const returns = screen.getByRole("button", { name: "Easy returns within 14 days" });
+    fireEvent.click(returns);
+    expect(screen.getByText("12 Ninety Street, New Cairo")).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Pickup from the showroom" }));
+    expect(screen.getByText("12 Ninety Street, New Cairo")).toBeVisible();
+    expect(screen.getByText("Ask at the front desk")).toBeVisible();
+    expect(returns).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("says when the showroom has no address, and offers no row without pickup", () => {
+    const { unmount } = show({ ...terms, pickup_address: null });
+    fireEvent.click(screen.getByRole("button", { name: "Pickup from the showroom" }));
+    expect(screen.getByText("The showroom has not added its address yet.")).toBeVisible();
+    unmount();
+    show({ ...terms, pickup_available: false });
+    expect(screen.queryByRole("button", { name: "Pickup from the showroom" })).toBeNull();
+  });
+});
+
+describe("LiveProduct returns row", () => {
+  const show = (p: PublicProduct) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={p} />
+      </I18nProvider>,
+    );
+
+  it("promises 14 days, and never on a made-to-order product", () => {
+    const { unmount } = show(product);
+    expect(screen.getByRole("button", { name: "Easy returns within 14 days" })).toBeInTheDocument();
+    unmount();
+    show({ ...product, non_returnable: true });
+    expect(screen.queryByText(/14 days/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Made to order: cannot be returned" })).toBeInTheDocument();
+  });
+});
+
+describe("LiveProduct warranty row", () => {
+  const show = (months: number | null, locale: "en" | "ar" = "en") =>
+    render(
+      <I18nProvider locale={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <LiveProduct product={product} warrantyMonths={months} />
+      </I18nProvider>,
+    );
+
+  it("says what the showroom states, and nothing when it states nothing", () => {
+    for (const [months, text] of [[24, "2-year warranty"], [6, "6-month warranty"], [0, "No warranty"]] as const) {
+      const { unmount } = show(months);
+      expect(screen.getByText(text)).toBeInTheDocument();
+      unmount();
+    }
+    show(null);
+    expect(screen.queryByText(/warranty/i)).toBeNull();
+  });
+
+  it("counts months and years in Arabic", () => {
+    show(36, "ar");
+    expect(screen.getByText(/ضمان .* سنوات/)).toBeInTheDocument();
+  });
+});

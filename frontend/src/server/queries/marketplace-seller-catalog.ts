@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { UnitMap } from "@/features/marketplace/units";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
@@ -23,7 +24,7 @@ export async function loadProductTypeSchemas(supabase: Client): Promise<ProductT
       .from("marketplace_product_type_attributes")
       .select(
         "product_type_id, level, is_required, sort_order, name_ar_override, name_en_override, " +
-          "marketplace_attribute_definitions!inner(key, name_ar, name_en, data_type, display_unit_ar, display_unit_en, is_active, " +
+          "marketplace_attribute_definitions!inner(key, name_ar, name_en, data_type, unit_kind, display_unit_ar, display_unit_en, is_active, " +
           "marketplace_attribute_options(key, name_ar, name_en, swatch_hex, is_active, sort_order))",
       )
       .eq("is_active", true)
@@ -41,6 +42,7 @@ export async function loadProductTypeSchemas(supabase: Client): Promise<ProductT
       name_ar: string;
       name_en: string;
       data_type: string;
+      unit_kind: string | null;
       display_unit_ar: string | null;
       display_unit_en: string | null;
       is_active: boolean;
@@ -69,6 +71,7 @@ export async function loadProductTypeSchemas(supabase: Client): Promise<ProductT
               nameAr: m.name_ar_override ?? d.name_ar,
               nameEn: m.name_en_override ?? d.name_en,
               dataType: d.data_type as AttributeDataType,
+              unitKind: d.unit_kind,
               unitAr: d.display_unit_ar,
               unitEn: d.display_unit_en,
               level: m.level,
@@ -237,4 +240,10 @@ export async function loadStoreSetup(supabase: Client, organizationId: string): 
     deliveryReady: Boolean(r.delivery_complete),
     deliveryMissing: DELIVERY_MISSING_CODES.filter((code) => missing.includes(code)),
   };
+}
+
+/** The units the showroom chose for this product's measurement fields; empty when none (or unreadable). */
+export async function loadSellerProductUnits(supabase: Client, productId: string): Promise<UnitMap> {
+  const { data, error } = await supabase.rpc("marketplace_seller_units_get", { p_product_id: productId });
+  return !error && data && typeof data === "object" ? (data as UnitMap) : {};
 }

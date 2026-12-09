@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ClosedState } from "./closed-state";
-import { DeliveryBlock, termsForPrice } from "./delivery-block";
+import { termsForPrice } from "./delivery-model";
 import { ProductCard } from "./product-card";
 import { SellerStorefront } from "./seller-storefront";
 import type { DeliveryTerms, PublicCard } from "./public-contract";
@@ -66,41 +66,10 @@ describe("ProductCard", () => {
   });
 });
 
-describe("DeliveryBlock", () => {
-  it("shows the arrival dates, the fee, the faster option and pickup", () => {
-    en(<DeliveryBlock locale="en" terms={terms()} place={{ gov: "cairo", area: "" }} unitPrice={450} />);
-    expect(screen.getByText(/Get it Thu 26 Nov – Fri 27 Nov/)).toBeInTheDocument();
-    expect(screen.getByText("Delivery fee:", { exact: false })).toHaveTextContent("EGP 80");
-    expect(screen.queryByText(/Order within/)).not.toBeInTheDocument();
-    expect(screen.getByText("Faster delivery options")).toBeInTheDocument();
-    expect(screen.getByText("Ask for the front desk")).toBeInTheDocument();
-  });
-
-  it("a unit that reaches the free-shipping threshold ships free", () => {
+describe("termsForPrice", () => {
+  it("ships free once one unit reaches the threshold", () => {
     expect(termsForPrice(terms(), 1200).free_shipping).toBe(true);
     expect(termsForPrice(terms(), 450).free_shipping).toBe(false);
-    en(<DeliveryBlock locale="en" terms={terms()} place={{ gov: "cairo", area: "" }} unitPrice={1200} />);
-    expect(screen.getByText("Free", { exact: false, selector: "span" })).toBeInTheDocument();
-  });
-
-  it("without a place it asks for one and shows the range", () => {
-    en(<DeliveryBlock locale="en" terms={terms({ status: "needs_area", fee_egp: null, fee_min_egp: 80, fee_max_egp: 120, next_day: null })} place={null} unitPrice={450} />);
-    expect(screen.getByText("Choose your area to see the arrival date and the fee.")).toBeInTheDocument();
-    expect(screen.getByText("Arrives in 3–4 days depending on your area")).toBeInTheDocument();
-    expect(screen.getByText("EGP 80 to EGP 120")).toBeInTheDocument();
-  });
-
-  it("says so when the showroom does not deliver to the chosen place, and when it has not configured delivery", () => {
-    const { unmount } = en(<DeliveryBlock locale="en" terms={terms({ status: "not_available", fee_egp: null, earliest: null })} place={{ gov: "luxor", area: "" }} unitPrice={450} />);
-    expect(screen.getByText("This showroom does not deliver to your area")).toBeInTheDocument();
-    unmount();
-    en(<DeliveryBlock locale="en" terms={terms({ configured: false, min_days: null, max_days: null, earliest: null, latest: null })} place={{ gov: "cairo", area: "" }} unitPrice={450} />);
-    expect(screen.getByText("The showroom will confirm its delivery details soon.")).toBeInTheDocument();
-  });
-
-  it("renders nothing without terms", () => {
-    const { container } = en(<DeliveryBlock locale="en" terms={null} place={null} unitPrice={1} />);
-    expect(container).toBeEmptyDOMElement();
   });
 });
 
