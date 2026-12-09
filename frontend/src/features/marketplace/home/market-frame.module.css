@@ -7,7 +7,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .ds[dir="rtl"] { line-height: 1.9; letter-spacing: 0; }
 
 .header { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; color: var(--landing-navy); }
-.dealsBar { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: 44px; overflow: hidden; padding-block: 4px; padding-inline: 11.5% 16px; background: var(--landing-navy); color: var(--landing-cream); font-size: 18px; font-weight: 700; text-align: center; text-decoration: none; }
+.dealsBar { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: 76px; overflow: hidden; padding-block: 8px; padding-inline: 11.5% 16px; background: var(--landing-navy); color: var(--landing-cream); font-size: 20px; font-weight: 700; text-align: center; text-decoration: none; }
 .top, .categories { width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); padding-block-start: var(--space-1); }
 .logo { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: inherit; font-family: var(--font-archivo), var(--font-readex), sans-serif; font-size: 26px; font-weight: 700; text-decoration: none; }
@@ -17,10 +17,10 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .search input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; }
 .search button { align-self: stretch; min-width: 108px; border: 0; border-radius: 999px; background: var(--landing-navy); color: var(--landing-cream); font: inherit; font-weight: 700; cursor: pointer; }
 .actions { display: flex; align-items: center; gap: var(--space-4); }
-.dealsBar strong { color: var(--landing-sand); font-size: 20px; }
-.dealsBar > svg { width: 28px; height: 28px; }
+.dealsBar strong { color: var(--landing-sand); font-size: 22px; }
+.dealsBar > svg { width: 34px; height: 34px; }
 /* Decorative photo near the end of the strip, opening with an arch like the campaign hero. */
-.dealsBar::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 9%; width: 25%; background: url("/assets/pages/marketplace/home/hero-lounge.webp") center 58% / cover; border-start-start-radius: 76px 100%; box-shadow: -6px 0 0 var(--landing-cream); }
+.dealsBar::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 9%; width: 25%; background: url("/assets/pages/marketplace/home/hero-lounge.webp") center 58% / cover; border-start-start-radius: 110px 100%; box-shadow: -6px 0 0 var(--landing-cream); }
 :global([dir="rtl"]) .dealsBar::after { box-shadow: 6px 0 0 var(--landing-cream); }
 .twoTone { color: var(--landing-terra); }
 .dealsBar .twoTone [opacity] { fill: var(--landing-terra); opacity: 1; }
