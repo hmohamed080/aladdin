@@ -117,8 +117,11 @@
 .placeholder img { width: 88px; height: 88px; opacity: .3; }
 .round { position: absolute; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--pdp-line); border-radius: 50%; background: var(--pdp-surface); color: var(--landing-navy); cursor: pointer; }
 .expand { inset-block-end: 14px; inset-inline-end: 14px; }
-/* Noon-style flip arrows: translucent tabs flush with the picture edges, mid-height */
-.arrow { position: absolute; inset-block-start: 50%; z-index: 1; display: grid; place-items: center; width: 36px; height: 72px; padding: 0; border: 0; background: color-mix(in srgb, var(--landing-navy) 45%, transparent); color: var(--landing-cream); cursor: pointer; transform: translateY(-50%); transition: background-color .2s ease; }
+/* Noon-style flip arrows: translucent tabs flush with the picture edges, mid-height, shown while the pointer is over the picture */
+.arrow { position: absolute; inset-block-start: 50%; z-index: 1; display: grid; place-items: center; width: 36px; height: 72px; padding: 0; border: 0; background: color-mix(in srgb, var(--landing-navy) 45%, transparent); color: var(--landing-cream); cursor: pointer; transform: translateY(-50%); opacity: 0; transition: opacity .2s ease, background-color .2s ease; }
+.main:hover .arrow, .arrow:focus-visible { opacity: 1; }
+/* no hover on touch screens: keep the arrows in view there */
+@media (hover: none) { .arrow { opacity: 1; } }
 .arrow:hover { background: color-mix(in srgb, var(--landing-navy) 75%, transparent); }
 .arrow:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: -2px; }
 .prev { inset-inline-start: 0; border-start-end-radius: 10px; border-end-end-radius: 10px; }
