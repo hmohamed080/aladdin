@@ -22,6 +22,7 @@ vi.mock("@/server/actions/own-products", () => ({
   createOwnProductDraftAction: actions.draft,
   updateOwnProductAction: actions.update,
   ownProductLifecycleAction: actions.lifecycle,
+  unifiedProductLifecycleAction: actions.lifecycle,
   requestProductImageUploadAction: actions.requestUpload,
   confirmProductImageUploadAction: actions.confirm,
   removeProductImageAction: actions.remove,

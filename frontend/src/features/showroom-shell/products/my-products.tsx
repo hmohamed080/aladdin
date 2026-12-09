@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { getMessages, createTranslator } from "@/lib/i18n/translate";
+import { createTranslator } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/locales";
 import { CATALOG_VIEW_COOKIE, resolveCatalogView } from "@/lib/ui/catalog-view";
-import { ownProductCounts } from "@/server/queries/commerce";
+import { loadProductTypeSchemas } from "@/server/queries/marketplace-seller-catalog";
 import { PAGE_BATCH } from "@/lib/pagination/batches";
 import { StatePanel } from "@/components/ui/primitives";
 import { BadgeCheckIcon, InboxIcon, PackageIcon, PencilIcon } from "@/components/ui/icons";
-import { CANONICAL_CATEGORY_CODES } from "@/features/commerce/constants";
 import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
 import { ShowroomPageHero, MY_PRODUCTS_HERO_ART } from "@/features/showroom-shell/page-hero";
 import { parseMyProductsParams, type MyProductsStatusFilter } from "./my-products-params";
@@ -39,7 +38,6 @@ export async function ShowroomMyProducts({
   searchParams: { q?: string; category?: string; status?: string; sort?: string };
 }) {
   const { supabase, org } = ctx;
-  const m = getMessages(locale);
   const t = createTranslator(locale);
   const canWrite = org.capabilities.includes("catalog.write") || org.capabilities.includes("org.manage");
   const canPublish = org.capabilities.includes("catalog.publish") || org.capabilities.includes("org.manage");
@@ -47,10 +45,12 @@ export async function ShowroomMyProducts({
   const view = resolveCatalogView((await cookies()).get(CATALOG_VIEW_COOKIE)?.value);
 
   // First batch only; "Show more" reads the next one. The status tabs count the WHOLE shelf, not this batch.
-  const [{ cards, total }, counts] = await Promise.all([
-    loadMyProductsBatch(supabase, org.organizationId, params, 0, PAGE_BATCH),
-    ownProductCounts(supabase, org.organizationId),
+  const [{ cards, total, counts }, schemas] = await Promise.all([
+    loadMyProductsBatch(supabase, org.organizationId, params, 0, PAGE_BATCH, locale),
+    loadProductTypeSchemas(supabase),
   ]);
+  // The category chips are the Marketplace categories (the product types' parents), one chip each.
+  const categories = [...new Map(schemas.map((s) => [s.categoryKey, locale === "ar" ? s.categoryNameAr : s.categoryNameEn])).entries()];
   // A lifecycle change re-renders this page with fresh rows: the list restarts from them (new key).
   const listKey = `${params.q ?? ""}|${params.category ?? ""}|${params.status ?? ""}|${params.sort}|${cards.map((c) => `${c.id}.${c.version}.${c.archivedAt ? 1 : 0}`).join(",")}`;
 
@@ -71,14 +71,14 @@ export async function ShowroomMyProducts({
   const num = (n: number) => String(n);
   const viewAll = t("showroomProducts.viewAll");
   const stats = [
-    { key: "total", label: t("showroomProducts.stats.total"), value: num(counts.total + counts.archived), href: href({ status: "" }), active: !params.status, viewAll, Icon: PackageIcon },
-    { key: "active", label: t("showroomProducts.stats.active"), value: num(counts.published), href: href({ status: "active" }), active: params.status === "active", viewAll, Icon: BadgeCheckIcon },
-    { key: "draft", label: t("showroomProducts.stats.draft"), value: num(counts.draft), href: href({ status: "inactive" }), active: params.status === "inactive", viewAll, Icon: PencilIcon },
+    { key: "total", label: t("showroomProducts.stats.total"), value: num(counts.total), href: href({ status: "" }), active: !params.status, viewAll, Icon: PackageIcon },
+    { key: "active", label: t("showroomProducts.stats.active"), value: num(counts.active), href: href({ status: "active" }), active: params.status === "active", viewAll, Icon: BadgeCheckIcon },
+    { key: "draft", label: t("showroomProducts.stats.draft"), value: num(counts.inactive), href: href({ status: "inactive" }), active: params.status === "inactive", viewAll, Icon: PencilIcon },
     { key: "archived", label: t("showroomProducts.stats.archived"), value: num(counts.archived), href: href({ status: "archived" }), active: params.status === "archived", viewAll, Icon: InboxIcon },
   ];
   const chips = [
     { value: "", label: t("showroomProducts.chipAll") },
-    ...CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: m.commerce.canonicalCategories[c] })),
+    ...categories.map(([value, label]) => ({ value, label })),
   ];
 
   return (

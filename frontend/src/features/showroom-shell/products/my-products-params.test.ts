@@ -16,8 +16,8 @@ describe("my products URL parsing", () => {
     expect(parseMyProductsParams({ category }).category).toBe(category);
   });
 
-  it("drops categories that are not canonical (no legacy codes, no labels, no injection)", () => {
-    for (const category of ["finishing", "ورق حائط", "paints,other", "x' or '1'='1"]) {
+  it("drops categories that are not a taxonomy key (no labels, no injection)", () => {
+    for (const category of ["ورق حائط", "paints,other", "x' or '1'='1", "Walls", "1abc"]) {
       expect(parseMyProductsParams({ category }).category).toBeUndefined();
     }
   });
@@ -45,14 +45,11 @@ describe("sort", () => {
   });
 });
 
-describe("status tab -> query", () => {
-  it("maps active to published-and-not-archived, inactive to draft-and-not-archived", () => {
-    expect(statusFilterToQuery("active")).toEqual({ status: "published", archived: "exclude" });
-    expect(statusFilterToQuery("inactive")).toEqual({ status: "draft", archived: "exclude" });
-  });
-
-  it("shows archived products only on their own tab, and everything under All", () => {
-    expect(statusFilterToQuery("archived")).toEqual({ archived: "only" });
-    expect(statusFilterToQuery(undefined)).toEqual({ archived: "include" });
+describe("status tab -> database tab", () => {
+  it("passes the three tabs through and nothing for All", () => {
+    expect(statusFilterToQuery("active")).toBe("active");
+    expect(statusFilterToQuery("inactive")).toBe("inactive");
+    expect(statusFilterToQuery("archived")).toBe("archived");
+    expect(statusFilterToQuery(undefined)).toBeNull();
   });
 });

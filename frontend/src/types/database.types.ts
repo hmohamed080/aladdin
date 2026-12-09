@@ -11831,6 +11831,26 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: Json
       }
+      marketplace_seller_catalog_page: {
+        Args: {
+          p_organization_id: string
+          p_query?: string | null
+          p_category?: string | null
+          p_tab?: string | null
+          p_sort?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: Json
+      }
+      marketplace_seller_product_archive_set: {
+        Args: { p_product_id: string; p_archived: boolean }
+        Returns: Json
+      }
+      marketplace_seller_b2b_visibility_set: {
+        Args: { p_product_id: string; p_visible: boolean }
+        Returns: Json
+      }
       marketplace_seller_product_audiences_set: {
         Args: { p_product_id: string; p_audiences: string[] }
         Returns: undefined
