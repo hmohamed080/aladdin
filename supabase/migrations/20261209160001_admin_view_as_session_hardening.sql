@@ -289,9 +289,16 @@ create trigger view_as_block_user_change
   execute function app.view_as_block_auth_change();
 
 drop trigger if exists view_as_block_mfa_change on auth.mfa_factors;
+drop trigger if exists view_as_block_mfa_update on auth.mfa_factors;
 create trigger view_as_block_mfa_change
-  before insert or delete or update of status, secret, phone, factor_type, friendly_name on auth.mfa_factors
+  before insert or delete on auth.mfa_factors
   for each row execute function app.view_as_block_auth_change();
+-- Updates: every column counts except pure bookkeeping (updated_at, last_challenged_at).
+create trigger view_as_block_mfa_update
+  before update on auth.mfa_factors
+  for each row
+  when ((to_jsonb(old) - 'updated_at' - 'last_challenged_at') is distinct from (to_jsonb(new) - 'updated_at' - 'last_challenged_at'))
+  execute function app.view_as_block_auth_change();
 
 drop trigger if exists view_as_block_identity_change on auth.identities;
 create trigger view_as_block_identity_change
@@ -339,6 +346,20 @@ create policy storage_objects_view_as_delete on storage.objects
 --    While a view is live (or not yet swept) only the bound view session itself, or the revoke function, may delete sessions
 --    of that user. Trade-off: the owner's own logout is deferred until the view ends (<= 30 minutes).
 -- ---------------------------------------------------------------------------
+create or replace function app.view_as_view_is_open(p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  -- Time-bounded: only a view that has not expired, so a missing sweep can never extend this lock past 30 minutes.
+  select exists (
+    select 1 from public.admin_view_sessions v
+     where v.subject_user_id = p_user and v.ended_at is null and v.expires_at > now());
+$$;
+revoke all on function app.view_as_view_is_open(uuid) from public, anon, authenticated, service_role;
+
 create or replace function app.view_as_block_session_delete()
 returns trigger
 language plpgsql
@@ -346,8 +367,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  if coalesce(current_setting('app.view_as_revoking', true), '') = 'on' then return old; end if;
-  if app.view_as_subject_is_live(old.user_id)
+  -- Never block the revoke function, a cascade (user deletion: nested trigger), or expiry cleanup.
+  if coalesce(current_setting('app.view_as_revoking', true), '') = 'on'
+     or pg_trigger_depth() > 1
+     or (old.not_after is not null and old.not_after < now()) then
+    return old;
+  end if;
+  if app.view_as_view_is_open(old.user_id)
      and not exists (select 1 from public.admin_view_sessions v where v.subject_auth_session_id = old.id) then
     raise exception 'account is being viewed' using errcode = '42501', hint = 'view_as_live';
   end if;
