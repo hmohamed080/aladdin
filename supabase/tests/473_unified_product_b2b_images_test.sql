@@ -32,11 +32,11 @@ reset role;
 
 -- a verified, confirmed, byte-valid primary image and a second one still pending (the review itself is covered by 163)
 set local session_replication_role = replica;
-insert into public.marketplace_product_images (id, product_id, storage_provider, storage_bucket, object_key, is_primary, sort_order,
+insert into public.marketplace_product_images (id, product_id, object_key, is_primary, sort_order,
                                                status, upload_state, content_valid)
-values ('a3000000-0000-4000-8000-000000000001', current_setting('t.p')::uuid, 'cloudflare_r2', 'media',
+values ('a3000000-0000-4000-8000-000000000001', current_setting('t.p')::uuid,
         'o/org/products/p/img-a3-1', true, 0, 'verified', 'confirmed', true),
-       ('a3000000-0000-4000-8000-000000000002', current_setting('t.p')::uuid, 'cloudflare_r2', 'media',
+       ('a3000000-0000-4000-8000-000000000002', current_setting('t.p')::uuid,
         'o/org/products/p/img-a3-2', false, 1, 'pending', 'confirmed', null);
 set local session_replication_role = origin;
 
