@@ -104,6 +104,10 @@ select pg_temp.patch_review_function_once(
 select pg_temp.patch_review_function_once(
   'public.admin_marketplace_product_review_reject(uuid,uuid[],text,uuid,text,text)',
   '  -- a published product that no longer qualifies leaves the shelf',
-  '  update public.marketplace_products set review_status = ''rejected'', reviewed_at = now(), reviewed_by = v_uid where id = p.id;
+  '  -- the product is rejected only when no live image is left; rejecting one of several images changes nothing
+  update public.marketplace_products set review_status = ''rejected'', reviewed_at = now(), reviewed_by = v_uid
+   where id = p.id
+     and not exists (select 1 from public.marketplace_product_images x
+                      where x.product_id = p.id and x.upload_state = ''confirmed'' and x.status <> ''rejected'');
 
   -- a published product that no longer qualifies leaves the shelf');
