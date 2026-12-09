@@ -1,3 +1,9 @@
+## 2026-12-09 - Market cards: no showroom name, type as a badge, same rows on every card
+
+- Branch `style/market-cards-consistent` (from `main` after #386). Owner request: remove the showroom name ("ffff") from the cards, make the card design consistent, and put the product type in a badge.
+- `live/product-card.tsx`: the seller line is gone from every card (market home rails, search, showroom page); the Official Store mark of a verified showroom now sits on the photo's top corner (`officialTag`) so it no longer adds a text row. The type name (`meta`) is a sand pill. Every card now keeps the same rows (two-line title space, type badge, colour-dot row) so prices line up across a row of cards. Dead `.sellerLine` CSS removed.
+- Checks: `tsc --noEmit` clean, Vitest `src/features/marketplace` + `src/app/market` 414 passed (the card test now asserts the showroom name is NOT shown); browser run on `/market` at 1912px: no card contains the showroom name and prices share one offset within a rail (266/282/337px; 2px drift on one row from font fallback). Not checked: English LTR, phones.
+
 ## 2026-12-09 - Market cards flip through their photos on hover
 
 - Branch `feat/market-card-image-flip`, stacked on `feat/market-sticky-header` (PR #386: merge that one first). Owner request (Noon reference): hovering a product card flips through its photos automatically, or by arrows.
