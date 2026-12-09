@@ -22,6 +22,10 @@ One entry for the seller, one place to correct a product, and stock that cannot 
 
 Migrations `20261209150001` and `20261209160001` and their contracts. Existing Marketplace behaviour is unchanged: current products are approved if published, locations are `both`.
 
+## Step 2 (migration `20261209170001`)
+
+The B2B side reads the unified product: `b2b_catalog_products` (approved, visible, not archived, live seller), `rfq_items.marketplace_product_id` with `add_rfq_item` accepting a unified product of the RFQ's supplier, and a shortlist for unified products (`saved_marketplace_products`, save/unsave/list). Legacy readers and references stay for the independent publishers (owner decision 2026-12-09: independent publishers are deferred and keep their tables). No price appears anywhere on this side. Images of B2B-only products are not served to buyers yet.
+
 ## What is deferred
 
-The B2B readers and quotation, offer and saved-product references on the unified product; the unified "My products" form and the pick-from-catalog screen; the warehouse screen; requiring `approved` before a Marketplace listing; the audience ("who may see it") model on the unified product; dropping the legacy tables and screens (separate PR, needs the owner's approval of what is removed).
+Offers (their items will name the unified product; owner decision), the buyer-side image path for B2B-only products, the frontend pages for the new readers; the unified "My products" form and the pick-from-catalog screen; the warehouse screen; requiring `approved` before a Marketplace listing; the audience ("who may see it") model on the unified product; dropping the legacy tables and screens (separate PR, needs the owner's approval of what is removed).
