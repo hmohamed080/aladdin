@@ -34,10 +34,15 @@ select is((select price_egp from public.marketplace_product_variants where produ
 -- B
 select ok('invalid_variant_price' = any (app.marketplace_publication_blockers(current_setting('t.p')::uuid)),
   'B1. the Marketplace still refuses an unpriced variant');
+-- a published fixture without going through the Marketplace publication gate (the price trigger stays enabled)
+set local session_replication_role = replica;
 update public.marketplace_products set status = 'published' where id = current_setting('t.p')::uuid;
+set local session_replication_role = origin;
 select throws_ok($$update public.marketplace_product_variants set price_egp = null where product_id = current_setting('t.p')::uuid$$,
   '22023', null, 'B2. a published product cannot lose its price');
+set local session_replication_role = replica;
 update public.marketplace_products set status = 'draft' where id = current_setting('t.p')::uuid;
+set local session_replication_role = origin;
 select lives_ok($$update public.marketplace_product_variants set price_egp = 120 where product_id = current_setting('t.p')::uuid$$,
   'B3. a price can be set');
 

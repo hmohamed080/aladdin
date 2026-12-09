@@ -20,7 +20,10 @@ security definer
 set search_path = ''
 as $$
   select exists (select 1 from public.organizations o
-                  where o.id = p_organization_id and o.deleted_at is null and o.status = 'active'::public.org_status);
+                  where o.id = p_organization_id and o.deleted_at is null and o.status = 'active'::public.org_status)
+     -- a Marketplace seller the platform suspended or revoked stays frozen (a pending account may still edit its catalog)
+     and not exists (select 1 from public.marketplace_seller_accounts a
+                      where a.organization_id = p_organization_id and a.status in ('suspended', 'revoked'));
 $$;
 revoke execute on function app.marketplace_catalog_org_ok(uuid) from public, anon, authenticated, service_role;
 
@@ -41,7 +44,7 @@ begin
     raise exception 'mp:not_permitted' using errcode = '42501';
   end if;
   if not app.marketplace_catalog_org_ok(p_org) then
-    raise exception 'mp:not_permitted' using errcode = '42501';
+    raise exception 'mp:seller_not_enabled' using errcode = '42501';
   end if;
   return v_uid;
 end;
@@ -242,3 +245,24 @@ select pg_temp.patch_catalog_write_function('marketplace_b2b_image_visible', 'ap
   'app.marketplace_product_b2b_visible(p.id)', 'app.marketplace_product_b2b_visible_to_viewer(p.id)');
 select pg_temp.patch_catalog_write_function('b2b_product_images', 'public',
   'app.marketplace_product_b2b_visible(p.id)', 'app.marketplace_product_b2b_visible_to_viewer(p.id)');
+
+-- ---------------------------------------------------------------------------
+-- The unified product belongs to ANY live business (supplier, manufacturer, importer, showroom ...): only LISTING in the
+-- Marketplace stays showroom-only (seller_is_enabled -> eligible showroom; publication blockers). Guarded text patch.
+-- ---------------------------------------------------------------------------
+do $patch$
+declare
+  v_def text := pg_get_functiondef('app.marketplace_product_guard()'::regprocedure);
+  v_new text;
+begin
+  v_new := replace(v_def,
+    $o$if v_type is distinct from 'showroom_dealer' or v_deleted is not null then
+      raise exception 'a marketplace seller must be a live showroom organization' using errcode = '23514';$o$,
+    $n$if v_type is null or v_deleted is not null then
+      raise exception 'a product must belong to a live organization' using errcode = '23514';$n$);
+  if v_new = v_def then
+    raise exception 'product guard organization patch failed';
+  end if;
+  execute v_new;
+end
+$patch$;
