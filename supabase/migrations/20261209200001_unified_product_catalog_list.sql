@@ -129,22 +129,3 @@ end;
 $$;
 revoke execute on function public.marketplace_seller_product_archive_set(uuid, boolean) from public, anon;
 grant execute on function public.marketplace_seller_product_archive_set(uuid, boolean) to authenticated;
-
--- ---------------------------------------------------------------------------
--- The unified product belongs to ANY live business (supplier, manufacturer, importer, showroom ...): only LISTING in the
--- Marketplace stays showroom-only (seller_is_enabled -> eligible showroom; publication blockers). Guarded text patch.
--- ---------------------------------------------------------------------------
-do $patch$
-declare
-  v_def text := pg_get_functiondef('app.marketplace_product_guard()'::regprocedure);
-  v_new text;
-begin
-  v_new := replace(v_def,
-    E'if v_type is distinct from ''showroom_dealer'' or v_deleted is not null then\n      raise exception ''a marketplace seller must be a live showroom organization'' using errcode = ''23514'';',
-    E'if v_type is null or v_deleted is not null then\n      raise exception ''a product must belong to a live organization'' using errcode = ''23514'';');
-  if v_new = v_def then
-    raise exception 'product guard organization patch failed';
-  end if;
-  execute v_new;
-end
-$patch$;
