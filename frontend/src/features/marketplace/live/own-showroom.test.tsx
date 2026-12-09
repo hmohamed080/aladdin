@@ -75,6 +75,24 @@ describe("the quick add (+) on a compact card", () => {
     }
   });
 
+  it("opens the stepper again when the pointer rests on the cart mark, and folds back soon after it leaves", () => {
+    vi.useFakeTimers();
+    try {
+      render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+      fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+      act(() => { vi.advanceTimersByTime(3000); });
+      fireEvent.mouseEnter(screen.getByRole("link", { name: /View cart \(1\)/ }));
+      const plus = screen.getByRole("button", { name: "Increase quantity" });
+      act(() => { vi.advanceTimersByTime(5000); });
+      expect(screen.getByRole("button", { name: "Increase quantity" })).toBeInTheDocument();
+      fireEvent.mouseLeave(plus.parentElement as HTMLElement);
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(screen.getByRole("link", { name: /View cart \(1\)/ })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("opens the product page when there are several variants, and is disabled when out of stock", () => {
     const { rerender } = render(wrap(guest, <CartAddButton slug="p-a" sku={null} inStock quick />));
     expect(screen.getByRole("link").getAttribute("href")).toBe("/market/products/p-a");

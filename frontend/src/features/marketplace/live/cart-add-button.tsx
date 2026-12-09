@@ -84,7 +84,8 @@ export function CartAddButton({
  * The "+" on a compact card, which changes as the buyer uses it (the way Noon does it): "+" adds the product and
  * turns into a stepper (remove or minus, the count, plus); a moment after the last tap, and not while the pointer or
  * keyboard focus is on it, the stepper folds into a cart mark with the count that leads to the cart. A product that
- * is already in the cart starts as that cart mark.
+ * is already in the cart starts as that cart mark; pointing at the mark opens the stepper again (a tap on a touch
+ * screen follows the link to the cart).
  */
 function QuickAdd({ slug, sku }: { slug: string; sku: string }) {
   const { locale } = useI18n();
@@ -94,17 +95,19 @@ function QuickAdd({ slug, sku }: { slug: string; sku: string }) {
   const [open, setOpen] = useState(false);
   const [held, setHeld] = useState(false);
   const [full, setFull] = useState(false);
+  // how long the stepper stays after the last tap (long) or after the pointer leaves a hover that opened it (short)
+  const [wait, setWait] = useState(2500);
   useEffect(() => {
     if (!open || held) return;
-    const id = window.setTimeout(() => setOpen(false), 2500);
+    const id = window.setTimeout(() => setOpen(false), wait);
     return () => window.clearTimeout(id);
-  }, [open, held, qty]);
+  }, [open, held, qty, wait]);
 
   const note = <span className="sr-only" role="status">{full ? c.cartFull : ""}</span>;
   if (qty === 0) {
     return (
       <>
-        <button type="button" className={v2.quick} onClick={() => { if (cart.add(slug, sku) === "added") { setFull(false); setOpen(true); } else setFull(true); }}>
+        <button type="button" className={v2.quick} onClick={() => { if (cart.add(slug, sku) === "added") { setFull(false); setWait(2500); setOpen(true); } else setFull(true); }}>
           <PlusIcon size={22} aria-hidden="true" />
           <span className="sr-only">{c.addToCart}</span>
         </button>
@@ -115,18 +118,18 @@ function QuickAdd({ slug, sku }: { slug: string; sku: string }) {
   if (open) {
     return (
       <div className={v2.stepper} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-        <button type="button" className={v2.stepBtn} aria-label={qty === 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { if (qty === 1) { cart.remove(slug, sku); setOpen(false); } else cart.setQty(slug, sku, qty - 1); }}>
+        <button type="button" className={v2.stepBtn} aria-label={qty === 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { setWait(2500); if (qty === 1) { cart.remove(slug, sku); setOpen(false); } else cart.setQty(slug, sku, qty - 1); }}>
           {qty === 1 ? <TrashIcon size={20} aria-hidden="true" /> : <MinusIcon size={20} aria-hidden="true" />}
         </button>
         <span className={v2.stepCount} role="status" aria-live="polite">{qty}</span>
-        <button type="button" className={v2.stepBtn} aria-label={c.increaseQty} onClick={() => cart.add(slug, sku)}>
+        <button type="button" className={v2.stepBtn} aria-label={c.increaseQty} onClick={() => { setWait(2500); cart.add(slug, sku); }}>
           <PlusIcon size={20} aria-hidden="true" />
         </button>
       </div>
     );
   }
   return (
-    <Link href="/market/cart" className={v2.cartBadge} aria-label={`${c.viewCart} (${qty})`}>
+    <Link href="/market/cart" className={v2.cartBadge} aria-label={`${c.viewCart} (${qty})`} onMouseEnter={() => { setWait(700); setHeld(true); setOpen(true); }}>
       <ShoppingCartIcon size={26} weight="regular" aria-hidden="true" />
       <span className={v2.cartCount} aria-hidden="true">{qty}</span>
     </Link>
