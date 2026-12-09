@@ -11831,6 +11831,21 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: Json
       }
+      b2b_product_images: {
+        Args: { p_product_ids: string[] }
+        Returns: { image_id: string; is_primary: boolean; object_key: string; product_id: string; sort_order: number; variant_id: string }[]
+      }
+      b2b_catalog_page: {
+        Args: { p_category?: string; p_limit?: number; p_offset?: number; p_org_id: string; p_query?: string; p_supplier?: string }
+        Returns: Json
+      }
+      b2b_catalog_product_get: { Args: { p_org_id: string; p_product_id: string }; Returns: Json }
+      save_marketplace_product: { Args: { p_note?: string; p_organization_id: string; p_product_id: string }; Returns: undefined }
+      unsave_marketplace_product: { Args: { p_organization_id: string; p_product_id: string }; Returns: undefined }
+      saved_marketplace_products_for: {
+        Args: { p_organization_id: string }
+        Returns: { brand: string; id: string; name_ar: string; name_en: string; note: string; organization_id: string; product_type_key: string; saved_at: string; supplier_name: string }[]
+      }
       marketplace_seller_catalog_page: {
         Args: {
           p_organization_id: string
