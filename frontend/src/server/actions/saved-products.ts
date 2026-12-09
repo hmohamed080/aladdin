@@ -48,6 +48,9 @@ export async function toggleSavedProductAction(
   revalidatePath(`${SHOWROOM_ROOT}/catalog/${productId}`);
   revalidatePath(`${SHOWROOM_ROOT}/saved`);
   revalidatePath(`${SHOWROOM_ROOT}/home`);
+  revalidatePath("/b2b/catalog");
+  revalidatePath(`/b2b/catalog/${productId}`);
+  revalidatePath("/b2b/saved");
   return { ok: true };
 }
 
@@ -66,5 +69,8 @@ export async function toggleSavedUnifiedProductAction(_prev: SaveState, fd: Form
   revalidatePath(`${SHOWROOM_ROOT}/catalog/${productId}`);
   revalidatePath(`${SHOWROOM_ROOT}/saved`);
   revalidatePath(`${SHOWROOM_ROOT}/home`);
+  revalidatePath("/b2b/catalog");
+  revalidatePath(`/b2b/catalog/${productId}`);
+  revalidatePath("/b2b/saved");
   return { ok: true };
 }

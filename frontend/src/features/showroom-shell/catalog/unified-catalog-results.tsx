@@ -17,7 +17,6 @@ import { EngineerSaveProductButton } from "@/features/engineer/save-product-icon
 import { loadUnifiedCatalogBatchAction, type UnifiedCatalogBatchResult } from "@/server/actions/unified-catalog-feed";
 import type { UnifiedCatalogCard } from "./unified-catalog-data";
 
-const detailHref = (id: string) => `${SHOWROOM_ROOT}/catalog/${id}`;
 const quoteHref = (id: string) => `/home/engineer/requests/new?product=${id}`;
 
 function Supplier({ card }: { card: UnifiedCatalogCard }) {
@@ -34,7 +33,7 @@ function Supplier({ card }: { card: UnifiedCatalogCard }) {
 
 /** Browse products over the UNIFIED product (ADR-0042): the same grid/list, save control and paging; no price, ever. */
 export function UnifiedCatalogResults({
-  products, total, filters, orgId, savedIds, initialView, imageUrls: initialImageUrls = {}, savedOnly = false,
+  products, total, filters, orgId, savedIds, initialView, imageUrls: initialImageUrls = {}, savedOnly = false, detailBase = `${SHOWROOM_ROOT}/catalog`,
   mode = "showroom",
   loadMore = loadUnifiedCatalogBatchAction,
 }: {
@@ -48,6 +47,8 @@ export function UnifiedCatalogResults({
   imageUrls?: Record<string, string>;
   /** The shortlist page: every card is saved, and un-saving removes it in place. */
   savedOnly?: boolean;
+  /** Where a product's detail page lives for this surface. */
+  detailBase?: string;
   /** `engineer`: no detail page, a personal collection and a "request a quote" action. */
   mode?: "showroom" | "engineer";
   loadMore?: (filters: { q?: string; category?: string; supplier?: string }, offset: number) => Promise<UnifiedCatalogBatchResult>;
@@ -74,6 +75,7 @@ export function UnifiedCatalogResults({
   );
   const list = usePagedList(products, total, load);
   const items = list.items;
+  const detailHref = (id: string) => `${detailBase}/${id}`;
   const save = (p: UnifiedCatalogCard) =>
     mode === "engineer"
       ? <EngineerSaveProductButton productId={p.id} saved={saved.has(p.id)} onChange={onSavedChange(p.id)} />

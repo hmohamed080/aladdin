@@ -1,72 +1,59 @@
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { getPageContext } from "@/server/queries/page-context";
 import { BookmarkIcon } from "@/components/ui/icons";
 import { getMessages } from "@/lib/i18n/translate";
-import { listSavedProductsPage, savedCategoryCounts, type ProductCategory } from "@/server/queries/commerce";
-import { PAGE_BATCH } from "@/lib/pagination/batches";
-import { PRODUCT_CATEGORIES } from "@/features/commerce/constants";
 import { PageHeader } from "@/components/ui/workspace-layout";
-import { TabLinks } from "@/components/ui/stat-tiles";
-import { SavedGrid } from "@/features/commerce/saved-grid";
+import { StatePanel } from "@/components/ui/primitives";
+import { CATALOG_VIEW_COOKIE, resolveCatalogView } from "@/lib/ui/catalog-view";
+import { PAGE_BATCH } from "@/lib/pagination/batches";
+import { parseShowroomCatalogParams } from "@/features/showroom-shell/catalog/catalog-params";
+import { loadUnifiedCatalogBatch } from "@/features/showroom-shell/catalog/unified-catalog-data";
+import { UnifiedCatalogResults } from "@/features/showroom-shell/catalog/unified-catalog-results";
+import { loadB2bSavedBatchAction } from "@/server/actions/b2b-unified-feed";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Saved Products — the buying team's shared shortlist.
+ * Saved Products — the buying team's shared shortlist of UNIFIED products (ADR-0042).
  *
- * Owned by the ORGANIZATION, not the individual: when a buyer shortlists a floor
- * tile, their colleague sees it too, because purchasing in a showroom is a team
- * activity. Category tabs are built from the categories actually present in the
- * shortlist, so the filter row never offers a tab that leads to nothing.
+ * Owned by the ORGANIZATION, not the individual: when a buyer shortlists a product, their colleague sees it too, because
+ * purchasing in a business is a team activity. A saved product that stops being visible to B2B drops out of the list.
  */
-export default async function SavedProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
+export default async function SavedProductsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const ctx = await getPageContext();
   if (!ctx) return null;
   const { supabase, org, locale } = ctx;
   const m = getMessages(locale);
-  const sp = await searchParams;
-
-  const category = PRODUCT_CATEGORIES.includes(sp.category as ProductCategory)
-    ? (sp.category as ProductCategory)
-    : "";
-  // First batch only; "Show more" reads the next. The tabs' counts cover the WHOLE shortlist.
-  const [{ rows, total }, byCategory] = await Promise.all([
-    listSavedProductsPage(supabase, org.organizationId, { category: category || undefined }, 0, PAGE_BATCH),
-    savedCategoryCounts(supabase, org.organizationId),
-  ]);
-  const all = [...byCategory.values()].reduce((n, c) => n + c, 0);
-  const present = PRODUCT_CATEGORIES.filter((c) => (byCategory.get(c) ?? 0) > 0);
-  // Un-saving re-renders this page with fresh rows: the list restarts from them (new key).
-  const listKey = `${category}|${rows.map((r) => r.product_id).join(",")}`;
-  const canRequestQuote =
-    org.capabilities.includes("rfq.create") || org.capabilities.includes("org.manage");
+  const params = parseShowroomCatalogParams(await searchParams);
+  const view = resolveCatalogView((await cookies()).get(CATALOG_VIEW_COOKIE)?.value);
+  const batch = await loadUnifiedCatalogBatch(supabase, org.organizationId, { category: params.category }, 0, PAGE_BATCH, locale, true);
 
   return (
     <div className="flex flex-col gap-lg pb-16 tablet:pb-0">
-      <PageHeader locale={locale} Icon={BookmarkIcon} title={m.saved.title} subtitle={m.saved.subtitle} count={all} />
-
-      {present.length > 1 ? (
-        <TabLinks
-          locale={locale}
-          basePath="/b2b/saved"
-          param="category"
-          current={category}
-          label={m.saved.title}
-          tabs={[
-            { value: "", label: m.saved.allCategories, count: all },
-            ...present.map((c) => ({
-              value: c,
-              label: m.commerce.categories[c],
-              count: byCategory.get(c) ?? 0,
-            })),
-          ]}
+      <PageHeader locale={locale} Icon={BookmarkIcon} title={m.saved.title} subtitle={m.saved.subtitle} count={batch.total} />
+      {batch.products.length === 0 ? (
+        <StatePanel
+          icon={<BookmarkIcon size={22} />}
+          title={m.saved.emptyTitle}
+          body={m.saved.emptyBody}
+          action={<Link href="/b2b/catalog" className="text-label font-medium text-accent hover:underline">{m.saved.browse}</Link>}
         />
-      ) : null}
-
-      <SavedGrid key={listKey} rows={rows} total={total} category={category} orgId={org.organizationId} canRequestQuote={canRequestQuote} />
+      ) : (
+        <UnifiedCatalogResults
+          key={`${params.category ?? ""}|${batch.products.map((p) => p.id).join(",")}`}
+          savedOnly
+          products={batch.products}
+          total={batch.total}
+          filters={{ category: params.category }}
+          orgId={org.organizationId}
+          savedIds={batch.savedIds}
+          initialView={view}
+          imageUrls={batch.imageUrls}
+          detailBase="/b2b/catalog"
+          loadMore={loadB2bSavedBatchAction}
+        />
+      )}
     </div>
   );
 }
