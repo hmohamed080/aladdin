@@ -1,5 +1,5 @@
 /* star ratings: a sand row of stars with a terracotta row on top, clipped to the average (fills from the reading start in both directions) */
-.stars { position: relative; display: inline-flex; flex: none; line-height: 0; color: var(--landing-sand); }
+.stars { position: relative; display: inline-flex; flex: none; line-height: 0; color: color-mix(in srgb, var(--landing-navy) 22%, var(--landing-cream)); }
 .row { display: inline-flex; }
 .fill { position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; color: var(--landing-terra); }
 
@@ -40,7 +40,7 @@ a.line:hover span:last-child { text-decoration: underline; }
 .item { display: grid; gap: 10px; padding-block-start: 14px; border-block-start: 1px solid var(--landing-sand); }
 .item h3 { margin: 0; font-size: 1.0625rem; font-weight: 700; color: var(--landing-navy); }
 .pick { display: inline-flex; gap: 4px; }
-.pick button { display: grid; place-items: center; padding: 2px; border: 0; background: none; color: var(--landing-sand); cursor: pointer; transition: color .15s ease, transform .15s ease; }
+.pick button { display: grid; place-items: center; padding: 2px; border: 0; background: none; color: color-mix(in srgb, var(--landing-navy) 28%, var(--landing-cream)); cursor: pointer; transition: color .15s ease, transform .15s ease; }
 .pick button[data-on="true"] { color: var(--landing-terra); }
 .pick button:hover { transform: scale(1.12); }
 .pick button:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; border-radius: 6px; }
