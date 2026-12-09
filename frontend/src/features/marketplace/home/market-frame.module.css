@@ -116,7 +116,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 @media (max-width: 480px) { .dealsBar { flex-wrap: wrap; justify-content: center; font-size: 15px; } .dealsBar::after { display: none; } .dealsBar strong { font-size: 15px; } .dealsBar i { display: none; } .logo span { font-size: 20px; } .logo img { height: 40px; } .search button { min-width: 76px; } }
 
 /* Product page: header, content and footer share one centred 1520px column. */
-div.contained.contained { --landing-preview-container-max: 1520px; --landing-preview-gutter: clamp(24px, 4vw, 48px); }
+div.contained.contained { --landing-preview-container-max: var(--market-container); --landing-preview-gutter: var(--market-gutter); }
 .contained .top, .contained .barRow, .contained .footer { max-width: var(--landing-preview-container-max); padding-inline: var(--landing-preview-gutter); }
 @media (max-width: 767px) { div.contained.contained { --landing-preview-gutter: 16px; } }
 

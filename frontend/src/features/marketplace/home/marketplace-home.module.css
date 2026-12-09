@@ -1,6 +1,6 @@
 /* Marketplace home, on the Aladdin Design System: brand colours, radius 8 / 12 / 20 / 32 (pill for tags only),
    flat surfaces with a resting card shadow, weights 400 / 600 / 700, a 2px focus ring, no gradients. */
-.home { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; max-width: 1360px; margin-inline: auto; padding-block: var(--space-3); color: var(--landing-navy); }
+.home { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; padding-block: var(--space-3); color: var(--landing-navy); }
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .home a:focus-visible, .home button:focus-visible, .home input:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 .home h2 { margin: 0; line-height: 1.3; }
