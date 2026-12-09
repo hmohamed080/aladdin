@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ShoppingCartIcon } from "@phosphor-icons/react";
 import { CheckIcon, MinusIcon, PlusIcon, ShoppingBagIcon, TrashIcon } from "@/components/ui/icons";
 import { useI18n } from "@/lib/i18n/context";
@@ -85,7 +85,8 @@ export function CartAddButton({
  * turns into a stepper (remove or minus, the count, plus); a moment after the last tap, and not while the pointer or
  * keyboard focus is on it, the stepper folds into a cart mark with the count that leads to the cart. A product that
  * is already in the cart starts as that cart mark; pointing at the mark opens the stepper again (a tap on a touch
- * screen follows the link to the cart).
+ * screen follows the link to the cart). One box holds the three faces, so the colour, the width and the faces
+ * themselves change with a transition, and a count that changes rolls to the new number.
  */
 function QuickAdd({ slug, sku }: { slug: string; sku: string }) {
   const { locale } = useI18n();
@@ -97,41 +98,46 @@ function QuickAdd({ slug, sku }: { slug: string; sku: string }) {
   const [full, setFull] = useState(false);
   // how long the stepper stays after the last tap (long) or after the pointer leaves a hover that opened it (short)
   const [wait, setWait] = useState(2500);
+  // the last count above zero stays on the stepper while it fades out after a removal, and the roll direction follows the change
+  const [shown, setShown] = useState(Math.max(qty, 1));
+  const [dir, setDir] = useState(1);
+  if (qty > 0 && qty !== shown) {
+    setDir(qty > shown ? 1 : -1);
+    setShown(qty);
+  }
   useEffect(() => {
     if (!open || held) return;
     const id = window.setTimeout(() => setOpen(false), wait);
     return () => window.clearTimeout(id);
   }, [open, held, qty, wait]);
 
-  const note = <span className="sr-only" role="status">{full ? c.cartFull : ""}</span>;
-  if (qty === 0) {
-    return (
-      <>
-        <button type="button" className={v2.quick} onClick={() => { if (cart.add(slug, sku) === "added") { setFull(false); setWait(2500); setOpen(true); } else setFull(true); }}>
-          <PlusIcon size={22} aria-hidden="true" />
-          <span className="sr-only">{c.addToCart}</span>
+  const face = qty === 0 ? "plus" : open ? "steps" : "mark";
+  const roll = { "--roll": dir > 0 ? "55%" : "-55%" } as CSSProperties;
+  return (
+    <div className={v2.morph} data-face={face} onMouseEnter={() => face === "steps" && setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => face === "steps" && setHeld(true)} onBlur={() => setHeld(false)}>
+      <button
+        type="button"
+        className={`${v2.face} ${v2.facePlus}`}
+        tabIndex={face === "plus" ? 0 : -1}
+        onClick={() => { if (cart.add(slug, sku) === "added") { setFull(false); setWait(2500); setOpen(true); } else setFull(true); }}
+      >
+        <PlusIcon size={22} aria-hidden="true" />
+        <span className="sr-only">{c.addToCart}</span>
+      </button>
+      <div className={`${v2.face} ${v2.faceSteps}`}>
+        <button type="button" className={v2.stepBtn} tabIndex={face === "steps" ? 0 : -1} aria-label={qty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { setWait(2500); if (qty === 1) { cart.remove(slug, sku); setOpen(false); } else cart.setQty(slug, sku, qty - 1); }}>
+          {qty <= 1 ? <TrashIcon size={20} aria-hidden="true" /> : <MinusIcon size={20} aria-hidden="true" />}
         </button>
-        {note}
-      </>
-    );
-  }
-  if (open) {
-    return (
-      <div className={v2.stepper} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-        <button type="button" className={v2.stepBtn} aria-label={qty === 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { setWait(2500); if (qty === 1) { cart.remove(slug, sku); setOpen(false); } else cart.setQty(slug, sku, qty - 1); }}>
-          {qty === 1 ? <TrashIcon size={20} aria-hidden="true" /> : <MinusIcon size={20} aria-hidden="true" />}
-        </button>
-        <span className={v2.stepCount} role="status" aria-live="polite">{qty}</span>
-        <button type="button" className={v2.stepBtn} aria-label={c.increaseQty} onClick={() => { setWait(2500); cart.add(slug, sku); }}>
+        <span key={shown} className={v2.stepCount} style={roll} role="status" aria-live="polite">{shown}</span>
+        <button type="button" className={v2.stepBtn} tabIndex={face === "steps" ? 0 : -1} aria-label={c.increaseQty} onClick={() => { setWait(2500); cart.add(slug, sku); }}>
           <PlusIcon size={20} aria-hidden="true" />
         </button>
       </div>
-    );
-  }
-  return (
-    <Link href="/market/cart" className={v2.cartBadge} aria-label={`${c.viewCart} (${qty})`} onMouseEnter={() => { setWait(700); setHeld(true); setOpen(true); }}>
-      <ShoppingCartIcon size={26} weight="regular" aria-hidden="true" />
-      <span className={v2.cartCount} aria-hidden="true">{qty}</span>
-    </Link>
+      <Link href="/market/cart" className={`${v2.face} ${v2.faceMark}`} tabIndex={face === "mark" ? 0 : -1} aria-label={`${c.viewCart} (${shown})`} onMouseEnter={() => { if (face !== "mark") return; setWait(700); setHeld(true); setOpen(true); }}>
+        <ShoppingCartIcon size={26} weight="regular" aria-hidden="true" />
+        <span key={shown} className={v2.cartCount} style={roll} aria-hidden="true">{shown}</span>
+      </Link>
+      <span className="sr-only" role="status">{full ? c.cartFull : ""}</span>
+    </div>
   );
 }

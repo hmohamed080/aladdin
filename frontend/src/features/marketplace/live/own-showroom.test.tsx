@@ -51,25 +51,30 @@ describe("the quick add (+) on a compact card", () => {
     expect(window.localStorage.getItem(LIVE_CART_KEY)).toContain('"p-a"');
   });
 
+  // jsdom does not apply the style sheet, so the three faces are all in the DOM; `data-face` says which one is showing
+  const face = (container: HTMLElement) => container.querySelector<HTMLElement>("[data-face]")?.dataset.face;
+
   it("turns into a stepper after the add, changes the count, removes at one, then folds into a cart mark", () => {
     vi.useFakeTimers();
     try {
-      render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+      const { container } = render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+      expect(face(container)).toBe("plus");
       fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
-      expect(screen.getByRole("status", { name: "" }).textContent).toBe("1");
+      expect(face(container)).toBe("steps");
+      expect(container.querySelector("[aria-live]")?.textContent).toBe("1");
       fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
-      expect(screen.getByText("2")).toBeInTheDocument();
+      expect(container.querySelector("[aria-live]")?.textContent).toBe("2");
       fireEvent.click(screen.getByRole("button", { name: "Decrease quantity" }));
-      expect(screen.getByText("1")).toBeInTheDocument();
+      expect(container.querySelector("[aria-live]")?.textContent).toBe("1");
       // at one the left control removes the product and the plus comes back
       fireEvent.click(screen.getByRole("button", { name: "Remove from cart" }));
-      expect(screen.getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
+      expect(face(container)).toBe("plus");
       expect(window.localStorage.getItem(LIVE_CART_KEY) ?? "[]").not.toContain('"p-a"');
 
       fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
       act(() => { vi.advanceTimersByTime(3000); });
-      const mark = screen.getByRole("link", { name: /View cart \(1\)/ });
-      expect(mark.getAttribute("href")).toBe("/market/cart");
+      expect(face(container)).toBe("mark");
+      expect(screen.getByRole("link", { name: /View cart \(1\)/ }).getAttribute("href")).toBe("/market/cart");
     } finally {
       vi.useRealTimers();
     }
@@ -78,16 +83,17 @@ describe("the quick add (+) on a compact card", () => {
   it("opens the stepper again when the pointer rests on the cart mark, and folds back soon after it leaves", () => {
     vi.useFakeTimers();
     try {
-      render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+      const { container } = render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
       fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
       act(() => { vi.advanceTimersByTime(3000); });
+      expect(face(container)).toBe("mark");
       fireEvent.mouseEnter(screen.getByRole("link", { name: /View cart \(1\)/ }));
-      const plus = screen.getByRole("button", { name: "Increase quantity" });
+      expect(face(container)).toBe("steps");
       act(() => { vi.advanceTimersByTime(5000); });
-      expect(screen.getByRole("button", { name: "Increase quantity" })).toBeInTheDocument();
-      fireEvent.mouseLeave(plus.parentElement as HTMLElement);
+      expect(face(container)).toBe("steps");
+      fireEvent.mouseLeave(container.querySelector("[data-face]") as HTMLElement);
       act(() => { vi.advanceTimersByTime(1000); });
-      expect(screen.getByRole("link", { name: /View cart \(1\)/ })).toBeInTheDocument();
+      expect(face(container)).toBe("mark");
     } finally {
       vi.useRealTimers();
     }
