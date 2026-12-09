@@ -3,17 +3,17 @@
 --   * b2b_catalog_products: the products B2B buyers see (approved, visible, not archived, seller organization live).
 --   * rfq_items.marketplace_product_id + add_rfq_item: a request for quotation can name a unified product (the legacy
 --     product_id stays for the independent publishers' products that are not folded in yet).
---   * saved_marketplace_products + save/unsave/list: the shortlist for unified products.
+--   * marketplace_saved_products + save/unsave/list: the shortlist for unified products.
 -- No price appears on any of this: B2B pages show products and the quantity a buyer asks for, never a price.
 
 -- ---------------------------------------------------------------------------
 -- 1. RFQ items may name a unified product
 -- ---------------------------------------------------------------------------
 alter table public.rfq_items
-  add column marketplace_product_id uuid references public.marketplace_products (id) on delete set null,
+  add column marketplace_product_id uuid,
   add constraint ck_rfq_items_one_product check (product_id is null or marketplace_product_id is null);
 comment on column public.rfq_items.marketplace_product_id is
-  'The unified product this line asks for (soft reference: nullable on product removal, the snapshot columns keep the history). Mutually exclusive with the legacy product_id.';
+  'The unified product this line asks for. A soft reference with no foreign key (the marketplace tables are never referenced from the B2B tables, test 122 K3); the snapshot columns keep the history. Mutually exclusive with the legacy product_id.';
 create index ix_rfq_items_marketplace_product on public.rfq_items (marketplace_product_id) where marketplace_product_id is not null;
 
 -- A line's unit comes from the product's first active variant, mapped to the unit list RFQs already use.
@@ -116,25 +116,25 @@ grant execute on function public.b2b_catalog_products(uuid) to authenticated;
 -- ---------------------------------------------------------------------------
 -- 3. The shortlist
 -- ---------------------------------------------------------------------------
-create table public.saved_marketplace_products (
+create table public.marketplace_saved_products (
   organization_id        uuid        not null references public.organizations (id) on delete cascade,
   marketplace_product_id uuid        not null references public.marketplace_products (id) on delete cascade,
   saved_by               uuid        not null references public.users (id) on delete cascade,
   note                   text,
   created_at             timestamptz not null default now(),
   primary key (organization_id, marketplace_product_id),
-  constraint ck_saved_marketplace_products_note_len check (note is null or char_length(note) <= 500)
+  constraint ck_marketplace_saved_products_note_len check (note is null or char_length(note) <= 500)
 );
-comment on table public.saved_marketplace_products is
+comment on table public.marketplace_saved_products is
   'Organization-owned shortlist of unified products a buying team intends to request quotes for. A bookmark only. Written through save_marketplace_product / unsave_marketplace_product.';
-create index ix_saved_marketplace_products_org_created on public.saved_marketplace_products (organization_id, created_at desc);
-create index ix_saved_marketplace_products_saved_by on public.saved_marketplace_products (saved_by);
+create index ix_marketplace_saved_products_org_created on public.marketplace_saved_products (organization_id, created_at desc);
+create index ix_marketplace_saved_products_saved_by on public.marketplace_saved_products (saved_by);
 
-alter table public.saved_marketplace_products enable row level security;
-create policy saved_marketplace_products_select_own_org on public.saved_marketplace_products
+alter table public.marketplace_saved_products enable row level security;
+create policy marketplace_saved_products_select_own_org on public.marketplace_saved_products
   for select to authenticated using (app.is_org_member(organization_id));
-revoke all on public.saved_marketplace_products from public, anon, authenticated, service_role;
-grant select on public.saved_marketplace_products to authenticated;
+revoke all on public.marketplace_saved_products from public, anon, authenticated, service_role;
+grant select on public.marketplace_saved_products to authenticated;
 
 create or replace function public.save_marketplace_product(p_organization_id uuid, p_product_id uuid, p_note text default null)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -149,7 +149,7 @@ begin
      where p.id = p_product_id and app.marketplace_product_b2b_visible(p.id)) then
     raise exception 'product not found' using errcode = 'P0002';
   end if;
-  insert into public.saved_marketplace_products (organization_id, marketplace_product_id, saved_by, note)
+  insert into public.marketplace_saved_products (organization_id, marketplace_product_id, saved_by, note)
   values (p_organization_id, p_product_id, (select auth.uid()), nullif(btrim(coalesce(p_note, '')), ''))
   on conflict (organization_id, marketplace_product_id) do update
     set note = excluded.note, saved_by = excluded.saved_by;
@@ -164,7 +164,7 @@ begin
   if not app.is_org_member(p_organization_id) then
     raise exception 'not a member of this organization' using errcode = '42501';
   end if;
-  delete from public.saved_marketplace_products
+  delete from public.marketplace_saved_products
    where organization_id = p_organization_id and marketplace_product_id = p_product_id;
 end;
 $$;
@@ -187,7 +187,7 @@ begin
   end if;
   return query
   select p.id, p.seller_organization_id, o.name, t.key, p.name_ar, p.name_en, p.brand, s.note, s.created_at
-    from public.saved_marketplace_products s
+    from public.marketplace_saved_products s
     join public.marketplace_products p on p.id = s.marketplace_product_id
     join public.marketplace_product_types t on t.id = p.product_type_id
     join public.organizations o on o.id = p.seller_organization_id and o.deleted_at is null

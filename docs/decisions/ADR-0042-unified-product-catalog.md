@@ -24,7 +24,7 @@ Migrations `20261209150001` and `20261209160001` and their contracts. Existing M
 
 ## Step 2 (migration `20261209170001`)
 
-The B2B side reads the unified product: `b2b_catalog_products` (approved, visible, not archived, live seller), `rfq_items.marketplace_product_id` with `add_rfq_item` accepting a unified product of the RFQ's supplier, and a shortlist for unified products (`saved_marketplace_products`, save/unsave/list). Legacy readers and references stay for the independent publishers (owner decision 2026-12-09: independent publishers are deferred and keep their tables). No price appears anywhere on this side. Images of B2B-only products are not served to buyers yet.
+The B2B side reads the unified product: `b2b_catalog_products` (approved, visible, not archived, live seller), `rfq_items.marketplace_product_id` with `add_rfq_item` accepting a unified product of the RFQ's supplier, and a shortlist for unified products (`marketplace_saved_products`, save/unsave/list). Legacy readers and references stay for the independent publishers (owner decision 2026-12-09: independent publishers are deferred and keep their tables). No price appears anywhere on this side. Images of B2B-only products are not served to buyers yet.
 
 ## What is deferred
 

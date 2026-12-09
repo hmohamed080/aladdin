@@ -32,6 +32,8 @@ select set_config('t.p', (public.marketplace_seller_product_save(jsonb_build_obj
     'attributes', jsonb_build_object('color', 'beige', 'roll_width', 53, 'roll_length', 1000))))) ->> 'id'), true);
 reset role;
 
+select set_config('t.orga_name', (select name from public.organizations where id = :'orga'), true);
+
 -- ===========================================================================
 -- A. Shape
 -- ===========================================================================
@@ -45,8 +47,8 @@ select ok(not has_function_privilege('anon', 'public.b2b_catalog_products(uuid)'
   and not has_function_privilege('anon', 'public.unsave_marketplace_product(uuid,uuid)', 'EXECUTE')
   and not has_function_privilege('anon', 'public.saved_marketplace_products_for(uuid)', 'EXECUTE'),
   'A2. anon may run none of them');
-select ok(not has_table_privilege('authenticated', 'public.saved_marketplace_products', 'INSERT')
-  and not has_table_privilege('anon', 'public.saved_marketplace_products', 'SELECT'),
+select ok(not has_table_privilege('authenticated', 'public.marketplace_saved_products', 'INSERT')
+  and not has_table_privilege('anon', 'public.marketplace_saved_products', 'SELECT'),
   'A3. the shortlist has no direct write grant and no anon read');
 
 -- ===========================================================================
@@ -67,7 +69,7 @@ update public.marketplace_products set review_status = 'approved' where id = cur
 set local role authenticated;
 set local request.jwt.claims = :'c_buyer';
 select is((select r.supplier_name from public.b2b_catalog_products(:'orgb') r where r.id = current_setting('t.p')::uuid),
-  (select name from public.organizations where id = :'orga'), 'B3. an approved product is listed with its supplier');
+  current_setting('t.orga_name'), 'B3. an approved product is listed with its supplier');
 reset role;
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
 set local role authenticated;
@@ -112,18 +114,18 @@ select is((select note from public.saved_marketplace_products_for(:'orgb') limit
 select throws_ok(format($$select public.save_marketplace_product(%L, %L)$$, :'orga', current_setting('t.p')),
   '42501', 'not a member of this organization', 'D3. only a member saves for an organization');
 -- direct table reads: row-level security, not the functions, isolates organizations
-select is((select count(*)::int from public.saved_marketplace_products where organization_id = :'orgb'), 1,
+select is((select count(*)::int from public.marketplace_saved_products where organization_id = :'orgb'), 1,
   'D3a. a member reads their organization''s shortlist rows directly');
 reset role;
 set local role authenticated;
 set local request.jwt.claims = :'c_hana';
-select is((select count(*)::int from public.saved_marketplace_products), 0,
+select is((select count(*)::int from public.marketplace_saved_products), 0,
   'D3b. a member of another organization reads none of them');
 select throws_ok(format($$select * from public.saved_marketplace_products_for(%L)$$, :'orgb'), '42501', 'not a member of this organization',
   'D3c. nor through the list function');
 reset role;
 set local role anon;
-select throws_ok($$select count(*) from public.saved_marketplace_products$$, '42501', null, 'D3d. anon cannot read the table at all');
+select throws_ok($$select count(*) from public.marketplace_saved_products$$, '42501', null, 'D3d. anon cannot read the table at all');
 reset role;
 
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
