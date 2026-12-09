@@ -22,7 +22,7 @@ Each file's remaining importers must be re-checked with `grep` in the removal PR
 |---|---|
 | `products`, `product_images`, `product_prices`, `product_audiences`, `product_image_grants`, `media_videos` (product videos) | Independent publishers (no organization) keep them until the user-owner PR (owner decision 2026-12-09). |
 | `product_offers`, `product_offer_items.product_id` side, `product_offer_audiences` | Legacy offers of independents. |
-| `rfq_items.product_id`, `quotation` / order lines referencing `products` | Historical RFQs, quotes and orders point at legacy products; deleting breaks history. They can only be dropped after an archive/migration decision. |
+| `rfq_items.product_id`, `quotation` / order lines referencing `products` | Historical RFQs, quotes and orders point at legacy products. `rfq_items.product_id` is `on delete set null` and snapshots name/unit, so RFQ history survives a product delete; quotation and order lines must be checked the same way before any delete. Row counts: `docs/operations/legacy-product-counts.sql` (read-only). |
 | Publisher model (`app.*publisher*`, `products_enforce_publisher`) | Still the ownership model of legacy products. |
 
 ## C. Owner decisions (2026-12-09)
