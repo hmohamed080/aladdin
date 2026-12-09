@@ -56,6 +56,19 @@ select pg_temp.patch_channel_function_once(
   'join public.marketplace_stock_locations sl on sl.id = lv.location_id and sl.is_active and sl.channel_use in (''b2c'', ''both'')
       where lv.variant_id = ln.variant_id');
 
+-- Low / out-of-stock notifications follow the same scope: only b2c / both stock moves the Marketplace balance.
+select pg_temp.patch_channel_function_once(
+  'app.marketplace_stock_notify()',
+  'where l.id = new.location_id and l.is_active)',
+  'where l.id = new.location_id and l.is_active and l.channel_use in (''b2c'', ''both''))');
+
+select pg_temp.patch_channel_function_once(
+  'app.marketplace_stock_notify()',
+  'join public.marketplace_stock_locations sl on sl.id = l.location_id and sl.is_active
+   where v.product_id = v_product;',
+  'join public.marketplace_stock_locations sl on sl.id = l.location_id and sl.is_active and sl.channel_use in (''b2c'', ''both'')
+   where v.product_id = v_product;');
+
 -- The seller's warehouses. One per active branch is created the first time the list is read (a branch is never
 -- altered); a seller with no branch and no location gets a 'main' one.
 create or replace function public.marketplace_seller_locations_list(p_organization_id uuid)

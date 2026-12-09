@@ -17,6 +17,11 @@ comment on column public.marketplace_products.review_status is
 comment on column public.marketplace_products.b2b_visible is
   'The seller''s own switch: an approved, non-archived product is visible to B2B buyers while this is true.';
 
+-- The audit log only accepts registered actions.
+select app.audit_actions_add(array[
+  'marketplace_product.approved', 'marketplace_product.rejected',
+  'marketplace_product.b2b_shown', 'marketplace_product.b2b_hidden']);
+
 -- Already published products were accepted before this existed.
 update public.marketplace_products set review_status = 'approved', reviewed_at = now() where status = 'published';
 
