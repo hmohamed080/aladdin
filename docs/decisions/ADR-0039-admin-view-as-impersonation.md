@@ -1,6 +1,6 @@
 # ADR-0039 — Admin View-As: the account opens as its owner sees it (read-only impersonation on a separate address)
 
-- Status: Accepted (owner request, 2026-12-08). Refines `docs/admin/ADMIN_VIEW_AS_ARCHITECTURE.md` (the data-reader design of PR #372). Migration `20261209150001` applied to the **Acceptance** database only (owner approved); **Production untouched.**
+- Status: Accepted (owner request, 2026-12-08). Refines `docs/admin/ADMIN_VIEW_AS_ARCHITECTURE.md` (the data-reader design of PR #372). Migration `20261209180001` applied to the **Acceptance** database only (owner approved); **Production untouched.**
 
 ## Context
 

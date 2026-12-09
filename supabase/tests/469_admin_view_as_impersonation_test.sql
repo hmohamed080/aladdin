@@ -1,4 +1,4 @@
--- pgTAP: Admin View-As — impersonation layer (20261209150001_admin_view_as_impersonation.sql;
+-- pgTAP: Admin View-As — impersonation layer (20261209180001_admin_view_as_impersonation.sql;
 -- docs/decisions/ADR-0039-admin-view-as-impersonation.md).
 --
 --   A. Binding the subject's Auth session to the audited view (admin only, subject's own fresh session, once)
@@ -11,7 +11,7 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(17);
+select plan(18);
 
 \set adminA '55555555-5555-4555-8555-555555555555'
 \set craft  '70000009-0000-4000-8000-000000000009'
@@ -96,7 +96,9 @@ select pg_temp.as_dba();
 select set_config('request.jwt.claims', json_build_object('sub', :'craft', 'role', 'authenticated', 'session_id', :'s_craft2')::text, true);
 select set_config('request.path', '/rpc/my_workspaces', true);
 select set_config('request.method', 'POST', true);
-select lives_ok($$select app.api_pre_request()$$, 'the pre-request hook lets a live view through (and makes it read-only)');
+-- Called directly (not through lives_ok): a subtransaction would be free to discard the transaction-level read-only setting.
+select app.api_pre_request();
+select is(current_setting('transaction_read_only'), 'on', 'the pre-request hook lets a live view through and makes the transaction read-only');
 select pg_temp.act_as(:'craft', :'s_craft2');
 select throws_ok(format($$update public.profiles set display_name = display_name where user_id = %L$$, :'craft'), '25006', null,
   'any write of a live view session fails at the database (read-only transaction)');

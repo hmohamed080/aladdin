@@ -1,3 +1,13 @@
+## Unified product, step 2 (B2B readers and references): implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/unified-product-b2b-references`): migration `20261209170001_unified_product_b2b_references.sql` (B2B catalog reader, RFQ items naming a unified product, shortlist), its contract, pgTAP 472, ADR-0042 step 2. Step 1 (#379) is in `main`; none of it is applied to Acceptance or Production.
+- Hosted deployment: none. Verification: pgTAP only in CI; no screen uses the new functions yet; images of B2B-only products are not served to buyers yet.
+
+## Unified product, step 1 (warehouse channels, admin review, B2B visibility): implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/unified-product-foundation`): migrations `20261209150001_unified_product_stock_channels.sql` and `20261209160001_unified_product_review_b2b_visibility.sql`, their permission contracts, ADR-0042. Earlier gallery, PDF, video, link, delivery, pickup, warranty and units migrations are in `main` and still not applied to Acceptance or Production.
+- Hosted deployment: none. Verification: pgTAP 471 and the guarded checkout patches only in CI; no browser check; contracts derived from the previous one; the hosted gate plan is deferred by the owner. No screen uses the new functions yet.
+
 ## Delivery areas per product type: implemented in the repository, NOT applied to any hosted database - 2026-12-09
 
 - Repository state (`feat/delivery-areas-per-product-type`): migration `20261209110001_marketplace_delivery_type_areas.sql`, its permission contract, ADR-0040 and the per-type section of the Delivery areas screen. Earlier gallery, PDF, video, gallery-size and product-link migrations are in `main` and still not applied to Acceptance or Production.
