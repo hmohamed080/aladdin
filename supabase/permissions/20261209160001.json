@@ -1,6 +1,6 @@
 {
  "version": "20261209160001",
- "source": "Exact function permission contract after 20261209160001_unified_product_review_b2b_visibility.sql: the contract of 20261209150001 plus marketplace_seller_b2b_visibility_set(uuid,boolean) and admin_marketplace_product_decide(uuid,boolean,text) (authenticated) and app.marketplace_product_b2b_visible(uuid).",
+ "source": "Exact function permission contract after 20261209160001_unified_product_review_b2b_visibility.sql: the contract of 20261209150001 plus marketplace_seller_b2b_visibility_set(uuid,boolean) (authenticated) and app.marketplace_product_b2b_visible(uuid).",
  "publicRPCs": [
   "public.invitation_lookup(text)",
   "public.marketplace_public_browse(text,text,text,text,integer,integer,numeric,numeric,jsonb,boolean,integer,text,text,text)",
@@ -19879,43 +19879,6 @@
     "supabase_storage_admin": false
    },
    "signature": "public.admin_marketplace_platform_status()",
-   "schemaUsage": {
-    "anon": true,
-    "service_role": true,
-    "authenticated": true,
-    "authenticator": true,
-    "dashboard_user": true,
-    "supabase_auth_admin": true,
-    "supabase_storage_admin": true
-   }
-  },
-  {
-   "kind": "f",
-   "owner": "postgres",
-   "config": [
-    "search_path=\"\""
-   ],
-   "grants": [
-    {
-     "role": "authenticated",
-     "grantable": false
-    },
-    {
-     "role": "postgres",
-     "grantable": false
-    }
-   ],
-   "definer": true,
-   "effective": {
-    "anon": false,
-    "service_role": false,
-    "authenticated": true,
-    "authenticator": false,
-    "dashboard_user": false,
-    "supabase_auth_admin": false,
-    "supabase_storage_admin": false
-   },
-   "signature": "public.admin_marketplace_product_decide(uuid,boolean,text)",
    "schemaUsage": {
     "anon": true,
     "service_role": true,
