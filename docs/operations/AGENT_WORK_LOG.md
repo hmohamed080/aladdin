@@ -9059,3 +9059,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - `/b2b/catalog`, `/b2b/catalog/[productId]` and `/b2b/saved` read the unified product through `b2b_catalog_page` / `b2b_catalog_product_get` (shared `UnifiedProductDetail`, `UnifiedCatalogResults` with `detailBase`, `b2b-unified-feed` actions). The showroom detail page uses the same component.
 - Engineer request lines: a unified product's type now maps to the canonical request category (`UNIFIED_TYPE_TO_CANONICAL_CATEGORY`), so the composer is seeded with the right category.
 - Still open: independent publishers' offers/products stay on legacy tables; legacy tables removal needs an owner-approved list; admin review UI; warehouse screen; hosted migration apply (NOT applied anywhere).
+
+## 2026-12-09 - Owner decision: independent publishers move to the unified product LATER, as a user-owner
+
+- Decision: independent publishers (no organization) will own unified products through `seller_user_id` beside `seller_organization_id` (exactly one set), NOT a hidden personal organization. Scheduled for a later, separate PR; until then they stay on the legacy tables and offers.
+- That PR starts with an inventory of every function, policy, view and table that assumes an organization owner (seller accounts, RLS, write functions, images, offers, RFQ, B2B catalog, warehouses, My products), shown to the owner before any migration.
