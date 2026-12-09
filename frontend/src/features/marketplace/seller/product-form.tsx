@@ -15,6 +15,7 @@ import {
   setProductPdfAction,
   setProductWarrantyAction,
   setProductUnitsAction,
+  setProductAudiencesAction,
   type GalleryItem,
   type ProductPdf,
 } from "@/server/actions/marketplace-seller";
@@ -25,6 +26,8 @@ import { QueuedImages } from "./queued-images";
 import { MAX_IMAGES_PER_BATCH, MAX_MEDIA_SLOTS, uploadProductImages } from "./image-upload";
 import { GalleryPicker } from "./gallery-picker";
 import { ProductPdfSection } from "./product-pdf-section";
+import { ProductAudiencePicker } from "@/features/showroom-shell/products/product-audience-picker";
+import type { ProductAudienceCode } from "@/features/showroom-shell/products/product-audiences";
 import { ProductWarrantySection } from "./product-warranty-section";
 import { AddStockAtMain, QuantityStepper } from "./stock-editor";
 import { errorKey } from "./errors";
@@ -48,7 +51,9 @@ import {
 } from "./form-model";
 import type { UnitMap } from "../units";
 
-const LIST = "/showroom/marketplace/products";
+const MARKETPLACE_LIST = "/showroom/marketplace/products";
+/** The unified form lives under "My products": the same product, entered once, shown to B2B first. */
+const UNIFIED_LIST = "/showroom/my-products";
 const PAYMENTS = "/showroom/marketplace/payments";
 const DELIVERY = "/showroom/marketplace/delivery";
 
@@ -120,6 +125,8 @@ export function ProductForm({
   storeSetup,
   notice,
   beforeActions,
+  unified = false,
+  audiences: storedAudiences,
 }: {
   organizationId: string;
   schemas: ProductTypeSchema[];
@@ -131,11 +138,18 @@ export function ProductForm({
   notice?: string;
   /** Settings of the saved product that save on their own; shown with the other sections, above the action bar. */
   beforeActions?: ReactNode;
+  /** The unified "My products" form: no price/stock/image required, no store setup or publish (listing is a separate step), plus the B2B audience. */
+  unified?: boolean;
+  /** The B2B audiences stored for this product (unified form). */
+  audiences?: readonly string[];
 }) {
   const { t, locale } = useI18n();
   const ar = locale === "ar";
   const router = useRouter();
   const editing = Boolean(product);
+  const LIST = unified ? UNIFIED_LIST : MARKETPLACE_LIST;
+  const [audiences, setAudiences] = useState<readonly ProductAudienceCode[]>((storedAudiences ?? []) as readonly ProductAudienceCode[]);
+  const savedAudiences = useRef(JSON.stringify([...(storedAudiences ?? [])].sort()));
 
   const initialSchema = schemas.find((s) => s.key === product?.productTypeKey);
   const [draft, setDraft] = useState<ProductDraft>(() =>
@@ -195,8 +209,13 @@ export function ProductForm({
   const galleryRoom = editing ? MAX_MEDIA_SLOTS - confirmedImages.length : MAX_IMAGES_PER_BATCH - queued.length - queuedGallery.length;
   const hasImage = editing ? confirmedImages.some((i) => i.isPrimary && !i.variantId) : queued.length > 0 || queuedGallery.length > 0;
   const issues = useMemo(
-    () => requiredIssues(draft, schema, { storedStock, hasImage }),
-    [draft, schema, storedStock, hasImage],
+    () => {
+      const found = requiredIssues(draft, schema, { storedStock, hasImage, unified });
+      // Who may see the product in B2B is a classification B2B buyers use: at least one audience.
+      if (unified && audiences.length === 0) found.add("audiences");
+      return found;
+    },
+    [draft, schema, storedStock, hasImage, unified, audiences],
   );
   const show = editing || attempted;
   const bad = (id: string) => show && issues.has(id);
@@ -241,6 +260,12 @@ export function ProductForm({
         setError(describe(r.code, r.detail));
         setAction(null);
         return;
+      }
+      let audiencesFailed = false;
+      if (unified && JSON.stringify([...audiences].sort()) !== savedAudiences.current) {
+        const a = await setProductAudiencesAction(r.id, [...audiences]);
+        if (a.ok) savedAudiences.current = JSON.stringify([...audiences].sort());
+        else audiencesFailed = true;
       }
       // First quantities for NEW variants, at the main location, through the ledger.
       // Keyed by product + variant, so a retried save never enters them twice.
@@ -299,15 +324,16 @@ export function ProductForm({
         if (u.ok) savedUnits.current = JSON.stringify(units);
         else unitsFailed = true;
       }
-      if (mode === "draft" && !imageFailures && !unitsFailed) {
+      if (mode === "draft" && !imageFailures && !unitsFailed && !audiencesFailed) {
         router.push(LIST);
         return;
       }
       if (!editing) {
-        router.replace(`${LIST}/${r.id}/edit?created=1${imageFailures ? `&imagesFailed=${imageFailures}` : ""}${unitsFailed ? "&unitsFailed=1" : ""}`);
+        router.replace(`${LIST}/${r.id}/edit?created=1${imageFailures ? `&imagesFailed=${imageFailures}` : ""}${unitsFailed ? "&unitsFailed=1" : ""}${audiencesFailed ? "&audiencesFailed=1" : ""}`);
         return;
       }
-      if (unitsFailed) setError(t("marketplaceSeller.form.unitsFailed"));
+      if (audiencesFailed) setError(t("showroomProducts.audience.saveFailed"));
+      else if (unitsFailed) setError(t("marketplaceSeller.form.unitsFailed"));
       else setOk(t("marketplaceSeller.saved"));
       setAction(null);
       router.refresh();
@@ -473,7 +499,7 @@ export function ProductForm({
                     </LabeledField>
                   </Req>
                   <Req invalid={bad(`v:${v.uid}:price`)}>
-                    <LabeledField label={t("marketplaceSeller.form.price")} htmlFor={`mp-price-${v.uid}`}>
+                    <LabeledField label={t("marketplaceSeller.form.price")} htmlFor={`mp-price-${v.uid}`} hint={unified ? t("marketplaceSeller.form.priceOptionalHint") : undefined}>
                       <Input
                         id={`mp-price-${v.uid}`}
                         dir="ltr"
@@ -583,6 +609,20 @@ export function ProductForm({
         </div>
       </Section>
 
+      {/* ---------------- B2B audience (unified form): who may see the product in B2B ---------------- */}
+      {unified ? (
+        <Section title={t("showroomProducts.audience.title")} hint={t("showroomProducts.audience.hint")}>
+          <Req invalid={bad("audiences")}>
+            <ProductAudiencePicker
+              initial={audiences}
+              disabled={pending}
+              onChange={setAudiences}
+              error={bad("audiences") ? t("showroomProducts.audience.required") : undefined}
+            />
+          </Req>
+        </Section>
+      ) : null}
+
       {/* ---------------- Media: up to 5 slots, one is the main image ---------------- */}
       <Section title={t("marketplaceSeller.image.title")}>
         <Req invalid={bad("images")}>
@@ -650,7 +690,7 @@ export function ProductForm({
       </Section>
 
       {/* ---------------- Store setup: payment + delivery (set once for the whole store) ---------------- */}
-      {setupMissing && status !== "published" ? (
+      {!unified && setupMissing && status !== "published" ? (
         <Section title={t("marketplaceSeller.form.storeSetup")} hint={t("marketplaceSeller.form.storeSetupHint")}>
           <ul className="flex flex-col gap-sm">
             {!setup.paymentReady ? (
@@ -679,7 +719,7 @@ export function ProductForm({
       ) : null}
 
       {/* ---------------- Review record + Publish (opens by itself once approved) ---------------- */}
-      {publication && (status === "draft" || status === "unpublished") ? (
+      {!unified && publication && (status === "draft" || status === "unpublished") ? (
         <div role="status" className={cn("flex flex-wrap items-center justify-between gap-sm rounded-md border p-md", offerPublish ? "border-success/50 bg-success/10" : "bg-surface-2/40")}>
           <p className="text-body text-fg">
             <span className="font-medium">{t("marketplaceSeller.form.reviewTitle")}: </span>
@@ -720,7 +760,7 @@ export function ProductForm({
               {t("marketplaceSeller.form.preview")}
             </Button>
           )}
-          {status !== "published" ? (
+          {!unified && status !== "published" ? (
             <Button variant="outline" onClick={() => submit("draft")} disabled={pending}>
               {action === "draft" ? t("marketplaceSeller.form.saving") : t("marketplaceSeller.form.saveDraft")}
             </Button>

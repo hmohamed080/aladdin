@@ -161,3 +161,23 @@ describe("canOfferPublish", () => {
     expect(canOfferPublish(null)).toBe(false);
   });
 });
+
+describe("requiredIssues in the unified form (ADR-0042)", () => {
+  const unified = { storedStock: false, hasImage: false, unified: true };
+  const base = () => draft().variants[0]!;
+  it("needs no price, stock or image to save", () => {
+    const d = draft({ variants: [{ ...base(), uid: "u1", price: "" }] });
+    const issues = requiredIssues(d, schema, unified);
+    expect(issues.has("v:u1:price")).toBe(false);
+    expect(issues.has("stock")).toBe(false);
+    expect(issues.has("images")).toBe(false);
+  });
+  it("still rejects a price that is typed but not above zero", () => {
+    const d = draft({ variants: [{ ...base(), uid: "u1", price: "0" }] });
+    expect(requiredIssues(d, schema, unified).has("v:u1:price")).toBe(true);
+  });
+  it("keeps the marketplace form strict about price", () => {
+    const d = draft({ variants: [{ ...base(), uid: "u1", price: "" }] });
+    expect(requiredIssues(d, schema, { storedStock: false, hasImage: true }).has("v:u1:price")).toBe(true);
+  });
+});

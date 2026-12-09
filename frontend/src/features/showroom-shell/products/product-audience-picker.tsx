@@ -16,15 +16,21 @@ export function ProductAudiencePicker({
   initial,
   error,
   disabled,
+  onChange,
 }: {
   initial: readonly ProductAudienceCode[];
   error?: string;
   disabled?: boolean;
+  /** Called with the chosen codes after every change (the unified form keeps them in its own state). */
+  onChange?: (codes: readonly ProductAudienceCode[]) => void;
 }) {
   const { t } = useI18n();
   const [selected, setSelected] = useState<readonly ProductAudienceCode[]>(initial);
-  const toggle = (code: ProductAudienceCode) =>
-    setSelected((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));
+  const toggle = (code: ProductAudienceCode) => {
+    const next = selected.includes(code) ? selected.filter((c) => c !== code) : [...selected, code];
+    setSelected(next);
+    onChange?.(next);
+  };
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-sm" data-testid="product-audience" aria-invalid={error ? true : undefined}>
