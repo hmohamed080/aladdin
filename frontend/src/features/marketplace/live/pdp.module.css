@@ -17,6 +17,8 @@
 /* the cell is as tall as its row, so the picture inside it is released where the specifications end */
 .galleryCell { grid-area: gallery; align-self: stretch; min-width: 0; }
 .pinned { position: sticky; inset-block-start: 16px; }
+/* the picture is released 96px before the information column ends (about the last specification rows) instead of at its very end */
+@media (min-width: 768px) { .galleryCell { margin-block-end: 96px; } }
 .info { grid-area: info; display: grid; gap: 14px; min-width: 0; }
 .buy { grid-area: buy; display: grid; gap: 16px; min-width: 0; }
 .card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--pdp-line); border-radius: 16px; background: var(--pdp-surface); }
