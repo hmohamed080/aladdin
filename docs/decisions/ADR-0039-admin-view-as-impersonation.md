@@ -31,6 +31,7 @@ The first View-As (PR #372) showed an account's data inside the admin console. T
 
 ## Residual risks (accepted, documented)
 
+- **Delete-lock exception (deliberate).** Credential-changing writes (password, e-mail, phone, MFA, identities) stay blocked with no time limit while the view's session row still exists in `auth.sessions`. Only deleting the owner's OTHER sessions is time-bound (open, unexpired view). So someone holding an expired-but-unswept view token can still sign the owner out of other sessions (availability harm only, not takeover) until the first sweep or the next view begin. The sweep is not active on Acceptance because pg_cron is not installed. Chosen because two automated security reviews asked for opposite things (bound the lock vs. keep it unbounded); bounding avoids blocking incident response and account closure (cascades, revoking a suspended account's sessions).
 - The subject's access token is held by the admin's browser on the view address while the view is live (≤ 30 minutes, then refused at the database and its session deleted). Auth routes that do not write the three tables above (e.g. sending a reauthentication nonce, signing out the view's own session) are still reachable; none changes credentials.
 - Without pg_cron the sweep needs a trusted caller (see above); until it runs a closed view's Auth session row can linger, but it is already refused by the database.
 - The Auth cookie on the view address is not `HttpOnly` (Supabase's refresh rewrites it in the browser).
