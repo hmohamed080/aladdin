@@ -31,7 +31,13 @@ export default async function NewRfqPage({
     );
   }
 
-  const product = await getCatalogProduct(supabase, org.organizationId, sp.product);
+  // The unified product first (ADR-0042; the DB only returns it when it is visible to this organization), then the legacy one.
+  const { data: unified } = await supabase.rpc("b2b_catalog_product_get", { p_org_id: org.organizationId, p_product_id: sp.product });
+  const u = (unified ?? null) as { id: string; organization_id: string; name_ar: string; name_en: string; supplier_name: string } | null;
+  const legacy = u ? null : await getCatalogProduct(supabase, org.organizationId, sp.product);
+  const product = u
+    ? { id: u.id, name: locale === "ar" ? u.name_ar : u.name_en, organization_id: u.organization_id, supplier_name: u.supplier_name }
+    : legacy;
   if (!product || !product.id || !product.name || !product.organization_id || !product.supplier_name) {
     notFound();
   }
@@ -41,7 +47,7 @@ export default async function NewRfqPage({
 
   return (
     <div className="pb-16 tablet:pb-0">
-      <BackLink href={`/b2b/catalog/${product.id}`}>{product.name}</BackLink>
+      <BackLink href={u ? `/showroom/catalog/${product.id}` : `/b2b/catalog/${product.id}`}>{product.name}</BackLink>
       <PageHeader locale={locale} title={m.commerce.rfq.newTitle} subtitle={m.commerce.rfq.newSubtitle} />
       {isOwnOrg ? (
         <StatePanel title={m.commerce.rfq.selfRfqTitle} body={m.commerce.rfq.selfRfqBody} />

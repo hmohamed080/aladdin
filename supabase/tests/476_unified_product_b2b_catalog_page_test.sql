@@ -45,6 +45,7 @@ select is((public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) ->> '
 select public.save_marketplace_product(:'orgb', current_setting('t.p')::uuid);
 select is(public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) -> 'items' -> 0 ->> 'name_en', 'Catalog page wallpaper', 'C2. a saved product is on the shortlist page');
 select is((public.b2b_catalog_page(:'orgb', null, null, null, 24, 0, true) ->> 'total')::int, 1, 'C3. with the right total');
+select is((public.showroom_home_metrics(:'orgb', '2000-01-01', '2100-01-01') ->> 'saved_products')::int, 1, 'C5. the Home saved figure counts it');
 reset role;
 
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
