@@ -80,7 +80,7 @@ function draftFrom(detail: SellerProductDetail, schema: ProductTypeSchema | unde
       id: v.id,
       sku: v.sku,
       sellingUnit: (SELLING_UNITS as readonly string[]).includes(v.selling_unit) ? (v.selling_unit as VariantDraft["sellingUnit"]) : "",
-      price: String(v.price_egp),
+      price: v.price_egp == null ? "" : String(v.price_egp),
       status: v.status,
       attributes: toValues(v.attributes),
       initialQty: "",

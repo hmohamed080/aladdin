@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { formatCount } from "@/lib/ui/format";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { createTranslator, getMessages } from "@/lib/i18n/translate";
 import { requireShowroomContext } from "@/features/showroom-shell/context";
@@ -68,6 +69,16 @@ export default async function ShowroomEditProductPage({
           </Link>
         }
       />
+      {Number(sp.imagesFailed) > 0 ? (
+        <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-fg-secondary">
+          {getMessages(locale).marketplaceSeller.image.queuedFailed.replace("{count}", formatCount(Math.min(99, Number(sp.imagesFailed)), locale))}
+        </p>
+      ) : null}
+      {sp.unitsFailed ? (
+        <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-fg-secondary">
+          {getMessages(locale).marketplaceSeller.form.unitsFailed}
+        </p>
+      ) : null}
       {sp.audiencesFailed ? (
         <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-warning">{t("showroomProducts.audience.saveFailed")}</p>
       ) : null}

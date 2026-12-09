@@ -52,7 +52,7 @@ export async function ShowroomMyProducts({
   // The category chips are the Marketplace categories (the product types' parents), one chip each.
   const categories = [...new Map(schemas.map((s) => [s.categoryKey, locale === "ar" ? s.categoryNameAr : s.categoryNameEn])).entries()];
   // A lifecycle change re-renders this page with fresh rows: the list restarts from them (new key).
-  const listKey = `${params.q ?? ""}|${params.category ?? ""}|${params.status ?? ""}|${params.sort}|${cards.map((c) => `${c.id}.${c.version}.${c.archivedAt ? 1 : 0}`).join(",")}`;
+  const listKey = `${params.q ?? ""}|${params.category ?? ""}|${params.status ?? ""}|${params.sort}|${cards.map((c) => `${c.id}.${c.version}.${c.status}.${c.archivedAt ? 1 : 0}`).join(",")}`;
 
   const filtered = Boolean(params.q || params.category || params.status);
   const href = (patch: { status?: MyProductsStatusFilter | ""; category?: string }) => {
