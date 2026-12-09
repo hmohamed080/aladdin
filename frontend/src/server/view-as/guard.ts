@@ -6,7 +6,7 @@ import { getServerSupabase } from "@/lib/supabase/server";
 import { isViewAsEnabled } from "@/lib/env/view-as";
 import { can } from "@/lib/permissions/admin";
 import { loadAdminAccess } from "@/server/authorization/admin";
-import type { ViewAsKind } from "@/lib/admin/view-as/registry";
+import { isViewAsKind, type ViewAsKind } from "@/lib/admin/view-as/registry";
 
 /**
  * The Admin View-As door (docs/admin/ADMIN_VIEW_AS_ARCHITECTURE.md §4.4, §5).
@@ -46,11 +46,11 @@ export function parseViewAsSession(raw: unknown): ViewAsContext | null {
   const subjectUserId = str(r.subject_user_id);
   const startedAt = str(r.started_at);
   const expiresAt = str(r.expires_at);
-  if (!sessionId || !subjectUserId || !startedAt || !expiresAt || r.kind !== "craftsman") return null;
+  if (!sessionId || !subjectUserId || !startedAt || !expiresAt || !isViewAsKind(r.kind)) return null;
   if (Number.isNaN(Date.parse(expiresAt)) || Date.parse(expiresAt) <= Date.now()) return null;
   return {
     sessionId,
-    kind: "craftsman",
+    kind: r.kind,
     subjectUserId,
     subjectName: typeof r.subject_name === "string" ? r.subject_name : "",
     startedAt,

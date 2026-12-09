@@ -164,7 +164,7 @@ Out of scope for this slice: Network, Settings, Offers, anything that edits.
 2. **Even a stray action cannot touch the target.** Server actions run as the *Admin's* session, so they can only ever change the Admin's own rows — which is why the route tree must not render them (a misleading edit of the Admin's own data is the real risk, and the import-graph test removes it).
 3. **Database:** every `admin_view_*` function is `STABLE` (cannot write); the only writes are `admin_view_as_begin` / `_end` (session + audit). No `INSERT/UPDATE/DELETE` policy references `view_as`.
 4. **Link scope:** 56 files hard-code `/home/...` links. A small `LinkScope` context maps a product path to the active shell (`/home/work` → `/admin/users/<id>/view/work`); the default scope is the identity function, so normal sessions are unchanged. Navigation therefore can never land on the Admin's *own* craftsman data. A test fails if a view-as page renders an `href` that begins with `/home`.
-5. **Banner:** a persistent "Admin View — Read Only" bar with the subject's name, account kind, session expiry and **Return to admin** (calls `admin_view_as_end`).
+5. **No banner (superseded by ADR-0039):** the account renders exactly as its owner sees it, on a separate address in the same tab; access closes when the tab is closed or navigates away (beacon to `/view-as/end`). Superseded: the earlier persistent "Admin View — Read Only" bar and the visible session expiry.
 
 ## 8. Reusability: account-kind registry
 

@@ -7,11 +7,16 @@ const rpc = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: vi.fn(async () => ({ rpc })) }));
 const loadAdminAccess = vi.fn();
 vi.mock("@/server/authorization/admin", () => ({ loadAdminAccess }));
+const issueViewAsSession = vi.fn();
+const endViewAsAuthSession = vi.fn();
+vi.mock("@/lib/supabase/admin-server", () => ({ issueViewAsSession, endViewAsAuthSession }));
 
 const { POST } = await import("./route");
 
 const ID = "70000009-0000-4000-8000-000000000009";
 const ORIGIN = "https://app.example";
+const VIEW_ORIGIN = "https://view.example";
+const KEY = Buffer.alloc(32, 7).toString("base64");
 const session = () => ({
   session_id: "s1",
   kind: "craftsman",
@@ -25,19 +30,37 @@ const call = (id = ID, headers: Record<string, string> = { origin: ORIGIN, "sec-
 
 beforeEach(() => {
   rpc.mockReset();
+  issueViewAsSession.mockReset();
+  endViewAsAuthSession.mockReset();
   loadAdminAccess.mockReset();
   loadAdminAccess.mockResolvedValue({ isStaff: true, rank: 80, permissions: ["users.view_as"], roles: [] });
-  rpc.mockResolvedValue({ data: session(), error: null });
+  rpc.mockImplementation(async (name: string) => {
+    if (name === "admin_view_as_begin") return { data: session(), error: null };
+    if (name === "admin_view_as_attach_session") return { data: true, error: null };
+    return { data: 0, error: null };
+  });
+  issueViewAsSession.mockResolvedValue({ accessToken: "ACCESS-TOKEN-X", refreshToken: "REFRESH-TOKEN-X", authSessionId: "11111111-1111-4111-8111-111111111111" });
   vi.stubEnv("ADMIN_VIEW_AS_ENABLED", "true");
+  vi.stubEnv("VIEW_AS_ORIGIN", VIEW_ORIGIN);
+  vi.stubEnv("VIEW_AS_TICKET_KEY", KEY);
 });
 afterEach(() => vi.unstubAllEnvs());
 
 describe("POST /admin/users/[id]/view/start — the only place a view session opens", () => {
-  it("opens the audited session for a same-origin POST and lands on the view (303, never cached)", async () => {
+  it("opens the audited session, binds the issued Auth session and hands a sealed ticket to the VIEW address (never cached)", async () => {
     const res = await call();
+    expect(res.status).toBe(200);
+    expect(rpc).toHaveBeenCalledWith("admin_view_as_end_all");
     expect(rpc).toHaveBeenCalledWith("admin_view_as_begin", { p_subject: ID, p_kind: "craftsman" });
-    expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe(`${ORIGIN}/admin/users/${ID}/view`);
+    expect(rpc).toHaveBeenCalledWith("admin_view_as_attach_session", {
+      p_subject: ID,
+      p_kind: "craftsman",
+      p_subject_auth_session: "11111111-1111-4111-8111-111111111111",
+    });
+    const html = await res.text();
+    expect(html).toContain(`action="${VIEW_ORIGIN}/view-as/enter"`);
+    expect(html).toContain('name="ticket"');
+    expect(html).not.toContain("ACCESS-TOKEN-X"); // the raw tokens are sealed, never in the page
     expect(res.headers.get("cache-control")).toBe("private, no-store");
   });
 
@@ -50,20 +73,43 @@ describe("POST /admin/users/[id]/view/start — the only place a view session op
     const res = await call(ID, headers);
     expect(res.status).toBe(403);
     expect(rpc).not.toHaveBeenCalled();
+    expect(issueViewAsSession).not.toHaveBeenCalled();
   });
 
-  it("404s when the feature is off, the id is malformed, or the caller lacks users.view_as", async () => {
+  it("404s when the feature is off, not configured, the id is malformed, or the caller lacks users.view_as", async () => {
     vi.stubEnv("ADMIN_VIEW_AS_ENABLED", "false");
     expect((await call()).status).toBe(404);
     vi.stubEnv("ADMIN_VIEW_AS_ENABLED", "true");
+    vi.stubEnv("VIEW_AS_ORIGIN", "");
+    expect((await call()).status).toBe(404);
+    vi.stubEnv("VIEW_AS_ORIGIN", VIEW_ORIGIN);
+    vi.stubEnv("VIEW_AS_TICKET_KEY", "");
+    expect((await call()).status).toBe(404);
+    vi.stubEnv("VIEW_AS_TICKET_KEY", KEY);
     expect((await call("nope")).status).toBe(404);
     loadAdminAccess.mockResolvedValue({ isStaff: true, rank: 60, permissions: ["users.verify"], roles: [] });
     expect((await call()).status).toBe(404);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith("admin_view_as_begin", expect.anything());
+    expect(issueViewAsSession).not.toHaveBeenCalled();
   });
 
-  it("404s whatever the database refuses (ineligible / unknown / lower-ranked subject: same answer)", async () => {
-    rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "not permitted" } });
+  it("404s whatever the database refuses (ineligible / unknown / lower-ranked subject: same answer) and issues no session", async () => {
+    rpc.mockImplementation(async (name: string) =>
+      name === "admin_view_as_begin" ? { data: null, error: { code: "42501", message: "not permitted" } } : { data: 0, error: null },
+    );
     expect((await call()).status).toBe(404);
+    expect(issueViewAsSession).not.toHaveBeenCalled();
+  });
+
+  it("closes the audited view and the issued Auth session when binding fails (nothing reaches the browser)", async () => {
+    rpc.mockImplementation(async (name: string) => {
+      if (name === "admin_view_as_begin") return { data: session(), error: null };
+      if (name === "admin_view_as_attach_session") return { data: false, error: null };
+      return { data: 0, error: null };
+    });
+    const res = await call();
+    expect(res.status).toBe(404);
+    expect(endViewAsAuthSession).toHaveBeenCalledWith("ACCESS-TOKEN-X");
+    expect(rpc).toHaveBeenCalledWith("admin_view_as_end", { p_subject: ID, p_kind: "craftsman" });
   });
 });

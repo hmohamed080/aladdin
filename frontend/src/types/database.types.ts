@@ -10585,6 +10585,10 @@ export type Database = {
         Args: { p_kind?: string; p_subject: string }
         Returns: boolean
       }
+      admin_view_as_attach_session: {
+        Args: { p_kind?: string; p_subject: string; p_subject_auth_session: string }
+        Returns: boolean
+      }
       admin_view_as_end_all: { Args: never; Returns: number }
       admin_view_craftsman_dashboard: { Args: { p_subject: string }; Returns: Json }
       admin_view_craftsman_points: { Args: { p_limit?: number; p_subject: string }; Returns: Json }
@@ -13500,6 +13504,7 @@ export type Database = {
         Args: { p_id: string; p_size: number }
         Returns: undefined
       }
+      view_as_context: { Args: never; Returns: Json }
       video_upload_resolve: { Args: { p_id: string }; Returns: Json }
     }
     Enums: {

@@ -1,3 +1,4 @@
+import { ImpersonationBannerGate } from "@/features/admin-view-as/impersonation-banner-gate";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
@@ -74,6 +75,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-dvh bg-canvas text-fg" suppressHydrationWarning>
         <ThemeSync />
         {children}
+        <ImpersonationBannerGate />
         {/* The one toast region (transient confirmations that outlive the dialog or control that raised them). */}
         <Toaster dismissLabel={createTranslator(locale)("common.close")} />
         {gtmScript ? (
