@@ -111,6 +111,19 @@ select is((select count(*)::int from public.saved_marketplace_products_for(:'org
 select is((select note from public.saved_marketplace_products_for(:'orgb') limit 1), 'for the villa', 'D2. with its note');
 select throws_ok(format($$select public.save_marketplace_product(%L, %L)$$, :'orga', current_setting('t.p')),
   '42501', 'not a member of this organization', 'D3. only a member saves for an organization');
+-- direct table reads: row-level security, not the functions, isolates organizations
+select is((select count(*)::int from public.saved_marketplace_products where organization_id = :'orgb'), 1,
+  'D3a. a member reads their organization''s shortlist rows directly');
+reset role;
+set local role authenticated;
+set local request.jwt.claims = :'c_hana';
+select is((select count(*)::int from public.saved_marketplace_products), 0,
+  'D3b. a member of another organization reads none of them');
+select throws_ok(format($$select * from public.saved_marketplace_products_for(%L)$$, :'orgb'), '42501', 'not a member of this organization',
+  'D3c. nor through the list function');
+reset role;
+set local role anon;
+select throws_ok($$select count(*) from public.saved_marketplace_products$$, '42501', null, 'D3d. anon cannot read the table at all');
 reset role;
 
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
@@ -127,6 +140,22 @@ set local request.jwt.claims = :'c_buyer';
 select public.unsave_marketplace_product(:'orgb', current_setting('t.p')::uuid);
 select is((select count(*)::int from public.saved_marketplace_products_for(:'orgb')), 0, 'D6. unsave removes it');
 reset role;
+
+-- a seller that is no longer active leaves the shortlist and cannot be saved
+set local role authenticated;
+set local request.jwt.claims = :'c_buyer';
+select public.save_marketplace_product(:'orgb', current_setting('t.p')::uuid);
+reset role;
+update public.organizations set status = 'suspended' where id = :'orga';
+set local role authenticated;
+set local request.jwt.claims = :'c_buyer';
+select is((select count(*)::int from public.saved_marketplace_products_for(:'orgb')), 0, 'D7. a suspended seller''s product drops out of the shortlist');
+select throws_ok(format($$select public.save_marketplace_product(%L, %L)$$, :'orgb', current_setting('t.p')),
+  'P0002', 'product not found', 'D8. and cannot be saved');
+select ok(not exists (select 1 from public.b2b_catalog_products(:'orgb') r where r.id = current_setting('t.p')::uuid),
+  'D9. nor listed in the catalog');
+reset role;
+update public.organizations set status = 'active' where id = :'orga';
 
 select * from finish();
 rollback;

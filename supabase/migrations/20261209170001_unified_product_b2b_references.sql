@@ -57,6 +57,10 @@ begin
     where id = p_product_id and organization_id = v_r.supplier_org_id
       and status = 'published' and deleted_at is null;
   if found then
+    -- the audience rule of the legacy path (20261015090018): the requesting workspace must be allowed to see it
+    if not app.product_visible_to(v_prod.id, v_r.requester_org_id, app.org_product_audience(v_r.requester_org_id)) then
+      raise exception 'product is not a published product of the supplier organization' using errcode = '22023';
+    end if;
     insert into public.rfq_items (rfq_id, product_id, product_name, unit, quantity, note)
     values (p_rfq_id, v_prod.id, v_prod.name, v_prod.unit, p_quantity, p_note)
     returning id into v_id;
@@ -64,7 +68,9 @@ begin
   end if;
   select * into v_mp from public.marketplace_products
     where id = p_product_id and seller_organization_id = v_r.supplier_org_id
-      and app.marketplace_product_b2b_visible(id);
+      and app.marketplace_product_b2b_visible(id)
+      and exists (select 1 from public.organizations o
+                   where o.id = seller_organization_id and o.deleted_at is null and o.status = 'active'::public.org_status);
   if not found then
     raise exception 'product is not a published product of the supplier organization' using errcode = '22023';
   end if;
@@ -139,6 +145,7 @@ begin
   if not exists (
     select 1 from public.marketplace_products p
       join public.organizations o on o.id = p.seller_organization_id and o.deleted_at is null
+                                  and o.status = 'active'::public.org_status
      where p.id = p_product_id and app.marketplace_product_b2b_visible(p.id)) then
     raise exception 'product not found' using errcode = 'P0002';
   end if;
@@ -164,7 +171,7 @@ $$;
 revoke execute on function public.unsave_marketplace_product(uuid, uuid) from public, anon;
 grant execute on function public.unsave_marketplace_product(uuid, uuid) to authenticated;
 
--- The shortlist, newest first. A product that stopped being visible to B2B drops out of the list (the row stays).
+-- The shortlist, newest first. A product that stopped being visible to B2B, or whose seller is no longer active, drops out of the list (the row stays).
 create or replace function public.saved_marketplace_products_for(p_organization_id uuid)
 returns table (
   id uuid, organization_id uuid, supplier_name text, product_type_key text, name_ar text, name_en text,
@@ -184,6 +191,7 @@ begin
     join public.marketplace_products p on p.id = s.marketplace_product_id
     join public.marketplace_product_types t on t.id = p.product_type_id
     join public.organizations o on o.id = p.seller_organization_id and o.deleted_at is null
+                                and o.status = 'active'::public.org_status
    where s.organization_id = p_organization_id and app.marketplace_product_b2b_visible(p.id)
    order by s.created_at desc, p.id;
 end;
