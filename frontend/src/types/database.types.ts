@@ -11805,6 +11805,18 @@ export type Database = {
         Args: { p_slug: string }
         Returns: number
       }
+      marketplace_public_units: {
+        Args: { p_slug: string }
+        Returns: Json
+      }
+      marketplace_seller_units_get: {
+        Args: { p_product_id: string }
+        Returns: Json
+      }
+      marketplace_seller_units_set: {
+        Args: { p_product_id: string; p_units: Json }
+        Returns: Json
+      }
       marketplace_seller_warranty_get: {
         Args: { p_product_id: string }
         Returns: number

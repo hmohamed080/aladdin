@@ -10,7 +10,7 @@ import { ProductLinkField } from "@/features/marketplace/seller/product-link-fie
 import { ProductVideoSection } from "@/features/marketplace/seller/product-video-section";
 import { listMarketplaceGalleryVideos, listMarketplaceVideos } from "@/server/queries/videos";
 import { videoEnabled } from "@/server/video/playback";
-import { loadProductTypeSchemas, loadSellerProduct, loadSellerProductLink, loadStoreSetup } from "@/server/queries/marketplace-seller-catalog";
+import { loadProductTypeSchemas, loadSellerProduct, loadSellerProductLink, loadSellerProductUnits, loadStoreSetup } from "@/server/queries/marketplace-seller-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +26,14 @@ export default async function EditMarketplaceProductPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; imagesFailed?: string }>;
+  searchParams: Promise<{ created?: string; imagesFailed?: string; unitsFailed?: string }>;
 }) {
   const { supabase, org, locale } = await requireApprovedSeller();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [product, link, schemas, storeSetup, sp] = await Promise.all([
+  const [product, units, link, schemas, storeSetup, sp] = await Promise.all([
     loadSellerProduct(supabase, id),
+    loadSellerProductUnits(supabase, id),
     loadSellerProductLink(supabase, id),
     loadProductTypeSchemas(supabase),
     loadStoreSetup(supabase, org.organizationId),
@@ -57,12 +58,18 @@ export default async function EditMarketplaceProductPage({
           {t.image.queuedFailed.replace("{count}", formatCount(Math.min(99, Number(sp.imagesFailed)), locale))}
         </p>
       ) : null}
+      {sp.unitsFailed ? (
+        <p role="alert" className="rounded-md border border-warning/40 bg-warning/10 px-md py-sm text-label text-fg-secondary">
+          {t.form.unitsFailed}
+        </p>
+      ) : null}
       {link ? <ProductLinkField path={link.path} code={link.code} /> : null}
       <ProductForm
         key={product.id}
         organizationId={org.organizationId}
         schemas={schemas}
         product={product}
+        units={units}
         storeSetup={storeSetup}
         notice={sp.created ? t.created : undefined}
         beforeActions={<ReturnabilityToggle key={`returns-${product.id}`} organizationId={org.organizationId} productId={product.id} initial={product.nonReturnable === true} locale={locale} />}

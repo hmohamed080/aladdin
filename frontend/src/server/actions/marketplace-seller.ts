@@ -444,6 +444,15 @@ export async function setProductWarrantyAction(productId: string, months: number
   return { ok: true };
 }
 
+/** The unit chosen for each measurement field (ADR-0040); an empty map removes the choice. */
+export async function setProductUnitsAction(productId: string, units: Record<string, string>): Promise<SellerResult<Record<never, never>>> {
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("marketplace_seller_units_set", { p_product_id: productId, p_units: units });
+  if (error) return { ok: false, ...fail(error) };
+  revalidatePath(PRODUCTS_PATH);
+  return { ok: true };
+}
+
 /* ---------- the optional PDF of a product (ADR-0035) ---------- */
 
 export type ProductPdf = { fileId: string; name: string | null };

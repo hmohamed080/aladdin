@@ -8565,6 +8565,8 @@ export const en = {
     created: "Draft created. You can now add images.",
     saved: "Changes saved.",
     form: {
+      unitOf: "Unit of {field}",
+      unitsFailed: "The product was saved, but its units were not. The values are kept in the standard unit.",
       basicInfo: "Basic information",
       productType: "Product type",
       chooseType: "Choose a product type",
