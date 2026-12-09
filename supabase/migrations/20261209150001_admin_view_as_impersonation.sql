@@ -260,3 +260,54 @@ revoke all on function app.view_as_kind_matches(text, uuid) from public, anon, a
 alter table public.admin_view_sessions drop constraint if exists ck_admin_view_sessions_kind;
 alter table public.admin_view_sessions
   add constraint ck_admin_view_sessions_kind check (account_kind in ('craftsman', 'engineer', 'showroom'));
+
+-- ---------------------------------------------------------------------------
+-- 8. A live view also requires that the INITIATING administrator is still authorised. The viewed session authenticates as the
+--    subject, so nothing else rechecks the admin: if users.view_as is revoked or the admin is suspended/deactivated while a view
+--    is open, the view is 'closed' on its very next request (and the beacon/sweep then only tidies up).
+-- ---------------------------------------------------------------------------
+create or replace function app.view_as_admin_authorised(p_admin uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+      from public.admin_role_assignments a
+      join public.admin_roles r on r.id = a.role_id
+      join public.admin_role_permissions rp on rp.role_id = r.id and rp.permission_key = 'users.view_as'
+      join public.admin_permissions p on p.key = rp.permission_key
+      join public.users u on u.id = a.user_id
+     where a.user_id = p_admin
+       and a.is_active and r.status = 'active' and p.is_active
+       and a.scope_type = 'platform'
+       and u.status not in ('suspended', 'deactivated'));
+$$;
+revoke all on function app.view_as_admin_authorised(uuid) from public, anon, authenticated, service_role;
+
+create or replace function app.view_as_session_state()
+returns text
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_session uuid;
+  v_s       public.admin_view_sessions;
+begin
+  begin
+    v_session := nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'session_id', '')::uuid;
+  exception when others then
+    return 'none';
+  end;
+  if v_session is null then return 'none'; end if;
+  select * into v_s from public.admin_view_sessions s where s.subject_auth_session_id = v_session;
+  if not found then return 'none'; end if;
+  if v_s.ended_at is null and v_s.expires_at > now() and app.view_as_admin_authorised(v_s.admin_user_id) then return 'live'; end if;
+  return 'closed';
+end;
+$$;
+revoke all on function app.view_as_session_state() from public, anon, authenticated, service_role;

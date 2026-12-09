@@ -23,7 +23,14 @@ export function ImpersonationBanner() {
         staying = false;
       }
     };
+    // A same-document navigation (a client-side link) finishes without unloading: the page is not "leaving" any more. A real
+    // document navigation never fires these, it unloads (pagehide) while `staying` is still set.
+    const onNavigateDone = () => {
+      staying = false;
+    };
     nav?.addEventListener("navigate", onNavigate);
+    nav?.addEventListener("navigatesuccess", onNavigateDone);
+    nav?.addEventListener("navigateerror", onNavigateDone);
     // Browsers without the Navigation API: a click on a link of this address counts as staying.
     // Keyboard activation of a link that is not viewable does nothing (the mouse is already blocked by CSS).
     const onBlockedLink = (event: MouseEvent) => {
@@ -36,7 +43,13 @@ export function ImpersonationBanner() {
     document.addEventListener("click", onBlockedLink, true);
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (link && link.origin === location.origin) staying = true;
+      if (link && link.origin === location.origin) {
+        staying = true;
+        // Without the Navigation API: a client-side navigation leaves no signal, so the flag lapses unless the page unloads first.
+        window.setTimeout(() => {
+          staying = false;
+        }, 1500);
+      }
     };
     if (!nav) document.addEventListener("click", onClick, true);
 
@@ -52,6 +65,8 @@ export function ImpersonationBanner() {
     window.addEventListener("pageshow", onPageShow);
     return () => {
       nav?.removeEventListener("navigate", onNavigate);
+      nav?.removeEventListener("navigatesuccess", onNavigateDone);
+      nav?.removeEventListener("navigateerror", onNavigateDone);
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("click", onBlockedLink, true);
       window.removeEventListener("pagehide", onPageHide);
