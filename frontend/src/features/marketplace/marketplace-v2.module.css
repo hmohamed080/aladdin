@@ -80,3 +80,23 @@ a.official:hover { text-decoration: underline; }
 .compact .title { font-size: 1.1875rem; font-weight: 700; line-height: 1.35; }
 .compact .price { margin-block-start: var(--space-1); color: var(--danger); }
 .compact .price strong { color: var(--danger); font-size: 1.4375rem; font-weight: 700; }
+.mediaBox { position: relative; }
+/* Noon-style quick add: a "+" square in the corner of the photo instead of a full-width button */
+.quickAdd { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); z-index: 2; display: grid; }
+.quick { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--landing-sand); border-radius: 10px; background: var(--landing-raised); color: var(--landing-navy); box-shadow: 0 1px 3px color-mix(in srgb, var(--landing-navy) 18%, transparent); cursor: pointer; transition: background-color .2s ease, color .2s ease, transform .1s ease; }
+.quick:hover { background: var(--landing-sand); }
+.quick:active { transform: scale(.94); }
+.quick:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+.quick:disabled { color: color-mix(in srgb, var(--landing-navy) 35%, transparent); cursor: not-allowed; }
+.quickDone, .quickDone:hover { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
+/* the stepper and the cart mark are blue, as on Noon (owner reference); matched by eye from a screenshot */
+.stepper, .cartBadge { display: inline-flex; align-items: center; height: 48px; border-radius: 12px; background: #0a7cff; color: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .2); animation: quickIn .18s ease-out; }
+.stepBtn { display: grid; place-items: center; width: 44px; height: 48px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.stepBtn:hover { background: rgb(255 255 255 / .16); }
+.stepBtn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.stepCount { min-width: 28px; text-align: center; font-size: 1.125rem; font-weight: 700; }
+.cartBadge { position: relative; justify-content: center; width: 48px; padding-block-start: 8px; }
+.cartBadge:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+.cartCount { position: absolute; inset-block-start: 5px; inset-inline-start: 15px; min-width: 14px; font-size: .9375rem; font-weight: 700; line-height: 1; text-align: center; }
+@keyframes quickIn { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .stepper, .cartBadge { animation: none; } }

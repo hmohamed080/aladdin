@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { CartAddButton } from "./cart-add-button";
+import { LIVE_CART_KEY } from "./live-cart-store";
 import { ViewerContext, type Viewer } from "./viewer-context";
 
 const wrap = (viewer: Viewer, node: ReactNode) => (
@@ -35,5 +36,49 @@ describe("a showroom's own people cannot buy from it", () => {
     expect(screen.getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
     rerender(wrap(own, <CartAddButton slug="p-a" sku="A" inStock />));
     expect(screen.getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
+  });
+});
+
+describe("the quick add (+) on a compact card", () => {
+  const guest = { signedIn: false, ownSellers: [] };
+
+  it("is an icon-only button that still has the words for screen readers, and adds the product", () => {
+    render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+    const button = screen.getByRole("button", { name: /Add to cart/ });
+    expect(button.textContent?.trim()).toBe("Add to cart");
+    expect(button.querySelector("svg")).not.toBeNull();
+    fireEvent.click(button);
+    expect(window.localStorage.getItem(LIVE_CART_KEY)).toContain('"p-a"');
+  });
+
+  it("turns into a stepper after the add, changes the count, removes at one, then folds into a cart mark", () => {
+    vi.useFakeTimers();
+    try {
+      render(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock quick />));
+      fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+      expect(screen.getByRole("status", { name: "" }).textContent).toBe("1");
+      fireEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
+      expect(screen.getByText("2")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Decrease quantity" }));
+      expect(screen.getByText("1")).toBeInTheDocument();
+      // at one the left control removes the product and the plus comes back
+      fireEvent.click(screen.getByRole("button", { name: "Remove from cart" }));
+      expect(screen.getByRole("button", { name: /Add to cart/ })).toBeInTheDocument();
+      expect(window.localStorage.getItem(LIVE_CART_KEY) ?? "[]").not.toContain('"p-a"');
+
+      fireEvent.click(screen.getByRole("button", { name: /Add to cart/ }));
+      act(() => { vi.advanceTimersByTime(3000); });
+      const mark = screen.getByRole("link", { name: /View cart \(1\)/ });
+      expect(mark.getAttribute("href")).toBe("/market/cart");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("opens the product page when there are several variants, and is disabled when out of stock", () => {
+    const { rerender } = render(wrap(guest, <CartAddButton slug="p-a" sku={null} inStock quick />));
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/market/products/p-a");
+    rerender(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock={false} quick />));
+    expect(screen.getByRole("button")).toBeDisabled();
   });
 });

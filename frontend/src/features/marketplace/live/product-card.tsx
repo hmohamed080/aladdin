@@ -56,6 +56,7 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
   const notDelivered = item.delivery?.status === "not_available";
   return (
     <article className={compact ? `${styles.card} ${styles.compact}` : styles.card} data-product-type={item.product_type_key}>
+      <div className={styles.mediaBox}>
       <Link href={href} className={styles.media} aria-label={title}>
         {item.image_id ? (
           // eslint-disable-next-line @next/next/no-img-element -- media Worker / no-store proxy; next/image would re-cache it
@@ -66,6 +67,12 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
           </span>
         )}
       </Link>
+      {compact && isMarketplaceOrderingEnabled() ? (
+        <div className={styles.quickAdd}>
+          <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={styles.quick} doneClassName={styles.quickDone} quick />
+        </div>
+      ) : null}
+      </div>
       <div className={styles.body}>
         <p className={styles.sellerLine}>
           {item.seller_slug ? <Link href={`/market/sellers/${item.seller_slug}`}>{item.seller_name}</Link> : <span>{item.seller_name}</span>}
@@ -106,7 +113,7 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
         {notDelivered ? <p className={styles.pickup}>{d.notDelivered}</p> : null}
         {item.delivery?.pickup_available ? <p className={styles.pickup}>{d.pickup}</p> : null}
         {item.stock_left ? <p className={styles.lowStock}>{d.onlyLeft(fmtNum(item.stock_left, locale))}</p> : null}
-        {isMarketplaceOrderingEnabled() ? (
+        {!compact && isMarketplaceOrderingEnabled() ? (
           <div className={styles.cardAction}>
             <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={cart.cardCart} doneClassName={cart.cardCartDone} />
           </div>
