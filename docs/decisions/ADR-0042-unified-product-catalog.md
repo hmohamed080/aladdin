@@ -26,6 +26,10 @@ Migrations `20261209150001` and `20261209160001` and their contracts. Existing M
 
 The B2B side reads the unified product: `b2b_catalog_products` (approved, visible, not archived, live seller), `rfq_items.marketplace_product_id` with `add_rfq_item` accepting a unified product of the RFQ's supplier, and a shortlist for unified products (`marketplace_saved_products`, save/unsave/list). Legacy readers and references stay for the independent publishers (owner decision 2026-12-09: independent publishers are deferred and keep their tables). No price appears anywhere on this side. Images of B2B-only products are not served to buyers yet.
 
+## Step 3 (migration `20261209180001`)
+
+Images of B2B-visible products. A third, narrower door on the PRIVATE read path: a signed-in buyer reads a verified image of a product that B2B can see (`app.marketplace_b2b_image_visible`, added to `app.marketplace_media_can_read` by a guarded patch), and `b2b_product_images` lists them. The public door is unchanged: an anonymous visitor still sees only what the Marketplace publishes. Hiding or archiving a product, or suspending its seller, closes the door on the next request.
+
 ## What is deferred
 
-Offers (their items will name the unified product; owner decision), the buyer-side image path for B2B-only products, the frontend pages for the new readers; the unified "My products" form and the pick-from-catalog screen; the warehouse screen; requiring `approved` before a Marketplace listing; the audience ("who may see it") model on the unified product; dropping the legacy tables and screens (separate PR, needs the owner's approval of what is removed).
+Offers (their items will name the unified product; owner decision), the frontend pages for the new readers; the unified "My products" form and the pick-from-catalog screen; the warehouse screen; requiring `approved` before a Marketplace listing; the audience ("who may see it") model on the unified product; dropping the legacy tables and screens (separate PR, needs the owner's approval of what is removed).
