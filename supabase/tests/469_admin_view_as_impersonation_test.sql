@@ -1,4 +1,4 @@
--- pgTAP: Admin View-As — impersonation layer (20261209180001_admin_view_as_impersonation.sql;
+-- pgTAP: Admin View-As — impersonation layer (20261209190001_admin_view_as_impersonation.sql;
 -- docs/decisions/ADR-0039-admin-view-as-impersonation.md).
 --
 --   A. Binding the subject's Auth session to the audited view (admin only, subject's own fresh session, once)
@@ -11,7 +11,7 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(18);
+select plan(17);
 
 \set adminA '55555555-5555-4555-8555-555555555555'
 \set craft  '70000009-0000-4000-8000-000000000009'
