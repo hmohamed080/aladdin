@@ -17,7 +17,8 @@ import {
   isUuid,
   sessionIdFromAccessToken,
 } from "@/lib/auth/known-device";
-import { isViewAsHost, readViewAsOrigin } from "@/lib/env/view-as";
+import { isViewAsHost, readViewAsOrigin, readViewAsTicketKey } from "@/lib/env/view-as";
+import { VIEW_AS_SESSION_COOKIE, isSupabaseAuthCookieName, openViewSession, syntheticSupabaseCookie } from "@/lib/admin/view-as/session-cookie";
 import { VIEW_AS_CLOSED_PATH, VIEW_AS_LANDING_COOKIE, viewAsDecision, viewAsRedirectTarget } from "@/lib/admin/view-as/impersonation";
 
 /**
@@ -44,6 +45,14 @@ export async function middleware(request: NextRequest) {
     }
     if (decision === "redirect") return NextResponse.redirect(new URL(viewAsRedirectTarget(request.cookies.get(VIEW_AS_LANDING_COOKIE)?.value), readViewAsOrigin() ?? request.nextUrl.origin));
     if (decision === "control") return NextResponse.next();
+    // The viewed account's token stays on the server (ADR-0039 addendum): the browser holds only the sealed, HttpOnly
+    // `view_as_session` cookie. Open it here and give the app a Supabase session cookie on THIS request only; never on a response.
+    await translateViewSessionCookie(request);
+    // Media reads (excluded from the matcher unless this cookie is present) only need the translated session: the database
+    // authorizes each read itself, and a live-view lookup per picture would add a round trip to every image.
+    if (isMediaPath(request.nextUrl.pathname)) return withViewHeaders(NextResponse.next({ request }));
+  } else if (isMediaPath(request.nextUrl.pathname)) {
+    return NextResponse.next();
   }
   // A random id per browser for the "known devices" list; created once, kept ~13 months.
   const existingDevice = request.cookies.get(DEVICE_COOKIE)?.value;
@@ -66,6 +75,8 @@ export async function middleware(request: NextRequest) {
             request.cookies.set(name, value);
           }
           response = NextResponse.next({ request });
+          // The view address never writes a Supabase cookie to the browser (the session is server-held there).
+          if (viewHost) return;
           for (const { name, value, options } of cookiesToSet) {
             response.cookies.set(name, value, options);
           }
@@ -133,7 +144,8 @@ export async function middleware(request: NextRequest) {
       url.pathname = VIEW_AS_CLOSED_PATH;
       url.search = "";
       const ended = redirectWithSession(url);
-      for (const { name } of request.cookies.getAll()) if (name.startsWith("sb-")) ended.cookies.delete(name);
+      for (const { name } of request.cookies.getAll()) if (isSupabaseAuthCookieName(name)) ended.cookies.delete(name);
+      ended.cookies.delete(VIEW_AS_SESSION_COOKIE);
       return ended;
     }
   }
@@ -220,12 +232,33 @@ export async function middleware(request: NextRequest) {
     return redirectWithSession(url);
   }
 
-  if (viewHost) {
-    response.headers.set("Cache-Control", "private, no-store, max-age=0");
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    response.headers.set("Referrer-Policy", "same-origin");
-  }
+  if (viewHost) return withViewHeaders(response);
   return withDeviceCookies(response);
+}
+
+const MEDIA_PATH = /^\/(api\/media|p\/media)\//;
+const isMediaPath = (path: string): boolean => MEDIA_PATH.test(path);
+
+function withViewHeaders(response: NextResponse): NextResponse {
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Referrer-Policy", "same-origin");
+  return response;
+}
+
+/**
+ * View address only. Drops every Supabase cookie the browser sent (the browser holds none that counts), then, if the sealed
+ * view cookie is valid and unexpired, adds the synthetic session built from its access token. No cookie, or a bad one, leaves the
+ * request signed out, which the live-view check below turns into the "view ended" page.
+ */
+async function translateViewSessionCookie(request: NextRequest): Promise<void> {
+  for (const { name } of request.cookies.getAll()) if (isSupabaseAuthCookieName(name)) request.cookies.delete(name);
+  const key = readViewAsTicketKey();
+  if (!key) return;
+  const view = await openViewSession(request.cookies.get(VIEW_AS_SESSION_COOKIE)?.value, key);
+  if (!view) return;
+  const synthetic = syntheticSupabaseCookie(readPublicEnv().NEXT_PUBLIC_SUPABASE_URL, view.accessToken);
+  if (synthetic) request.cookies.set(synthetic.name, synthetic.value);
 }
 
 // The plain `next build` (CI, local) runs this middleware on Node, and it has no
@@ -243,7 +276,11 @@ export const config = {
   // themselves through the caller's own client (RLS) and refresh the session
   // cookie in their own response when needed, so a page with N images no longer
   // runs this middleware N extra times.
+  // The second entry brings the media routes back ONLY for a request that carries the sealed view cookie: on the view address
+  // those routes read the session from a cookie the middleware builds (ADR-0039 addendum). The name is a literal because the
+  // matcher must be statically analyzable; it equals `VIEW_AS_SESSION_COOKIE` (a test keeps them in step).
   matcher: [
     "/((?!_next/static|_next/image|favicon.ico|api/health|api/media/|p/media/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff2?|ttf|otf|css|js|map|txt|xml|webmanifest)$).*)",
+    { source: "/(api/media|p/media)/:path*", has: [{ type: "cookie", key: "view_as_session" }] },
   ],
 };
