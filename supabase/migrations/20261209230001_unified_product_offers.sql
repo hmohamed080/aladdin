@@ -142,6 +142,12 @@ $new$        from public.product_offer_items i
                'unit', app.marketplace_product_rfq_unit(m.id)::text,
                'brand', m.brand,
                'description', left(coalesce(nullif(btrim(m.description_ar), ''), m.description_en), 250),
+               'category_code', (select c.key from public.marketplace_product_types t
+                                   join public.marketplace_categories c on c.id = t.category_id where t.id = m.product_type_id),
+               'category_name_ar', (select c.name_ar from public.marketplace_product_types t
+                                      join public.marketplace_categories c on c.id = t.category_id where t.id = m.product_type_id),
+               'category_name_en', (select c.name_en from public.marketplace_product_types t
+                                      join public.marketplace_categories c on c.id = t.category_id where t.id = m.product_type_id),
                'colors', '[]'::jsonb,
                'color_items', '[]'::jsonb,
                'image_key', (select x.object_key from public.marketplace_product_images x
@@ -163,6 +169,16 @@ $new$                          and (lower(p.name) like v_like escape '\' or lowe
                         where i.offer_id = e.id
                           and (lower(m.name_ar) like v_like escape '\' or lower(m.name_en) like v_like escape '\'
                                or lower(coalesce(m.external_ref, '')) like v_like escape '\')))$new$);
+
+-- The category filter matches a legacy canonical code OR a Marketplace category key.
+select pg_temp.patch_offer_fn('public.offers_feed_page(uuid,integer,integer,text,text,text,text,text,boolean)'::regprocedure,
+$old$                        where i.offer_id = e.id and p.category_code = p_category))$old$,
+$new$                        where i.offer_id = e.id and p.category_code = p_category)
+            or exists (select 1 from public.product_offer_items i
+                         join public.marketplace_products m on m.id = i.marketplace_product_id
+                         join public.marketplace_product_types t on t.id = m.product_type_id
+                         join public.marketplace_categories c on c.id = t.category_id
+                        where i.offer_id = e.id and c.key = p_category))$new$);
 
 -- ---------------------------------------------------------------------------
 -- 3. owner views (same columns, same grants)

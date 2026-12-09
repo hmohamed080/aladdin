@@ -1,8 +1,11 @@
 import "server-only";
 
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import { batches, listOwnProducts } from "@/server/queries/commerce";
+import { loadProductTypeSchemas } from "@/server/queries/marketplace-seller-catalog";
 import { listProductImages, signProductImageUrls } from "@/server/queries/product-images";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
 import { effectiveColors, type ProductColor } from "@/features/showroom-shell/products/color-items";
@@ -28,6 +31,17 @@ export async function getOrgTimezone(supabase: DB, orgId: string): Promise<strin
 // Audience side
 // ---------------------------------------------------------------------------
 /** `orgId` is the ACTIVE business workspace, or null for a personal account (matched on its persona). */
+/** Unified-product items arrive with both languages; show the viewer's (the cookie locale), never Arabic to an English reader. */
+const viewerLocale = async () => resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+
+async function localizeOffers<T extends PublicOffer>(offers: readonly T[]): Promise<T[]> {
+  if ((await viewerLocale()) !== "en") return [...offers];
+  return offers.map((o) => ({
+    ...o,
+    items: o.items.map((i) => ({ ...i, name: i.nameEn || i.name, categoryLabel: i.categoryLabelEn || i.categoryLabel })),
+  }));
+}
+
 export async function listOffersPage(
   supabase: DB,
   orgId: string | null,
@@ -47,7 +61,8 @@ export async function listOffersPage(
     p_saved_only: params.savedOnly,
   });
   if (error) throw error;
-  return parseOffersPage(data);
+  const page = parseOffersPage(data);
+  return { ...page, items: await localizeOffers(page.items) };
 }
 
 /** A few other offers for the detail page's "more offers" strip. */
@@ -59,7 +74,8 @@ export async function listRelatedOffers(supabase: DB, orgId: string | null, exce
 export async function getOfferDetail(supabase: DB, orgId: string | null, offerId: string): Promise<PublicOffer | null> {
   const { data, error } = await supabase.rpc("offer_detail", { p_offer_id: offerId, p_org_id: orgId ?? undefined });
   if (error) throw error;
-  return data ? parsePublicOffer(data) : null;
+  const offer = data ? parsePublicOffer(data) : null;
+  return offer ? ((await localizeOffers([offer]))[0] ?? null) : null;
 }
 
 /** Signed image URLs (the caller's own access) for every product photo an offer list shows. */
@@ -143,6 +159,7 @@ async function loadOfferParts(supabase: DB, offerIds: string[]) {
     for (const p of data ?? []) products.set(p.id, p);
   }
   // Unified products (ADR-0042): name and code from the product, photo from the private catalog store.
+  const en = (await viewerLocale()) === "en";
   const unifiedRows = new Map<string, { id: string; name: string; sku: string | null; cover: string | null }>();
   for (const batch of batches(unifiedIds)) {
     const [{ data }, { data: imgs }] = await Promise.all([
@@ -153,7 +170,7 @@ async function loadOfferParts(supabase: DB, offerIds: string[]) {
     for (const im of [...(imgs ?? [])].sort((a, b) => Number(Boolean(a.variant_id)) - Number(Boolean(b.variant_id)) || Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)) {
       if (!cover.has(im.product_id)) cover.set(im.product_id, im.object_key);
     }
-    for (const p of data ?? []) unifiedRows.set(p.id, { id: p.id, name: p.name_ar || p.name_en, sku: p.external_ref, cover: cover.get(p.id) ?? null });
+    for (const p of data ?? []) unifiedRows.set(p.id, { id: p.id, name: (en ? p.name_en : p.name_ar) || p.name_ar || p.name_en, sku: p.external_ref, cover: cover.get(p.id) ?? null });
   }
   const unifiedUrls = await marketplacePrivateImageUrls(supabase, [...unifiedRows.values()].flatMap((r) => (r.cover ? [r.cover] : [])), "thumb");
   const images = await listProductImages(supabase, productIds);
@@ -260,6 +277,9 @@ export type PickerProduct = {
   imageUrl: string | null;
 };
 
+/** Marketplace selling unit -> the product unit the offer screens know (mirrors `app.marketplace_product_rfq_unit`). */
+const UNIFIED_UNIT: Record<string, string> = { roll: "roll", board: "sheet", linear_meter: "linear_meter", square_meter: "square_meter", pack: "pack" };
+
 /** The unified products (ADR-0042) of the organization that are not archived, newest first. Never any price. */
 async function listUnifiedPickerProducts(supabase: DB, orgId: string): Promise<PickerProduct[]> {
   type Item = { id: string; name_ar: string; name_en: string; status: string; visible_to_b2b: boolean; code: string | null; cover_key: string | null };
@@ -272,14 +292,21 @@ async function listUnifiedPickerProducts(supabase: DB, orgId: string): Promise<P
     items.push(...(page?.items ?? []));
     if (items.length >= Number(page?.total ?? 0) || (page?.items ?? []).length === 0) break;
   }
-  const urls = await marketplacePrivateImageUrls(supabase, items.flatMap((i) => (i.cover_key ? [i.cover_key] : [])), "thumb");
-  return items.filter((i) => i.status !== "archived").map((i) => ({
+  const live = items.filter((i) => i.status !== "archived");
+  const en = (await viewerLocale()) === "en";
+  const urls = await marketplacePrivateImageUrls(supabase, live.flatMap((i) => (i.cover_key ? [i.cover_key] : [])), "thumb");
+  // The unit a buyer counts this product in: its first active variant's selling unit (the same mapping the RFQ uses).
+  const units = new Map<string, string>();
+  for (const batch of batches(live.map((i) => i.id))) {
+    const { data } = await supabase.from("marketplace_product_variants").select("product_id, selling_unit, created_at").in("product_id", batch).eq("status", "active").order("created_at", { ascending: true });
+    for (const v of data ?? []) if (!units.has(v.product_id)) units.set(v.product_id, UNIFIED_UNIT[v.selling_unit] ?? "piece");
+  }
+  return live.map((i) => ({
     id: i.id,
-    name: i.name_ar || i.name_en,
+    name: (en ? i.name_en : i.name_ar) || i.name_ar || i.name_en,
     code: i.code,
     categoryCode: null,
-    // The product's selling unit is per variant; the picker only needs a neutral label.
-    unit: "piece",
+    unit: units.get(i.id) ?? "piece",
     published: i.visible_to_b2b,
     colors: [],
     sizeLabel: null,
@@ -337,4 +364,11 @@ export async function listProductOfferStates(supabase: DB, productIds: readonly 
     }
   }
   return out;
+}
+
+/** The category filter of the offers feed: the Marketplace categories, in the viewer's language. */
+export async function listOfferCategoryOptions(supabase: DB): Promise<Array<{ value: string; label: string }>> {
+  const en = (await viewerLocale()) === "en";
+  const schemas = await loadProductTypeSchemas(supabase);
+  return [...new Map(schemas.map((s) => [s.categoryKey, en ? s.categoryNameEn : s.categoryNameAr])).entries()].map(([value, label]) => ({ value, label }));
 }

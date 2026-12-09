@@ -97,6 +97,10 @@ export type PublicOfferItem = {
   imageRef: string | null;
   /** `marketplace` when the photo is a unified product's (signed by the catalog door), else a legacy product photo. */
   imageKind: "marketplace" | null;
+  /** Unified products carry both names and a Marketplace category label; the server query picks the viewer's language. */
+  nameEn?: string | null;
+  categoryLabel?: string | null;
+  categoryLabelEn?: string | null;
 };
 
 export type PublicOffer = {
@@ -157,6 +161,9 @@ function parseItem(raw: unknown): PublicOfferItem | null {
     imageKey: str(r.image_key),
     imageRef: str(r.image_ref),
     imageKind: r.image_kind === "marketplace" ? "marketplace" : null,
+    nameEn: str(r.name_en),
+    categoryLabel: str(r.category_name_ar),
+    categoryLabelEn: str(r.category_name_en),
   };
 }
 

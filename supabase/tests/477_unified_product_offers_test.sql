@@ -53,6 +53,11 @@ set local role authenticated;
 set local request.jwt.claims = :'nile';
 select is(public.offer_detail(current_setting('t.o')::uuid, :'orgI') -> 'items' -> 0 ->> 'name', 'ورق حائط للعرض', 'C2. a buyer reads the offer with its unified item');
 select is((public.offers_feed_page(:'orgI', 10, 0, 'Offer wallpaper') ->> 'total')::int, 1, 'C3. the page search finds it by the product name');
+select is(public.offer_detail(current_setting('t.o')::uuid, :'orgI') -> 'items' -> 0 ->> 'name_en', 'Offer wallpaper', 'C3b. the item carries its English name too');
+select is((public.offers_feed_page(:'orgI', 10, 0, null,
+  (select c.key from public.marketplace_categories c join public.marketplace_product_types t on t.category_id = c.id where t.key = 'wallpaper')) ->> 'total')::int,
+  1, 'C3c. the category filter matches a Marketplace category');
+select is((public.offers_feed_page(:'orgI', 10, 0, null, 'no_such_category') ->> 'total')::int, 0, 'C3d. and another category filters it out');
 reset role;
 update public.marketplace_products set b2b_visible = false where id = current_setting('t.p')::uuid;
 set local role authenticated;

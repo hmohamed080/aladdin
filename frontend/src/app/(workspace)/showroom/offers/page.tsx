@@ -7,7 +7,7 @@ import { requireShowroomContext } from "@/features/showroom-shell/context";
 import { SHOWROOM_GROUPS, canNavigate } from "@/features/showroom-shell/navigation";
 import { ShowroomPageHero } from "@/features/showroom-shell/page-hero";
 import { OffersFeedView } from "@/features/offers/offers-feed-view";
-import { listOffersPage, signOfferImages } from "@/server/queries/offers";
+import { listOfferCategoryOptions, listOffersPage, signOfferImages } from "@/server/queries/offers";
 import { TagIcon } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +25,12 @@ export default async function ShowroomOffersPage() {
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const t = createTranslator(locale);
   const page = await listOffersPage(supabase, org.organizationId);
+  const categories = await listOfferCategoryOptions(supabase);
   const imageUrls = await signOfferImages(supabase, org.organizationId, page.items);
   return (
     <div className="flex flex-col gap-md" data-testid="showroom-offers">
       <ShowroomPageHero locale={locale} titleId="offers-title" Icon={TagIcon} title={t("showroomOffers.feed.title")} subtitle={t("showroomOffers.feed.subtitle")} />
-      <OffersFeedView initialPage={page} initialImageUrls={imageUrls} orgId={org.organizationId} locale={locale} initialView={resolveCatalogView(store.get(CATALOG_VIEW_COOKIE)?.value)} />
+      <OffersFeedView categories={categories} initialPage={page} initialImageUrls={imageUrls} orgId={org.organizationId} locale={locale} initialView={resolveCatalogView(store.get(CATALOG_VIEW_COOKIE)?.value)} />
     </div>
   );
 }
