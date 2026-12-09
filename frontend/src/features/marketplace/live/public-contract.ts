@@ -33,6 +33,8 @@ export type PublicCard = {
   /** the SKU of the only active variant (one-click add to cart from a card); null when there are several */
   cart_sku?: string | null;
   image_id: string | null;
+  /** up to 5 photo ids with the cover first, for the card's hover flip; absent in answers from before it (the card then shows `image_id` alone) */
+  image_ids?: string[];
   /** distinct swatch colours of the active variants */
   colors: string[];
 };
