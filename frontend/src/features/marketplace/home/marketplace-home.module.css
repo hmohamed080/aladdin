@@ -5,7 +5,7 @@
 .home a:focus-visible, .home button:focus-visible, .home input:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 .home h2 { margin: 0; line-height: 1.3; }
 .home p { margin: 0; }
-.cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--brand-radius-md); background: var(--landing-sand); color: var(--landing-navy); font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-5); border: 0; border-radius: var(--brand-radius-md); background: var(--landing-sand); color: var(--landing-navy); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .cta:hover { background: var(--landing-raised); }
 :global([dir="rtl"]) .flip { transform: scaleX(-1); }
 
@@ -40,15 +40,15 @@
 /* Shortcut tiles: the first one is the featured dark tile. */
 .shortcuts ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(116px, 1fr); gap: var(--space-3); margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .shortcuts li { display: grid; }
-.shortcuts a { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; min-height: 140px; padding: var(--space-3) var(--space-2); border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-lg); background: var(--market-sunk, var(--landing-raised)); color: var(--landing-navy); font-size: 16px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; }
+.shortcuts a { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; min-height: 140px; padding: var(--space-3) var(--space-2); border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-lg); background: var(--market-sunk, var(--landing-raised)); color: var(--landing-navy); font-size: 18px; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; }
 .shortcuts a > svg:first-child { color: var(--landing-navy); }
 .shortcuts li:first-child a > svg:first-child { color: var(--landing-cream); }
 .shortcuts a > span { max-width: 9em; }
 .shortcuts a:hover { background: var(--landing-sand); }
 .shortcuts li:first-child a { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
 .shortcuts li:first-child a > span > span { display: block; }
-.shortcuts li:first-child a > span > span:nth-of-type(2) { color: var(--landing-terra); font-size: 20px; }
-.shortcuts li:first-child a > span > span:nth-of-type(3) { font-size: 13px; font-weight: 400; }
+.shortcuts li:first-child a > span > span:nth-of-type(2) { color: var(--landing-terra); font-size: 22px; }
+.shortcuts li:first-child a > span > span:nth-of-type(3) { font-size: 15px; font-weight: 400; }
 
 /* Percentage banner: navy copy panel beside four material swatches. */
 /* Proportions are measured from the reference (1310 x 290) and expressed in cqw, so the band scales as one piece. */
@@ -78,7 +78,7 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .block h2 { display: flex; align-items: center; gap: var(--space-3); font-size: 28px; line-height: 36px; font-weight: 600; }
 .block h2::before { content: ""; width: 5px; height: 26px; border-radius: 3px; background: var(--landing-terra); }
-.seeAll { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-5); border: 1px solid var(--landing-terra); border-radius: 999px; background: var(--landing-raised); color: var(--landing-accent-text); font-size: 14px; font-weight: 700; text-decoration: none; }
+.seeAll { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-5); border: 1px solid var(--landing-terra); border-radius: 999px; background: var(--landing-raised); color: var(--landing-accent-text); font-size: 16px; font-weight: 700; text-decoration: none; }
 .seeAll:hover { background: var(--landing-accent-text); color: var(--landing-cream); }
 
 /* Compact product card. The whole card follows the title link. */
@@ -88,40 +88,40 @@
 .cardMedia { position: relative; display: grid; place-items: center; aspect-ratio: 7 / 5; overflow: hidden; border-radius: var(--brand-radius-md); background: var(--landing-sand); }
 .heart { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--landing-raised); color: var(--landing-accent-text); box-shadow: 0 1px 2px color-mix(in srgb, var(--landing-navy) 8%, transparent); cursor: pointer; }
 .cardMedia img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.discount { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; padding: 2px 12px; border-radius: 999px; background: var(--landing-accent-text); color: var(--landing-cream); font-size: 13px; font-weight: 700; }
+.discount { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; padding: 2px 12px; border-radius: 999px; background: var(--landing-accent-text); color: var(--landing-cream); font-size: 15px; font-weight: 700; }
 .cardBody { display: flex; flex: 1; flex-direction: column; padding: var(--space-2) var(--space-3) 6px; }
-.cardBody h3 { margin: 0 0 auto; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.cardBody h3 { margin: 0 0 auto; font-size: 19px; font-weight: 700; line-height: 1.4; }
 .cardBody h3 a { color: inherit; text-decoration: none; }
 .cardBody h3 a span { display: block; font-weight: 400; }
 .cardBody h3 a::after { content: ""; position: absolute; inset: 0; }
-.cardBody del { margin-block-start: var(--space-1); color: color-mix(in srgb, var(--landing-accent-text) 55%, var(--landing-sand)); font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration-thickness: 1.5px; }
-.price { margin: var(--space-2) 0 0; color: var(--danger); font-size: 17px; font-weight: 700; line-height: 1.4; }
-.price strong { font-size: 21px; }
+.cardBody del { margin-block-start: var(--space-1); color: color-mix(in srgb, var(--landing-accent-text) 55%, var(--landing-sand)); font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration-thickness: 1.5px; }
+.price { margin: var(--space-2) 0 0; color: var(--danger); font-size: 19px; font-weight: 700; line-height: 1.4; }
+.price strong { font-size: 23px; }
 /* Flash deals: solid accent band, countdown beside the cards. */
 .flash { display: grid; grid-template-columns: minmax(220px, 25%) minmax(0, 1fr); align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-radius: var(--brand-radius-lg); background: var(--landing-terra); color: var(--landing-cream); }
 :global([dir="rtl"]) .flash { padding-inline: var(--space-5) var(--space-3); }
 .flashCopy { display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-width: 0; }
-.flashCopy h2 { display: flex; align-items: center; gap: var(--space-2); font-size: clamp(24px, 2.6vw, 36px); font-weight: 700; white-space: nowrap; }
+.flashCopy h2 { display: flex; align-items: center; gap: var(--space-2); font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; white-space: nowrap; }
 .flashCopy h2 svg { flex: none; width: 1.2em; height: 1.2em; }
-.flashCopy p { max-width: 15em; font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; line-height: 1.5; }
+.flashCopy p { max-width: 15em; font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; line-height: 1.5; }
 .flashRail { min-width: 0; }
-.countdown { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--space-2); font-size: clamp(14px, 1.2vw, 18px); font-weight: 700; white-space: nowrap; }
+.countdown { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--space-2); font-size: clamp(16px, 1.2vw, 20px); font-weight: 700; white-space: nowrap; }
 .cells { display: inline-flex; align-items: center; gap: 4px; }
-.cells i { font-size: 24px; font-style: normal; }
-.cells b { display: grid; place-items: center; min-width: clamp(38px, 3vw, 46px); min-height: clamp(38px, 3vw, 46px); padding-inline: 4px; border-radius: var(--brand-radius-md); background: var(--landing-raised); color: var(--landing-navy); font-size: clamp(18px, 1.7vw, 24px); line-height: 1; font-variant-numeric: tabular-nums; }
+.cells i { font-size: 26px; font-style: normal; }
+.cells b { display: grid; place-items: center; min-width: clamp(38px, 3vw, 46px); min-height: clamp(38px, 3vw, 46px); padding-inline: 4px; border-radius: var(--brand-radius-md); background: var(--landing-raised); color: var(--landing-navy); font-size: clamp(20px, 1.7vw, 26px); line-height: 1; font-variant-numeric: tabular-nums; }
 /* Flash cards: a light frame round the photo, a red discount mark and a red price. */
 .flash .card { padding: 4px; border: 0; border-radius: var(--brand-radius-lg); }
 .flash .cardMedia { aspect-ratio: 8 / 5; border-radius: var(--brand-radius-md); }
-.flash .discount { inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 14px; border-radius: var(--brand-radius-sm); background: var(--danger); font-size: 16px; }
+.flash .discount { inset-block-start: 8px; inset-inline-start: 8px; padding: 2px 14px; border-radius: var(--brand-radius-sm); background: var(--danger); font-size: 18px; }
 .flash .heart { inset-block-start: 8px; inset-inline-end: 8px; }
 .flash .cardBody { gap: 0; padding: var(--space-2) var(--space-3); }
-.flash .cardBody h3 { font-size: clamp(14px, 1.2vw, 16px); font-weight: 700; line-height: 1.35; }
+.flash .cardBody h3 { font-size: clamp(16px, 1.2vw, 18px); font-weight: 700; line-height: 1.35; }
 .flash .cardBody h3 a span { font-weight: 700; }
-.flash .cardBody del { margin-block-start: var(--space-1); color: color-mix(in srgb, var(--landing-accent-text) 55%, var(--landing-sand)); font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration-thickness: 1.5px; }
-.flash .price { margin: 0; color: var(--danger); font-size: 14px; line-height: 1.25; white-space: nowrap; }
-.flash .price strong { font-size: clamp(18px, 1.7vw, 24px); }
+.flash .cardBody del { margin-block-start: var(--space-1); color: color-mix(in srgb, var(--landing-accent-text) 55%, var(--landing-sand)); font-size: 17px; font-weight: 700; line-height: 1.2; text-decoration-thickness: 1.5px; }
+.flash .price { margin: 0; color: var(--danger); font-size: 16px; line-height: 1.25; white-space: nowrap; }
+.flash .price strong { font-size: clamp(20px, 1.7vw, 26px); }
 
-.categories a { display: grid; gap: 8px; color: inherit; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; }
+.categories a { display: grid; gap: 8px; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; text-align: center; text-decoration: none; }
 .categoryMedia { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; border: 2px solid transparent; border-radius: var(--brand-radius-lg); background: var(--landing-sand); }
 .categoryMedia img { object-fit: cover; }
 .categories a:hover .categoryMedia { border-color: var(--landing-terra); }
@@ -131,18 +131,18 @@
 :global([dir="rtl"]) .banner > img { transform: scaleX(-1); }
 .bannerCopy { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); max-width: min(520px, 100%); padding: var(--space-5) var(--space-6); text-shadow: 0 1px 8px color-mix(in srgb, var(--landing-navy) 70%, transparent); }
 .bannerCopy a { text-shadow: none; }
-.bannerCopy h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 700; }
+.bannerCopy h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--landing-sand); border-radius: 999px; background: var(--landing-raised); color: var(--landing-navy); font-size: 13px; font-weight: 700; text-decoration: none; }
+.chips a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--landing-sand); border-radius: 999px; background: var(--landing-raised); color: var(--landing-navy); font-size: 15px; font-weight: 700; text-decoration: none; }
 .chips a:hover { background: var(--landing-sand); }
 
 .newsletter { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 47%); align-items: center; gap: var(--space-5); padding-block: var(--space-3); padding-inline: var(--space-6) var(--space-5); border-radius: var(--brand-radius-lg); background: var(--landing-navy); color: var(--landing-cream); }
-.newsletter h2 { font-size: 20px; font-weight: 700; }
-.newsletter p { font-size: 14px; }
+.newsletter h2 { font-size: 22px; font-weight: 700; }
+.newsletter p { font-size: 16px; }
 .newsletter form { display: flex; gap: var(--space-2); border-radius: 999px; background: var(--landing-raised); }
 .newsletter form:focus-within { outline: 2px solid var(--landing-sand); outline-offset: 2px; }
-.newsletter input { flex: 1; min-width: 0; min-height: 48px; padding-inline: var(--space-5); border: 0; border-radius: 999px; background: transparent; color: var(--landing-navy); font: inherit; font-size: 15px; }
+.newsletter input { flex: 1; min-width: 0; min-height: 48px; padding-inline: var(--space-5); border: 0; border-radius: 999px; background: transparent; color: var(--landing-navy); font: inherit; font-size: 17px; }
 .newsletter form button { min-width: 156px; min-height: 48px; border-radius: 999px; }
 
 /* Rails: scroll-snap rows of cards, four across on a wide screen, with round arrow buttons on the edges. */
