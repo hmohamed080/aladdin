@@ -16,6 +16,7 @@
 .meta { align-self: flex-start; max-width: 100%; margin: 0; overflow: hidden; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--landing-sand) 55%, transparent); color: var(--landing-navy); font-size: .875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 /* every card keeps the same rows (two title lines, type, colour dots) so the prices line up across a row of cards */
 .dotsRow { display: flex; align-items: center; min-height: 18px; }
+.ratingRow { display: flex; align-items: center; min-height: 26px; }
 /* the Official Store mark sits on the photo (top corner) instead of taking a text row */
 .officialTag { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); z-index: 2; }
 .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 4px 0 0; }

@@ -11,6 +11,8 @@ import { useMarketplaceImageSrc, useMarketplaceImageSrcSet } from "./image-urls"
 import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { labelOf } from "./live-format";
+import { RatingChip, compactCount } from "./rating";
+import { ratingCopy } from "./rating-copy";
 import type { BuyerPlace, PublicCard } from "./public-contract";
 import cart from "../marketplace.module.css";
 import styles from "../marketplace-v2.module.css";
@@ -175,6 +177,14 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
               ))}
             </ul>
           ) : null}
+        </div>
+        <div className={styles.ratingRow}>
+          <RatingChip
+            average={item.rating_avg}
+            count={item.rating_count}
+            locale={locale}
+            label={ratingCopy[locale].chipLabel(fmtNum(item.rating_avg ?? 0, locale), compactCount(item.rating_count ?? 0, locale))}
+          />
         </div>
         {item.from_price_egp !== null ? (
           <p className={styles.price}>
