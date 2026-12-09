@@ -16,7 +16,7 @@ const copy = {
 
 /**
  * Thumbnails beside a large preview, as on Noon. The visitor changes the image themselves (thumbnail or the
- * enlarged viewer); nothing advances on its own. A mouse over the preview zooms it around the pointer. An image that fails to load
+ * enlarged viewer) or the arrows on the picture; nothing advances on its own. A mouse over the preview zooms it around the pointer. An image that fails to load
  * gives way to the branded placeholder.
  */
 export function ProductGallery({ images, index, onSelect, title }: { images: PublicProduct["images"]; index: number; onSelect: (index: number) => void; title: string }) {
@@ -106,6 +106,16 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
         ) : (
           placeholder
         )}
+        {several && usable ? (
+          <>
+            <button type="button" className={`${styles.arrow} ${styles.prev}`} aria-label={t.prev} title={t.prev} onClick={() => step(-1)}>
+              {locale === "ar" ? <ChevronRightIcon size={22} aria-hidden="true" /> : <ChevronLeftIcon size={22} aria-hidden="true" />}
+            </button>
+            <button type="button" className={`${styles.arrow} ${styles.next}`} aria-label={t.next} title={t.next} onClick={() => step(1)}>
+              {locale === "ar" ? <ChevronLeftIcon size={22} aria-hidden="true" /> : <ChevronRightIcon size={22} aria-hidden="true" />}
+            </button>
+          </>
+        ) : null}
       </div>
       {open && current ? (
         <dialog ref={viewer} className={styles.viewer} aria-label={title} onClose={() => setOpen(false)}>

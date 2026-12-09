@@ -55,7 +55,7 @@ describe("LiveProduct gallery layout", () => {
     expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
   });
 
-  it("never advances on its own; only the thumbnails change the image", () => {
+  it("never advances on its own; the thumbnails and the arrows change the image", () => {
     vi.useFakeTimers();
     try {
       render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
@@ -63,7 +63,10 @@ describe("LiveProduct gallery layout", () => {
       expect(screen.getByRole("button", { name: "1 / 2" })).toHaveAttribute("aria-pressed", "true");
       expect(screen.queryByRole("button", { name: /pause|play/i })).toBeNull();
 
-      expect(screen.queryByRole("button", { name: /next image|previous image/i })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Next image" }));
+      expect(screen.getByRole("button", { name: "2 / 2" })).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(screen.getByRole("button", { name: "Previous image" }));
+      expect(screen.getByRole("button", { name: "1 / 2" })).toHaveAttribute("aria-pressed", "true");
       fireEvent.click(screen.getByRole("button", { name: "2 / 2" }));
       expect(screen.getByRole("button", { name: "2 / 2" })).toHaveAttribute("aria-pressed", "true");
     } finally {
