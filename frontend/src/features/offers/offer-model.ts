@@ -95,6 +95,8 @@ export type PublicOfferItem = {
   colors: ProductColor[];
   imageKey: string | null;
   imageRef: string | null;
+  /** `marketplace` when the photo is a unified product's (signed by the catalog door), else a legacy product photo. */
+  imageKind: "marketplace" | null;
 };
 
 export type PublicOffer = {
@@ -154,6 +156,7 @@ function parseItem(raw: unknown): PublicOfferItem | null {
     }),
     imageKey: str(r.image_key),
     imageRef: str(r.image_ref),
+    imageKind: r.image_kind === "marketplace" ? "marketplace" : null,
   };
 }
 

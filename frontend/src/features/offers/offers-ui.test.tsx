@@ -43,10 +43,10 @@ const offer = (over: Partial<PublicOffer> & { id: string }): PublicOffer => ({
   publishedAt: future(-1),
   saved: false,
   items: [
-    { productId: "p1", name: "Interior Paint", code: "PT-001", quantity: 5, unit: "pail", brand: null, description: null, sizeLabel: "18 L", weightKg: 1.2, categoryCode: "paints", colors: [{ name: "Sand", hex: HEX("D8C7A6") }, { name: "Legacy", hex: null }], imageKey: null, imageRef: null },
-    { productId: "p2", name: "Primer", code: "PT-002", quantity: 2, unit: "pail", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: "paints", colors: [], imageKey: null, imageRef: null },
-    { productId: "p3", name: "Roller", code: null, quantity: 1, unit: "box", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: null, colors: [], imageKey: null, imageRef: null },
-    { productId: "p4", name: "Brush", code: null, quantity: 1, unit: "box", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: null, colors: [], imageKey: null, imageRef: null },
+    { productId: "p1", name: "Interior Paint", code: "PT-001", quantity: 5, unit: "pail", brand: null, description: null, sizeLabel: "18 L", weightKg: 1.2, categoryCode: "paints", colors: [{ name: "Sand", hex: HEX("D8C7A6") }, { name: "Legacy", hex: null }], imageKey: null, imageRef: null, imageKind: null },
+    { productId: "p2", name: "Primer", code: "PT-002", quantity: 2, unit: "pail", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: "paints", colors: [], imageKey: null, imageRef: null, imageKind: null },
+    { productId: "p3", name: "Roller", code: null, quantity: 1, unit: "box", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: null, colors: [], imageKey: null, imageRef: null, imageKind: null },
+    { productId: "p4", name: "Brush", code: null, quantity: 1, unit: "box", brand: null, description: null, sizeLabel: null, weightKg: null, categoryCode: null, colors: [], imageKey: null, imageRef: null, imageKind: null },
   ],
   ...over,
 });

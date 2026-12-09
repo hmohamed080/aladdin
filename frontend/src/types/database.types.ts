@@ -6352,26 +6352,32 @@ export type Database = {
       }
       product_offer_items: {
         Row: {
+          id: string
+          marketplace_product_id: string | null
           offer_id: string
           organization_id: string | null
           position: number
-          product_id: string
+          product_id: string | null
           publisher_id: string
           quantity: number
         }
         Insert: {
+          id?: string
+          marketplace_product_id?: string | null
           offer_id: string
           organization_id?: string | null
           position?: number
-          product_id: string
+          product_id?: string | null
           publisher_id: string
           quantity?: number
         }
         Update: {
+          id?: string
+          marketplace_product_id?: string | null
           offer_id?: string
           organization_id?: string | null
           position?: number
-          product_id?: string
+          product_id?: string | null
           publisher_id?: string
           quantity?: number
         }
