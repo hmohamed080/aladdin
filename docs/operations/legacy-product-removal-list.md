@@ -25,13 +25,15 @@ Each file's remaining importers must be re-checked with `grep` in the removal PR
 | `rfq_items.product_id`, `quotation` / order lines referencing `products` | Historical RFQs, quotes and orders point at legacy products; deleting breaks history. They can only be dropped after an archive/migration decision. |
 | Publisher model (`app.*publisher*`, `products_enforce_publisher`) | Still the ownership model of legacy products. |
 
-## C. Needs an owner decision before any removal
+## C. Owner decisions (2026-12-09)
 
-1. **Organization-owned legacy products that were never migrated.** A migration copied them to `marketplace_products`? Not done in this series (unified products are entered once in "My products"). Decide: ask each seller to re-enter, or run a one-shot copy, or keep them read-only.
-2. **`saved_products` (legacy shortlist)** - its unified twin is `saved_marketplace_products`. Decide: migrate saved rows for products that were re-entered, or drop them.
-3. **Legacy offers of organizations** - they reference legacy products. Decide: let them expire naturally, convert, or delete.
-4. **Legacy RFQ-new fallback and engineer request fallback** - remove once (1) is decided.
-5. **`b2b_catalog_products` / old B2B catalog RPCs** (`catalog_products`, `listCatalog` backing views) - removable after A and C1.
+1. **Organization-owned legacy products never migrated: the seller re-enters them** in "My products" (no copy script). Once sellers have had time to do so, the legacy rows of ORGANIZATION-owned products are removable (independent publishers' rows are not - section B).
+2. **`saved_products` (legacy shortlist): DELETE** (table rows; the unified twin `saved_marketplace_products` replaces it).
+3. **Legacy offers of ORGANIZATIONS: DELETE** (`product_offers` + items + audiences of organization publishers; independents' offers stay - section B).
+4. Follow-ups that now unblock: remove the legacy RFQ-new fallback, the engineer request fallback and the legacy RFQ detail path (section A) once the rows in 1 are gone.
+5. `b2b_catalog_products` / old B2B catalog RPCs: removable after A and C1.
+
+Before any of these deletions ships: the migration must (a) show per-table row counts on Acceptance/Production in its PR, (b) restrict deletes to organization-owned rows (`organization_id is not null`), (c) be irreversible, so it needs a fresh owner confirmation with those counts, and a backup/export noted in the PR. Historical RFQ items, quotations and orders that point at legacy products are NOT covered by these decisions and stay (section B).
 
 ## D. Proposed order
 
@@ -40,4 +42,4 @@ Each file's remaining importers must be re-checked with `grep` in the removal PR
 3. PR "legacy frontend removal" (section A) - code only, reversible.
 4. PR "user-owner for independent publishers" (separate decision), then retire section B tables in a later, owner-approved migration.
 
-Nothing in this list is approved until the owner marks it here.
+Approved so far: section C items 1-3 (as decisions; the deletions themselves still need counts and a final confirmation).
