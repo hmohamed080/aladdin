@@ -33,6 +33,10 @@ type LiveCartCopy = {
   inCart: string;
   addedToCart: string;
   viewCart: string;
+  /** the quick-add stepper on a product card */
+  increaseQty: string;
+  decreaseQty: string;
+  removeFromCart: string;
   /** PR 11: continue to checkout, sign-in modal, blocking lines, merge notice */
   continueToCheckout: string;
   blockedLines: string;
@@ -75,6 +79,9 @@ export const liveCartCopy = {
     inCart: "في السلة",
     addedToCart: "تمت الإضافة إلى السلة",
     viewCart: "عرض السلة",
+    increaseQty: "زيادة الكمية",
+    decreaseQty: "تقليل الكمية",
+    removeFromCart: "حذف من السلة",
     continueToCheckout: "متابعة إلى إتمام الطلب",
     blockedLines: "أزل المنتجات المعلّمة (غير المتوفرة) لتتمكن من المتابعة.",
     signInTitle: "سجّل الدخول لمتابعة طلبك",
@@ -117,6 +124,9 @@ export const liveCartCopy = {
     inCart: "In cart",
     addedToCart: "Added to cart",
     viewCart: "View cart",
+    increaseQty: "Increase quantity",
+    decreaseQty: "Decrease quantity",
+    removeFromCart: "Remove from cart",
     continueToCheckout: "Continue to checkout",
     blockedLines: "Remove the marked (unavailable) items to continue.",
     signInTitle: "Sign in to continue your order",
