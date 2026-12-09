@@ -16,7 +16,8 @@
 /* the picture stays in view until the information column (it ends with the specifications) has passed */
 /* the cell is as tall as its row, so the picture inside it is released where the specifications end */
 .galleryCell { grid-area: gallery; align-self: stretch; min-width: 0; }
-.pinned { position: sticky; inset-block-start: 16px; }
+/* 96px = the pinned header (about 80px once its category row has folded) + 16px */
+.pinned { position: sticky; inset-block-start: 96px; }
 /* the picture is released 96px before the information column ends (about the last specification rows) instead of at its very end */
 @media (min-width: 768px) { .galleryCell { margin-block-end: 96px; } }
 .info { grid-area: info; display: grid; gap: 14px; min-width: 0; }

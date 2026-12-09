@@ -1,6 +1,6 @@
 # ADR-0039 — Admin View-As: the account opens as its owner sees it (read-only impersonation on a separate address)
 
-- Status: Accepted (owner request, 2026-12-08). Refines `docs/admin/ADMIN_VIEW_AS_ARCHITECTURE.md` (the data-reader design of PR #372). Migration `20261209150001` applied to the **Acceptance** database only (owner approved); **Production untouched.**
+- Status: Accepted (owner request, 2026-12-08). Refines `docs/admin/ADMIN_VIEW_AS_ARCHITECTURE.md` (the data-reader design of PR #372). Migration `20261209200001` applied to the **Acceptance** database only (owner approved); **Production untouched.**
 
 ## Context
 
@@ -22,7 +22,7 @@ The first View-As (PR #372) showed an account's data inside the admin console. T
 5c. **Craftsman classification** follows the Admin directory (`app.user_account_type`) as well as `users.primary_account_type`.
 6. **Switch:** `ADMIN_VIEW_AS_ENABLED` plus `VIEW_AS_ORIGIN` and `VIEW_AS_TICKET_KEY` (all three) and a service-role key. With any missing, `view/start` answers 404 and nothing is issued.
 
-## Session hardening (migration `20261209160001`, applied to Acceptance only)
+## Session hardening (migration `20261209210001`, applied to Acceptance only)
 
 - **The subject's Auth session dies with the view.** `app.view_as_revoke_ended_sessions` deletes the bound `auth.sessions` row and its `auth.refresh_tokens` (only the session bound to the view and still owned by the subject; never the admin's own login session). It runs from `admin_view_as_end`, `admin_view_as_end_all`, `view_as_end_self` and `admin_view_as_begin` (which closes lapsed / replaced views). The refresh token can never mint another access token; the leftover access token is refused (`session revoked`, 42501) by the pre-request hook and by `storage_objects_session_live`.
 - **Expiry sweep.** `app.view_as_sweep_expired()` closes lapsed views (audited `reason: expired`), closes views whose administrator lost `users.view_as` (`admin_unauthorised`) and revokes the sessions of every ended view. It is scheduled every minute with pg_cron **when the extension is installed** (the migration is a no-op otherwise). pg_cron is available but **not installed on Acceptance**, so there the call path is any trusted job running `select app.view_as_sweep_expired();` (e.g. a Cloudflare cron through the service connection). Until one runs, expiry is still enforced on every request by `app.view_as_session_state()`.
@@ -44,4 +44,4 @@ Other account kinds (supplier, manufacturer, importer, contractor, sales, person
 
 ## Not verified
 
-pgTAP `469_admin_view_as_impersonation_test.sql` runs only in CI. Browser-verified on Acceptance with real craftsman accounts (test, ahmed test, Ahmed, test test, ام احمد/احمد محمد): new tab on the view address, no banner, only profile/settings enabled, typed URLs redirected, writes 403, leaving the page ends the audited row, admin tab stays signed in. The four `TEST-E2E C*` accounts show the "not ready" page (registration incomplete). The browser Back button itself was not isolated (history entries on the same address count as staying). Hardening (`20261209160001`): session deletion on end, sweep, Auth-change triggers and Storage policies are implemented (see above); pgTAP `471_admin_view_as_session_hardening_test.sql` runs only in CI; on Acceptance the SQL behaviour was verified in rolled-back transactions, the browser flow was not re-run. HttpOnly/server-held tokens remain not done.
+pgTAP `469_admin_view_as_impersonation_test.sql` runs only in CI. Browser-verified on Acceptance with real craftsman accounts (test, ahmed test, Ahmed, test test, ام احمد/احمد محمد): new tab on the view address, no banner, only profile/settings enabled, typed URLs redirected, writes 403, leaving the page ends the audited row, admin tab stays signed in. The four `TEST-E2E C*` accounts show the "not ready" page (registration incomplete). The browser Back button itself was not isolated (history entries on the same address count as staying). Hardening (`20261209210001`): session deletion on end, sweep, Auth-change triggers and Storage policies are implemented (see above); pgTAP `474_admin_view_as_session_hardening_test.sql` runs only in CI; on Acceptance the SQL behaviour was verified in rolled-back transactions, the browser flow was not re-run. HttpOnly/server-held tokens remain not done.

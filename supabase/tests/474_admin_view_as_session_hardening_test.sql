@@ -1,4 +1,4 @@
--- pgTAP: Admin View-As — session hardening (20261209160001_admin_view_as_session_hardening.sql; ADR-0039 residual risks).
+-- pgTAP: Admin View-As — session hardening (20261209210001_admin_view_as_session_hardening.sql; ADR-0039 residual risks).
 --
 --   A. Ending a view deletes the subject's bound Auth session and refresh tokens (never the admin's, never another session)
 --   B. The sweep closes lapsed views (audited), closes views of an administrator who lost the permission, revokes sessions
