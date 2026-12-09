@@ -7,7 +7,13 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .ds[dir="rtl"] { line-height: 1.9; letter-spacing: 0; }
 
 .header { position: relative; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; color: var(--landing-navy); }
-.dealsBar { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3); min-height: 44px; overflow: hidden; padding-block: 4px; padding-inline: 11.5% 16px; background: var(--landing-navy); color: var(--landing-cream); font-size: 18px; font-weight: 700; text-align: center; text-decoration: none; }
+.dealsBar { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--space-4); min-height: 88px; overflow: hidden; padding-block: 12px; padding-inline: var(--market-gutter); background: linear-gradient(90deg, var(--landing-navy), var(--landing-navy-raised)); color: var(--landing-cream); font-size: 20px; font-weight: 700; text-align: center; text-decoration: none; }
+/* Pinned header: the deals strip scrolls away (negative offset = its height), the rest stays; once the page is scrolled the category row folds up. */
+.header[data-pinned] { position: sticky; inset-block-start: calc(-1 * var(--deals-h, 0px)); z-index: var(--z-header); background: var(--landing-cream); transition: box-shadow .3s ease, padding-block-end .3s ease; }
+.header[data-pinned][data-condensed] { padding-block-end: var(--space-3); box-shadow: 0 1px 0 var(--landing-sand), 0 8px 16px -12px color-mix(in srgb, var(--landing-navy) 45%, transparent); }
+.fold { height: var(--fold-h, auto); transition: height .3s ease, opacity .25s ease, margin-block-start .3s ease, visibility 0s; }
+.header[data-condensed] .fold { height: 0; margin-block-start: calc(-1 * var(--space-3)); overflow: hidden; opacity: 0; visibility: hidden; transition: height .3s ease, opacity .25s ease, margin-block-start .3s ease, visibility 0s .3s; }
+@media (prefers-reduced-motion: reduce) { .header[data-pinned], .fold, .header[data-condensed] .fold { transition: none; } }
 .top, .categories { width: 100%; max-width: var(--market-container); margin-inline: auto; padding-inline: var(--market-gutter); }
 .top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5); padding-block-start: var(--space-1); }
 .logo { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; color: inherit; font-family: var(--font-archivo), var(--font-readex), sans-serif; font-size: 26px; font-weight: 700; text-decoration: none; }
@@ -17,11 +23,15 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 .search input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; }
 .search button { align-self: stretch; min-width: 108px; border: 0; border-radius: 999px; background: var(--landing-navy); color: var(--landing-cream); font: inherit; font-weight: 700; cursor: pointer; }
 .actions { display: flex; align-items: center; gap: var(--space-4); }
-.dealsBar strong { color: var(--landing-sand); font-size: 20px; }
-.dealsBar > svg { width: 28px; height: 28px; }
+.dealsBar strong { color: var(--landing-sand); font-size: 22px; }
+.dealsBar > svg { flex: none; box-sizing: content-box; width: 28px; height: 28px; padding: 10px; border-radius: 50%; background: color-mix(in srgb, var(--landing-terra) 24%, transparent); }
+.dealsBar > span:not(.dealsArrow) { color: var(--landing-cream); font-size: 20px; font-weight: 600; }
+.dealsArrow { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border: 1px solid color-mix(in srgb, var(--landing-sand) 60%, transparent); border-radius: 50%; color: var(--landing-sand); transition: background-color .2s ease, color .2s ease; }
+.dealsBar:hover .dealsArrow, .dealsBar:focus-visible .dealsArrow { background: var(--landing-sand); color: var(--landing-navy); }
 /* Decorative photo near the end of the strip, opening with an arch like the campaign hero. */
-.dealsBar::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 9%; width: 25%; background: url("/assets/pages/marketplace/home/hero-lounge.webp") center 58% / cover; border-start-start-radius: 76px 100%; box-shadow: -6px 0 0 var(--landing-cream); }
-:global([dir="rtl"]) .dealsBar::after { box-shadow: 6px 0 0 var(--landing-cream); }
+/* the photo bleeds in from the edge and fades into the navy toward the text, instead of a cut-out with a cream rim */
+.dealsBar::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; width: min(30%, 560px); background: url("/assets/pages/marketplace/home/hero-lounge.webp") center 58% / cover; opacity: .9; -webkit-mask-image: linear-gradient(to right, #000 45%, transparent); mask-image: linear-gradient(to right, #000 45%, transparent); pointer-events: none; }
+:global([dir="ltr"]) .dealsBar::after { -webkit-mask-image: linear-gradient(to left, #000 45%, transparent); mask-image: linear-gradient(to left, #000 45%, transparent); }
 .twoTone { color: var(--landing-terra); }
 .dealsBar .twoTone [opacity] { fill: var(--landing-terra); opacity: 1; }
 .dealsBar i { width: 1px; height: 20px; background: currentColor; opacity: .6; }
@@ -113,7 +123,7 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
   .footerPanel nav { padding-inline-start: 0; border: 0; }
   .footerPanel a { min-height: 44px; }
 }
-@media (max-width: 480px) { .dealsBar { flex-wrap: wrap; justify-content: center; font-size: 15px; } .dealsBar::after { display: none; } .dealsBar strong { font-size: 15px; } .dealsBar i { display: none; } .logo span { font-size: 20px; } .logo img { height: 40px; } .search button { min-width: 76px; } }
+@media (max-width: 480px) { .dealsBar { flex-wrap: wrap; justify-content: center; gap: var(--space-2); min-height: 60px; padding-block: 8px; font-size: 14px; } .dealsBar::after { display: none; } .dealsBar strong, .dealsBar > span:not(.dealsArrow) { font-size: 14px; } .dealsBar > svg { width: 20px; height: 20px; padding: 6px; } .dealsArrow { display: none; } .dealsBar i { display: none; } .logo span { font-size: 20px; } .logo img { height: 40px; } .search button { min-width: 76px; } }
 
 /* Product page: header, content and footer share one centred 1520px column. */
 div.contained.contained { --landing-preview-container-max: var(--market-container); --landing-preview-gutter: var(--market-gutter); }
