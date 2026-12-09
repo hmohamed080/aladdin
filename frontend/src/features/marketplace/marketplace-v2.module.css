@@ -70,3 +70,13 @@ a.official:hover { text-decoration: underline; }
 
 .similar { display: grid; gap: 14px; padding-block: 32px; }
 .similar h2 { margin: 0; font-size: 1.375rem; }
+
+/* The home rails: every detail of the catalog card, dressed like the offers cards (framed photo, bold name, red price). */
+.card.compact { padding: 6px; border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-lg); background: var(--landing-raised); box-shadow: 0 1px 2px color-mix(in srgb, var(--landing-navy) 8%, transparent); transition: box-shadow .2s ease; }
+.card.compact:hover, .card.compact:focus-within { border-color: var(--landing-sand); box-shadow: 0 8px 24px color-mix(in srgb, var(--landing-navy) 12%, transparent); }
+.compact .media { aspect-ratio: 7 / 5; border-radius: var(--brand-radius-md); background: var(--landing-sand); }
+.compact .image { object-fit: cover; background: transparent; }
+.compact .body { gap: 6px; padding: var(--space-2) var(--space-3) 6px; }
+.compact .title { font-size: 1.1875rem; font-weight: 700; line-height: 1.35; }
+.compact .price { margin-block-start: var(--space-1); color: var(--danger); }
+.compact .price strong { color: var(--danger); font-size: 1.4375rem; font-weight: 700; }

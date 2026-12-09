@@ -45,7 +45,7 @@ export function OfficialBadge({ locale, href }: { locale: Locale; href?: string 
  * mark, the delivery estimate and «Only N left» from 3 units or fewer. No «in stock» label (a product with no units is
  * withdrawn from the catalog), no «sold by» sentence, no rating (ratings come later). Everything shown is database output.
  */
-export function ProductCard({ item, locale, place }: { item: PublicCard; locale: Locale; place?: BuyerPlace | null }) {
+export function ProductCard({ item, locale, place, compact = false }: { item: PublicCard; locale: Locale; place?: BuyerPlace | null; /** the home rails: same details, dressed like the offers cards (framed photo, bold name, red price) */ compact?: boolean }) {
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
   const title = labelOf(item, locale);
@@ -55,7 +55,7 @@ export function ProductCard({ item, locale, place }: { item: PublicCard; locale:
   const eta = estimateText(item.delivery, locale);
   const notDelivered = item.delivery?.status === "not_available";
   return (
-    <article className={styles.card} data-product-type={item.product_type_key}>
+    <article className={compact ? `${styles.card} ${styles.compact}` : styles.card} data-product-type={item.product_type_key}>
       <Link href={href} className={styles.media} aria-label={title}>
         {item.image_id ? (
           // eslint-disable-next-line @next/next/no-img-element -- media Worker / no-store proxy; next/image would re-cache it
