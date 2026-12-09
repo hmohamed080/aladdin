@@ -30,6 +30,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
   const [open, setOpen] = useState(false);
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const viewer = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const several = images.length > 1;
   const active = Math.max(0, Math.min(index, images.length - 1));
   const current = images[active];
@@ -37,6 +38,20 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
   const alt = current ? (locale === "ar" ? current.alt_text_ar : current.alt_text_en) || title : title;
   const step = (by: number) => onSelect((active + by + images.length) % images.length);
   const fail = (id: string) => setBroken((s) => new Set(s).add(id));
+
+  // Hover zoom for a mouse only: the stage gets the pointer position as CSS variables, written straight to the element so
+  // a mouse move never re-renders the gallery. Touch and pen keep the tap-to-enlarge viewer.
+  const aim = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = stage.current;
+    if (!box || e.pointerType !== "mouse") return;
+    const rect = box.getBoundingClientRect();
+    box.style.setProperty("--zoom-x", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+    box.style.setProperty("--zoom-y", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    box.dataset.zoomed = "on";
+  };
+  const rest = () => {
+    if (stage.current) delete stage.current.dataset.zoomed;
+  };
 
   // `active` is a dependency, so a thumbnail click restarts the wait
   useEffect(() => {
@@ -80,7 +95,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
           ))}
         </ul>
       ) : null}
-      <div className={styles.main}>
+      <div ref={stage} className={styles.main} onPointerEnter={aim} onPointerMove={aim} onPointerLeave={rest}>
         {images.map((img, i) =>
           broken.has(img.image_id) ? null : (
             // eslint-disable-next-line @next/next/no-img-element -- no-store proxy

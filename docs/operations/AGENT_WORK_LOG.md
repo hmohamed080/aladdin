@@ -1,3 +1,8 @@
+## 2026-12-09 - Hover zoom on the product gallery
+
+- Branch `feat/market-product-gallery-hover-zoom` (from `main` after PR #377). Owner request: the product page shows the thumbnail strip beside the large image like Noon and zooms on hover. The strip already exists (it shows from two images up); the missing part was the zoom. A mouse over the large image now scales it to 2.2x around the pointer (CSS variables written straight to the element, no re-render); touch and pen keep the tap-to-enlarge viewer; reduced motion drops the transition. Files: `product-gallery.tsx`, `pdp.module.css`, one test in `live-product.test.tsx`.
+- Checks: `tsc --noEmit` clean; ESLint 0 errors (1 existing warning in `live-cart-page.tsx`); Vitest `src/features/marketplace/live` 84 passed. NOT checked: a browser run with real multi-image products (the local test product has no images), a real touch device, English LTR.
+
 ## 2026-12-08 - Soft sand landing hero in light
 
 - Branch `style/landing-hero-sand-background`, stacked on `feat/landing-sticky-navbar`. Owner request: the light hero and header background is `#E6DAC1`; it uses `--lb-sand-soft`, the same tone as the closing section. Dark unchanged.

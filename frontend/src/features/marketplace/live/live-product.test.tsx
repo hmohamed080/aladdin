@@ -54,6 +54,28 @@ describe("LiveProduct gallery layout", () => {
     const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
     expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
   });
+
+  it("zooms the shown image while a mouse is over it, around the pointer, and never for touch", () => {
+    const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
+    const el = container.querySelector<HTMLElement>("[data-gallery=\"strip\"] > div")!;
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 400, right: 400, bottom: 400, x: 0, y: 0, toJSON: () => ({}) });
+    const move = (pointerType: string, x: number, y: number) => {
+      const e = new Event("pointermove", { bubbles: true });
+      Object.assign(e, { pointerType, clientX: x, clientY: y });
+      fireEvent(el, e);
+    };
+
+    move("touch", 100, 100);
+    expect(el.dataset.zoomed).toBeUndefined();
+
+    move("mouse", 100, 300);
+    expect(el.dataset.zoomed).toBe("on");
+    expect(el.style.getPropertyValue("--zoom-x")).toBe("25%");
+    expect(el.style.getPropertyValue("--zoom-y")).toBe("75%");
+
+    fireEvent.pointerLeave(el);
+    expect(el.dataset.zoomed).toBeUndefined();
+  });
 });
 
 describe("LiveProduct v2 header", () => {
