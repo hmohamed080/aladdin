@@ -24249,7 +24249,7 @@
     "supabase_auth_admin": false,
     "supabase_storage_admin": false
    },
-   "signature": "public.b2b_catalog_page(uuid,text,text,uuid,integer,integer,boolean)",
+   "signature": "public.b2b_catalog_page(uuid,text,text,uuid,integer,integer,boolean,uuid[])",
    "schemaUsage": {
     "anon": true,
     "service_role": true,

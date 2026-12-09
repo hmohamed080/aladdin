@@ -40,7 +40,7 @@ type Item = {
  */
 export async function loadUnifiedCatalogBatch(
   supabase: SupabaseClient<Database>,
-  orgId: string,
+  orgId: string | null,
   params: ShowroomCatalogParams,
   offset: number,
   limit: number,
@@ -48,7 +48,7 @@ export async function loadUnifiedCatalogBatch(
   savedOnly = false,
 ): Promise<UnifiedCatalogBatch> {
   const { data } = await supabase.rpc("b2b_catalog_page", {
-    p_org_id: orgId,
+    p_org_id: orgId ?? undefined,
     p_query: params.q,
     p_category: params.category,
     p_supplier: params.supplier,
@@ -61,7 +61,7 @@ export async function loadUnifiedCatalogBatch(
   const ids = items.map((i) => i.id);
   const [urls, saved] = await Promise.all([
     marketplacePrivateImageUrls(supabase, items.map((i) => i.cover_key).filter((k): k is string => Boolean(k)), "card"),
-    ids.length
+    ids.length && orgId
       ? supabase.rpc("saved_marketplace_products_for", { p_organization_id: orgId })
       : Promise.resolve({ data: [] as { id: string }[] }),
   ]);

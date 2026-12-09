@@ -13,10 +13,12 @@ import { ProductMedia } from "@/features/commerce/product-media";
 import { SaveProductButton } from "@/features/commerce/save-product-button";
 import { ViewToggle } from "@/features/showroom-shell/view-toggle";
 import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
+import { EngineerSaveProductButton } from "@/features/engineer/save-product-icon";
 import { loadUnifiedCatalogBatchAction, type UnifiedCatalogBatchResult } from "@/server/actions/unified-catalog-feed";
 import type { UnifiedCatalogCard } from "./unified-catalog-data";
 
 const detailHref = (id: string) => `${SHOWROOM_ROOT}/catalog/${id}`;
+const quoteHref = (id: string) => `/home/engineer/requests/new?product=${id}`;
 
 function Supplier({ card }: { card: UnifiedCatalogCard }) {
   const { t } = useI18n();
@@ -33,17 +35,21 @@ function Supplier({ card }: { card: UnifiedCatalogCard }) {
 /** Browse products over the UNIFIED product (ADR-0042): the same grid/list, save control and paging; no price, ever. */
 export function UnifiedCatalogResults({
   products, total, filters, orgId, savedIds, initialView, imageUrls: initialImageUrls = {}, savedOnly = false,
+  mode = "showroom",
   loadMore = loadUnifiedCatalogBatchAction,
 }: {
   products: UnifiedCatalogCard[];
   total: number;
   filters: { q?: string; category?: string; supplier?: string };
-  orgId: string;
+  /** The viewing organization; `null` for an engineer, who has none. */
+  orgId: string | null;
   savedIds: string[];
   initialView: CatalogView;
   imageUrls?: Record<string, string>;
   /** The shortlist page: every card is saved, and un-saving removes it in place. */
   savedOnly?: boolean;
+  /** `engineer`: no detail page, a personal collection and a "request a quote" action. */
+  mode?: "showroom" | "engineer";
   loadMore?: (filters: { q?: string; category?: string; supplier?: string }, offset: number) => Promise<UnifiedCatalogBatchResult>;
 }) {
   const { t } = useI18n();
@@ -68,6 +74,10 @@ export function UnifiedCatalogResults({
   );
   const list = usePagedList(products, total, load);
   const items = list.items;
+  const save = (p: UnifiedCatalogCard) =>
+    mode === "engineer"
+      ? <EngineerSaveProductButton productId={p.id} saved={saved.has(p.id)} onChange={onSavedChange(p.id)} />
+      : orgId ? <SaveProductButton unified orgId={orgId} productId={p.id} saved={saved.has(p.id)} compact onChange={onSavedChange(p.id)} /> : null;
   const onSavedChange = (id: string) => (next: boolean) => {
     if (savedOnly && !next) list.remove(id);
     setSaved((prev) => {
@@ -93,14 +103,15 @@ export function UnifiedCatalogResults({
                   <ProductMedia src={imageUrls[p.id] ?? null} alt={p.name} aspect="aspect-[4/3] tablet:aspect-[16/9]" />
                   <span className="absolute start-1.5 top-1.5 max-w-[calc(100%-3.5rem)]"><Badge tone="neutral">{p.categoryLabel}</Badge></span>
                   <span className="absolute end-1.5 top-1.5">
-                    <SaveProductButton unified orgId={orgId} productId={p.id} saved={saved.has(p.id)} compact onChange={onSavedChange(p.id)} />
+                    {save(p)}
                   </span>
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <Link href={detailHref(p.id)} className="line-clamp-2 w-full text-body font-medium leading-snug text-fg hover:text-accent" dir="auto">{p.name}</Link>
+                  {mode === "engineer" ? <p className="line-clamp-2 w-full text-body font-medium leading-snug text-fg" dir="auto">{p.name}</p> : <Link href={detailHref(p.id)} className="line-clamp-2 w-full text-body font-medium leading-snug text-fg hover:text-accent" dir="auto">{p.name}</Link>}
                   {p.code ? <p className="w-full truncate text-label text-fg-muted" data-testid="card-code"><span dir="ltr">{p.code}</span></p> : null}
                   <p className="w-full truncate text-label text-fg-muted" dir="auto" data-testid="card-meta">{[p.typeLabel, p.brand].filter(Boolean).join(" • ")}</p>
                   <div className="mt-auto w-full border-t pt-2 text-label"><Supplier card={p} /></div>
+                  {mode === "engineer" ? <Link href={quoteHref(p.id)} className="inline-flex h-9 w-full shrink-0 items-center justify-center rounded-sm border border-strong px-3 text-label font-medium text-fg">{t("engineerCatalog.requestQuote")}</Link> : null}
                 </div>
               </div>
             </li>
@@ -111,20 +122,26 @@ export function UnifiedCatalogResults({
           {items.map((p) => (
             <li key={p.id} className="min-w-0">
               <div className="group flex flex-wrap items-center gap-x-md gap-y-2 rounded-md border bg-surface p-2 transition-colors hover:border-strong tablet:flex-nowrap tablet:p-sm" data-testid="showroom-catalog-row">
-                <Link href={detailHref(p.id)} className="flex min-w-0 flex-1 basis-[calc(100%-3.5rem)] items-center gap-3">
-                  <div className="w-16 shrink-0 tablet:w-20"><ProductMedia src={imageUrls[p.id] ?? null} alt={p.name} aspect="aspect-square" /></div>
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="line-clamp-2 text-body font-medium leading-snug text-fg group-hover:text-accent" dir="auto">{p.name}</span>
-                    {p.code ? <span className="truncate text-label text-fg-muted" dir="ltr" data-testid="card-code">{p.code}</span> : null}
-                  </span>
-                </Link>
+                {(() => {
+                  const identity = (
+                    <>
+                      <div className="w-16 shrink-0 tablet:w-20"><ProductMedia src={imageUrls[p.id] ?? null} alt={p.name} aspect="aspect-square" /></div>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="line-clamp-2 text-body font-medium leading-snug text-fg group-hover:text-accent" dir="auto">{p.name}</span>
+                        {p.code ? <span className="truncate text-label text-fg-muted" dir="ltr" data-testid="card-code">{p.code}</span> : null}
+                      </span>
+                    </>
+                  );
+                  const cls = "flex min-w-0 flex-1 basis-[calc(100%-3.5rem)] items-center gap-3";
+                  return mode === "engineer" ? <div className={cls}>{identity}</div> : <Link href={detailHref(p.id)} className={cls}>{identity}</Link>;
+                })()}
                 <span className="order-last flex w-full min-w-0 items-center gap-x-sm text-label tablet:order-none tablet:w-auto tablet:gap-x-md">
                   <span className="shrink-0"><Badge tone="neutral">{p.categoryLabel}</Badge></span>
                   <span className="flex min-w-0 flex-1 tablet:w-52 tablet:flex-none"><Supplier card={p} /></span>
                   <span className="min-w-0 truncate text-fg-muted tablet:w-44" dir="auto" data-testid="card-meta">{p.typeLabel}</span>
                 </span>
-                <SaveProductButton unified orgId={orgId} productId={p.id} saved={saved.has(p.id)} compact onChange={onSavedChange(p.id)} />
-                <Link href={detailHref(p.id)} className="order-last inline-flex h-9 w-full shrink-0 items-center justify-center rounded-sm border border-strong px-3 text-label font-medium text-fg tablet:w-auto">{t("showroomCatalog.viewDetails")}</Link>
+                {save(p)}
+                <Link href={mode === "engineer" ? quoteHref(p.id) : detailHref(p.id)} className="order-last inline-flex h-9 w-full shrink-0 items-center justify-center rounded-sm border border-strong px-3 text-label font-medium text-fg tablet:w-auto">{mode === "engineer" ? t("engineerCatalog.requestQuote") : t("showroomCatalog.viewDetails")}</Link>
               </div>
             </li>
           ))}

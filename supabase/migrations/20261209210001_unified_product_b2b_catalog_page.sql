@@ -9,8 +9,8 @@
 -- supplier removes a product from them on the next call.
 
 create or replace function public.b2b_catalog_page(
-  p_org_id uuid, p_query text default null, p_category text default null, p_supplier uuid default null,
-  p_limit integer default 24, p_offset integer default 0, p_saved_only boolean default false)
+  p_org_id uuid default null, p_query text default null, p_category text default null, p_supplier uuid default null,
+  p_limit integer default 24, p_offset integer default 0, p_saved_only boolean default false, p_ids uuid[] default null)
 returns jsonb
 language plpgsql
 stable
@@ -24,7 +24,7 @@ declare
   v_q      text := nullif(lower(btrim(coalesce(p_query, ''))), '');
   v_result jsonb;
 begin
-  if v_aud is null or not app.is_org_member(p_org_id) then
+  if v_aud is null or (p_org_id is not null and not app.is_org_member(p_org_id)) then
     return jsonb_build_object('total', 0, 'items', '[]'::jsonb);
   end if;
   with base as (
@@ -42,8 +42,9 @@ begin
                                   and o.status = 'active'::public.org_status
       left join public.marketplace_saved_products ss on ss.marketplace_product_id = p.id and ss.organization_id = p_org_id
      where app.marketplace_product_b2b_visible_to_viewer(p.id, p_org_id)
-       and (p.seller_organization_id <> p_org_id or coalesce(p_saved_only, false))   -- the browser's own products are not in its catalog
+       and (p_org_id is null or p.seller_organization_id <> p_org_id or coalesce(p_saved_only, false))   -- the browser's own products are not in its catalog
        and (not coalesce(p_saved_only, false) or ss.marketplace_product_id is not null)
+       and (p_ids is null or p.id = any (p_ids))
        and (coalesce(p_category, '') = '' or c.key = p_category)
        and (p_supplier is null or p.seller_organization_id = p_supplier)
        and (v_q is null or position(v_q in lower(p.name_ar)) > 0 or position(v_q in lower(p.name_en)) > 0
@@ -66,8 +67,8 @@ begin
   return v_result;
 end;
 $$;
-revoke all on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean) from public, anon;
-grant execute on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean) to authenticated;
+revoke all on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean, uuid[]) from public, anon;
+grant execute on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean, uuid[]) to authenticated;
 
 create or replace function public.b2b_catalog_product_get(p_org_id uuid, p_product_id uuid)
 returns jsonb
