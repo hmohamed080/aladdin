@@ -106,7 +106,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
         ) : (
           placeholder
         )}
-        {several && usable ? (
+        {several ? (
           <>
             <button type="button" className={`${styles.arrow} ${styles.prev}`} aria-label={t.prev} title={t.prev} onClick={() => step(-1)}>
               {locale === "ar" ? <ChevronRightIcon size={22} aria-hidden="true" /> : <ChevronLeftIcon size={22} aria-hidden="true" />}
