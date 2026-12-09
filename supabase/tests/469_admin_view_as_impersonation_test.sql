@@ -1,4 +1,4 @@
--- pgTAP: Admin View-As — impersonation layer (20261209190001_admin_view_as_impersonation.sql;
+-- pgTAP: Admin View-As — impersonation layer (20261209200001_admin_view_as_impersonation.sql;
 -- docs/decisions/ADR-0039-admin-view-as-impersonation.md).
 --
 --   A. Binding the subject's Auth session to the audited view (admin only, subject's own fresh session, once)
