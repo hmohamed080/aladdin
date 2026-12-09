@@ -11,6 +11,9 @@ const IMAGE_RUNTIME = /[\\/]server[\\/]storage[\\/]image-processing[\\/]runtime\
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Dev server only: the Admin View-As address (VIEW_AS_ORIGIN, e.g. http://127.0.0.1:3100) is a second host for the same server,
+  // and Next blocks its /_next dev resources (so the page never hydrates) unless the host is listed. No effect on builds.
+  allowedDevOrigins: ["127.0.0.1"],
   // Revocable media must never enter the optimizer cache, even through a crafted URL. Uploaded pictures (/site-media) are
   // served by a Worker route, not a static asset: they render with `unoptimized` (isSiteMediaSrc), so they are not allowed here.
   images: { qualities: [65, 75], localPatterns: IMAGE_DIRECTORIES

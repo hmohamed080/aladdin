@@ -9,7 +9,12 @@
  * Pure and client-safe: no server imports.
  */
 
-export type ViewAsKind = "craftsman";
+export const VIEW_AS_KINDS = ["craftsman", "engineer", "showroom"] as const;
+export type ViewAsKind = (typeof VIEW_AS_KINDS)[number];
+
+export function isViewAsKind(value: unknown): value is ViewAsKind {
+  return typeof value === "string" && (VIEW_AS_KINDS as readonly string[]).includes(value);
+}
 
 export type ViewAsSection = {
   /** Stable key (also the i18n key under `admin.viewAs.sections`). */
@@ -24,6 +29,8 @@ export type AccountViewDefinition = {
   readonly subjectType: "user";
   /** `users.primary_account_type` values this kind applies to. */
   readonly accountTypes: readonly string[];
+  /** The page the view opens on (one of VIEW_AS_LANDINGS). */
+  readonly landing: string;
   /** Read-only sections, in navigation order. */
   readonly sections: readonly ViewAsSection[];
 };
@@ -33,6 +40,7 @@ export const ACCOUNT_VIEWS: Readonly<Record<ViewAsKind, AccountViewDefinition>> 
     kind: "craftsman",
     subjectType: "user",
     accountTypes: ["installer_technician"],
+    landing: "/home/profile",
     sections: [
       { key: "dashboard", segment: "" },
       { key: "profile", segment: "profile" },
@@ -42,6 +50,23 @@ export const ACCOUNT_VIEWS: Readonly<Record<ViewAsKind, AccountViewDefinition>> 
       { key: "reviews", segment: "reviews" },
       { key: "settings", segment: "settings" },
     ],
+  },
+  engineer: {
+    kind: "engineer",
+    subjectType: "user",
+    accountTypes: ["engineer"],
+    landing: "/home/profile",
+    sections: [
+      { key: "profile", segment: "profile" },
+      { key: "settings", segment: "settings" },
+    ],
+  },
+  showroom: {
+    kind: "showroom",
+    subjectType: "user",
+    accountTypes: ["showroom_dealer"],
+    landing: "/showroom/settings",
+    sections: [{ key: "settings", segment: "settings" }],
   },
 };
 

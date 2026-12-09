@@ -860,6 +860,8 @@ export const en = {
       kind: { craftsman: "Craftsman account" },
       expires: "Session ends {time}",
       returnToAdmin: "Return to admin",
+      endView: "End view",
+      readOnlyNotice: "Read-only view of this account. Nothing here can be changed. Only the profile and settings are shown.",
       notice: "You are still signed in as an administrator. Nothing here can be changed and nothing is saved to this account.",
       sectionsPending: "Account sections are added in the next stage.",
       eyeLabel: "View account (read-only)",

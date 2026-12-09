@@ -8936,3 +8936,13 @@ Stacked on PR #233 (and #232 for the plan document); see [`PRODUCTION_CATCHUP_PL
 - Production frontend: uploaded `bf9ddfcd` (run 47824585051), owner added it at 0% then promoted it to 100%. Finding: the 0% header test cannot work on an uploaded-only version (outside the deployment); fixed in the plan doc and the workflow comment. Read-only live smoke passed (see RUNTIME_STATE).
 - R2 probes (owner-run) PASS; `check-r2-credential-scope.mjs` fixed for Windows (direct-run guard).
 - `wrangler.jsonc` Production `SITE_MEDIA_UPLOAD_ENABLED` is now `"true"` (owner approval), pinned by a test in `environment-manifest.test.ts`; ADR-0033 and `site-content.md` updated. Takes effect only after the next frontend release (upload + owner promote). Not done: that release; a first real upload on Production.
+
+## 2026-12-09 - Admin View-As: impersonation without banner; access closes on leave (uncommitted, branch feat/admin-impersonation-20261208)
+- Eye on `/admin/users` opens the real account (profile/settings only, read-only) on `VIEW_AS_ORIGIN` in one named tab; no banner or visible expiry; leaving the page ends the audited view (beacon). ADR-0039, `ADMIN_VIEW_AS_ARCHITECTURE.md` updated.
+- Acceptance DB (`nxossqhdfltcqdwvbewi`) got migration `20261209090001` plus two follow-ups folded into that file: `view_as_kind_matches` follows `app.user_account_type`; `app.api_pre_request` exempts `/rpc/view_as_end_self` from the read-only transaction (it was returning 405, so views never closed). Production untouched.
+- Verified in Chrome on Acceptance: 5 real craftsman accounts open; typed URLs redirect; POST 403; leaving ends the row. NOT verified: isolated Back button, pgTAP 469 (CI only), other account kinds (deferred), expiry sweep, Storage/Auth-endpoint read-only (security review note, see ADR residual risks). Needs a dev-server restart for `allowedDevOrigins: ["127.0.0.1"]`.
+- Nothing committed.
+
+## 2026-12-09 (later) - Admin View-As: engineer and showroom kinds (uncommitted)
+- Registry now has craftsman, engineer, showroom; `view_as_kind_matches` and the `ck_admin_view_sessions_kind` constraint extended (folded into migration `20261209090001`, applied to Acceptance). Eye sends the kind; ticket carries the landing; guard moved to the root layout. Verified in Chrome on Acceptance: engineer (`engineer test`) and showrooms with a business (acc6, test1, Preview Test One) open; a showroom with no business shows the "not ready" page. Not done: supplier, manufacturer, importer, contractor, sales, personal; pgTAP 469 not extended/run.
+- Users list now loads its independent reads together (little measurable gain: Acceptance database latency dominates).
