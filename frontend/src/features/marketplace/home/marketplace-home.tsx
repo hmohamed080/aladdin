@@ -6,7 +6,6 @@ import { isSiteMediaSrc } from "@/lib/site-content/image-directories";
 import Link from "next/link";
 import { Fragment, useState, type ComponentType } from "react";
 import { fmtNum } from "../live/live-copy";
-import { ProductCard } from "../live/product-card";
 import type { PublicCard } from "../live/public-contract";
 import type { Locale } from "../marketplace-types";
 import { BlockFrame } from "./block-frame";
@@ -127,9 +126,17 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
       {cards.map((card) => <li key={card.key}><HomeProductCard card={card} locale={locale} wishlist={demo} /></li>)}
     </Rail>
   );
+  // the live catalog rails use the same compact card as the offers rails: photo, name, price; details and ordering are on the product page
+  const cardOf = (item: PublicCard): HomeCard => ({
+    key: item.slug,
+    href: `/market/products/${item.slug}`,
+    title: { ar: item.name_ar, en: item.name_en },
+    imageId: item.image_id,
+    priceEgp: item.from_price_egp === null ? null : Number(item.from_price_egp),
+  });
   const catalogRail = (items: PublicCard[], name: string) => (
     <Rail label={name} prev={t.prev} next={t.next} dir={dir}>
-      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} /></li>)}
+      {items.map((item) => <li key={item.slug}><HomeProductCard card={cardOf(item)} locale={locale} wishlist={demo} /></li>)}
     </Rail>
   );
   const head = (id: string, title: string, href?: string) => (
