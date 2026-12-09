@@ -34,9 +34,11 @@ begin
      and (p_admin is null or v.admin_user_id = p_admin)
      and exists (select 1 from auth.sessions s where s.id = v.subject_auth_session_id and s.user_id = v.subject_user_id);
   if cardinality(v_ids) = 0 then return 0; end if;
+  perform set_config('app.view_as_revoking', 'on', true);  -- lets the sessions delete trigger below tell this path apart
   delete from auth.refresh_tokens where session_id = any (v_ids);
   delete from auth.sessions where id = any (v_ids);
   get diagnostics v_n = row_count;
+  perform set_config('app.view_as_revoking', 'off', true);
   return v_n;
 end;
 $$;
@@ -123,7 +125,7 @@ begin
   end loop;
 
   -- Hardening: the closed views' subject sessions (and refresh tokens) die now, not at the next sweep.
-  perform app.view_as_revoke_ended_sessions(v_actor);
+  perform app.view_as_revoke_ended_sessions(null);  -- opportunistic sweep: every lapsed view's session, not only this admin's
 
   select * into v_s from public.admin_view_sessions
    where admin_user_id = v_actor and subject_user_id = p_subject and account_kind = p_kind and ended_at is null;
@@ -238,9 +240,14 @@ stable
 security definer
 set search_path = ''
 as $$
+  -- Fail closed: a view counts until its subject session is really gone, so an expired view that no sweep has reached yet
+  -- (token still accepted by GoTrue) cannot be used to change the account either.
   select exists (
     select 1 from public.admin_view_sessions v
-     where v.subject_user_id = p_user and v.ended_at is null and v.expires_at > now());
+     where v.subject_user_id = p_user
+       and ((v.ended_at is null and v.expires_at > now())
+            or (v.subject_auth_session_id is not null
+                and exists (select 1 from auth.sessions s where s.id = v.subject_auth_session_id and s.user_id = v.subject_user_id))));
 $$;
 revoke all on function app.view_as_subject_is_live(uuid) from public, anon, authenticated, service_role;
 
@@ -283,7 +290,7 @@ create trigger view_as_block_user_change
 
 drop trigger if exists view_as_block_mfa_change on auth.mfa_factors;
 create trigger view_as_block_mfa_change
-  before insert or update or delete on auth.mfa_factors
+  before insert or delete or update of status, secret, phone, factor_type, friendly_name on auth.mfa_factors
   for each row execute function app.view_as_block_auth_change();
 
 drop trigger if exists view_as_block_identity_change on auth.identities;
@@ -326,3 +333,30 @@ drop policy if exists storage_objects_view_as_delete on storage.objects;
 create policy storage_objects_view_as_delete on storage.objects
   as restrictive for delete to authenticated
   using ((select app.view_as_state_for_policy()) = 'none');
+
+-- ---------------------------------------------------------------------------
+-- 6. A view session must not sign the owner out elsewhere (/auth/v1/logout?scope=others|global deletes auth.sessions rows).
+--    While a view is live (or not yet swept) only the bound view session itself, or the revoke function, may delete sessions
+--    of that user. Trade-off: the owner's own logout is deferred until the view ends (<= 30 minutes).
+-- ---------------------------------------------------------------------------
+create or replace function app.view_as_block_session_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if coalesce(current_setting('app.view_as_revoking', true), '') = 'on' then return old; end if;
+  if app.view_as_subject_is_live(old.user_id)
+     and not exists (select 1 from public.admin_view_sessions v where v.subject_auth_session_id = old.id) then
+    raise exception 'account is being viewed' using errcode = '42501', hint = 'view_as_live';
+  end if;
+  return old;
+end;
+$$;
+revoke all on function app.view_as_block_session_delete() from public, anon, authenticated, service_role;
+
+drop trigger if exists view_as_block_session_delete on auth.sessions;
+create trigger view_as_block_session_delete
+  before delete on auth.sessions
+  for each row execute function app.view_as_block_session_delete();

@@ -10,7 +10,7 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(18);
+select plan(19);
 
 \set adminA '55555555-5555-4555-8555-555555555555'
 \set craft  '70000009-0000-4000-8000-000000000009'
@@ -59,6 +59,8 @@ select throws_ok(format($$update auth.users set raw_user_meta_data = coalesce(ra
 select throws_ok(format($$insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at)
   values (gen_random_uuid(), %L, 'totp', 'unverified', now(), now())$$, :'craft'), '42501', 'account is being viewed',
   'enrolling an MFA factor on a viewed account is refused');
+select throws_ok(format($$delete from auth.sessions where id = %L$$, :'s_other'), '42501', 'account is being viewed',
+  'a view cannot sign the owner out of another session');
 select lives_ok(format($$update auth.users set last_sign_in_at = now() where id = %L$$, :'craft'),
   'sign-in bookkeeping is not blocked (the server must be able to issue the view session)');
 select lives_ok(format($$update auth.users set encrypted_password = 'changed' where id = %L$$, :'plain'),
