@@ -30,7 +30,7 @@ The B2B side reads the unified product: `b2b_catalog_products` (approved, visibl
 
 Images of B2B-visible products. A third, narrower door on the PRIVATE read path: a signed-in buyer reads a verified image of a product that B2B can see (`app.marketplace_b2b_image_visible`, added to `app.marketplace_media_can_read` by a guarded patch), and `b2b_product_images` lists them. The public door is unchanged: an anonymous visitor still sees only what the Marketplace publishes. Hiding or archiving a product, or suspending its seller, closes the door on the next request.
 
-## Step 4 (migration `20261209190001`)
+## Step 4 (migration `20261209190002`)
 
 One product form for every business. Catalog writes (product, images, files, PDF, warranty, units, stock, gallery, media upload) need an active organization with catalog permission, not an approved Marketplace seller: the Marketplace still needs the seller account and a priced variant to PUBLISH. The variant price is optional (a B2B product has none); a published product cannot lose its price. The B2B audience ("who may see it", the classification B2B buyers use) lives on the unified product (`marketplace_product_audiences`, `marketplace_seller_product_audiences_set`) and every buyer-facing B2B read honours it through `app.marketplace_product_b2b_visible_to_viewer`: the catalog reader, RFQ items, the shortlist and the image door. A product with no audience is visible to its own team only.
 
