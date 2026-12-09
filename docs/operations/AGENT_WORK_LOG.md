@@ -9038,3 +9038,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Migration `20261209240001_unified_product_engineer_collections.sql` (additive, NOT applied to any hosted database): `engineer_collection_change` also accepts a unified product visible to the caller's audience (guarded patch). `b2b_catalog_page` (step 6, same PR) now works for a viewer with no organization (personal persona; no membership check, nothing excluded) and takes `p_ids` for title lookups. pgTAP 478.
 - Frontend: `/home/engineer/products` uses `UnifiedCatalogResults` in `engineer` mode (personal collection, "request a quote", no detail page); the Marketplace categories are the filter; collection titles resolve unified products; the engineer request composer is seeded from a unified product (name, code, unit; category falls back to the composer default because the two taxonomies do not map). Still legacy: engineer request line categories (canonical codes).
+
+## 2026-12-09 - Unified product, step 9 follow-up: B2B catalog, detail and saved on the unified product
+
+- `/b2b/catalog`, `/b2b/catalog/[productId]` and `/b2b/saved` read the unified product through `b2b_catalog_page` / `b2b_catalog_product_get` (shared `UnifiedProductDetail`, `UnifiedCatalogResults` with `detailBase`, `b2b-unified-feed` actions). The showroom detail page uses the same component.
+- Engineer request lines: a unified product's type now maps to the canonical request category (`UNIFIED_TYPE_TO_CANONICAL_CATEGORY`), so the composer is seeded with the right category.
+- Still open: independent publishers' offers/products stay on legacy tables; legacy tables removal needs an owner-approved list; admin review UI; warehouse screen; hosted migration apply (NOT applied anywhere).

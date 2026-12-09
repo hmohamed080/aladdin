@@ -60,6 +60,28 @@ export const CANONICAL_CATEGORY_CODES = [
   "posters",
   "paints",
 ] as const;
+/**
+ * A unified product's type (ADR-0042) -> the canonical category a purchase-request line carries. The two lists describe the same
+ * thirteen-odd kinds of product, so the mapping is one-to-one; a type without an entry simply leaves the line's category to the user.
+ */
+export const UNIFIED_TYPE_TO_CANONICAL_CATEGORY: Readonly<Record<string, CanonicalCategoryCode>> = {
+  wallpaper: "wallpaper",
+  wood_alternative: "wood_alternative",
+  marble_alternative: "marble_alternative",
+  sheeboard: "chipboard",
+  cornice: "cornices",
+  corner_trim: "corners",
+  wall_panel: "panels",
+  skirting: "skirting",
+  interior_door: "interior_doors",
+  armored_door: "security_doors",
+  vinyl_flooring: "vinyl_flooring",
+  spc_flooring: "spc_flooring",
+  curtain: "curtains",
+  poster: "posters",
+  paint: "paints",
+};
+
 export type CanonicalCategoryCode = (typeof CANONICAL_CATEGORY_CODES)[number];
 
 export function isCanonicalCategoryCode(value: unknown): value is CanonicalCategoryCode {
