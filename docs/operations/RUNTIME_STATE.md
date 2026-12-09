@@ -1,3 +1,8 @@
+## Unified product, step 4 (catalog writes, optional price, audience): implemented in the repository, NOT applied to any hosted database - 2026-12-09
+
+- Repository state (`feat/unified-product-form`, on top of the step 3 branch): migration `20261209190001_unified_product_catalog_writes.sql`, its contract, pgTAP 474 (and audience rows added to 472/473, seller RPC count 62 in 125), ADR-0042 step 4. Steps 1 and 2 are in `main`; none applied to Acceptance or Production.
+- Hosted deployment: none. pgTAP only in CI. The form itself is not built yet (next PR).
+
 ## Unified product, step 3 (B2B image door): implemented in the repository, NOT applied to any hosted database - 2026-12-09
 
 - Repository state (`feat/unified-product-b2b-images`): migration `20261209180001_unified_product_b2b_images.sql` (private read door for B2B-visible product images, `b2b_product_images`), its contract, pgTAP 473, ADR-0042 step 3. Steps 1 and 2 are in `main`; none applied to Acceptance or Production.

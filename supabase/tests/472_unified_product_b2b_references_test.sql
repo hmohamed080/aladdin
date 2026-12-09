@@ -31,6 +31,8 @@ select set_config('t.p', (public.marketplace_seller_product_save(jsonb_build_obj
   'variants', jsonb_build_array(jsonb_build_object('sku', 'RFQ-A-1', 'selling_unit', 'roll', 'price_egp', 450,
     'attributes', jsonb_build_object('color', 'beige', 'roll_width', 53, 'roll_length', 1000))))) ->> 'id'), true);
 reset role;
+insert into public.marketplace_product_audiences (product_id, audience)
+select current_setting('t.p')::uuid, code from public.product_audience_types;
 
 select set_config('t.orga_name', (select name from public.organizations where id = :'orga'), true);
 
