@@ -6,11 +6,11 @@ import { isSiteMediaSrc } from "@/lib/site-content/image-directories";
 import Link from "next/link";
 import { Fragment, useState, type ComponentType } from "react";
 import { fmtNum } from "../live/live-copy";
-import { ProductCard } from "../live/product-card";
 import type { PublicCard } from "../live/public-contract";
 import type { Locale } from "../marketplace-types";
 import { BlockFrame } from "./block-frame";
 import { blocksOf, type CatalogBlockId, type HomeBlock } from "./blocks";
+import { ProductCard } from "../live/product-card";
 import { HomeProductCard } from "./home-card";
 import { label, type HomeCard, type MarketplaceHomeData } from "./home-types";
 import { HourglassSparkIcon, PrizeWheelIcon } from "./market-icons";
@@ -127,9 +127,10 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
       {cards.map((card) => <li key={card.key}><HomeProductCard card={card} locale={locale} wishlist={demo} /></li>)}
     </Rail>
   );
+  // the live catalog rails keep every detail of the catalog card, dressed like the offers cards
   const catalogRail = (items: PublicCard[], name: string) => (
     <Rail label={name} prev={t.prev} next={t.next} dir={dir}>
-      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} /></li>)}
+      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} compact /></li>)}
     </Rail>
   );
   const head = (id: string, title: string, href?: string) => (

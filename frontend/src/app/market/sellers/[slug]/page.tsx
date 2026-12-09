@@ -40,7 +40,7 @@ export default async function MarketplaceSellerPage({ params, searchParams }: { 
   const sp = await searchParams;
   const pageNo = Math.min(10000, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
   const page = await loadPublicCatalogPage({ sort: "newest", page: pageNo, seller: slug });
-  const images = await marketplacePublicImageUrls(await getServerSupabase(), (page?.items ?? []).map((item) => item.image_id));
+  const images = await marketplacePublicImageUrls(await getServerSupabase(), (page?.items ?? []).flatMap((item) => [item.image_id, ...(item.image_ids ?? [])]));
   return frame(
     <MarketplaceImagesProvider images={images}>
       <SellerStorefront locale={locale} seller={seller} page={page} pageNo={pageNo} />

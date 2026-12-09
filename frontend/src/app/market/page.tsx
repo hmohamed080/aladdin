@@ -98,7 +98,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const builder = wantsBuilder && Boolean(site.mayPreview);
   const showHome = isHome && page?.open !== false && (demo || anyPublished || site.source !== "shipped" || builder);
   const home = showHome ? await loadMarketplaceHomeData(facets, (page?.items ?? []).slice(0, 8), demo, site) : null;
-  const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].map((item) => item.image_id));
+  const images = await marketplacePublicImageUrls(await getServerSupabase(), [...(page?.items ?? []), ...(home?.cards ?? [])].flatMap((item) => [item.image_id, ...(item.image_ids ?? [])]));
   if (page?.open === false) {
     return (
       <I18nProvider locale={locale} dir={dir}>
