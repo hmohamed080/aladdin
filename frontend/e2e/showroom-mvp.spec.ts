@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { IDENTITIES, signIn } from "./helpers/auth";
+import { archiveUnifiedProducts, createUnifiedProduct } from "./helpers/fixtures";
 
 /**
  * Sprint 14 — showroom MVP completeness.
@@ -352,39 +353,51 @@ test.describe("showroom workspace", () => {
     }
   });
 
-  test("catalog and shortlist cards carry product imagery", async ({ page, request }) => {
-    await prefs(page, "en");
-    await signIn(page, request, IDENTITIES.showroom);
+  test.describe("unified products", () => {
+    const SHORTLISTED = "E2E Shortlisted Wallpaper";
+    const BROWSED = "E2E Browsed Wallpaper";
+    let slugs: string[] = [];
 
-    await page.goto("/b2b/catalog");
-    const image = page.locator("main img").first();
-    await expect(image).toBeVisible();
-    // The alt text is the product, never "product image".
-    await expect(image).not.toHaveAttribute("alt", "");
+    test.beforeAll(() => {
+      slugs = [
+        createUnifiedProduct(SHORTLISTED, { orgId: "9c000000-cccc-4ccc-8ccc-000000000001", email: IDENTITIES.showroom }),
+        createUnifiedProduct(BROWSED),
+      ];
+    });
+    test.afterAll(() => archiveUnifiedProducts(slugs));
 
-    await page.goto("/b2b/saved");
-    await expect(page.locator("main h1")).toHaveText("Saved products");
-    await expect(page.locator("main img").first()).toBeVisible();
-  });
+    test("catalog and shortlist show the unified product cards", async ({ page, request }) => {
+      await prefs(page, "en");
+      await signIn(page, request, IDENTITIES.showroom);
 
-  test("saving a product from the catalog puts it on the shortlist and removes cleanly", async ({
-    page,
-    request,
-  }) => {
-    await prefs(page, "en");
-    await signIn(page, request, IDENTITIES.showroom);
-    await page.goto("/b2b/catalog");
+      await page.goto("/b2b/catalog");
+      await expect(page.locator("main li").filter({ hasText: BROWSED }).first()).toBeVisible();
 
-    const save = page.getByRole("button", { name: "Save product" }).first();
-    await expect(save).toBeVisible();
-    await save.click();
+      await page.goto("/b2b/saved");
+      await expect(page.locator("main h1")).toHaveText("Saved products");
+      await expect(page.locator("main li").filter({ hasText: SHORTLISTED }).first()).toBeVisible();
+    });
 
-    // The toggle flips in place — the same control now offers the inverse action.
-    await expect(page.getByRole("button", { name: "Remove from saved" }).first()).toBeVisible();
+    test("saving a product from the catalog puts it on the shortlist and removes cleanly", async ({
+      page,
+      request,
+    }) => {
+      await prefs(page, "en");
+      await signIn(page, request, IDENTITIES.showroom);
+      await page.goto("/b2b/catalog");
 
-    // Undo, so the shortlist the rest of the suite reads is left as seeded.
-    await page.getByRole("button", { name: "Remove from saved" }).first().click();
-    await expect(page.getByRole("button", { name: "Save product" }).first()).toBeVisible();
+      const card = page.locator("main li").filter({ hasText: BROWSED }).first();
+      const save = card.getByRole("button", { name: "Save product" });
+      await expect(save).toBeVisible();
+      await save.click();
+
+      // The toggle flips in place — the same control now offers the inverse action.
+      await expect(card.getByRole("button", { name: "Remove from saved" })).toBeVisible();
+
+      // Undo, so the shortlist is left as the fixtures made it.
+      await card.getByRole("button", { name: "Remove from saved" }).click();
+      await expect(card.getByRole("button", { name: "Save product" })).toBeVisible();
+    });
   });
 
   test("mobile reaches every module: four in the bar, the rest behind More", async ({

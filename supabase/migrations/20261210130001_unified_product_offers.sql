@@ -177,6 +177,25 @@ $new$                        where i.offer_id = e.id and p.category_code = p_cat
 -- ---------------------------------------------------------------------------
 -- 3. owner views (same columns, same grants)
 -- ---------------------------------------------------------------------------
+-- The views run as the caller, who may not execute the internal visibility helper. This definer function answers only one
+-- question, and only to a member of the offer's organization: how many of its unified products are no longer visible to B2B.
+create or replace function app.offer_hidden_unified_items(p_offer_id uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select count(*)::integer
+    from public.product_offer_items i
+    join public.product_offers o on o.id = i.offer_id
+   where i.offer_id = p_offer_id and i.marketplace_product_id is not null
+     and app.is_org_member(o.organization_id)
+     and not app.marketplace_product_b2b_visible(i.marketplace_product_id);
+$$;
+revoke all on function app.offer_hidden_unified_items(uuid) from public, anon, service_role;
+grant execute on function app.offer_hidden_unified_items(uuid) to authenticated;
+
 create or replace view public.own_product_offers with (security_invoker = true) as
 select o.id,
        o.organization_id,
@@ -202,10 +221,7 @@ select o.id,
            left join public.products p on p.id = i.product_id
           where i.offer_id = o.id and i.product_id is not null
             and (p.id is null or p.status <> 'published'::public.product_status or p.deleted_at is not null or p.archived_at is not null))
-        + (select count(*)::integer
-             from public.product_offer_items i
-            where i.offer_id = o.id and i.marketplace_product_id is not null
-              and not app.marketplace_product_b2b_visible(i.marketplace_product_id))) as invalid_item_count,
+        + app.offer_hidden_unified_items(o.id)) as invalid_item_count,
        coalesce((select array_agg(a.audience order by a.audience) from public.product_offer_audiences a where a.offer_id = o.id), '{}'::text[]) as audiences,
        lower(o.title || ' ' || coalesce((select string_agg(p.name || ' ' || coalesce(p.sku, ''), ' ')
                                            from public.product_offer_items i join public.products p on p.id = i.product_id

@@ -17,3 +17,22 @@ begin
   execute replace(v_def, v_old, v_new);
 end;
 $$;
+
+-- A declared engineer whose persona is not set yet is already in the engineer audience (`app.viewer_product_audience`);
+-- the unified product's viewer audiences must agree, or that engineer sees an empty catalog.
+create or replace function app.marketplace_viewer_audiences()
+returns text[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(distinct a) filter (where a is not null), '{}')
+    from (
+      select app.viewer_product_audience(null) as a
+      union all
+      select app.org_product_audience(m.organization_id)
+        from public.memberships m
+       where m.user_id = (select auth.uid()) and m.status = 'active'
+    ) s;
+$$;
