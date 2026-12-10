@@ -17,12 +17,15 @@ export function ProductAudiencePicker({
   error,
   disabled,
   onChange,
+  titledByParent,
 }: {
   initial: readonly ProductAudienceCode[];
   error?: string;
   disabled?: boolean;
   /** Called with the chosen codes after every change (the unified form keeps them in its own state). */
   onChange?: (codes: readonly ProductAudienceCode[]) => void;
+  /** The surrounding section already shows the title and hint; the legend stays for screen readers only. */
+  titledByParent?: boolean;
 }) {
   const { t } = useI18n();
   const [selected, setSelected] = useState<readonly ProductAudienceCode[]>(initial);
@@ -34,8 +37,8 @@ export function ProductAudiencePicker({
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-sm" data-testid="product-audience" aria-invalid={error ? true : undefined}>
-      <legend className="text-label font-medium text-fg">{t("showroomProducts.audience.title")}</legend>
-      <p className="text-label text-fg-muted">{t("showroomProducts.audience.hint")}</p>
+      <legend className={titledByParent ? "sr-only" : "text-label font-medium text-fg"}>{t("showroomProducts.audience.title")}</legend>
+      {titledByParent ? null : <p className="text-label text-fg-muted">{t("showroomProducts.audience.hint")}</p>}
       {selected.map((code) => (
         <input key={code} type="hidden" name="audience" value={code} />
       ))}
