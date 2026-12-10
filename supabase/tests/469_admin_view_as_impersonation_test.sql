@@ -84,7 +84,7 @@ select is((select count(*)::int from public.audit_log
 select set_config('request.jwt.claims', json_build_object('sub', :'craft', 'role', 'authenticated', 'session_id', :'s_craft1')::text, true);
 select set_config('request.path', '/rpc/my_workspaces', true);
 select set_config('request.method', 'POST', true);
-select throws_ok($$select app.api_pre_request()$$, '42501', 'view session ended', 'the token of an ended view is refused by the pre-request hook');
+select throws_ok($$select app.api_pre_request()$$, '42501', 'session revoked', 'the token of an ended view is refused by the pre-request hook (its Auth session is deleted when the view ends, 20261209220001)');
 
 -- ===========================================================================
 -- E. A live view is READ ONLY (last: the transaction stays read-only afterwards)
