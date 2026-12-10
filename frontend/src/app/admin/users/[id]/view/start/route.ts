@@ -79,7 +79,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return refuse(404);
   }
 
-  const ticket = await sealTicket({ accessToken: issued.accessToken, refreshToken: issued.refreshToken, subject: id, landing: ACCOUNT_VIEWS[kind].landing }, ticketKey);
+  const ticket = await sealTicket({ accessToken: issued.accessToken, subject: id, landing: ACCOUNT_VIEWS[kind].landing }, ticketKey);
   const action = new URL(VIEW_AS_ENTER_PATH, viewOrigin).toString();
   const body =
     `<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>…</title></head><body>` +

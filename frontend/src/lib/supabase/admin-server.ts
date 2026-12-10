@@ -390,7 +390,7 @@ export async function resolveSignInEmail(lookup: { phoneE164: string }): Promise
 // (`admin_view_as_begin`). Neither ever logs a token, an email or a link.
 // ---------------------------------------------------------------------------
 
-export type IssuedViewAsSession = { accessToken: string; refreshToken: string; authSessionId: string };
+export type IssuedViewAsSession = { accessToken: string; authSessionId: string };
 
 /**
  * Issue a real Auth session for `subjectUserId`: a one-time magic-link token is generated (no email is sent) and verified
@@ -420,7 +420,8 @@ export async function issueViewAsSession(subjectUserId: string): Promise<IssuedV
   if (verifyError || !session) return viewAsIssueFailed("verify", verifyError?.message ?? "no session");
   const authSessionId = sessionIdFromAccessToken(session.access_token);
   if (!authSessionId) return viewAsIssueFailed("claims", "no session_id claim");
-  return { accessToken: session.access_token, refreshToken: session.refresh_token, authSessionId };
+  // The refresh token is dropped here on purpose: nothing may ever be able to mint a new token for the viewed account.
+  return { accessToken: session.access_token, authSessionId };
 }
 
 /** End ONE Auth session (scope "local": the subject's other sessions are never touched). Best effort; never throws. */

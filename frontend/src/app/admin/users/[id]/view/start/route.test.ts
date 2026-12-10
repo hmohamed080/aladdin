@@ -39,7 +39,7 @@ beforeEach(() => {
     if (name === "admin_view_as_attach_session") return { data: true, error: null };
     return { data: 0, error: null };
   });
-  issueViewAsSession.mockResolvedValue({ accessToken: "ACCESS-TOKEN-X", refreshToken: "REFRESH-TOKEN-X", authSessionId: "11111111-1111-4111-8111-111111111111" });
+  issueViewAsSession.mockResolvedValue({ accessToken: "ACCESS-TOKEN-X", authSessionId: "11111111-1111-4111-8111-111111111111" });
   vi.stubEnv("ADMIN_VIEW_AS_ENABLED", "true");
   vi.stubEnv("VIEW_AS_ORIGIN", VIEW_ORIGIN);
   vi.stubEnv("VIEW_AS_TICKET_KEY", KEY);
