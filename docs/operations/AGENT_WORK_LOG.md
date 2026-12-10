@@ -9133,3 +9133,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Points: the ledger was read 50 rows deep while earned/spent/count were summed from it. It is now read in full.
 - Owner decision: the non-working Adjust and Reverse buttons stay as a reminder of the unbuilt feature.
 - Acceptance migrations match `main` (309). View-As expiry sweep still unscheduled (pg_cron not installed).
+
+## 2026-12-10 - Media edge delivery on for the Acceptance preview (config only)
+
+- Done on Acceptance before this change: media and transcode preview Workers deployed from `main`, transcode secrets set by the owner, ticket key installed on both Workers (after a fresh preview deploy: Cloudflare refuses a secret change while the newest version is not the deployed one).
+- `frontend/wrangler.jsonc` preview: `MEDIA_EDGE_ORIGIN` and `MEDIA_EDGE_DELIVERY_ENABLED`. `VIDEO_ENABLED` is a later change, after images are checked. Nothing in Production changes.
