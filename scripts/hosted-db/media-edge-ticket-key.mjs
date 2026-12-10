@@ -103,6 +103,8 @@ async function checkToken(token) {
 }
 
 const bindingsOf = (settings) => settings.json.result?.bindings ?? [];
+// The verified sender address is on the live domain in every environment; it is not a resource or a destination.
+const resourcesOf = (bindings) => bindings.filter((b) => !(b.type === "plain_text" && b.name === "EMAIL_FROM"));
 const text = (bindings, name) => bindings.find((b) => b.name === name && b.type === "plain_text")?.text;
 
 /** Both Workers exist and are wired to Acceptance resources only. Throws on anything else. */
@@ -116,7 +118,7 @@ async function checkTargets(token) {
   for (const name of [MEDIA, FRONTEND]) {
     const s = await api(token, "GET", `/accounts/${ACCOUNT_ID}/workers/scripts/${name}/settings`);
     if (!s.ok) throw new Error(`Cannot read ${name} settings (HTTP ${s.status}): ${apiErrors(s.json, [token])}`);
-    if (LIVE_MARKERS.test(JSON.stringify(bindingsOf(s)))) throw new Error(`${name} references a Production resource. Stopped; no changes were made.`);
+    if (LIVE_MARKERS.test(JSON.stringify(resourcesOf(bindingsOf(s))))) throw new Error(`${name} references a Production resource. Stopped; no changes were made.`);
     settings[name] = bindingsOf(s);
   }
 

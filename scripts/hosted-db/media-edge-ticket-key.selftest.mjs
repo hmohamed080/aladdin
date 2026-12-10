@@ -13,7 +13,7 @@ function world(over = {}) {
     r2ok: false, hdok: false,
     scripts: ["aladdin-media-edge-preview", "aladdin-frontend-preview", "aladdin-backend-preview"],
     media: [{ type: "r2_bucket", name: "MEDIA_BUCKET", bucket_name: "aladdin-r2-acceptance-20261011-private" }, { type: "hyperdrive", name: "HYPERDRIVE", id: "163eb6ad3a4c4b89840b28983999b995" }],
-    front: [{ type: "plain_text", name: "NEXT_PUBLIC_SUPABASE_URL", text: "https://nxossqhdfltcqdwvbewi.supabase.co" }, { type: "plain_text", name: "R2_PRIVATE_BUCKET", text: "aladdin-r2-acceptance-20261011-private" }],
+    front: [{ type: "plain_text", name: "NEXT_PUBLIC_SUPABASE_URL", text: "https://nxossqhdfltcqdwvbewi.supabase.co" }, { type: "plain_text", name: "R2_PRIVATE_BUCKET", text: "aladdin-r2-acceptance-20261011-private" }, { type: "plain_text", name: "EMAIL_FROM", text: "Aladdin <no-reply@aladdindecore.com>" }],
     secrets: { "aladdin-media-edge-preview": {}, "aladdin-frontend-preview": { SUPABASE_SERVICE_ROLE_KEY: "x" } },
     failPut: null, writes: [], ...over,
   };
@@ -88,6 +88,7 @@ await scenario("missing media Worker refused", { scripts: ["aladdin-frontend-pre
 await scenario("media on another bucket refused", { media: [{ type: "r2_bucket", name: "MEDIA_BUCKET", bucket_name: "aladdin-media-private" }, { type: "hyperdrive", name: "HYPERDRIVE", id: "163eb6ad3a4c4b89840b28983999b995" }] }, ["--apply"], "install\n", noWrites);
 await scenario("media on another Hyperdrive refused", { media: [{ type: "r2_bucket", name: "MEDIA_BUCKET", bucket_name: "aladdin-r2-acceptance-20261011-private" }, { type: "hyperdrive", name: "HYPERDRIVE", id: "f".repeat(32) }] }, ["--apply"], "install\n", noWrites);
 await scenario("frontend on Production Supabase refused", { front: [{ type: "plain_text", name: "NEXT_PUBLIC_SUPABASE_URL", text: "https://kkpkgjrweysgvhvkhzun.supabase.co" }, { type: "plain_text", name: "R2_PRIVATE_BUCKET", text: "aladdin-r2-acceptance-20261011-private" }] }, ["--apply"], "install\n", noWrites);
+await scenario("frontend pointing at the live domain refused", { front: [...world().front, { type: "plain_text", name: "APP_PUBLIC_ORIGIN", text: "https://aladdindecore.com" }] }, ["--apply"], "install\n", noWrites);
 await scenario("frontend with delivery enabled refused", { front: [...world().front, { type: "plain_text", name: "MEDIA_EDGE_DELIVERY_ENABLED", text: "true" }] }, ["--apply"], "install\n", noWrites);
 await scenario("frontend kid as plain var refused", { front: [...world().front, { type: "plain_text", name: "MEDIA_EDGE_TICKET_KID", text: "k1" }] }, ["--apply"], "install\n", noWrites);
 await scenario("PUT failure mid-way: stops, reports, value redacted", { failPut: "MEDIA_EDGE_TICKET_SECRET" }, ["--apply"], "install\n", (r, w) => r.code !== 0 && w.writes.length === 1 && /Already changed: aladdin-media-edge-preview TICKET_KEYS/.test(r.out) && /<hidden>/.test(r.out));
