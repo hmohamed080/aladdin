@@ -9093,3 +9093,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Decision: independent publishers (no organization) will own unified products through `seller_user_id` beside `seller_organization_id` (exactly one set), NOT a hidden personal organization. Scheduled for a later, separate PR; until then they stay on the legacy tables and offers.
 - That PR starts with an inventory of every function, policy, view and table that assumes an organization owner (seller accounts, RLS, write functions, images, offers, RFQ, B2B catalog, warehouses, My products), shown to the owner before any migration.
+
+## 2026-12-10 - Unified product on Acceptance, and the audience backfill
+
+- Acceptance (`nxossqhdfltcqdwvbewi`): the migration history was repaired for View-As (12 hand-applied versions reverted, the 4 repository versions marked applied after comparing function bodies, triggers, policies and table objects), then 22 pending migrations were applied with `supabase db push --include-all` (308 recorded, equal to the repository). Production was not touched.
+- Found there: 13 B2B-visible products and none with an audience, so no buyer saw them. Owner decision: previously published products get every audience (migration `20261210150001`, data only, not yet applied to any hosted database).
