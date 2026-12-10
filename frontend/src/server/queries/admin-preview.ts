@@ -59,23 +59,37 @@ export type PointsLedgerEntry = {
   createdAt: string;
 };
 
+/**
+ * One user's whole ledger and balance. The page adds up these rows (earned, spent, count, running balance), so a capped read
+ * would show wrong totals next to the correct balance: read every page.
+ */
 export async function previewUserPointsLedger(
   supabase: Client,
   userId: string,
 ): Promise<{ entries: PointsLedgerEntry[]; balance: number }> {
-  const [{ data: rows, error }, { data: balanceData, error: balanceError }] = await Promise.all([
-    supabase
-      .from("points_ledger")
-      .select("id, event_type, points_delta, source_type, source_id, reason_code, awarded_by_user_id, reverses_entry_id, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(50),
-    supabase.rpc("points_balance", { p_user_id: userId }),
-  ]);
-  if (error) throw error;
+  const readAll = async () => {
+    const PAGE = 1000; // PostgREST never returns more in one response
+    const page = (from: number) =>
+      supabase
+        .from("points_ledger")
+        .select("id, event_type, points_delta, source_type, source_id, reason_code, awarded_by_user_id, reverses_entry_id, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false }) // a stable order, so no row is skipped or repeated between pages
+        .range(from, from + PAGE - 1);
+    let batch = await page(0);
+    const all = [...(batch.data ?? [])];
+    while (!batch.error && batch.data?.length === PAGE) {
+      batch = await page(all.length);
+      all.push(...(batch.data ?? []));
+    }
+    if (batch.error) throw batch.error;
+    return all;
+  };
+  const [rows, { data: balanceData, error: balanceError }] = await Promise.all([readAll(), supabase.rpc("points_balance", { p_user_id: userId })]);
   if (balanceError) throw balanceError;
   return {
-    entries: (rows ?? []).map((r) => ({
+    entries: rows.map((r) => ({
       id: r.id,
       eventType: r.event_type,
       pointsDelta: r.points_delta,

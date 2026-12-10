@@ -9126,3 +9126,10 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Added the `preview` environments of the media Worker (video routes on) and of the transcode Worker, their manual deploy workflows, the ticket key script from PR #104 (its self-test now runs on Windows too) and `docs/guides/video-acceptance-setup.md`.
 - Nothing deployed, no secret set, no app flag changed. The app flags are a later PR, after the Workers and keys are verified.
+
+## 2026-12-10 — Admin: planned/preview copy removed; points totals read the whole ledger
+
+- Dashboard, review, points and audit pages no longer say they are previews or planned. `/admin/settings` keeps the banner: its save, photo and password controls are still not wired.
+- Points: the ledger was read 50 rows deep while earned/spent/count were summed from it. It is now read in full.
+- Owner decision: the non-working Adjust and Reverse buttons stay as a reminder of the unbuilt feature.
+- Acceptance migrations match `main` (309). View-As expiry sweep still unscheduled (pg_cron not installed).
