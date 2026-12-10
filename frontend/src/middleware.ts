@@ -6,6 +6,7 @@ import {
   isAuthRequiredPath,
   isPrefetchRequest,
   isProductSurfacePath,
+  isSignInReturnPath,
   isSignedOutEntryPath,
   needsNetworkValidatedSession,
 } from "@/server/auth/request-gate";
@@ -175,7 +176,7 @@ export async function middleware(request: NextRequest) {
   // Authenticated-only surfaces: the workspace, the admin console, the consumer
   // home, and the post-registration handoff. Authorization within each (platform
   // staff, org membership, capabilities) is still enforced by RLS + route guards.
-  const authRequired = isAuthRequiredPath(path);
+  const authRequired = isAuthRequiredPath(path) || isSignInReturnPath(path);
   if (authRequired && !userId) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/sign-in";

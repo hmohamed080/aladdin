@@ -21,6 +21,34 @@ describe("Marketplace return after sign-in", () => {
     }
   });
 
+  it("keeps the buyer's returns pages", () => {
+    for (const path of ["/market/returns", "/market/returns/new?order=1cbc7227-7c69-4a56-a4ab-9da5d005d837", "/market/returns/1cbc7227-7c69-4a56-a4ab-9da5d005d837"]) {
+      expect(sanitizeNext(path)).toBe(path);
+      expect(postAuthDestination(path, "/home")).toBe(path);
+    }
+    expect(sanitizeNext("/market/returns/not-a-uuid")).toBe("/b2b");
+    expect(sanitizeNext("/market/returnsx")).toBe("/b2b");
+  });
+
+  it("returns to an account page whatever the landing surface", () => {
+    for (const path of ["/settings/profile", "/settings/addresses", "/business/applications", "/business/new"]) {
+      expect(sanitizeNext(path)).toBe(path);
+      for (const landing of ["/home", "/b2b", "/admin"]) expect(postAuthDestination(path, landing)).toBe(path);
+      expect(postAuthDestination(path, "/onboarding/business")).toBe("/onboarding/business");
+    }
+    expect(sanitizeNext("/business-verification/file/x")).toBe("/b2b");
+  });
+
+  it("returns a business caller to the Showroom page they opened, and nobody else", () => {
+    for (const path of ["/showroom", "/showroom/home", "/showroom/marketplace/orders"]) {
+      expect(sanitizeNext(path)).toBe(path);
+      expect(postAuthDestination(path, "/b2b")).toBe(path);
+      expect(postAuthDestination(path, "/home")).toBe("/home");
+      expect(postAuthDestination(path, "/admin")).toBe("/admin");
+    }
+    expect(sanitizeNext("/showroomx")).toBe("/b2b");
+  });
+
   it("leaves the workspace rule unchanged: a deep link survives only inside the caller's landing surface", () => {
     expect(postAuthDestination("/home/jobs", "/home")).toBe("/home/jobs");
     expect(postAuthDestination("/b2b/leads", "/home")).toBe("/home");

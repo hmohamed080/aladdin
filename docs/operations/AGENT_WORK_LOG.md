@@ -1,3 +1,8 @@
+## 2026-12-10 - Come back to the same page after sign-in
+
+- Branch `fix/return-after-sign-in`. Signed-out visits to `/showroom/*`, `/settings/*` and `/business/*` now redirect from the middleware with `next=` (the retired `/showroom/sign-in|sign-up` stay 404). `sanitizeNext` / `postAuthDestination` now keep the Marketplace returns pages, account pages (any landing surface) and Showroom pages (business callers).
+- Checks: `tsc --noEmit` clean; Vitest `src/server`, middleware, `src/features/showroom-shell`, `src/app` passed (three ImageManager tests timed out in the full run under low memory and passed alone); redirects verified signed out on the dev server. Not checked: the return itself with a real sign-in.
+
 ## 2026-12-10 - pgTAP tests for product reviews
 
 - Branch `test/marketplace-reviews-pgtap` (from `origin/main`). Added `supabase/tests/479_marketplace_product_reviews_test.sql`: privileges and RLS, pending list, delivered-buyer-only submit and validation, one editable review per buyer and product, public summary and card rating (first name only), admin hide/show. No migration or app code changed.
