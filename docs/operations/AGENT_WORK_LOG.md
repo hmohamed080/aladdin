@@ -9126,3 +9126,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Added the `preview` environments of the media Worker (video routes on) and of the transcode Worker, their manual deploy workflows, the ticket key script from PR #104 (its self-test now runs on Windows too) and `docs/guides/video-acceptance-setup.md`.
 - Nothing deployed, no secret set, no app flag changed. The app flags are a later PR, after the Workers and keys are verified.
+
+## 2026-12-10 - Media edge delivery on for the Acceptance preview (config only)
+
+- Done on Acceptance before this change: media and transcode preview Workers deployed from `main`, transcode secrets set by the owner, ticket key installed on both Workers (after a fresh preview deploy: Cloudflare refuses a secret change while the newest version is not the deployed one).
+- `frontend/wrangler.jsonc` preview: `MEDIA_EDGE_ORIGIN` and `MEDIA_EDGE_DELIVERY_ENABLED`. `VIDEO_ENABLED` is a later change, after images are checked. Nothing in Production changes.
