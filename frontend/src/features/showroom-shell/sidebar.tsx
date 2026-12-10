@@ -94,7 +94,7 @@ export function ShowroomSidebar({
             narrow ? "justify-center px-2" : "justify-between px-5",
           )}
         >
-          {narrow ? null : <Brand name={t("common.appName")} size="sm" tone="shell" wordmark />}
+          {narrow ? null : <Link href="/"><Brand name={t("common.appName")} size="sm" tone="shell" wordmark /></Link>}
           {mobile ? (
             <button
               type="button"

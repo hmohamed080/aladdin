@@ -4,6 +4,12 @@
 - Old addresses redirect: `/market/products/<slug>` to the new product address, `/market?type=x` to `/market/x` (middleware), `?category=` and `/market/<category>` to `/market`. The seller share link `/market/products/<type>/<code>` is unchanged. The analytics page allowlist covers the new addresses.
 - Checks: `tsc --noEmit` clean; Vitest marketplace, landing, app/market, home page, lib/marketplace, analytics, middleware and server queries (114 files) passed; redirects checked on the dev server.
 
+## 2026-12-10 - Logo links
+
+- Branch `fix/logo-links`. Owner request: on the market home (`/market`, unfiltered) the logo goes to the landing page; on every other market page (category, search, product, cart, orders) it goes to `/market`; outside the market it goes to `/`.
+- Market header and footer take a `logoHref` (default `/market`); the footer logo is now a link. The previously unlinked logos in the business and onboarding headers, the no-organization notice and the two sidebars now link to `/`.
+- Checks: `tsc --noEmit` clean, Vitest `src/features/marketplace` + `src/app/market` 424 passed; the header link verified on the dev server on `/market`, a category page and a product page.
+
 ## 2026-12-10 - pgTAP tests for product reviews
 
 - Branch `test/marketplace-reviews-pgtap` (from `origin/main`). Added `supabase/tests/479_marketplace_product_reviews_test.sql`: privileges and RLS, pending list, delivered-buyer-only submit and validation, one editable review per buyer and product, public summary and card rating (first name only), admin hide/show. No migration or app code changed.

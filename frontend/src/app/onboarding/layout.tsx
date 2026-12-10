@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, resolveLocale, directionFor } from "@/lib/i18n/config";
@@ -23,7 +24,7 @@ export default async function OnboardingLayout({ children }: { children: ReactNo
     <I18nProvider locale={locale} dir={directionFor(locale)}>
       <div className="flex min-h-dvh flex-col bg-canvas">
         <header className="flex items-center gap-sm border-b bg-surface/85 px-md py-md backdrop-blur">
-          <Brand name={m.common.appName} size="sm" />
+          <Link href="/"><Brand name={m.common.appName} size="sm" /></Link>
           <div className="ms-auto flex items-center gap-sm">
             <LanguageSwitch />
             <ThemeSwitch current={theme} />

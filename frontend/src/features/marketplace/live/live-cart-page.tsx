@@ -244,9 +244,7 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
     <div className={styles.page}>
       <nav aria-label={t.breadcrumbCart}>
         <ol className={styles.crumbs}>
-          <li><Link href="/">{locale === "ar" ? "الرئيسية" : "Home"}</Link></li>
-          <li aria-hidden="true">{chevron}</li>
-          <li><Link href="/market">{liveCopy[locale].back}</Link></li>
+          <li><Link href="/market">{locale === "ar" ? "الرئيسية" : "Home"}</Link></li>
           <li aria-hidden="true">{chevron}</li>
           <li aria-current="page">{t.breadcrumbCart}</li>
         </ol>
