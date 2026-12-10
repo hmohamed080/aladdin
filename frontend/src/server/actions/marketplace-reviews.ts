@@ -25,6 +25,6 @@ export async function submitReviewAction(input: unknown): Promise<ReviewResult> 
     p_body: parsed.data.body || undefined,
   });
   if (error) return { ok: false, code: error.code === "42501" ? (error.message.includes("authentication") ? "auth" : "notAllowed") : error.code === "22023" ? "invalid" : "failed" };
-  revalidatePath(`/market/products/${parsed.data.slug}`);
+  revalidatePath("/market/[type]/[slug]", "page");
   return { ok: true };
 }

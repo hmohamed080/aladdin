@@ -1,3 +1,9 @@
+## 2026-12-10 - Shorter Marketplace addresses
+
+- Branch `feat/product-url-by-type`. Owner request: the product page is `/market/<type>/<slug>`, a product type is `/market/<type>` (no `?type=`), and categories have no page of their own (the category crumb is removed from the product page; category row headings on the market home are no longer links).
+- Old addresses redirect: `/market/products/<slug>` to the new product address, `/market?type=x` to `/market/x` (middleware), `?category=` and `/market/<category>` to `/market`. The seller share link `/market/products/<type>/<code>` is unchanged. The analytics page allowlist covers the new addresses.
+- Checks: `tsc --noEmit` clean; Vitest marketplace, landing, app/market, home page, lib/marketplace, analytics, middleware and server queries (114 files) passed; redirects checked on the dev server.
+
 ## 2026-12-10 - pgTAP tests for product reviews
 
 - Branch `test/marketplace-reviews-pgtap` (from `origin/main`). Added `supabase/tests/479_marketplace_product_reviews_test.sql`: privileges and RLS, pending list, delivered-buyer-only submit and validation, one editable review per buyer and product, public summary and card rating (first name only), admin hide/show. No migration or app code changed.

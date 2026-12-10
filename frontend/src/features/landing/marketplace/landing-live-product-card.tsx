@@ -1,5 +1,6 @@
 "use client";
 
+import { productPagePath } from "@/lib/marketplace/product-link";
 import Link from "next/link";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
@@ -19,7 +20,7 @@ export function LandingLiveProductCard({ item }: { item: PublicCard }) {
   const t = liveCopy[locale];
   const imageSrc = useMarketplaceImageSrc();
   const title = locale === "ar" ? item.name_ar || item.name_en : item.name_en || item.name_ar;
-  const href = `/market/products/${item.slug}`;
+  const href = productPagePath(item.slug, item.product_type_key);
   return (
     <article className={styles.card} data-product-type={item.product_type_key}>
       <Link href={href} className={styles.media} aria-label={title}>

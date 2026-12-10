@@ -1,5 +1,6 @@
 "use client";
 
+import { productPagePath } from "@/lib/marketplace/product-link";
 import { marketplaceImageSrc } from "@/lib/storage/marketplace-images";
 import { useMarketplaceImageSrc } from "./image-urls";
 import Link from "next/link";
@@ -35,20 +36,20 @@ function Suggestion({ card, locale }: { card: PublicCard; locale: Locale }) {
   const price = card.from_price_egp;
   return (
     <article className={styles.sugg}>
-      <Link href={`/market/products/${card.slug}`} className={styles.suggMedia} aria-label={name}>
+      <Link href={productPagePath(card.slug, card.product_type_key)} className={styles.suggMedia} aria-label={name}>
         {card.image_id ? (
           // eslint-disable-next-line @next/next/no-img-element -- no-store media proxy
           <img src={imageSrc(card.image_id, "card")} alt="" loading="lazy" decoding="async" className={styles.cover} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : null}
       </Link>
       <div className={styles.suggBody}>
-        <h3><Link href={`/market/products/${card.slug}`}>{name}</Link></h3>
+        <h3><Link href={productPagePath(card.slug, card.product_type_key)}>{name}</Link></h3>
         <p className={styles.suggSeller}>{card.seller_name}<StorefrontIcon size={14} aria-hidden="true" /></p>
         <div className={styles.suggFoot}>
           <span className={styles.suggPrice}>
             <strong>{price === null ? "—" : fmtEgp(Number(price), locale)}</strong>
           </span>
-          <Link href={`/market/products/${card.slug}`} className={styles.suggCart} aria-label={`${t.viewProduct}: ${name}`}>
+          <Link href={productPagePath(card.slug, card.product_type_key)} className={styles.suggCart} aria-label={`${t.viewProduct}: ${name}`}>
             {locale === "ar" ? <ChevronLeftIcon size={16} aria-hidden="true" /> : <ChevronRightIcon size={16} aria-hidden="true" />}
           </Link>
         </div>

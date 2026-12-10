@@ -25,7 +25,7 @@ const CATEGORY_OF: Record<string, string> = {
   corner_trim: "corner_trim",
 };
 
-export const demoCategoryHref = (key: string) => `/market?type=${key}`;
+export const demoCategoryHref = (key: string) => `/market/${key}`;
 
 /** "Name, finish" split into its two halves, in both languages. */
 const half = (title: Localized, index: 0 | 1): Localized => ({

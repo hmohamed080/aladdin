@@ -23,10 +23,9 @@ describe("catalogHref", () => {
       place: { gov: "cairo", area: "nasr-city" },
       attrs: { color: ["pink", "green"], pattern_wallpaper: [] },
     });
-    const sp = new URL(href, "http://x").searchParams;
-    expect(Object.fromEntries(sp)).toEqual({
-      category: "wall_coverings_panels",
-      type: "wallpaper",
+    const url = new URL(href, "http://x");
+    expect(url.pathname).toBe("/market/wallpaper");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
       q: "suzuki",
       sort: "price_asc",
       pmin: "100",

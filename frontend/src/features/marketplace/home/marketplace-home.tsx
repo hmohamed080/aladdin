@@ -179,7 +179,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
           const name = (locale === "ar" ? row.category.name_ar : row.category.name_en) || row.category.name_ar || row.category.name_en;
           return (
             <section key={row.category.key} className={styles.block} aria-labelledby={`mh-row-${row.category.key}`} data-surface="">
-              {head(`mh-row-${row.category.key}`, name, `/market?category=${row.category.key}`)}
+              {head(`mh-row-${row.category.key}`, name)}
               {catalogRail(row.items, name)}
             </section>
           );

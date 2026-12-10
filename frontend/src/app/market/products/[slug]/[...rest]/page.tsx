@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
 import { PRODUCT_CODE_RE, productLinkPath } from "@/lib/marketplace/product-link";
 import { privilegedStorageClient } from "@/server/storage/media";
-import MarketplaceProductPage from "../page";
+import { ProductView } from "../product-view";
 
 export const dynamic = "force-dynamic";
 
@@ -43,5 +43,5 @@ export default async function MarketplaceProductByCodePage({
     redirect(query ? `${canonical}?${query}` : canonical);
   }
   // the normal product page, for the product behind the code
-  return MarketplaceProductPage({ params: Promise.resolve({ slug: row.slug }), searchParams });
+  return ProductView({ params: Promise.resolve({ slug: row.slug }), searchParams });
 }
