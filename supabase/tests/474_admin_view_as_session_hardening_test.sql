@@ -1,16 +1,17 @@
--- pgTAP: Admin View-As — session hardening (20261209220001_admin_view_as_session_hardening.sql; ADR-0039 residual risks).
+-- pgTAP: Admin View-As — session hardening (20261209220001_admin_view_as_session_hardening.sql; ADR-0043).
 --
 --   A. Ending a view deletes the subject's bound Auth session and refresh tokens (never the admin's, never another session)
 --   B. The sweep closes lapsed views (audited), closes views of an administrator who lost the permission, revokes sessions
 --   C. While a view is live, Auth account changes (password, metadata, MFA) are refused; sign-in bookkeeping is not; after the
 --      view ends they work again
---   D. Storage policies: a view session is 'live' for the policy helper, a normal session 'none', a closed view 'closed'
+--   D. Storage policies: real object operations. A live view reads but cannot insert, update or delete; a closed view cannot
+--      read either; any other session is unaffected
 --
 -- Fixtures (seed): 55555555 is the Administrator, 70000009 the craftsman, 70000001 an ordinary user.
 create extension if not exists pgtap;
 
 begin;
-select plan(19);
+select plan(31);
 
 \set adminA '55555555-5555-4555-8555-555555555555'
 \set craft  '70000009-0000-4000-8000-000000000009'
@@ -34,6 +35,25 @@ begin
 end;
 $$;
 grant execute on function pg_temp.act_as(uuid, uuid), pg_temp.as_dba() to authenticated, anon;
+
+-- Statements that RLS filters raise nothing, so they are checked by the number of rows they touched (SECURITY INVOKER).
+create function pg_temp.affected(p_sql text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute p_sql;
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+grant execute on function pg_temp.affected(text) to authenticated;
+
+-- A test-only bucket whose permissive policies allow every operation, so a refusal below can only come from the
+-- restrictive View-As policies. Rolled back with the transaction. Direct SQL deletes need the Storage API's switch.
+insert into storage.buckets (id, name) values ('view-as-test', 'view-as-test');
+create policy view_as_test_all on storage.objects for all to authenticated
+  using (bucket_id = 'view-as-test') with check (bucket_id = 'view-as-test');
+insert into storage.objects (bucket_id, name) values ('view-as-test', 'kept');
+set local storage.allow_delete_query = 'true';
 
 insert into auth.sessions (id, user_id, created_at, updated_at) values
   (:'s_v1', :'craft', now(), now()),
@@ -67,7 +87,7 @@ select lives_ok(format($$update auth.users set encrypted_password = 'changed' wh
   'an account that is not being viewed is unaffected');
 
 -- ===========================================================================
--- D. Storage policy helper (what the restrictive storage.objects policies evaluate)
+-- D. Storage: the policy helper, then real operations on storage.objects
 -- ===========================================================================
 select pg_temp.act_as(:'craft', :'s_v1');
 select is(app.view_as_state_for_policy(), 'live', 'a live view session is "live" for the storage policies');
@@ -78,6 +98,25 @@ select is((select count(*)::int from pg_policies where schemaname = 'storage' an
             and policyname in ('storage_objects_view_as_read', 'storage_objects_view_as_write',
                                'storage_objects_view_as_update', 'storage_objects_view_as_delete')
             and permissive = 'RESTRICTIVE'), 4, 'the four restrictive View-As storage policies exist');
+
+select pg_temp.act_as(:'craft', :'s_other');
+select is((select count(*)::int from storage.objects where bucket_id = 'view-as-test'), 1, 'an ordinary session reads objects');
+select lives_ok($$insert into storage.objects (bucket_id, name) values ('view-as-test', 'ordinary')$$,
+  'an ordinary session inserts objects');
+select is(pg_temp.affected($$update storage.objects set metadata = '{"by":"ordinary"}'
+  where bucket_id = 'view-as-test' and name = 'ordinary'$$), 1, 'an ordinary session updates objects');
+select is(pg_temp.affected($$delete from storage.objects where bucket_id = 'view-as-test' and name = 'ordinary'$$), 1,
+  'an ordinary session deletes objects');
+
+select pg_temp.act_as(:'craft', :'s_v1');
+select is((select count(*)::int from storage.objects where bucket_id = 'view-as-test'), 1, 'a live view reads objects');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('view-as-test', 'by-live-view')$$, '42501',
+  'new row violates row-level security policy "storage_objects_view_as_write" for table "objects"',
+  'a live view cannot insert objects');
+select is(pg_temp.affected($$update storage.objects set metadata = '{"by":"view"}' where bucket_id = 'view-as-test'$$), 0,
+  'a live view cannot update objects');
+select is(pg_temp.affected($$delete from storage.objects where bucket_id = 'view-as-test'$$), 0,
+  'a live view cannot delete objects');
 
 -- ===========================================================================
 -- A. End revokes the Auth session
@@ -110,6 +149,23 @@ select cmp_ok(app.view_as_sweep_expired(), '>=', 1, 'the sweep revokes the sessi
 select is((select count(*)::int from auth.sessions where id = 'd0000000-0000-4000-8000-000000000005'), 0, 'the lapsed view''s session is gone');
 select is((select count(*)::int from public.audit_log where action = 'admin.view_as.ended' and metadata ->> 'reason' = 'expired'
             and subject_id = :'craft'), 1, 'the lapsed view is closed with an audited "expired" entry');
+
+-- ===========================================================================
+-- D (closed). An ended view whose Auth session row still exists (expired, not yet swept)
+-- ===========================================================================
+insert into auth.sessions (id, user_id, created_at, updated_at) values ('d0000000-0000-4000-8000-000000000006', :'craft', now(), now());
+insert into public.admin_view_sessions (admin_user_id, subject_user_id, account_kind, auth_session_id, subject_auth_session_id, started_at, expires_at)
+values (:'adminA', :'craft', 'craftsman', :'s_admin', 'd0000000-0000-4000-8000-000000000006', now() - interval '2 hours', now() - interval '1 hour');
+select pg_temp.act_as(:'craft', 'd0000000-0000-4000-8000-000000000006');
+select is((select count(*)::int from storage.objects where bucket_id = 'view-as-test'), 0, 'a closed view cannot read objects');
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('view-as-test', 'by-closed-view')$$, '42501',
+  'new row violates row-level security policy "storage_objects_view_as_write" for table "objects"',
+  'a closed view cannot insert objects');
+select is(pg_temp.affected($$update storage.objects set metadata = '{"by":"closed"}' where bucket_id = 'view-as-test'$$), 0,
+  'a closed view cannot update objects');
+select is(pg_temp.affected($$delete from storage.objects where bucket_id = 'view-as-test'$$), 0,
+  'a closed view cannot delete objects');
+select pg_temp.as_dba();
 
 select * from finish();
 rollback;
