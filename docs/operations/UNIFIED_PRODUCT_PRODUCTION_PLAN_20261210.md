@@ -32,14 +32,15 @@ All sort after Production's latest, so one plain `db push` with **no `--include-
 | Marketplace products (published) | 1 (1) | Becomes approved, visible in B2B to all audiences |
 | Marketplace videos | 0 | The video move has no rows to move |
 
-## Owner decisions needed first
+## Owner decisions (2026-12-10)
 
-1. **The 23 published old products.** Either accept that buyers lose them until re-entry (the decision of 2026-12-10, taken before
-   this count), or ask for a copy-over migration before the release.
-2. **View-As.** The four migrations add triggers on `auth` tables, storage policies and the API pre-request check. These apply even
-   though `ADMIN_VIEW_AS_ENABLED` is not set in `wrangler.jsonc` (default `false`). PR #389 (server-held tokens) is open and
-   conflicting. Decide: release with the feature off, or wait for #389.
-3. **Site media upload.** `main` has `SITE_MEDIA_UPLOAD_ENABLED="true"` for Production; the next frontend version turns it on.
+1. **The 23 published old products: sellers enter them again.** No copy migration. They leave the B2B catalog when the new frontend
+   goes live, so tell the sellers before the release.
+2. **View-As: the release waits for PR #389** (server-held tokens), which another session is working on. After it merges, recount the
+   pending migrations, the post contract and the frontend commit in this plan.
+
+Already approved earlier: `main` has `SITE_MEDIA_UPLOAD_ENABLED="true"` for Production, so the next frontend version turns site media
+upload on.
 
 ## Blockers (work before any apply)
 
@@ -53,6 +54,7 @@ All sort after Production's latest, so one plain `db push` with **no `--include-
 
 ## Order of the release
 
+0. Merge PR #389, then update this plan.
 1. Build the gate plan and its tests (PR, CI green).
 2. Back up Production and restore-test the backup; pin the label.
 3. Preflight, read-only:
