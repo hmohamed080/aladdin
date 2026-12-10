@@ -23,7 +23,7 @@ select * from (
 
   -- saved shortlist (decision: delete) -------------------------------------
   union all select 20, 'saved', 'saved_products (legacy shortlist)',               count(*) from public.saved_products
-  union all select 21, 'saved', 'saved_marketplace_products (unified twin)',       count(*) from public.saved_marketplace_products
+  union all select 21, 'saved', 'marketplace_saved_products (unified twin)',       count(*) from public.marketplace_saved_products
 
   -- offers (decision: delete the organizations' offers) --------------------
   union all select 30, 'offers', 'product_offers, org-owned, all',        count(*) from public.product_offers where organization_id is not null
