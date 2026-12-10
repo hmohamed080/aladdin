@@ -1,3 +1,12 @@
+## Unified product on Acceptance (history 309, latest `20261210150001`); Production untouched at `20261206120001` - 2026-12-10
+
+This entry supersedes the "NOT applied to any hosted database" lines of the unified product, gallery, PDF, video, link and delivery entries below, for **Acceptance only**.
+
+- Acceptance (`nxossqhdfltcqdwvbewi`): the history of the hand-applied View-As migrations was repaired to the four repository versions (function bodies, triggers, policies and table objects compared first; grants and admin permission rows not compared), then all 22 pending migrations and later `20261210150001` were applied with `supabase db push`. The hosted gate scripts were not used.
+- Checked in a browser as a showroom: My products, product edit, offer product picker, B2B catalog and detail; saved, offers and offer management open (empty). Not checked: saving, a quote request, a new product through admin approval, the engineer request, the buyer's PDF.
+- Production (`kkpkgjrweysgvhvkhzun`): read only. Nothing applied or deployed; latest `20261206120001`, View-As objects absent.
+- Owner decisions: the Production release waits for PR #389; sellers re-enter the old organization products (31 on Production, 23 published; no copy migration). The Production plan is in PR #395.
+
 ## Unified product, step 4 (catalog writes, optional price, audience): implemented in the repository, NOT applied to any hosted database - 2026-12-09
 
 - Repository state (`feat/unified-product-form`, on top of the step 3 branch): migration `20261210090001_unified_product_catalog_writes.sql`, its contract, pgTAP 474 (and audience rows added to 472/473, seller RPC count 62 in 125), ADR-0042 step 4. Steps 1 and 2 are in `main`; none applied to Acceptance or Production.
