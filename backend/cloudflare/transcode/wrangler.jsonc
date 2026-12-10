@@ -40,5 +40,34 @@
   "durable_objects": {
     "bindings": [{ "name": "TRANSCODE", "class_name": "TranscodeSlot" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TranscodeSlot"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TranscodeSlot"] }],
+
+  "env": {
+    // Acceptance preview ONLY, deployed by hand with .github/workflows/cloudflare-transcode-preview.yml. The public values
+    // are here; the owner sets SUPABASE_SERVICE_ROLE_KEY, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY once with
+    // `wrangler secret put --env preview`. Until then every start fails closed ("missing ...").
+    "preview": {
+      "name": "aladdin-video-transcode-preview",
+      "vars": {
+        "APP_ENV": "staging",
+        "TRANSCODE_SLOTS": "1",
+        "SUPABASE_URL": "https://nxossqhdfltcqdwvbewi.supabase.co",
+        "R2_ACCOUNT_ID": "a4c2b7ac45e58a81691b9165492ce6a2",
+        "R2_PRIVATE_BUCKET": "aladdin-r2-acceptance-20261011-private"
+      },
+      // containers and durable_objects are not inherited by an environment.
+      "containers": [
+        {
+          "class_name": "TranscodeSlot",
+          "image": "./Dockerfile",
+          "image_build_context": "../..",
+          "instance_type": { "vcpu": 2, "memory_mib": 6144, "disk_mb": 20000 },
+          "max_instances": 1
+        }
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "TRANSCODE", "class_name": "TranscodeSlot" }]
+      }
+    }
+  }
 }

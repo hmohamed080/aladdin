@@ -9115,3 +9115,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Merged `main` (after #380 and #381); the base of #389 is now `main`.
 - Fixed the review finding: a large sealed session is split into several cookies.
 - Not run: browser check on Acceptance of the merged build.
+
+## 2026-12-10 - Video setup for the Acceptance preview (code only)
+
+- Added the `preview` environments of the media Worker (video routes on) and of the transcode Worker, their manual deploy workflows, the ticket key script from PR #104 (its self-test now runs on Windows too) and `docs/guides/video-acceptance-setup.md`.
+- Nothing deployed, no secret set, no app flag changed. The app flags are a later PR, after the Workers and keys are verified.

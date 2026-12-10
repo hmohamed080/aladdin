@@ -1,0 +1,105 @@
+# Aladdin - media edge Worker PREVIEW (ADR-0018, ADR-0020), acceptance only.
+#
+# Deploys edge/media-worker's `preview` environment: Worker `aladdin-media-edge-preview` on workers.dev, the acceptance
+# private R2 bucket, Hyperdrive to the isolated acceptance Supabase project (nxossqhdfltcqdwvbewi). It never touches DNS,
+# aladdindecore.com, the live project or any Production resource, and it does not switch the app over.
+#
+# A pull request only bundles (no secrets). Deploying needs a manual run AND the `cloudflare-preview` environment variable
+# CLOUDFLARE_MEDIA_PREVIEW_ENABLED = "true". The Worker secret TICKET_KEYS is set by the owner
+# (scripts/hosted-db/media-edge-ticket-key.mjs), never in GitHub.
+#
+# Rollback: `wrangler delete --env preview` from edge/media-worker (no data changes).
+
+name: Cloudflare media preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["edge/media-worker/**", ".github/workflows/cloudflare-media-preview.yml"]
+
+concurrency:
+  group: cloudflare-media-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: media-preview-bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+      - name: Refuse anything but the acceptance resources
+        working-directory: edge/media-worker
+        run: |
+          node -e '
+            const t = require("fs").readFileSync("wrangler.toml", "utf8");
+            const preview = t.slice(t.indexOf("[env.preview]"));
+            const fail = (m) => { console.error(m); process.exit(1); };
+            if (!preview.includes("bucket_name = \"aladdin-r2-acceptance-20261011-private\"")) fail("preview bucket is not the acceptance private bucket");
+            if (/kkpkgjrweysgvhvkhzun|aladdindecore\.com/.test(preview)) fail("preview must never point at the live project or domain");
+            if (!/^routes = \[\]$/m.test(preview)) fail("preview must not inherit the production custom domain");'
+      # wrangler comes from edge/backend-worker, where it is pinned.
+      - run: pnpm install --frozen-lockfile --filter @aladdin/backend-worker --filter @aladdin/media-worker
+      - name: Bundle (dry run)
+        working-directory: edge/media-worker
+        run: node ../backend-worker/node_modules/wrangler/bin/wrangler.js deploy --env preview --dry-run --outdir "$RUNNER_TEMP/worker"
+
+  deploy:
+    name: media-preview-deploy
+    needs: bundle
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: cloudflare-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cloudflare account preflight (fail closed on a missing or different account)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/r2-account-preflight.mjs
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+      - run: pnpm install --frozen-lockfile --filter @aladdin/backend-worker --filter @aladdin/media-worker
+      - name: Deploy aladdin-media-edge-preview
+        if: vars.CLOUDFLARE_MEDIA_PREVIEW_ENABLED == 'true'
+        working-directory: edge/media-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          node ../backend-worker/node_modules/wrangler/bin/wrangler.js deploy --env preview | tee "$RUNNER_TEMP/deploy.log"
+          grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1 > "$RUNNER_TEMP/media-url"
+      - name: Smoke check (every unauthorized request must be the same 404)
+        if: vars.CLOUDFLARE_MEDIA_PREVIEW_ENABLED == 'true'
+        run: |
+          url=$(cat "$RUNNER_TEMP/media-url")
+          [ -n "$url" ] || { echo "The deploy printed no workers.dev URL"; exit 1; }
+          echo "Media preview: $url" | tee -a "$GITHUB_STEP_SUMMARY"
+          failures=0
+          # Until a new name routes, Cloudflare answers 404 itself, so wait for the Worker's own sandbox CSP.
+          worker_csp="content-security-policy: default-src 'none'; sandbox"
+          for attempt in $(seq 1 18); do
+            curl -s -D - -o /dev/null --max-time 20 "$url/m/avatar/original?t=x" | tr -d '\r' | grep -qiF "$worker_csp" && break
+            sleep 10
+          done
+          for path in "/" "/m/avatar/original" "/m/avatar/original?t=k1.e30.AAAA" "/c/avatar/00000000-0000-0000-0000-000000000000/original" "/v/x"; do
+            headers=$(curl -s -D - -o /dev/null --max-time 20 "$url$path" || true)
+            code=$(printf '%s' "$headers" | head -1 | awk '{print $2}')
+            echo "$path -> $code" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$code" = "404" ] || failures=$((failures + 1))
+          done
+          [ "$failures" -eq 0 ] || { echo "$failures request(s) did not return 404"; exit 1; }
