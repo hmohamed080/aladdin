@@ -47,7 +47,7 @@ export default async function NewRfqPage({
 
   return (
     <div className="pb-16 tablet:pb-0">
-      <BackLink href={u ? `/showroom/catalog/${product.id}` : `/b2b/catalog/${product.id}`}>{product.name}</BackLink>
+      <BackLink href={u && org.orgType === "showroom_dealer" ? `/showroom/catalog/${product.id}` : `/b2b/catalog/${product.id}`}>{product.name}</BackLink>
       <PageHeader locale={locale} title={m.commerce.rfq.newTitle} subtitle={m.commerce.rfq.newSubtitle} />
       {isOwnOrg ? (
         <StatePanel title={m.commerce.rfq.selfRfqTitle} body={m.commerce.rfq.selfRfqBody} />
