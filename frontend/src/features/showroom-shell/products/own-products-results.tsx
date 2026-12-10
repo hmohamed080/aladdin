@@ -25,6 +25,10 @@ export type OwnProductCard = {
   name: string;
   code: string | null;
   categoryCode: string | null;
+  /** The Marketplace category name (unified product), when known; else the legacy category code is used. */
+  categoryLabel?: string;
+  /** The product type name (unified product), shown on the metadata line. */
+  typeLabel?: string;
   unit: string;
   status: string;
   archivedAt: string | null;
@@ -132,6 +136,7 @@ function StatusBadge({ status }: { status: OwnProductStatus }) {
 
 /** "Basic metadata" line of the reference: unit • size • weight, only what the product has. */
 function metaLine(t: (k: string) => string, p: OwnProductCard) {
+  if (p.typeLabel) return p.typeLabel;
   return productMetaLine(t, { unit: p.unit, sizeLabel: p.sizeLabel, weightKg: p.weightKg });
 }
 
@@ -198,7 +203,7 @@ function GridCard({ product, canWrite, canPublish }: { product: OwnProductCard; 
           {product.name}
         </Link>
         {product.code ? <p className="w-full truncate text-label text-fg-muted"><span>{t("showroomProducts.code")}: </span><span dir="ltr">{product.code}</span></p> : null}
-        <span className="w-fit max-w-full truncate rounded-sm bg-accent-solid/15 px-2 py-0.5 text-label font-medium text-accent">{ownCategoryLabel(t, { category_code: product.categoryCode })}</span>
+        <span className="w-fit max-w-full truncate rounded-sm bg-accent-solid/15 px-2 py-0.5 text-label font-medium text-accent">{(product.categoryLabel ?? ownCategoryLabel(t, { category_code: product.categoryCode }))}</span>
         <SwatchRow colors={product.colors} />
         <p className="w-full text-label text-fg-muted" dir="auto">{metaLine(t, product)}</p>
         <PriceLine price={product.basePrice} />
@@ -228,7 +233,7 @@ function ListRow({ product, canWrite, canPublish }: { product: OwnProductCard; c
       </Link>
       <span className="flex min-w-0 flex-wrap items-center gap-x-md gap-y-1 text-label tablet:flex-nowrap">
         <StatusBadge status={status} />
-        <span className="min-w-0 truncate text-fg-secondary tablet:w-40">{ownCategoryLabel(t, { category_code: product.categoryCode })}</span>
+        <span className="min-w-0 truncate text-fg-secondary tablet:w-40">{(product.categoryLabel ?? ownCategoryLabel(t, { category_code: product.categoryCode }))}</span>
         <span className="min-w-0 truncate text-fg-muted tablet:w-44" dir="auto">{metaLine(t, product)}</span>
         <span className="min-w-0 tablet:w-28"><PriceLine price={product.basePrice} /></span>
         <OfferChip state={product.offerState} />

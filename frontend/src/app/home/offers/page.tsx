@@ -6,7 +6,7 @@ import { CATALOG_VIEW_COOKIE, resolveCatalogView } from "@/lib/ui/catalog-view";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getRegistrationState, hasAppAccess } from "@/server/queries/registration";
 import { loadPersonalHome } from "@/server/queries/personal-home";
-import { listOffersPage, signOfferImages } from "@/server/queries/offers";
+import { listOfferCategoryOptions, listOffersPage, signOfferImages } from "@/server/queries/offers";
 import { HomeHeader } from "@/features/home/parts";
 import { OffersFeedView } from "@/features/offers/offers-feed-view";
 
@@ -29,11 +29,12 @@ export default async function PersonalOffersPage() {
   const t = createTranslator(locale);
   const supabase = await getServerSupabase();
   const page = await listOffersPage(supabase, null);
+  const categories = await listOfferCategoryOptions(supabase);
   const imageUrls = await signOfferImages(supabase, null, page.items);
   return (
     <div className="flex flex-col gap-md" data-testid="personal-offers">
       <HomeHeader eyebrow={t("showroomOffers.feed.badge")} title={t("showroomOffers.feed.title")} lead={t("showroomOffers.feed.subtitle")} />
-      <OffersFeedView
+      <OffersFeedView categories={categories}
         initialPage={page}
         initialImageUrls={imageUrls}
         orgId={null}

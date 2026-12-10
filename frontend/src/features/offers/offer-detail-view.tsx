@@ -137,7 +137,7 @@ export function OfferDetailView({
                         </span>
                       </td>
                       <td className="px-2 py-2 text-fg-secondary" dir="ltr">{i.code ?? "—"}</td>
-                      <td className="px-2 py-2 text-fg-secondary">{i.categoryCode ? t(`commerce.canonicalCategories.${i.categoryCode}`) : "—"}</td>
+                      <td className="px-2 py-2 text-fg-secondary">{i.categoryLabel ?? (i.categoryCode ? t(`commerce.canonicalCategories.${i.categoryCode}`) : "—")}</td>
                       <td className="px-2 py-2 text-label text-fg-secondary" dir="auto">{productMetaLine(t, { unit: i.unit, sizeLabel: i.sizeLabel, weightKg: i.weightKg }) || "—"}</td>
                       <td className="px-2 py-2">{i.colors.length > 0 ? <SwatchRow colors={i.colors} max={4} /> : "—"}</td>
                       <td className="px-2 py-2 font-semibold text-fg" dir="ltr" data-testid="offer-content-quantity">{t("showroomOffers.quantityTimes", { count: String(i.quantity) })}</td>

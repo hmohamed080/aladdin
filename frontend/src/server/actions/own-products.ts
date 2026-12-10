@@ -183,6 +183,25 @@ export async function ownProductLifecycleAction(_prev: OwnProductFormState, fd: 
   return { ok: true };
 }
 
+/**
+ * The same four lifecycle moves on the UNIFIED product (ADR-0042): activate / deactivate = show / hide it for B2B buyers,
+ * archive / restore = "delete" and bring back. The form contract is unchanged (productId + action); `expectedVersion` is
+ * accepted and ignored. The database re-checks the caller on every call.
+ */
+export async function unifiedProductLifecycleAction(_prev: OwnProductFormState, fd: FormData): Promise<OwnProductFormState> {
+  const productId = str(fd, "productId");
+  const action = str(fd, "action");
+  if (!productId || !UUID.test(productId) || !isLifecycleAction(action)) return { ok: false, code: "states.genericRetry" };
+  const supabase = await getServerSupabase();
+  const { error } =
+    action === "activate" || action === "deactivate"
+      ? await supabase.rpc("marketplace_seller_b2b_visibility_set", { p_product_id: productId, p_visible: action === "activate" })
+      : await supabase.rpc("marketplace_seller_product_archive_set", { p_product_id: productId, p_archived: action === "archive" });
+  if (error) return { ok: false, code: "states.genericRetry" };
+  revalidateProduct(productId);
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------------------
 // Images
 // ---------------------------------------------------------------------------

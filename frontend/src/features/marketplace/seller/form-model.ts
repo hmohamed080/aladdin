@@ -199,6 +199,8 @@ export type FormContext = {
   storedStock: boolean;
   /** At least one image is chosen (queued on a new product, confirmed on a saved one). */
   hasImage: boolean;
+  /** The unified product form: no price, stock or image is required to save (they are conditions of listing in the Marketplace). */
+  unified?: boolean;
 };
 
 /**
@@ -221,12 +223,14 @@ export function requiredIssues(draft: ProductDraft, schema: ProductTypeSchema | 
     if (!v.sku.trim()) issues.add(`v:${v.uid}:sku`);
     if (!v.sellingUnit) issues.add(`v:${v.uid}:unit`);
     const price = Number(v.price.trim());
-    if (!v.price.trim() || !Number.isFinite(price) || price <= 0) issues.add(`v:${v.uid}:price`);
+    // A B2B product has no price: in the unified form it is optional, and only a typed price must be valid.
+    if ((v.price.trim() || !ctx.unified) && (!v.price.trim() || !Number.isFinite(price) || price <= 0)) issues.add(`v:${v.uid}:price`);
     for (const f of fieldsAt(schema, "variant")) if (f.required && isEmptyValue(v.attributes[f.key])) issues.add(`v:${v.uid}:${f.key}`);
     if (!v.id && Number.parseInt(v.initialQty, 10) > 0) newStock = true;
   }
-  if (!ctx.storedStock && !newStock) issues.add("stock");
-  if (!ctx.hasImage) issues.add("images");
+  // Stock and a main image are conditions of listing in the Marketplace; the unified form saves without them.
+  if (!ctx.unified && !ctx.storedStock && !newStock) issues.add("stock");
+  if (!ctx.unified && !ctx.hasImage) issues.add("images");
   const thr = draft.lowStockThreshold.trim();
   if (thr !== "" && !/^[0-9]{1,6}$/.test(thr)) issues.add("lowStock");
   return issues;

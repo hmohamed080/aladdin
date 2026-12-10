@@ -126,7 +126,7 @@ export type SellerProductDetail = {
     id: string;
     sku: string;
     selling_unit: string;
-    price_egp: number;
+    price_egp: number | null;
     status: "active" | "inactive";
     attributes: Record<string, unknown>;
     stock: { location_id: string; location_name_ar: string; location_name_en: string; location_active: boolean; on_hand: number; reserved: number; available: number }[];
@@ -246,4 +246,10 @@ export async function loadStoreSetup(supabase: Client, organizationId: string): 
 export async function loadSellerProductUnits(supabase: Client, productId: string): Promise<UnitMap> {
   const { data, error } = await supabase.rpc("marketplace_seller_units_get", { p_product_id: productId });
   return !error && data && typeof data === "object" ? (data as UnitMap) : {};
+}
+
+/** The B2B audiences of a unified product (who may see it in B2B); readable by the owning organization's members. */
+export async function loadProductAudiences(supabase: Client, productId: string): Promise<string[]> {
+  const { data } = await supabase.from("marketplace_product_audiences").select("audience").eq("product_id", productId).order("audience");
+  return (data ?? []).map((r) => r.audience);
 }

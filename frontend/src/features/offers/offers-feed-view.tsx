@@ -46,6 +46,7 @@ export function OffersFeedView({
   locale,
   initialView,
   detailBase = `${SHOWROOM_ROOT}/offers`,
+  categories,
 }: {
   initialPage: OffersPage;
   initialImageUrls: Record<string, string>;
@@ -54,8 +55,11 @@ export function OffersFeedView({
   locale: "ar" | "en";
   initialView: CatalogView;
   detailBase?: string;
+  /** The category filter's options (the Marketplace categories); the canonical codes when omitted. */
+  categories?: ReadonlyArray<{ value: string; label: string }>;
 }) {
   const { t } = useI18n();
+  const categoryOptions = categories ?? CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: t(`commerce.canonicalCategories.${c}`) }));
   const [view, setView] = useState<CatalogView>(initialView);
   const [params, setParams] = useState<OffersPageParams>(DEFAULT_OFFERS_PARAMS);
   const [items, setItems] = useState<PublicOffer[]>(initialPage.items);
@@ -117,7 +121,7 @@ export function OffersFeedView({
   };
   const markSaved = (id: string, saved: boolean) => setItems((prev) => prev.map((o) => (o.id === id ? { ...o, saved } : o)));
 
-  const chips = [{ value: "", label: t("showroomOffers.feed.chipAll") }, ...CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: t(`commerce.canonicalCategories.${c}`) }))];
+  const chips = [{ value: "", label: t("showroomOffers.feed.chipAll") }, ...categoryOptions];
   const sellerOptions = sellerTypes.filter((v) => isAudienceCode(v));
 
   return (
@@ -149,7 +153,7 @@ export function OffersFeedView({
               aria-label={t("showroomOffers.feed.category")}
               onChange={(category) => update({ category })}
               data-testid="offers-category"
-              options={[{ value: "", label: t("showroomOffers.feed.allCategories") }, ...CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: t(`commerce.canonicalCategories.${c}`) }))]}
+              options={[{ value: "", label: t("showroomOffers.feed.allCategories") }, ...categoryOptions]}
             />
           </div>
           <div className="min-w-0 basis-44">

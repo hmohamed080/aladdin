@@ -18,9 +18,9 @@ describe("showroom catalog URL parsing", () => {
     expect(parseShowroomCatalogParams({ category }).category).toBe(category);
   });
 
-  it("drops anything that is not a canonical code — legacy broad codes and Arabic labels are not identifiers", () => {
+  it("drops anything that is not a category key — Arabic labels and upper-case text are not identifiers", () => {
     expect(parseShowroomCatalogParams({ category: "ورق حائط" }).category).toBeUndefined();
-    expect(parseShowroomCatalogParams({ category: "finishing" }).category).toBeUndefined();
+    expect(parseShowroomCatalogParams({ category: "walls" }).category).toBe("walls");
     expect(parseShowroomCatalogParams({ category: "WALLPAPER" }).category).toBeUndefined();
   });
 

@@ -8343,6 +8343,7 @@ export const ar: Messages = {
     form: {
       unitOf: "وحدة {field}",
       unitsFailed: "اتحفظ المنتج، لكن وحدات القياس ما اتحفظتش. القيم محفوظة بالوحدة القياسية.",
+      priceOptionalHint: "اختياري. السعر مطلوب بس لما تعرض المنتج في الماركت.",
       basicInfo: "البيانات الأساسية",
       productType: "نوع المنتج",
       chooseType: "اختر نوع المنتج",

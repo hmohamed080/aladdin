@@ -6,18 +6,23 @@ import { createTranslator } from "@/lib/i18n/translate";
 import { requireShowroomContext } from "@/features/showroom-shell/context";
 import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
 import { ShowroomPageHero, MY_PRODUCTS_HERO_ART } from "@/features/showroom-shell/page-hero";
-import { ProductForm } from "@/features/showroom-shell/products/product-form";
-import { TipsCard } from "@/features/showroom-shell/products/tips-card";
+import { ProductForm } from "@/features/marketplace/seller/product-form";
 import { PackageIcon } from "@/components/ui/icons";
+import { loadProductTypeSchemas } from "@/server/queries/marketplace-seller-catalog";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * /showroom/my-products/new - the ONE product form (ADR-0042): the product is entered once here, the platform team approves it,
+ * and it is then visible to B2B buyers. Listing it in the Marketplace is a later, separate step.
+ */
 export default async function ShowroomNewProductPage() {
-  const { org } = await requireShowroomContext();
+  const { supabase, org } = await requireShowroomContext();
   // Creating needs catalog.write (or ownership); the database enforces it again.
   if (!org.capabilities.includes("catalog.write") && !org.capabilities.includes("org.manage")) notFound();
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const t = createTranslator(locale);
+  const schemas = await loadProductTypeSchemas(supabase);
   return (
     <div className="flex flex-col gap-md" data-testid="new-product">
       <ShowroomPageHero
@@ -34,14 +39,7 @@ export default async function ShowroomNewProductPage() {
           </Link>
         }
       />
-      {/* Form first (the wide track), tips second: in RTL that puts the form on the right and the tips panel on the left, as in the reference. */}
-      <div className="grid min-w-0 items-start gap-md desktop:grid-cols-[minmax(0,78fr)_minmax(0,22fr)]">
-        <ProductForm orgId={org.organizationId} />
-        <TipsCard
-          title={t("showroomProducts.tipsTitle")}
-          tips={["photos", "name", "category", "colors", "later"].map((k) => t(`showroomProducts.tips.${k}`))}
-        />
-      </div>
+      <ProductForm unified organizationId={org.organizationId} schemas={schemas} />
     </div>
   );
 }

@@ -48,5 +48,29 @@ export async function toggleSavedProductAction(
   revalidatePath(`${SHOWROOM_ROOT}/catalog/${productId}`);
   revalidatePath(`${SHOWROOM_ROOT}/saved`);
   revalidatePath(`${SHOWROOM_ROOT}/home`);
+  revalidatePath("/b2b/catalog");
+  revalidatePath(`/b2b/catalog/${productId}`);
+  revalidatePath("/b2b/saved");
+  return { ok: true };
+}
+
+/** The same toggle for a UNIFIED product (ADR-0042): the shortlist table is marketplace_saved_products. */
+export async function toggleSavedUnifiedProductAction(_prev: SaveState, fd: FormData): Promise<SaveState> {
+  const orgId = fd.get("orgId");
+  const productId = fd.get("productId");
+  const saved = fd.get("saved") === "1";
+  if (typeof orgId !== "string" || typeof productId !== "string") return { ok: false, code: "states.genericRetry" };
+  const supabase = await getServerSupabase();
+  const { error } = saved
+    ? await supabase.rpc("unsave_marketplace_product", { p_organization_id: orgId, p_product_id: productId })
+    : await supabase.rpc("save_marketplace_product", { p_organization_id: orgId, p_product_id: productId });
+  if (error) return { ok: false, code: mapCommerceError(error) };
+  revalidatePath(`${SHOWROOM_ROOT}/catalog`);
+  revalidatePath(`${SHOWROOM_ROOT}/catalog/${productId}`);
+  revalidatePath(`${SHOWROOM_ROOT}/saved`);
+  revalidatePath(`${SHOWROOM_ROOT}/home`);
+  revalidatePath("/b2b/catalog");
+  revalidatePath(`/b2b/catalog/${productId}`);
+  revalidatePath("/b2b/saved");
   return { ok: true };
 }

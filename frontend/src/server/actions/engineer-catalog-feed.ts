@@ -1,14 +1,16 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { requireEngineer } from "@/server/queries/engineer";
 import { loadEngineerCatalogBatch } from "@/features/engineer/catalog-data";
-import type { CatalogBatch } from "@/features/showroom-shell/catalog/catalog-data";
+import type { UnifiedCatalogBatch } from "@/features/showroom-shell/catalog/unified-catalog-data";
 import { parseShowroomCatalogParams } from "@/features/showroom-shell/catalog/catalog-params";
 import { PAGE_BATCH } from "@/lib/pagination/batches";
 
 const MAX_OFFSET = 10_000;
 
-export type EngineerCatalogBatchResult = ({ ok: true } & CatalogBatch) | { ok: false };
+export type EngineerCatalogBatchResult = ({ ok: true } & UnifiedCatalogBatch) | { ok: false };
 
 /**
  * "Show more" for the engineer's product browser — the engineer twin of `loadCatalogBatchAction`.
@@ -23,7 +25,7 @@ export async function loadEngineerCatalogBatchAction(
   try {
     const { supabase } = await requireEngineer();
     const params = parseShowroomCatalogParams(raw);
-    return { ok: true, ...(await loadEngineerCatalogBatch(supabase, params, offset, PAGE_BATCH)) };
+    return { ok: true, ...(await loadEngineerCatalogBatch(supabase, params, offset, PAGE_BATCH, resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value))) };
   } catch {
     return { ok: false };
   }
