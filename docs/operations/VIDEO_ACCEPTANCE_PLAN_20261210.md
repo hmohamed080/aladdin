@@ -28,6 +28,15 @@ The code and its migrations exist (gallery Video tab, the product video slot, re
 - PR #104 (open) already prepares an Acceptance preview of the media Worker with its database link. Check whether it is still
   usable before writing new setup.
 
+## Already on Cloudflare (read-only check, 2026-12-10)
+
+- Worker `aladdin-media-edge-preview` and Hyperdrive `aladdin-media-edge-preview` (Acceptance database, `media_edge_worker` role,
+  caching disabled) exist, so steps 1 and 2 are done.
+- The private bucket `aladdin-r2-acceptance-20261011-private` exists. Its CORS and lifecycle rules were not read.
+- No transcode Worker is deployed.
+- PR #104 is a draft, conflicts with `main` and is 460 commits behind. Its `[env.preview]` Worker config is not on `main`. Port the
+  parts needed into a new PR instead of merging it.
+
 ## Steps, in order
 
 | # | Step | Who |

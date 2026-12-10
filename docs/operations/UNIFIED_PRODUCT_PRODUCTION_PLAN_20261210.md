@@ -40,7 +40,9 @@ All sort after Production's latest, so one plain `db push` with **no `--include-
    contract, so the push is still 27 migrations up to `20261210150001`; take the frontend from `main` at `274db8f1` or later.
    Leaving View-As off needs nothing new. Turning it on also needs `VIEW_AS_ORIGIN` (a second web address) and the secret
    `VIEW_AS_TICKET_KEY`, which are not set. It has not been run in a browser against a hosted project.
-3. **Video: off in this release unless decided otherwise.** See [the Acceptance plan](VIDEO_ACCEPTANCE_PLAN_20261210.md).
+3. **Video: on in this release** (owner, 2026-12-10). So the release waits until video runs and is tested on Acceptance
+   ([plan](VIDEO_ACCEPTANCE_PLAN_20261210.md)), and then needs the Production video setup (media Worker video routes, bucket CORS,
+   transcode worker, app flags and ticket key). That setup is not written yet.
 
 Already approved earlier: `main` has `SITE_MEDIA_UPLOAD_ENABLED="true"` for Production, so the next frontend version turns site media
 upload on.
