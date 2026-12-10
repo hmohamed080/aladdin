@@ -108,10 +108,10 @@ export function LandingHeader({ anchorBase = "", showCart = false, cartCount = 0
       <div className={styles.actions}>
         {/* Shown while the Marketplace is open (release flag on): on its pages and on the home page. */}
         {showCart ? (
-          <a className={`${styles.cart} ${bump ? styles.cartBump : ""}`} href="/market/cart" aria-label={count > 0 ? `${t.cart} (${count})` : t.cart}>
+          <Link className={`${styles.cart} ${bump ? styles.cartBump : ""}`} href="/market/cart" aria-label={count > 0 ? `${t.cart} (${count})` : t.cart}>
             <ShoppingBagIcon size={20} aria-hidden="true" />
             {count > 0 ? <span className={styles.cartBadge} aria-hidden="true">{count > 99 ? "99+" : count}</span> : null}
-          </a>
+          </Link>
         ) : null}
         <span className={styles.language}><LanguageSwitch /><GlobeIcon size={14} aria-hidden="true" /></span>
         {signedIn ? (

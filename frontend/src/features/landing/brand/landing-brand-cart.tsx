@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ShoppingBagIcon } from "@/components/ui/icons";
 import { useLiveCart } from "../../marketplace/live/live-cart-store";
 import type { Locale } from "@/lib/i18n/locales";
@@ -10,9 +11,9 @@ export function LandingBrandCart({ locale = "ar" }: { locale?: Locale } = {}) {
   const label = locale === "en" ? "Cart" : "السلة";
   const { count } = useLiveCart();
   return (
-    <a className={styles.cartLink} href="/market/cart" aria-label={count > 0 ? `${label} (${count})` : label}>
+    <Link className={styles.cartLink} href="/market/cart" aria-label={count > 0 ? `${label} (${count})` : label}>
       <ShoppingBagIcon size={20} aria-hidden="true" />
       {count > 0 ? <span className={styles.cartBadge} aria-hidden="true">{count > 99 ? "99+" : count}</span> : null}
-    </a>
+    </Link>
   );
 }
