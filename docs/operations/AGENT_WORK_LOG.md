@@ -9098,3 +9098,10 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Acceptance (`nxossqhdfltcqdwvbewi`): the migration history was repaired for View-As (12 hand-applied versions reverted, the 4 repository versions marked applied after comparing function bodies, triggers, policies and table objects), then 22 pending migrations were applied with `supabase db push --include-all` (308 recorded, equal to the repository). Production was not touched.
 - Found there: 13 B2B-visible products and none with an audience, so no buyer saw them. Owner decision: previously published products get every audience (migration `20261210150001`, data only, not yet applied to any hosted database).
+
+## 2026-12-10 - Audience backfill applied, browser check, and legacy counts on Acceptance
+
+- `20261210150001` was applied to Acceptance: 13 published products now have all 8 audiences. Production was not touched.
+- Checked as a showroom on Acceptance: My products, product edit, offer product picker, B2B catalog and detail. Two display fixes merged (PR #393). Not checked: save, quote request, engineer request.
+- Legacy counts on Acceptance (read-only): 3 organization products (none published, 2 organizations), 2 images, 3 prices, 8 audience rows, 0 saved, 0 offers, 0 RFQ references, 0 independent products. Production not counted yet.
+- `legacy-product-counts.sql` named a table that does not exist (`saved_marketplace_products`); fixed to `marketplace_saved_products`.
