@@ -46,7 +46,8 @@ describe("synthetic Supabase cookie (in-flight request only)", () => {
     const cookie = syntheticSupabaseCookie(URL_, token)!;
     expect(cookie.name).toBe(supabaseAuthCookieName(URL_));
     expect(cookie.name).toBe("sb-abcdefghij-auth-token");
-    const client = createServerClient(URL_, "anon", { cookies: { getAll: () => [cookie], setAll: () => undefined } });
+    // CI runs on Node 20, which has no WebSocket: the client refuses to start without a Realtime transport. Nothing connects.
+    const client = createServerClient(URL_, "anon", { cookies: { getAll: () => [cookie], setAll: () => undefined }, realtime: { transport: class {} as never } });
     const { data } = await client.auth.getSession();
     expect(data.session?.access_token).toBe(token);
     expect(data.session?.user.id).toBe("u-1");
