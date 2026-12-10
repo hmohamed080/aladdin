@@ -12,6 +12,7 @@ const endViewAsAuthSession = vi.fn();
 vi.mock("@/lib/supabase/admin-server", () => ({ issueViewAsSession, endViewAsAuthSession }));
 
 const { POST } = await import("./route");
+const { openTicket } = await import("@/lib/admin/view-as/ticket");
 
 const ID = "70000009-0000-4000-8000-000000000009";
 const ORIGIN = "https://app.example";
@@ -62,6 +63,20 @@ describe("POST /admin/users/[id]/view/start — the only place a view session op
     expect(html).toContain('name="ticket"');
     expect(html).not.toContain("ACCESS-TOKEN-X"); // the raw tokens are sealed, never in the page
     expect(res.headers.get("cache-control")).toBe("private, no-store");
+  });
+
+  it("carries the picked organization inside the sealed ticket, and ignores a value that is not an id", async () => {
+    const ticketOf = async (org: string) => {
+      const form = new FormData();
+      form.set("kind", "showroom");
+      form.set("org", org);
+      const res = await POST(new NextRequest(`${ORIGIN}/admin/users/${ID}/view/start`, { method: "POST", body: form, headers: { origin: ORIGIN } }), { params: Promise.resolve({ id: ID }) });
+      const sealed = /name="ticket" value="([^"]+)"/.exec(await res.text())![1]!;
+      return openTicket(sealed, Uint8Array.from(Buffer.alloc(32, 7)));
+    };
+    const org = "13700000-0000-4000-8000-000000000011";
+    expect((await ticketOf(org))?.org).toBe(org);
+    expect((await ticketOf("../x; path=/"))?.org).toBeUndefined();
   });
 
   it.each([

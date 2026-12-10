@@ -9116,6 +9116,12 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Fixed the review finding: a large sealed session is split into several cookies.
 - Not run: browser check on Acceptance of the merged build.
 
+## 2026-12-10 — Organizations eye opens the owner account on that business
+
+- `/admin/organizations`: the eye opens the OWNER account read-only for a showroom or engineering office whose owner registered as that kind.
+- The picked organization travels in the sealed ticket and becomes the active one on the view address (`aladdin-org`, honoured only for the account's own organizations).
+- Checked in the browser against Acceptance with two showrooms of one owner. No migration. Engineering office row not checked in the browser (none on Acceptance).
+
 ## 2026-12-10 - Video setup for the Acceptance preview (code only)
 
 - Added the `preview` environments of the media Worker (video routes on) and of the transcode Worker, their manual deploy workflows, the ticket key script from PR #104 (its self-test now runs on Windows too) and `docs/guides/video-acceptance-setup.md`.

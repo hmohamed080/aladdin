@@ -13,12 +13,13 @@ import { rowIconClass } from "@/features/admin/preview/row-icon-button";
  * link, so a cross-site page cannot start a view and a prefetch never writes the audit row. Drawn only for a craftsman the
  * admin may view (`canViewAsUser`) while the feature is switched on; otherwise the page keeps its ordinary eye.
  */
-export function ViewAsEye({ userId, kind, variant = "icon" }: { userId: string; kind: ViewAsKind; variant?: "icon" | "button" }) {
+export function ViewAsEye({ userId, kind, orgId, variant = "icon" }: { userId: string; kind: ViewAsKind; orgId?: string; variant?: "icon" | "button" }) {
   const { t } = useI18n();
   const label = t("admin.viewAs.eyeLabel");
   return (
     <form method="post" action={`${viewAsBasePath(userId)}/start`} className="inline-flex">
       <input type="hidden" name="kind" value={kind} />
+      {orgId ? <input type="hidden" name="org" value={orgId} /> : null}
       {variant === "icon" ? (
         <button type="submit" title={label} aria-label={label} className={rowIconClass()}>
           <EyeIcon size={16} />
