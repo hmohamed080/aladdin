@@ -4,6 +4,7 @@ import {
   isAuthRequiredPath,
   isPrefetchRequest,
   isProductSurfacePath,
+  isSignInReturnPath,
   needsNetworkValidatedSession,
 } from "./request-gate";
 
@@ -42,6 +43,10 @@ describe("route classes", () => {
     expect(["/b2b", "/admin/x", "/home", "/onboarding/a"].every(isAuthRequiredPath)).toBe(true);
     expect(["/settings/x", "/business/new", "/home"].every(isProductSurfacePath)).toBe(true);
     expect(["/", "/p/abc", "/auth/sign-in"].some(isProductSurfacePath)).toBe(false);
+  });
+  it("sends a signed-out visitor to sign-in with a way back, except from the retired Showroom entry pages", () => {
+    expect(["/showroom", "/showroom/marketplace/orders", "/settings/profile", "/business/applications"].every(isSignInReturnPath)).toBe(true);
+    expect(["/", "/market", "/showroomx", "/business-verification/file/a/b", "/showroom/sign-in", "/showroom/sign-up/"].some(isSignInReturnPath)).toBe(false);
   });
   it("network-validates exactly the admin console", () => {
     expect(needsNetworkValidatedSession("/admin")).toBe(true);
