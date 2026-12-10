@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FOOTER_LINKS, SOCIAL_LINKS } from "./landing-brand-links";
 import { LandingBrandLegalBar } from "./landing-brand-legal-bar";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
@@ -106,7 +107,7 @@ export function LandingBrand({ site = {}, market = { open: false, live: [], imag
             <h2>{c.market.title}</h2>
             <p className={styles.lead}>{c.market.body}</p>
           </div>
-          <a className={styles.btnDark} href="/market">{c.market.browse}<BrandIcon name="arrow" size={18} className={styles.flip} /></a>
+          <Link className={styles.btnDark} href="/market">{c.market.browse}<BrandIcon name="arrow" size={18} className={styles.flip} /></Link>
         </div>
         <MarketplaceImagesProvider images={market.images}><LandingBrandMarket live={market.live} locale={locale} /></MarketplaceImagesProvider>
       </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { productPagePath } from "@/lib/marketplace/product-link";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { categoryOrder, landingMarketplaceContent, previewProducts, type CategoryFilter } from "../marketplace/landing-marketplace-content";
@@ -18,7 +19,7 @@ const MAX_CARDS = 6;
 
 /** Where a sample card leads: the store's filters for that product type (the keys are the database ones). */
 const storeHref = (key: CategoryFilter) =>
-  key === "all" ? "/market#catalog" : `/market?type=${key}#${isMarketplaceDemoEnabled() ? "cat-products" : "catalog"}`;
+  key === "all" ? "/market#catalog" : `/market/${key}#${isMarketplaceDemoEnabled() ? "cat-products" : "catalog"}`;
 
 /**
  * A real Marketplace product (shown while the Marketplace is open): name, price and stock come from the public
@@ -28,7 +29,7 @@ function LiveCard({ item, locale }: { item: PublicCard; locale: Locale }) {
   const imageSrc = useMarketplaceImageSrc();
   const t = liveCopy[locale];
   const title = locale === "en" ? item.name_en || item.name_ar : item.name_ar || item.name_en;
-  const href = `/market/products/${item.slug}`;
+  const href = productPagePath(item.slug, item.product_type_key);
   return (
     <li className={`${styles.card} ${styles.cardLive}`}>
       <a href={href} className={styles.cardImg} aria-label={title}>

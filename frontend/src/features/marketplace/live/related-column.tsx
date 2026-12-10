@@ -1,5 +1,6 @@
 "use client";
 
+import { productPagePath } from "@/lib/marketplace/product-link";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -38,7 +39,7 @@ export function RelatedColumn({ id, title, href, items, locale }: { id: string; 
       <ul className={styles.cards}>
         {items.map((item) => (
           <li key={item.slug}>
-            <Link href={`/market/products/${item.slug}`}>
+            <Link href={productPagePath(item.slug, item.product_type_key)}>
               <Thumb imageId={item.image_id} />
               <strong>{labelOf(item, locale)}</strong>
               {item.from_price_egp !== null ? <em>{fmtEgp(Number(item.from_price_egp), locale)}</em> : null}

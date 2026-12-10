@@ -116,7 +116,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const shipsFree = Boolean(product.ships_free || (terms && termsForPrice(terms, price).free_shipping));
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
-  const typeHref = `/market?category=${product.category_key}&type=${product.product_type_key}`;
+  const typeHref = `/market/${product.product_type_key}`;
 
   const addToCart = () => {
     if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
@@ -151,8 +151,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       <RecentlyViewedTracker slug={product.slug} name={title} imageId={product.cover_image_id} priceEgp={price} />
       <nav className={styles.crumbs} aria-label={t.back}>
         <Link href="/market">{p.home}</Link>
-        <Sep size={14} aria-hidden="true" />
-        <Link href={`/market?category=${product.category_key}`}>{categoryName}</Link>
         <Sep size={14} aria-hidden="true" />
         <Link href={typeHref} aria-current="true">{typeName}</Link>
       </nav>
@@ -357,7 +355,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
           ) : null}
           <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
           <RelatedColumn id="pdp-related" title={p.related} href={typeHref} items={related} locale={locale} />
-          <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
+          <RelatedColumn id="pdp-also" title={p.also} href="/market" items={also} locale={locale} />
         </div>
       </div>
 
