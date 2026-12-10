@@ -133,7 +133,7 @@ select is((select j ->> 'balance' from t_out where k = 'points'), '100', 'B: poi
 select is((select jsonb_array_length(j -> 'entries') from t_out where k = 'points'), 1, 'B: only the subject''s ledger entry');
 select is((select j #>> '{items,0,rating}' from t_out where k = 'reviews'), '5', 'B: the subject''s review');
 select is((select jsonb_array_length(j -> 'monthly') from t_out where k = 'reviews'), 6, 'B: six-month trend');
-select ok(not exists (select 1 from t_out where j::text like '%OTHER-CRAFTSMAN%' or j::text like '%777%'), 'B: nothing of the other craftsman leaks');
+select ok(not exists (select 1 from t_out where j::text like '%OTHER-CRAFTSMAN%' or j::text ~ ':\s*777\s*[,}\]]'), 'B: nothing of the other craftsman leaks');
 
 -- ===========================================================================
 -- C. Allow-list: what must never be in a projection

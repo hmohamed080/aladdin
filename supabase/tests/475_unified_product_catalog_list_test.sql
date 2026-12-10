@@ -1,4 +1,4 @@
--- pgTAP: the My products list and lifecycle for the unified product (20261209200001, ADR-0042).
+-- pgTAP: the My products list and lifecycle for the unified product (20261210100001, ADR-0042).
 --
 --   A. LIST      - one page with counts; tabs active / inactive / archived; search; another organization sees nothing.
 --   B. ARCHIVE   - "delete" hides the product from B2B at once, restore brings it back as a draft; only catalog managers.

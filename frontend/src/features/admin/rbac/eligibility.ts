@@ -1,3 +1,4 @@
+import { isViewAsKind } from "@/lib/admin/view-as/registry";
 import { can, type AdminAccess } from "@/lib/permissions/admin";
 
 /**
@@ -80,11 +81,11 @@ export function canViewAsUser(
   access: AdminAccess,
   callerId: string,
   target: { userId: string; staffRank: number | null; accountKind: string | null },
-  supportedKind: string = "craftsman",
 ): boolean {
   if (!can(access, "users.view_as")) return false;
   if (target.userId === callerId) return false;
-  if (target.accountKind !== supportedKind) return false;
+  // A kind with a registered view (registry); the database re-checks the classification on every begin.
+  if (!isViewAsKind(target.accountKind)) return false;
   if (isSuper(access)) return true;
   if (target.staffRank === null) return true;
   return target.staffRank < access.rank;

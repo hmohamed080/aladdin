@@ -17,6 +17,8 @@ import {
   isUuid,
   sessionIdFromAccessToken,
 } from "@/lib/auth/known-device";
+import { isViewAsHost, readViewAsOrigin } from "@/lib/env/view-as";
+import { VIEW_AS_CLOSED_PATH, VIEW_AS_LANDING_COOKIE, viewAsDecision, viewAsRedirectTarget } from "@/lib/admin/view-as/impersonation";
 
 /**
  * Refreshes the Supabase session cookie on every navigation and guards the B2B
@@ -30,6 +32,18 @@ export async function middleware(request: NextRequest) {
   const contentLength = request.headers.get("content-length");
   if (authEntryRoute && request.method === "POST" && contentLength && Number(contentLength) > 65536) {
     return new NextResponse("Request too large", { status: 413 });
+  }
+  // Admin View-As (ADR-0039): the viewed account lives on a SEPARATE web address. There the app shows only the pages the view
+  // allows and refuses every write before anything renders (the database independently keeps that session read-only).
+  const viewHost = isViewAsHost(request.headers.get("host"));
+  if (viewHost) {
+    const decision = viewAsDecision(request.method, request.nextUrl.pathname);
+    if (decision === "blocked") return new NextResponse("Read-only view", { status: 403, headers: { "Cache-Control": "private, no-store" } });
+    // An unfinished account is sent to a sign-up step by the app itself: show a message instead of looping back to the profile.
+    if (decision === "redirect" && /^\/(onboarding|auth)(\/|$)/.test(request.nextUrl.pathname)) {      return NextResponse.redirect(new URL(`${VIEW_AS_CLOSED_PATH}?r=incomplete`, readViewAsOrigin() ?? request.nextUrl.origin));
+    }
+    if (decision === "redirect") return NextResponse.redirect(new URL(viewAsRedirectTarget(request.cookies.get(VIEW_AS_LANDING_COOKIE)?.value), readViewAsOrigin() ?? request.nextUrl.origin));
+    if (decision === "control") return NextResponse.next();
   }
   // A random id per browser for the "known devices" list; created once, kept ~13 months.
   const existingDevice = request.cookies.get(DEVICE_COOKIE)?.value;
@@ -101,7 +115,30 @@ export async function middleware(request: NextRequest) {
   // set here as a mutation by the Server Action being served, and re-renders the page under a flow in progress.
   const pageLoad = request.method === "GET";
   let seenMarker: string | null = null;
-  if (userId && !prefetch && pageLoad) {
+  // On the view address a session that is not a live audited view has nothing to show: the view ended, lapsed, or was never
+  // opened here. The database says so (the session is refused, or no longer a live view).
+  if (viewHost) {
+    let live = false;
+    if (userId) {
+      const { data: viewContext, error: viewError } = await supabase.rpc("view_as_context");
+      live = !viewError && (viewContext as { active?: boolean } | null)?.active === true;
+    }
+    if (!live) {
+      const url = request.nextUrl.clone();
+      const viewOrigin = readViewAsOrigin();
+      if (viewOrigin) {
+        url.protocol = viewOrigin.protocol;
+        url.host = viewOrigin.host;
+      }
+      url.pathname = VIEW_AS_CLOSED_PATH;
+      url.search = "";
+      const ended = redirectWithSession(url);
+      for (const { name } of request.cookies.getAll()) if (name.startsWith("sb-")) ended.cookies.delete(name);
+      return ended;
+    }
+  }
+  // A view never records a device or a sign-in for the viewed person.
+  if (userId && !prefetch && pageLoad && !viewHost) {
     const { data: sessionData } = await supabase.auth.getSession();
     const sessionId = sessionIdFromAccessToken(sessionData.session?.access_token);
     if (sessionId) {
@@ -142,7 +179,9 @@ export async function middleware(request: NextRequest) {
   // segments are never served from a prefetch) runs this check before the page
   // renders. Every Server Action is a POST and is always checked.
   const productSurface = isProductSurfacePath(path);
-  if (userId && !prefetch && (productSurface || path === "/auth/suspended")) {
+  // (Skipped on the view address: the live-view check above already went through the same database gate, which refuses a
+  // revoked or suspended session, so asking again would only add a round trip to every page.)
+  if (userId && !prefetch && !viewHost && (productSurface || path === "/auth/suspended")) {
     const { data: account } = await supabase.rpc("my_account_status");
     const status = account as { suspended?: boolean; session_active?: boolean } | null;
     // A session signed out elsewhere, revoked, banned or deleted: the database
@@ -181,6 +220,11 @@ export async function middleware(request: NextRequest) {
     return redirectWithSession(url);
   }
 
+  if (viewHost) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("Referrer-Policy", "same-origin");
+  }
   return withDeviceCookies(response);
 }
 

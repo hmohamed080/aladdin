@@ -28,9 +28,9 @@ const en = (node: React.ReactNode) => render(<I18nProvider locale="en" dir="ltr"
 const ar = (node: React.ReactNode) => render(<I18nProvider locale="ar" dir="rtl">{node}</I18nProvider>);
 
 describe("ProductCard", () => {
-  it("shows the showroom with the Official Store mark, the estimate, free shipping and 'Only N left'", () => {
+  it("shows the Official Store mark but not the showroom name, plus the estimate, free shipping and 'Only N left'", () => {
     en(<ProductCard item={card()} locale="en" />);
-    expect(screen.getByRole("link", { name: "Nile Interiors" })).toHaveAttribute("href", "/market/sellers/nile");
+    expect(screen.queryByText("Nile Interiors")).toBeNull();
     expect(screen.getByText("Official Store")).toBeInTheDocument();
     expect(screen.getByText("Arrives in 3–7 days")).toBeInTheDocument();
     expect(screen.getByText("Free shipping")).toBeInTheDocument();

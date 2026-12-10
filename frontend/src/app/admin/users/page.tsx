@@ -66,13 +66,16 @@ export default async function PreviewUsersPage({
   const supabase = await getServerSupabase();
   // Row-level Suspend / Restore follows the server rule (see `canSuspendUser`): never your own row, never Admin
   // Staff at or above your rank. The RPC remains the judge; this only avoids drawing an action that can never work.
-  const caller = await getCurrentUser();
-  const staffRanks = await loadStaffRanks(supabase, access);
-  const store = await cookies();
+  // Independent reads run together: each is a round trip to the (remote) database.
+  const params = parseUsersDirectoryParams(await searchParams);
+  const [caller, staffRanks, store, result] = await Promise.all([
+    getCurrentUser(),
+    loadStaffRanks(supabase, access),
+    cookies(),
+    loadUsersDirectory(supabase, params),
+  ]);
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
-  const params = parseUsersDirectoryParams(await searchParams);
-  const result = await loadUsersDirectory(supabase, params);
   // Verify / Reject are drawn only for a holder of `users.verify` (the RPCs re-check it) and act on the person's
   // OPEN verification request — one bounded read for this page's rows, never one per row.
   const canVerify = can(access, "users.verify");
@@ -311,7 +314,7 @@ export default async function PreviewUsersPage({
         return (
           <span className="flex items-center justify-end gap-0.5">
             {isViewAsEnabled() && canViewAsUser(access, caller?.id ?? "", { userId: u.id, staffRank: staffRankOf(staffRanks, u.id), accountKind: viewKindForAccountType(u.accountType) }) ? (
-              <ViewAsEye userId={u.id} />
+              <ViewAsEye userId={u.id} kind={viewKindForAccountType(u.accountType)!} />
             ) : u.profileId && u.publicProfileAvailable ? (
               <RowIconLink href={`/p/${u.profileId}`} label={platform.viewOnPlatform} Icon={EyeIcon} external />
             ) : (

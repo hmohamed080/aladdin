@@ -48,7 +48,7 @@ describe("parseViewAsSession", () => {
   it.each([
     ["null", null],
     ["a string", "x"],
-    ["an unknown kind", payload({ kind: "showroom" })],
+    ["an unknown kind", payload({ kind: "supplier" })],
     ["no session id", payload({ session_id: "" })],
     ["an expired window", payload({ expires_at: new Date(Date.now() - 1000).toISOString() })],
     ["a malformed expiry", payload({ expires_at: "soon" })],
