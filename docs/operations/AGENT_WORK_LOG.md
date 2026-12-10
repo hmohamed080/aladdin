@@ -9131,3 +9131,7 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Done on Acceptance before this change: media and transcode preview Workers deployed from `main`, transcode secrets set by the owner, ticket key installed on both Workers (after a fresh preview deploy: Cloudflare refuses a secret change while the newest version is not the deployed one).
 - `frontend/wrangler.jsonc` preview: `MEDIA_EDGE_ORIGIN` and `MEDIA_EDGE_DELIVERY_ENABLED`. `VIDEO_ENABLED` is a later change, after images are checked. Nothing in Production changes.
+
+## 2026-12-10 - Schedule the View-As session sweep
+
+- Migration `20261210160001`: installs pg_cron, runs `app.view_as_sweep_expired()` every minute and purges run history after 7 days; contract and pgTAP 479. NOT applied to any hosted database. The Production push becomes 28 migrations.
