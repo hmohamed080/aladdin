@@ -70,7 +70,7 @@ $$;
 revoke all on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean, uuid[]) from public, anon;
 grant execute on function public.b2b_catalog_page(uuid, text, text, uuid, integer, integer, boolean, uuid[]) to authenticated;
 
-create or replace function public.b2b_catalog_product_get(p_org_id uuid, p_product_id uuid)
+create or replace function public.b2b_catalog_product_get(p_org_id uuid default null, p_product_id uuid default null)
 returns jsonb
 language plpgsql
 stable

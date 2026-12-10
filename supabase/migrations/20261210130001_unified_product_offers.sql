@@ -120,12 +120,6 @@ $new$       and not exists (
 -- 2e. public json: the unified items follow the legacy ones (name Arabic-first, photo = the product's cover)
 -- ---------------------------------------------------------------------------
 select pg_temp.patch_offer_fn('app.offer_public_json(uuid)'::regprocedure,
-$old$    'items', coalesce((
-      select jsonb_agg(jsonb_build_object($old$,
-$new$    'items', (coalesce((
-      select jsonb_agg(jsonb_build_object($new$);
-
-select pg_temp.patch_offer_fn('app.offer_public_json(uuid)'::regprocedure,
 $old$        from public.product_offer_items i
         join public.products p on p.id = i.product_id
        where i.offer_id = o.id), '[]'::jsonb))$old$,
@@ -157,7 +151,7 @@ $new$        from public.product_offer_items i
              order by i.position, m.name_ar)
         from public.product_offer_items i
         join public.marketplace_products m on m.id = i.marketplace_product_id
-       where i.offer_id = o.id), '[]'::jsonb)))$new$);
+       where i.offer_id = o.id), '[]'::jsonb))$new$);
 
 -- ---------------------------------------------------------------------------
 -- 2f. the offers page search also matches unified product names and codes
