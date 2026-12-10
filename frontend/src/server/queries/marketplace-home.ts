@@ -40,7 +40,7 @@ export function headerCategories(facets: Facets): HomeCategory[] {
     c.types.map((ty) => ({
       key: ty.key,
       label: { ar: ty.name_ar || ty.name_en, en: ty.name_en || ty.name_ar },
-      href: `/market?category=${c.key}&type=${ty.key}`,
+      href: `/market/${ty.key}`,
       image: typeCover(ty.key),
     })),
   );

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { readPublicEnv } from "@/lib/env";
+import { catalogPath } from "@/lib/marketplace/product-link";
 import {
   identityFromClaims,
   isAuthRequiredPath,
@@ -34,6 +35,12 @@ export async function middleware(request: NextRequest) {
   const contentLength = request.headers.get("content-length");
   if (authEntryRoute && request.method === "POST" && contentLength && Number(contentLength) > 65536) {
     return new NextResponse("Request too large", { status: 413 });
+  }
+  // The product type belongs in the path and categories have no page: an old `/market?type=x` address moves to
+  // `/market/x`, and `?category=x` is dropped.
+  const query = request.nextUrl.searchParams;
+  if (request.method === "GET" && request.nextUrl.pathname === "/market" && (query.has("type") || query.has("category"))) {
+    return NextResponse.redirect(new URL(catalogPath(request.nextUrl.search), request.url));
   }
   // Admin View-As (ADR-0039): the viewed account lives on a SEPARATE web address. There the app shows only the pages the view
   // allows and refuses every write before anything renders (the database independently keeps that session read-only).

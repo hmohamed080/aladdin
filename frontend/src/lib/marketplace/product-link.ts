@@ -13,3 +13,28 @@ export function productLinkPath(path: readonly string[], code: string): string {
 export function productLinkUrl(origin: string, path: readonly string[], code: string): string {
   return `${origin.replace(/\/+$/, "")}${productLinkPath(path, code)}`;
 }
+
+/** A product's own page: `/market/<type>/<slug>`. Without a type the old address is used, which redirects there. */
+export function productPagePath(slug: string, typeKey?: string | null): string {
+  return typeKey ? `/market/${encodeURIComponent(typeKey)}/${slug}` : `/market/products/${slug}`;
+}
+
+export function withQuery(path: string, searchParams: Record<string, string | undefined>): string {
+  const query = new URLSearchParams(Object.entries(searchParams).filter((e): e is [string, string] => typeof e[1] === "string")).toString();
+  return query ? `${path}?${query}` : path;
+}
+
+const TYPE_KEY = /^[a-z0-9_]{1,64}$/;
+
+/**
+ * The catalogue: `/market`, or `/market/<type>` for one product type. The type is part of the path, never a query.
+ * Categories have no page of their own, so `category` is dropped. Every other filter stays in the query.
+ */
+export function catalogPath(query: URLSearchParams | string = "", hash = ""): string {
+  const sp = new URLSearchParams(query);
+  const type = sp.get("type") ?? "";
+  sp.delete("type");
+  sp.delete("category");
+  const rest = sp.toString();
+  return `/market${TYPE_KEY.test(type) ? `/${type}` : ""}${rest ? `?${rest}` : ""}${hash}`;
+}

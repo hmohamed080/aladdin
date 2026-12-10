@@ -46,7 +46,7 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
       off: l("OFF", "خصم"),
       body: l("on selected wood alternatives", "على بدائل خشب مختارة"),
       cta: l("Shop now", "تسوق الآن"),
-      href: "/market?type=wood_alternative",
+      href: "/market/wood_alternative",
       images: ["walnut-slats", "oak", "herringbone", "cream-fluted"].map((name) => `${HOME}/swatch-${name}.webp`),
     },
     flash: {
@@ -59,14 +59,14 @@ export function demoHomeContent(now: Date): MarketplaceHomeContent {
       title: l("Create your space", "صمم مساحتك"),
       body: l("Material solutions for modern interiors", "خامات لتشطيبات عصرية"),
       cta: l("Shop the collection", "تسوق المجموعة"),
-      href: "/market?type=wall_panel",
+      href: "/market/wall_panel",
       image: { src: `${HOME}/banner.webp`, alt: l("A living room with a linen sofa", "غرفة معيشة بكنبة كتان") },
     },
     newsletter: { title: l("Get the latest offers", "اعرف أحدث العروض"), body: l("Be the first to know about new products and special deals.", "كن أول من يعرف المنتجات الجديدة والعروض.") },
   };
 }
 
-const category = (key: string, en: string, ar: string): HomeCategory => ({ key, label: l(en, ar), href: `/market?type=${key}`, image: typeCover(key) });
+const category = (key: string, en: string, ar: string): HomeCategory => ({ key, label: l(en, ar), href: `/market/${key}`, image: typeCover(key) });
 
 /** The product types the owner sells, in the owner's order and Arabic names. Keys are the database product-type keys. */
 export const demoCategories: HomeCategory[] = [
@@ -88,7 +88,7 @@ export const demoCategories: HomeCategory[] = [
 ];
 
 /** A category page of the demo, opened at its filters and product list. */
-export const demoFilterHref = (type: string) => `/market?type=${type}#cat-products`;
+export const demoFilterHref = (type: string) => `/market/${type}#cat-products`;
 
 const card = (type: string, key: string, en: string, ar: string, image: string, priceEgp: number, unit: "m" | "roll", oldPriceEgp?: number): HomeCard => ({
   key,
