@@ -41,6 +41,8 @@ export function ProductGallery({ images, index, onSelect, title, video = null, v
   const usable = current && !broken.has(current.image_id);
   const alt = current ? (locale === "ar" ? current.alt_text_ar : current.alt_text_en) || title : title;
   const step = (by: number) => onSelect((active + by + total) % total);
+  // the enlarged viewer is for pictures only: it never moves onto the video
+  const stepImage = (by: number) => onSelect((active + by + images.length) % images.length);
   const fail = (id: string) => setBroken((s) => new Set(s).add(id));
 
   // Hover zoom for a mouse only: the stage gets the pointer position as CSS variables, written straight to the element so
@@ -146,16 +148,16 @@ export function ProductGallery({ images, index, onSelect, title, video = null, v
           {/* eslint-disable-next-line @next/next/no-img-element -- no-store proxy */}
           <img src={imageSrc(current.image_id, "full")} alt={alt} />
           <div className={styles.viewerBar}>
-            {several ? (
-              <button type="button" className={styles.round} aria-label={t.prev} onClick={() => step(-1)}>
+            {images.length > 1 ? (
+              <button type="button" className={styles.round} aria-label={t.prev} onClick={() => stepImage(-1)}>
                 {locale === "ar" ? <ChevronRightIcon size={20} aria-hidden="true" /> : <ChevronLeftIcon size={20} aria-hidden="true" />}
               </button>
             ) : null}
             <button type="button" className={styles.round} aria-label={t.close} onClick={() => setOpen(false)}>
               <XIcon size={20} aria-hidden="true" />
             </button>
-            {several ? (
-              <button type="button" className={styles.round} aria-label={t.next} onClick={() => step(1)}>
+            {images.length > 1 ? (
+              <button type="button" className={styles.round} aria-label={t.next} onClick={() => stepImage(1)}>
                 {locale === "ar" ? <ChevronLeftIcon size={20} aria-hidden="true" /> : <ChevronRightIcon size={20} aria-hidden="true" />}
               </button>
             ) : null}
