@@ -150,8 +150,12 @@
 .scroller { display: flex; gap: var(--space-4); margin: 0; padding: var(--space-1) 0; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
 .scroller > li { flex: 0 0 max(200px, calc((100% - 3 * var(--space-4)) / 4)); scroll-snap-align: start; }
+/* more cards per row on wide screens, so a card stays about the size of the offers cards instead of growing with the page */
+@media (min-width: 1200px) { .scroller > li { flex-basis: max(200px, calc((100% - 4 * var(--space-4)) / 5)); } }
+@media (min-width: 1600px) { .scroller > li { flex-basis: max(200px, calc((100% - 5 * var(--space-4)) / 6)); } }
 .flash .scroller { gap: var(--space-3); }
 .flash .scroller > li { flex-basis: max(150px, calc((100% - 3 * var(--space-3)) / 4)); }
+@media (min-width: 1200px) { .flash .scroller > li { flex-basis: max(150px, calc((100% - 3 * var(--space-3)) / 4)); } }
 .arrow { position: absolute; inset-block-start: 38%; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--landing-sand); border-radius: 50%; background: var(--landing-raised); color: var(--landing-navy); cursor: pointer; opacity: 0; transition: opacity .15s ease; }
 .rail:hover .arrow, .arrow:focus-visible { opacity: 1; }
 .arrow:hover { background: var(--landing-sand); }

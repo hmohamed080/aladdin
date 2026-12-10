@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { ClosedState } from "./closed-state";
 import { termsForPrice } from "./delivery-model";
@@ -28,9 +28,9 @@ const en = (node: React.ReactNode) => render(<I18nProvider locale="en" dir="ltr"
 const ar = (node: React.ReactNode) => render(<I18nProvider locale="ar" dir="rtl">{node}</I18nProvider>);
 
 describe("ProductCard", () => {
-  it("shows the showroom with the Official Store mark, the estimate, free shipping and 'Only N left'", () => {
+  it("shows the Official Store mark but not the showroom name, plus the estimate, free shipping and 'Only N left'", () => {
     en(<ProductCard item={card()} locale="en" />);
-    expect(screen.getByRole("link", { name: "Nile Interiors" })).toHaveAttribute("href", "/market/sellers/nile");
+    expect(screen.queryByText("Nile Interiors")).toBeNull();
     expect(screen.getByText("Official Store")).toBeInTheDocument();
     expect(screen.getByText("Arrives in 3–7 days")).toBeInTheDocument();
     expect(screen.getByText("Free shipping")).toBeInTheDocument();
@@ -88,5 +88,54 @@ describe("SellerStorefront and ClosedState", () => {
     unmount();
     en(<ClosedState locale="en" kind="seller_missing" />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("This showroom is not available");
+  });
+});
+
+describe("ProductCard photo flip", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+  const C = "33333333-3333-4333-8333-333333333333";
+  const on = (container: HTMLElement) => [...container.querySelectorAll("img")].map((img) => img.className.includes("flipOn"));
+  afterEach(() => vi.useRealTimers());
+
+  it("has no arrows and loads one photo when the product has a single photo", () => {
+    const { container } = en(<ProductCard item={card({ image_id: A, image_ids: [A] })} locale="en" />);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+  });
+
+  it("flips by the arrows and loads the other photos only after the first interaction", () => {
+    const { container } = en(<ProductCard item={card({ image_id: A, image_ids: [A, B, C] })} locale="en" />);
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(container.querySelectorAll("img")).toHaveLength(3);
+    expect(on(container)).toEqual([false, true, false]);
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous" }));
+    expect(on(container)).toEqual([false, false, true]);
+  });
+
+  it("flips by itself while a mouse is over the card and shows the cover again when it leaves", () => {
+    vi.useFakeTimers();
+    window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
+    const { container } = en(<ProductCard item={card({ image_id: A, image_ids: [A, B] })} locale="en" />);
+    const stage = container.querySelector("img")!.closest("a")!.parentElement!;
+    fireEvent.pointerEnter(stage, { pointerType: "mouse" });
+    act(() => { vi.advanceTimersByTime(1300); });
+    expect(on(container)).toEqual([false, true]);
+    act(() => { vi.advanceTimersByTime(1200); });
+    expect(on(container)).toEqual([true, false]);
+    act(() => { vi.advanceTimersByTime(1200); });
+    fireEvent.pointerLeave(stage, { pointerType: "mouse" });
+    expect(on(container)).toEqual([true, false]);
+  });
+
+  it("does not flip by itself for a touch pointer", () => {
+    vi.useFakeTimers();
+    const { container } = en(<ProductCard item={card({ image_id: A, image_ids: [A, B] })} locale="en" />);
+    const stage = container.querySelector("img")!.closest("a")!.parentElement!;
+    fireEvent.pointerEnter(stage, { pointerType: "touch" });
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(on(container)).toEqual([true]);
   });
 });

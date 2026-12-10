@@ -1,4 +1,4 @@
--- pgTAP: Admin View-As — impersonation layer (20261209150001_admin_view_as_impersonation.sql;
+-- pgTAP: Admin View-As — impersonation layer (20261209200001_admin_view_as_impersonation.sql;
 -- docs/decisions/ADR-0039-admin-view-as-impersonation.md).
 --
 --   A. Binding the subject's Auth session to the audited view (admin only, subject's own fresh session, once)
@@ -44,7 +44,7 @@ insert into auth.sessions (id, user_id, created_at, updated_at) values
 -- ===========================================================================
 -- A. Binding
 -- ===========================================================================
-select pg_temp.act_as(:'adminA');
+select pg_temp.act_as(:'adminA', 'a0000000-0000-4000-8000-000000000001');
 select lives_ok(format($$select public.admin_view_as_begin(%L)$$, :'craft'), 'the Administrator opens a view of the craftsman');
 select throws_ok(format($$select public.admin_view_as_attach_session(%L, 'craftsman', %L)$$, :'craft', :'s_plain'), '42501', 'not permitted',
   'a session that belongs to someone else cannot be bound to the view');
@@ -84,19 +84,21 @@ select is((select count(*)::int from public.audit_log
 select set_config('request.jwt.claims', json_build_object('sub', :'craft', 'role', 'authenticated', 'session_id', :'s_craft1')::text, true);
 select set_config('request.path', '/rpc/my_workspaces', true);
 select set_config('request.method', 'POST', true);
-select throws_ok($$select app.api_pre_request()$$, '42501', 'session revoked', 'the token of an ended view is refused by the pre-request hook (its Auth session is deleted when the view ends, 20261209160001)');
+select throws_ok($$select app.api_pre_request()$$, '42501', 'session revoked', 'the token of an ended view is refused by the pre-request hook (its Auth session is deleted when the view ends, 20261209220001)');
 
 -- ===========================================================================
 -- E. A live view is READ ONLY (last: the transaction stays read-only afterwards)
 -- ===========================================================================
-select pg_temp.act_as(:'adminA');
+select pg_temp.act_as(:'adminA', 'a0000000-0000-4000-8000-000000000001');
 select public.admin_view_as_begin(:'craft');
 select is(public.admin_view_as_attach_session(:'craft', 'craftsman', :'s_craft2'), true, 'a new view binds its own session');
 select pg_temp.as_dba();
 select set_config('request.jwt.claims', json_build_object('sub', :'craft', 'role', 'authenticated', 'session_id', :'s_craft2')::text, true);
 select set_config('request.path', '/rpc/my_workspaces', true);
 select set_config('request.method', 'POST', true);
-select lives_ok($$select app.api_pre_request()$$, 'the pre-request hook lets a live view through (and makes it read-only)');
+-- Called directly (not through lives_ok): a subtransaction would be free to discard the transaction-level read-only setting.
+select app.api_pre_request();
+select is(current_setting('transaction_read_only'), 'on', 'the pre-request hook lets a live view through and makes the transaction read-only');
 select pg_temp.act_as(:'craft', :'s_craft2');
 select throws_ok(format($$update public.profiles set display_name = display_name where user_id = %L$$, :'craft'), '25006', null,
   'any write of a live view session fails at the database (read-only transaction)');

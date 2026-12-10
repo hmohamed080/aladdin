@@ -3,7 +3,7 @@
 import { AngleIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, DoorIcon, GridFourIcon, HeadsetIcon, ImageIcon, ListIcon, LockKeyIcon, MagnifyingGlassIcon, PackageIcon, PaintRollerIcon, RowsIcon, RulerIcon, ScrollIcon, ShoppingCartSimpleIcon, SignOutIcon, StackIcon, TagIcon, UserIcon, WallIcon, type Icon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { LanguageSwitch } from "@/components/layout/switchers";
 import { signOut } from "@/server/actions/auth";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
@@ -81,17 +81,49 @@ export function MarketHeader({ locale, q, categories, activeType, hasOffers, dea
   const { signedIn } = useCartViewer();
   const ordering = isMarketplaceOrderingEnabled();
   const bar = useRef<HTMLElement>(null);
+  const head = useRef<HTMLElement>(null);
+  const deals = useRef<HTMLDivElement>(null);
+  const foldInner = useRef<HTMLDivElement>(null);
+  // The header stays pinned under the deals strip; the category row folds away once the visitor has scrolled down
+  // (not while the page builder is previewing it) and returns near the top. Two thresholds stop it flickering.
+  const pinned = selected === undefined;
+  const [condensed, setCondensed] = useState(false);
+  useEffect(() => {
+    const el = head.current;
+    if (!pinned || !el) return;
+    const measure = () => {
+      el.style.setProperty("--deals-h", `${deals.current?.offsetHeight ?? 0}px`);
+      el.style.setProperty("--fold-h", `${foldInner.current?.offsetHeight ?? 0}px`);
+    };
+    measure();
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    for (const node of [deals.current, foldInner.current]) if (node) watch?.observe(node);
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setCondensed((was) => (was ? window.scrollY > 40 : window.scrollY > 120)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      watch?.disconnect();
+    };
+  }, [pinned]);
   // `forward` follows the reading direction, so the same call works right to left.
   const slide = (forward: boolean) => bar.current?.scrollBy({ left: (forward ? 1 : -1) * (locale === "ar" ? -1 : 1) * bar.current.clientWidth * 0.7, behavior: "smooth" });
   const accountLinks: [string, string][] = signedIn ? [[t.myAccount, "/home"]] : [[t.signIn, "/auth/sign-in"], [t.register, "/auth/sign-up"]];
   if (ordering) accountLinks.push([t.orders, "/market/orders"], [t.returns, "/market/returns"]);
   const helpLinks: [string, string][] = [[t.support, "/auth/support"], [t.privacy, "/legal/privacy"], [t.terms, "/legal/terms"]];
   return (
-    <header className={styles.header}>
+    <header ref={head} className={styles.header} data-pinned={pinned || undefined} data-condensed={(pinned && condensed) || undefined}>
       {dealsBar && (selected !== undefined || (now && isActive(dealsBar, now))) ? (
+        <div ref={deals}>
         <BlockFrame id={dealsBarId} style={dealsBarStyle} selected={selected}>
-          <Link href={dealsBar.href} className={styles.dealsBar} data-surface=""><TagIcon className={styles.twoTone} size={30} weight="duotone" aria-hidden="true" /><DealsText text={label(dealsBar.text, locale)} /></Link>
+          <Link href={dealsBar.href} className={styles.dealsBar} data-surface=""><TagIcon className={styles.twoTone} size={30} weight="duotone" aria-hidden="true" /><DealsText text={label(dealsBar.text, locale)} /><span className={styles.dealsArrow} aria-hidden="true"><CaretRightIcon size={16} weight="bold" className={styles.flip} /></span></Link>
         </BlockFrame>
+        </div>
       ) : null}
       <div className={styles.top}>
         <div className={styles.brand}>
@@ -129,7 +161,7 @@ export function MarketHeader({ locale, q, categories, activeType, hasOffers, dea
           <span className={styles.language}><LanguageSwitch /></span>
         </div>
       </div>
-      {drawer ? null : <div className={styles.barRow}>
+      {drawer ? null : <div className={styles.fold}><div ref={foldInner}><div className={styles.barRow}>
       <button type="button" className={styles.barArrow} aria-label={t.prev} onClick={() => slide(false)}><CaretLeftIcon size={16} className={styles.flip} aria-hidden="true" /></button>
       <nav ref={bar} className={styles.categories} aria-label={t.categories}>
         {categories.map((c) => {
@@ -160,7 +192,7 @@ export function MarketHeader({ locale, q, categories, activeType, hasOffers, dea
         {hasOffers ? <Link href="/market#offers" className={styles.category}><TagIcon className={styles.twoTone} size={24} weight="duotone" aria-hidden="true" />{t.offers}</Link> : null}
       </nav>
       <button type="button" className={styles.barArrow} aria-label={t.next} onClick={() => slide(true)}><CaretRightIcon size={16} className={styles.flip} aria-hidden="true" /></button>
-      </div>}
+      </div></div></div>}
     </header>
   );
 }

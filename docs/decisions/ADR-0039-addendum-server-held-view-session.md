@@ -1,6 +1,6 @@
 # ADR-0039 addendum — Admin View-As: the viewed account's tokens stay on the server
 
-- Status: Accepted and implemented (owner request, 2026-12-09). Refines [ADR-0039](ADR-0039-admin-view-as-impersonation.md); replaces its residual risk "the subject's access token is held by the admin's browser" and "the Auth cookie on the view address is not HttpOnly". Numbered as an addendum, not ADR-0042+, because several ADRs are being numbered in parallel branches.
+- Status: Accepted and implemented (owner request, 2026-12-09). Refines [ADR-0039](ADR-0039-admin-view-as-impersonation.md) and [ADR-0043](ADR-0043-admin-view-as-session-hardening.md); supersedes their residual risks "the subject's access token is held by the admin's browser" and "the Auth cookie on the view address is not `HttpOnly`". Everything else in both stands (session deleted on end, account and Storage changes refused while viewed, `/view-as/end` GET changes nothing). Numbered as an addendum so it takes no ADR number from parallel branches.
 - Database: **no change** (no migration, no pgTAP, no permission-contract change). Frontend only.
 
 ## Problem
@@ -47,7 +47,7 @@ Option A. It meets every accepted behaviour unchanged: same tab and Back (no nav
 - `app/admin/users/[id]/view/start`: ticket without refresh token; `issueViewAsSession` no longer returns the refresh token.
 - `app/view-as/enter`: seals the HttpOnly cookie instead of `setSession`; clears every old Supabase cookie by name.
 - `middleware.ts` (view address only): refuses any Supabase cookie sent by the browser; opens the sealed cookie into the synthetic one for the request; never emits Supabase cookies (a refresh attempt cannot leak a token); media routes are brought back into the matcher only for requests carrying `view_as_session`, and take the translated session without the live-view round trip (the database authorizes each read).
-- `app/view-as/end`: ends the view with the server-held token (`view_as_end_self` + Auth session delete) and clears the cookies.
+- `app/view-as/end`: the origin-checked POST ends the view with the server-held token (`view_as_end_self` + Auth session delete) and clears the cookies; GET only redirects (unchanged from ADR-0043).
 - Tests: `session-cookie.test.ts`, `middleware.view-as.test.ts`, `view-as/enter/route.test.ts`, `view-as/end/route.test.ts`, updated start/ticket tests.
 
 ## Residual risks (accepted, documented)

@@ -15,11 +15,15 @@ import { OfficialBadge } from "./product-card";
 import { useIsOwnShowroom } from "./viewer-context";
 import { liveCartCopy } from "./live-cart-copy";
 import { useLiveCart } from "./live-cart-store";
-import { type DeliveryTerms, type PublicCard, type PublicProduct } from "./public-contract";
+import { type DeliveryTerms, type PublicCard, type PublicProduct, type PublicReviews } from "./public-contract";
 import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import type { Locale } from "../marketplace-types";
 import { attributeSwatch, attributeText as valueText, labelOf as label, warrantyText } from "./live-format";
 import styles from "./pdp.module.css";
+import { Stars } from "./rating";
+import { ratingCopy } from "./rating-copy";
+import { ReviewsSection } from "./reviews-section";
+import ratingStyles from "./rating.module.css";
 import { VideoPlayer } from "@/features/video/video-player";
 import type { VideoPlayback } from "@/server/video/playback";
 
@@ -56,7 +60,7 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
  */
-export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null }: { product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
+export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null }: { reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
@@ -166,6 +170,13 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             <Sep size={16} aria-hidden="true" />
           </Link>
           <h1 className={styles.title} data-plain>{title}</h1>
+          {reviews && reviews.count > 0 && reviews.average !== null ? (
+            <a href="#pdp-reviews" className={ratingStyles.line} aria-label={ratingCopy[locale].chipLabel(fmtNum(reviews.average, locale), fmtNum(reviews.count, locale))}>
+              <strong>{fmtNum(reviews.average, locale)}</strong>
+              <Stars value={reviews.average} size={18} />
+              <span>{ratingCopy[locale].ratingsLink(fmtNum(reviews.count, locale))}</span>
+            </a>
+          ) : null}
           {variant ? (
             <div className={styles.priceRow}>
               <Price value={Number(variant.price_egp)} locale={locale} />
@@ -344,6 +355,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </a>
             </section>
           ) : null}
+          <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
           <RelatedColumn id="pdp-related" title={p.related} href={typeHref} items={related} locale={locale} />
           <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
         </div>
