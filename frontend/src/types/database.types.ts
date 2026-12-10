@@ -3275,6 +3275,24 @@ export type Database = {
         }
         Relationships: []
       }
+      marketplace_product_audiences: {
+        Row: {
+          audience: string
+          created_at: string
+          product_id: string
+        }
+        Insert: {
+          audience: string
+          created_at?: string
+          product_id: string
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          product_id?: string
+        }
+        Relationships: []
+      }
       marketplace_product_images: {
         Row: {
           alt_text_ar: string | null
@@ -3537,7 +3555,7 @@ export type Database = {
           created_at: string
           id: string
           option_signature: string | null
-          price_egp: number
+          price_egp: number | null
           product_id: string
           seller_organization_id: string
           selling_unit: string
@@ -3549,7 +3567,7 @@ export type Database = {
           created_at?: string
           id?: string
           option_signature?: string | null
-          price_egp: number
+          price_egp: number | null
           product_id: string
           seller_organization_id: string
           selling_unit: string
@@ -3561,7 +3579,7 @@ export type Database = {
           created_at?: string
           id?: string
           option_signature?: string | null
-          price_egp?: number
+          price_egp?: number | null
           product_id?: string
           seller_organization_id?: string
           selling_unit?: string
@@ -11820,6 +11838,30 @@ export type Database = {
       marketplace_seller_units_get: {
         Args: { p_product_id: string }
         Returns: Json
+      }
+      marketplace_seller_catalog_page: {
+        Args: {
+          p_organization_id: string
+          p_query?: string | null
+          p_category?: string | null
+          p_tab?: string | null
+          p_sort?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: Json
+      }
+      marketplace_seller_product_archive_set: {
+        Args: { p_product_id: string; p_archived: boolean }
+        Returns: Json
+      }
+      marketplace_seller_b2b_visibility_set: {
+        Args: { p_product_id: string; p_visible: boolean }
+        Returns: Json
+      }
+      marketplace_seller_product_audiences_set: {
+        Args: { p_product_id: string; p_audiences: string[] }
+        Returns: undefined
       }
       marketplace_seller_units_set: {
         Args: { p_product_id: string; p_units: Json }

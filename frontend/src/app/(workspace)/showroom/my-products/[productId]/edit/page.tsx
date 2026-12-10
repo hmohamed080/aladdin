@@ -1,81 +1,67 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { formatCount } from "@/lib/ui/format";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
-import { createTranslator } from "@/lib/i18n/translate";
+import { createTranslator, getMessages } from "@/lib/i18n/translate";
 import { requireShowroomContext } from "@/features/showroom-shell/context";
-import { SHOWROOM_GROUPS, SHOWROOM_ROOT, canNavigate } from "@/features/showroom-shell/navigation";
-import { getOwnProduct, getProductAudiences, listProductPrices } from "@/server/queries/commerce";
-import { isProductAudienceCode } from "@/features/showroom-shell/products/product-audiences";
-import { listProductImages, signProductImageUrls } from "@/server/queries/product-images";
-import { Card, Badge } from "@/components/ui/primitives";
-import { ProductForm } from "@/features/showroom-shell/products/product-form";
-import { ImageManager } from "@/features/showroom-shell/products/image-manager";
-import { LifecycleControls } from "@/features/showroom-shell/products/lifecycle-controls";
-import { ownProductStatus } from "@/features/showroom-shell/products/product-input";
-import { effectiveColors } from "@/features/showroom-shell/products/color-items";
+import { SHOWROOM_ROOT } from "@/features/showroom-shell/navigation";
 import { ShowroomPageHero, MY_PRODUCTS_HERO_ART } from "@/features/showroom-shell/page-hero";
+import { ProductForm } from "@/features/marketplace/seller/product-form";
+import { ProductLinkField } from "@/features/marketplace/seller/product-link-field";
+import { ProductVideoSection } from "@/features/marketplace/seller/product-video-section";
 import { PackageIcon } from "@/components/ui/icons";
-import { VideoManager } from "@/features/video/video-manager";
-import { listManagedVideos } from "@/server/queries/videos";
+import { listMarketplaceGalleryVideos, listMarketplaceVideos } from "@/server/queries/videos";
 import { videoEnabled } from "@/server/video/playback";
+import {
+  loadProductAudiences,
+  loadProductTypeSchemas,
+  loadSellerProduct,
+  loadSellerProductLink,
+  loadSellerProductUnits,
+} from "@/server/queries/marketplace-seller-catalog";
 
 export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** /showroom/my-products/[productId]/edit - the one product form, filled from the organization's own unified product. */
 export default async function ShowroomEditProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{ productId: string }>;
-  searchParams: Promise<{ created?: string; saved?: string; photos?: string; audiences?: string }>;
+  searchParams: Promise<{ created?: string; imagesFailed?: string; unitsFailed?: string; audiencesFailed?: string }>;
 }) {
   const { supabase, org } = await requireShowroomContext();
-  const item = SHOWROOM_GROUPS.flatMap((g) => g.items).find((entry) => entry.id === "my-products");
-  if (!item || !canNavigate(item, org.capabilities)) notFound();
-
+  if (!org.capabilities.includes("catalog.write") && !org.capabilities.includes("org.manage")) notFound();
   const { productId } = await params;
-  const sp = await searchParams;
   if (!UUID.test(productId)) notFound();
-  // Owned by THIS organization, or it does not exist here — another tenant's product never opens.
-  const product = await getOwnProduct(supabase, org.organizationId, productId);
-  if (!product) notFound();
-  const price = (await listProductPrices(supabase, [product.id])).get(product.id) ?? null;
-  const audiences = (await getProductAudiences(supabase, product.id)).filter(isProductAudienceCode);
+  const [product, units, link, schemas, audiences, sp] = await Promise.all([
+    loadSellerProduct(supabase, productId),
+    loadSellerProductUnits(supabase, productId),
+    loadSellerProductLink(supabase, productId),
+    loadProductTypeSchemas(supabase),
+    loadProductAudiences(supabase, productId),
+    searchParams,
+  ]);
+  // The read refuses another organization's product; one of a business other than the active one is "not found".
+  if (!product || product.organizationId !== org.organizationId) notFound();
 
   const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const t = createTranslator(locale);
-  const canWrite = org.capabilities.includes("catalog.write") || org.capabilities.includes("org.manage");
-  const canPublish = org.capabilities.includes("catalog.publish") || org.capabilities.includes("org.manage");
-  const status = ownProductStatus(product);
-
-  const images = (await listProductImages(supabase, [product.id])).get(product.id) ?? [];
-  const signed = await signProductImageUrls(supabase, images.map((i) => i.objectKey));
-
-  // Videos: only while uploads go to R2 and playback runs at the edge.
-  const videos = canWrite && status !== "archived" && videoEnabled()
-    ? await listManagedVideos({ scope: "product", productId: product.id, workspace: org.organizationId }) : null;
-
-  const photoManager = (
-    <ImageManager
-      productId={product.id}
-      productName={product.name}
-      archived={status === "archived"}
-      images={images.map((i) => ({ id: i.id, url: signed.get(i.objectKey) ?? null, slot: i.slot }))}
-      videos={videos ?? undefined}
-    />
-  );
-
+  const videos = videoEnabled()
+    ? await Promise.all([listMarketplaceVideos(product.id), listMarketplaceGalleryVideos(org.organizationId)])
+    : null;
   return (
-    <div className="flex flex-col gap-md" data-testid="edit-product" data-status={status}>
+    <div className="flex flex-col gap-md" data-testid="edit-product" data-status={product.status}>
       <ShowroomPageHero
         locale={locale}
         titleId="edit-product-title"
         Icon={PackageIcon}
         art={MY_PRODUCTS_HERO_ART}
         title={t("showroomProducts.editTitle")}
-        subtitle={product.name}
+        subtitle={locale === "ar" ? product.nameAr : product.nameEn}
         back={
           <Link href={`${SHOWROOM_ROOT}/my-products`} className="inline-flex w-fit items-center gap-1 rounded-sm border border-strong px-2.5 py-1 text-label text-fg-secondary hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
             <span aria-hidden="true" className="rtl:rotate-180">←</span>
@@ -83,49 +69,31 @@ export default async function ShowroomEditProductPage({
           </Link>
         }
       />
-      {sp.created === "1" ? <p role="status" className="rounded-sm border border-success/40 bg-success/10 px-md py-2 text-body text-success" data-testid="created-note">{sp.photos === "partial" ? t("showroomProducts.createdPartial") : t("showroomProducts.created")}</p> : null}
-      {sp.audiences === "missing" ? <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-warning" data-testid="audiences-missing-note">{t("showroomProducts.audience.saveFailed")}</p> : null}
-      {sp.saved === "1" ? <p role="status" className="rounded-sm border border-success/40 bg-success/10 px-md py-2 text-body text-success" data-testid="saved-note">{t("showroomProducts.saved")}</p> : null}
-
-      <div className="grid min-w-0 items-start gap-md desktop:grid-cols-[minmax(0,78fr)_minmax(0,22fr)]">
-      {status === "archived" ? (
-        <div className="flex min-w-0 flex-col gap-md">
-          <p className="rounded-sm border bg-surface px-md py-2 text-body text-fg-secondary" data-testid="archived-note">{t("showroomProducts.errors.archived")}</p>
-          {canWrite ? <div id="product-photos" className="scroll-mt-24"><Card>{photoManager}</Card></div> : null}
-        </div>
-      ) : canWrite ? (
-        <ProductForm
-          orgId={org.organizationId}
-          photos={photoManager}
-          product={{
-            id: product.id,
-            version: product.version,
-            name: product.name,
-            code: product.sku,
-            categoryCode: product.category_code,
-            unit: product.unit,
-            colors: effectiveColors(product),
-            basePrice: price,
-            weightKg: product.weight_kg,
-            sizeLabel: product.size_label,
-            brand: product.brand,
-            description: product.short_description,
-            audiences,
-          }}
-        />
-      ) : (
-        <p className="text-label text-fg-muted">{t("showroomProducts.readOnlyNote")}</p>
-      )}
-
-      <aside aria-labelledby="product-status-title" data-testid="product-status-card">
-        <Card pad="sm" className="flex flex-col gap-sm bg-accent-solid/5">
-          <h2 id="product-status-title" className="text-title text-fg">{t("showroomProducts.statusTitle")}</h2>
-          <div><Badge tone={status === "active" ? "success" : status === "inactive" ? "warning" : "neutral"}>{t(`showroomProducts.status.${status}`)}</Badge></div>
-          <LifecycleControls productId={product.id} version={product.version} status={status} canWrite={canWrite} canPublish={canPublish} />
-        </Card>
-      </aside>
-      </div>
-      {videos && <Card><VideoManager scope="product" productId={product.id} videos={videos} canPublish={false} showList={false} /></Card>}
+      {Number(sp.imagesFailed) > 0 ? (
+        <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-fg-secondary">
+          {getMessages(locale).marketplaceSeller.image.queuedFailed.replace("{count}", formatCount(Math.min(99, Number(sp.imagesFailed)), locale))}
+        </p>
+      ) : null}
+      {sp.unitsFailed ? (
+        <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-fg-secondary">
+          {getMessages(locale).marketplaceSeller.form.unitsFailed}
+        </p>
+      ) : null}
+      {sp.audiencesFailed ? (
+        <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-warning">{t("showroomProducts.audience.saveFailed")}</p>
+      ) : null}
+      {link ? <ProductLinkField path={link.path} code={link.code} /> : null}
+      <ProductForm
+        unified
+        key={product.id}
+        organizationId={org.organizationId}
+        schemas={schemas}
+        product={product}
+        units={units}
+        audiences={audiences}
+        notice={sp.created ? getMessages(locale).marketplaceSeller.created : undefined}
+      />
+      {videos ? <ProductVideoSection productId={product.id} current={videos[0][0] ?? null} gallery={videos[1]} /> : null}
     </div>
   );
 }

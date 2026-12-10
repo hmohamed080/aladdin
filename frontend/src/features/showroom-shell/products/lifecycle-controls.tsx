@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { SubmitButton } from "@/components/ui/controls";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { InboxIcon } from "@/components/ui/icons";
-import { ownProductLifecycleAction, type OwnProductFormState } from "@/server/actions/own-products";
+import { unifiedProductLifecycleAction as ownProductLifecycleAction, type OwnProductFormState } from "@/server/actions/own-products";
 import { availableLifecycleActions, type OwnProductLifecycleAction, type OwnProductStatus } from "./product-input";
 
 /** The shared geometry of the three card actions (Edit / Photos / Archive): same height, full cell width, icon + label. */

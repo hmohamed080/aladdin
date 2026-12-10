@@ -231,6 +231,8 @@ insert into stack_actions values
   ('admin.view_as.started'),
   -- Unified product: seller B2B visibility (20261209160001).
   ('marketplace_product.b2b_hidden'),
+  ('marketplace_product.archived'),
+  ('marketplace_product.restored'),
   ('marketplace_product.b2b_shown');
 create temp table live_actions(a text) on commit drop;
 insert into live_actions

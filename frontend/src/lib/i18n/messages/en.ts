@@ -8569,6 +8569,7 @@ export const en = {
     form: {
       unitOf: "Unit of {field}",
       unitsFailed: "The product was saved, but its units were not. The values are kept in the standard unit.",
+      priceOptionalHint: "Optional. A price is only needed to list the product in the Marketplace.",
       basicInfo: "Basic information",
       productType: "Product type",
       chooseType: "Choose a product type",
