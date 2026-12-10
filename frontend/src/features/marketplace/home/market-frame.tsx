@@ -21,7 +21,7 @@ export async function loadMarketFrame(locale: Locale, { activeType = "", contain
   const categories = demo ? demoCategories : headerCategories(facets);
   return {
     className: `${styles.ds} ${contained ? styles.contained : styles.inner} ${hurme.variable} ${bukra.variable}`,
-    header: <MarketHeader locale={locale} q="" categories={categories} activeType={activeType} hasOffers={demo || Boolean(content.flash || content.percentBanner)} dealsBar={content.dealsBar} dealsBarStyle={content.dealsBarStyle} menus={demo ? demoMenus : undefined} />,
+    header: <MarketHeader locale={locale} q="" categories={categories} activeType={activeType} dealsBar={content.dealsBar} dealsBarStyle={content.dealsBarStyle} menus={demo ? demoMenus : undefined} />,
     footer: <MarketFooter locale={locale} categories={categories} />,
   };
 }

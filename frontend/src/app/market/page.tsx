@@ -116,12 +116,11 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const dealsBar = site.content.dealsBar;
   const Header = builder ? BuilderHeader : MarketHeader;
   const Home = builder ? BuilderHome : MarketplaceHome;
-  const hasOffers = demo || Boolean(home && (home.content.flash || home.content.percentBanner));
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell
         className={`${frame.ds} ${results ? frame.inner : ""} ${hurme.variable} ${bukra.variable}`}
-        header={<Header locale={locale} q={params.q} categories={categories} activeType={params.type} hasOffers={hasOffers} dealsBar={dealsBar} dealsBarStyle={site.content.dealsBarStyle} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
+        header={<Header locale={locale} q={params.q} categories={categories} activeType={params.type} dealsBar={dealsBar} dealsBarStyle={site.content.dealsBarStyle} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
         footer={<MarketFooter locale={locale} categories={categories} />}
       >
         <MarketplaceImagesProvider images={images}>
