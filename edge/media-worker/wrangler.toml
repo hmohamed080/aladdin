@@ -27,7 +27,8 @@ VIDEO_ALLOWED_ORIGINS = "https://aladdindecore.com,https://www.aladdindecore.com
 # PRIVATE bucket. Never enable public access or r2.dev on it.
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
-bucket_name = "<private-media-bucket>"
+# Wrangler validates this placeholder even for `--env preview`, so it must be a legal bucket name.
+bucket_name = "replace-with-private-media-bucket"
 
 # Created with query caching DISABLED (see README): authorization results must never be cached.
 [[hyperdrive]]
@@ -36,3 +37,30 @@ id = "<hyperdrive-config-id>"
 
 [observability]
 enabled = true
+
+# Acceptance preview ONLY (Supabase nxossqhdfltcqdwvbewi, the acceptance private bucket), on workers.dev next to
+# aladdin-frontend-preview. Deployed by hand with .github/workflows/cloudflare-media-preview.yml. The Hyperdrive config
+# `aladdin-media-edge-preview` already exists (caching disabled, role media_edge_worker). The Cache API is a no-op on
+# workers.dev, so every request reads R2 after the database check.
+[env.preview]
+name = "aladdin-media-edge-preview"
+workers_dev = true
+preview_urls = false
+# `routes` is inherited by environments: the preview must never claim the production custom domain.
+routes = []
+
+[env.preview.vars]
+PRIVATE_ROUTES = "on"
+# Conditional public images stay with the app (/p/media) until approved separately.
+PUBLIC_ROUTES = "off"
+EDGE_CACHE = "on"
+VIDEO_ROUTES = "on"
+VIDEO_ALLOWED_ORIGINS = "https://aladdin-frontend-preview.bstalent9.workers.dev"
+
+[[env.preview.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "aladdin-r2-acceptance-20261011-private"
+
+[[env.preview.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "163eb6ad3a4c4b89840b28983999b995"
