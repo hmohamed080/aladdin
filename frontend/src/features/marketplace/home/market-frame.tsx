@@ -15,13 +15,13 @@ import styles from "./market-frame.module.css";
  * `/market`. Spread the result on `MarketplaceShell`. `contained` is the product page's centred column; every
  * other inner page gets the storefront surfaces and actions.
  */
-export async function loadMarketFrame(locale: Locale, { activeType = "", contained = false }: { activeType?: string; contained?: boolean } = {}) {
+export async function loadMarketFrame(locale: Locale, { activeType = "", contained = false, logoHref }: { activeType?: string; contained?: boolean; logoHref?: string } = {}) {
   const demo = isMarketplaceDemoEnabled();
   const [facets, { content }] = await Promise.all([loadPublicFacets(null), loadMarketplaceHomeContent(demo)]);
   const categories = demo ? demoCategories : headerCategories(facets);
   return {
     className: `${styles.ds} ${contained ? styles.contained : styles.inner} ${hurme.variable} ${bukra.variable}`,
-    header: <MarketHeader locale={locale} q="" categories={categories} activeType={activeType} hasOffers={demo || Boolean(content.flash || content.percentBanner)} dealsBar={content.dealsBar} dealsBarStyle={content.dealsBarStyle} menus={demo ? demoMenus : undefined} />,
-    footer: <MarketFooter locale={locale} categories={categories} />,
+    header: <MarketHeader logoHref={logoHref} locale={locale} q="" categories={categories} activeType={activeType} hasOffers={demo || Boolean(content.flash || content.percentBanner)} dealsBar={content.dealsBar} dealsBarStyle={content.dealsBarStyle} menus={demo ? demoMenus : undefined} />,
+    footer: <MarketFooter locale={locale} categories={categories} logoHref={logoHref} />,
   };
 }
