@@ -32,6 +32,9 @@ All sort after Production's latest, so one plain `db push` with **no `--include-
 | Marketplace products (published) | 1 (1) | Becomes approved, visible in B2B to all audiences |
 | Marketplace videos | 0 | The video move has no rows to move |
 
+> **Update 2026-12-10:** `20261210160001` (pg_cron and the View-As session sweep) was added after this plan was written, so the
+> push is **28** migrations up to `20261210160001`, not 27.
+
 ## Owner decisions (2026-12-10)
 
 1. **The 23 published old products: sellers enter them again.** No copy migration. They leave the B2B catalog when the new frontend
