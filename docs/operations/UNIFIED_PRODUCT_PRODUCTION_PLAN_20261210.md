@@ -36,8 +36,11 @@ All sort after Production's latest, so one plain `db push` with **no `--include-
 
 1. **The 23 published old products: sellers enter them again.** No copy migration. They leave the B2B catalog when the new frontend
    goes live, so tell the sellers before the release.
-2. **View-As: the release waits for PR #389** (server-held tokens), which another session is working on. After it merges, recount the
-   pending migrations, the post contract and the frontend commit in this plan.
+2. **View-As: the release waited for PR #389** (server-held tokens). It merged on 2026-12-10 and adds no migration or permission
+   contract, so the push is still 27 migrations up to `20261210150001`; take the frontend from `main` at `274db8f1` or later.
+   Leaving View-As off needs nothing new. Turning it on also needs `VIEW_AS_ORIGIN` (a second web address) and the secret
+   `VIEW_AS_TICKET_KEY`, which are not set. It has not been run in a browser against a hosted project.
+3. **Video: off in this release unless decided otherwise.** See [the Acceptance plan](VIDEO_ACCEPTANCE_PLAN_20261210.md).
 
 Already approved earlier: `main` has `SITE_MEDIA_UPLOAD_ENABLED="true"` for Production, so the next frontend version turns site media
 upload on.
@@ -54,7 +57,6 @@ upload on.
 
 ## Order of the release
 
-0. Merge PR #389, then update this plan.
 1. Build the gate plan and its tests (PR, CI green).
 2. Back up Production and restore-test the backup; pin the label.
 3. Preflight, read-only:
