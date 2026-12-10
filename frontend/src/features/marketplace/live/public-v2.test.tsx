@@ -28,13 +28,19 @@ const en = (node: React.ReactNode) => render(<I18nProvider locale="en" dir="ltr"
 const ar = (node: React.ReactNode) => render(<I18nProvider locale="ar" dir="rtl">{node}</I18nProvider>);
 
 describe("ProductCard", () => {
-  it("shows the Official Store mark but not the showroom name, plus the estimate, free shipping and 'Only N left'", () => {
+  it("shows the Official Store mark but not the showroom name, plus free shipping and 'Only N left' in place of the estimate", () => {
     en(<ProductCard item={card()} locale="en" />);
     expect(screen.queryByText("Nile Interiors")).toBeNull();
     expect(screen.getByText("Official Store")).toBeInTheDocument();
-    expect(screen.getByText("Arrives in 3–7 days")).toBeInTheDocument();
+    expect(screen.queryByText(/Arrives/)).toBeNull();
     expect(screen.getByText("Free shipping")).toBeInTheDocument();
     expect(screen.getByText("Only 2 left in stock – order soon")).toBeInTheDocument();
+  });
+
+  it("shows one status line: the estimate, and not pickup beside it", () => {
+    en(<ProductCard item={card({ stock_left: null })} locale="en" />);
+    expect(screen.getByText("Arrives in 3–7 days")).toBeInTheDocument();
+    expect(screen.queryByText(/pickup/i)).toBeNull();
   });
 
   it("has no in-stock label, no 'sold by' sentence and no contact element", () => {
@@ -53,7 +59,7 @@ describe("ProductCard", () => {
   });
 
   it("says the showroom does not deliver there, and links the product with the chosen place", () => {
-    en(<ProductCard item={card({ delivery: { status: "not_available", configured: true, min_days: null, max_days: null, fee_egp: null, pickup_available: false } })} locale="en" place={{ gov: "cairo", area: "nasr-city" }} />);
+    en(<ProductCard item={card({ stock_left: null, delivery: { status: "not_available", configured: true, min_days: null, max_days: null, fee_egp: null, pickup_available: false } })} locale="en" place={{ gov: "cairo", area: "nasr-city" }} />);
     expect(screen.getByText("This showroom does not deliver to your area")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Wallpaper" })[0]).toHaveAttribute("href", "/market/products/p?gov=cairo&area=nasr-city");
   });

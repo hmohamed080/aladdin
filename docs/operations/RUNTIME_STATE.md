@@ -1,3 +1,7 @@
+## One market product card everywhere: committed on `style/market-task1210`, NOT pushed or deployed - 2026-12-10
+
+- Repository state: frontend only; no migration, no hosted change. Details in `AGENT_WORK_LOG.md`.
+
 ## Market cart page and product card changes: committed on `style/market-task1210`, NOT pushed or deployed - 2026-12-10
 
 - Repository state: frontend only; no migration, no hosted change. Details in `AGENT_WORK_LOG.md`.

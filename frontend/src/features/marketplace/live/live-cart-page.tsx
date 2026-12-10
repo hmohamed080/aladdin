@@ -4,7 +4,7 @@ import { marketplaceImageSrc } from "@/lib/storage/marketplace-images";
 import { useMarketplaceImageSrc } from "./image-urls";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Select } from "@/components/ui/controls";
 import {
   ChevronLeftIcon, ChevronRightIcon, MapPinIcon,
@@ -24,6 +24,7 @@ import type { Locale } from "../marketplace-types";
 import { priceCart, type PricedLine, type ReceivingMethod } from "./cart-math";
 import { liveCartCopy } from "./live-cart-copy";
 import { PriceParts, ProductCard } from "./product-card";
+import { Shelf } from "./product-shelf";
 import { useLiveCart } from "./live-cart-store";
 import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import { attributeSwatch, attributeText, labelOf } from "./live-format";
@@ -68,44 +69,6 @@ function Suggestion({ card, locale }: { card: ShelfCard; locale: Locale }) {
 
 /** Four in view and ten presses of the arrow after them. */
 const SHELF_MAX = 44;
-
-/** A card holding one row of products that scrolls sideways, with a round arrow on each edge. */
-function Shelf({ id, title, items, locale, dir }: { id: string; title: string; items: { key: string; node: ReactNode }[]; locale: Locale; dir: "rtl" | "ltr" }) {
-  const t = cartCopy[locale];
-  const track = useRef<HTMLUListElement>(null);
-  const [ends, setEnds] = useState({ start: true, end: true });
-  // an arrow with nowhere left to go is switched off; scrollLeft counts down from 0 right to left, hence the abs
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const at = Math.abs(el.scrollLeft);
-    const next = { start: at < 2, end: at + el.clientWidth >= el.scrollWidth - 2 };
-    setEnds((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
-  }, []);
-  useEffect(() => {
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [measure, items.length]);
-  if (items.length === 0) return null;
-  // `forward` follows the reading direction, so the same call works right to left; one press moves one full row
-  const slide = (forward: boolean) => {
-    const el = track.current;
-    if (el) el.scrollBy({ left: (forward ? 1 : -1) * (dir === "rtl" ? -1 : 1) * (el.clientWidth + (parseFloat(getComputedStyle(el).columnGap) || 0)), behavior: "smooth" });
-  };
-  return (
-    <section className={styles.also} aria-labelledby={id}>
-      <h2 id={id} data-plain>{title}</h2>
-      <div className={styles.rail}>
-        <button type="button" className={styles.railPrev} aria-label={t.prev} disabled={ends.start} onClick={() => slide(false)}><ChevronLeftIcon size={18} aria-hidden="true" /></button>
-        <ul ref={track} className={styles.track} onScroll={measure}>
-          {items.map((item) => <li key={item.key}>{item.node}</li>)}
-        </ul>
-        <button type="button" className={styles.railNext} aria-label={t.next} disabled={ends.end} onClick={() => slide(true)}><ChevronRightIcon size={18} aria-hidden="true" /></button>
-      </div>
-    </section>
-  );
-}
 
 function LineRow({ line, locale, images, onQty, onRemove }: {
   line: PricedLine;
@@ -257,7 +220,7 @@ export function LiveCartPage({ suggestions, addresses = [] }: { suggestions: Pub
   const also = suggestions
     .filter((c) => !openedWith?.includes(c.slug))
     .slice(0, SHELF_MAX)
-    .map((c) => ({ key: c.slug, node: <ProductCard item={c} locale={locale} compact shelf /> }));
+    .map((c) => ({ key: c.slug, node: <ProductCard item={c} locale={locale} /> }));
   // an empty cart has nothing to base "you may also like" on, so it shows what this browser looked at instead
   const recent = useRecentlyViewed().map((i) => ({ key: i.slug, node: <Suggestion card={{ slug: i.slug, name: i.name, imageId: i.imageId, priceEgp: i.priceEgp ?? null }} locale={locale} /> }));
   const empty = cart.ready && cart.lines.length === 0;

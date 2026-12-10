@@ -4,7 +4,8 @@ import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ProductGallery } from "./product-gallery";
-import { RelatedColumn } from "./related-column";
+import { ProductCard } from "./product-card";
+import { Shelf } from "./product-shelf";
 import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
@@ -356,8 +357,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </section>
           ) : null}
           <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
-          <RelatedColumn id="pdp-related" title={p.related} href={typeHref} items={related} locale={locale} />
-          <RelatedColumn id="pdp-also" title={p.also} href={`/market?category=${product.category_key}`} items={also} locale={locale} />
+          {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, `/market?category=${product.category_key}`, also]] as const).map(([id, heading, href, items]) => (
+            <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
+          ))}
         </div>
       </div>
 

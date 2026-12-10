@@ -127,10 +127,10 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
       {cards.map((card) => <li key={card.key}><HomeProductCard card={card} locale={locale} wishlist={demo} /></li>)}
     </Rail>
   );
-  // the live catalog rails keep every detail of the catalog card, dressed like the offers cards
+  // the live catalog rails use the catalog card
   const catalogRail = (items: PublicCard[], name: string) => (
     <Rail label={name} prev={t.prev} next={t.next} dir={dir}>
-      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} compact /></li>)}
+      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} /></li>)}
     </Rail>
   );
   const head = (id: string, title: string, href?: string) => (

@@ -55,13 +55,17 @@
 
 /* suggestions */
 .also { display: grid; gap: 14px; min-width: 0; padding: 20px; border: 1px solid var(--quartz-line); border-radius: var(--brand-radius-lg); background: var(--quartz-raised); }
-.also > h2 { margin: 0; font-size: 1.375rem; font-weight: 700; color: var(--shell-deep); }
+.alsoHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.alsoHead h2 { margin: 0; font-size: 1.375rem; font-weight: 700; color: var(--shell-deep); }
+.alsoHead a { color: var(--landing-accent-text); font-size: 1rem; font-weight: 700; }
 .rail { position: relative; min-width: 0; container-type: inline-size; }
 .rail > button { position: absolute; inset-block-start: calc((100cqw - 36px) / 8); z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--quartz-line); border-radius: 999px; background: var(--quartz-raised); color: var(--ink); box-shadow: 0 2px 8px rgb(0 0 0 / .12); cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, opacity .2s ease; }
 .rail > button:enabled:hover { transform: scale(1.2); border-color: var(--shell-deep); color: var(--shell-deep); box-shadow: 0 4px 14px rgb(0 0 0 / .22); }
 .rail > button:enabled:active { transform: scale(1.05); }
 /* at either end the arrow stays in place, faded, and cannot be pressed */
 .rail > button:disabled { opacity: .45; box-shadow: none; cursor: default; }
+/* everything already fits: no arrows to show */
+.rail:not(:has(> button:enabled)) > button { visibility: hidden; }
 .rail > button:focus-visible { outline: 2px solid var(--shell-deep); outline-offset: 2px; }
 .railPrev { inset-inline-start: -8px; }
 .railNext { inset-inline-end: -8px; }

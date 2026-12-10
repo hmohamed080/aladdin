@@ -1,3 +1,9 @@
+## 2026-12-10 - One product card and one arrow behaviour across the market
+
+- Branch `style/market-task1210`. Owner request: apply the cart's "Recommended for you" card to every place like it. `ProductCard` now has one look (the `compact` and `shelf` props are gone) on the home rails, search and category grid, showroom page, cart shelf and product page. The product page's two related rows use the cart's `Shelf` (`live/product-shelf.tsx`) with "View all"; `related-column.tsx` is removed. Home rails and the shelf share `live/use-row-ends.ts`: arrows off at the first and last card, hidden when everything fits, one full row per press.
+- Behaviour changes to review: colour dots no longer show on cards (the owner had asked to keep them on the home rails on 2026-12-09); one status line per card (low stock, then not delivered, then ETA, then pickup); the quick "+" replaces the full-width add button on search and showroom pages; the home rails' price is no longer red. The offers and recently viewed cards keep their design and gain the small currency and the opening spinner.
+- Checks: `tsc` clean, ESLint 0 errors (6 warnings, unchanged), Vitest `src/features/marketplace` + `src/app/market` 432 passed; browser run in Arabic on desktop (home, category, product, showroom). NOT checked: English LTR, phones. One product's main photo answers 404 locally.
+
 ## 2026-12-10 - Cart page like Noon, recommendation shelf, clickable product cards
 
 - Branch `style/market-task1210` (from `main`). Owner requests with Noon references. Removed the "Offers" link from the market category bar. Cart page: empty state with a brand-palette illustration (`public/landing-brand/empty-cart.webp`) and "Recently viewed"; new filled layout with delivery choice and details; "Recommended for you" shelf (4 per view, arrows disabled at the ends, up to 44 products so at most 10 presses). Selected text is visible again in the inner market frame.
