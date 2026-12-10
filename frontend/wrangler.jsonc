@@ -57,6 +57,8 @@
         // (scripts/hosted-db/media-edge-ticket-key.mjs). Rollback: remove these two lines and deploy the preview.
         "MEDIA_EDGE_ORIGIN": "https://aladdin-media-edge-preview.bstalent9.workers.dev",
         "MEDIA_EDGE_DELIVERY_ENABLED": "true",
+        // Product video (ADR-0020): needs the two lines above and the transcode preview Worker. Rollback: remove it and deploy.
+        "VIDEO_ENABLED": "true",
         // Siteverify must report this hostname, or the CAPTCHA check fails closed.
         // Includes the feat/page-builder branch preview alias (Workers Builds serves it on its own hostname).
         "TURNSTILE_ALLOWED_HOSTNAMES": "aladdin-frontend-preview.bstalent9.workers.dev,feat-page-builder-aladdin-frontend-preview.bstalent9.workers.dev",

@@ -9147,3 +9147,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 ## 2026-12-10 - Schedule the View-As session sweep
 
 - Migration `20261210160001`: installs pg_cron, runs `app.view_as_sweep_expired()` every minute and purges run history after 7 days; contract and pgTAP 479. NOT applied to any hosted database. The Production push becomes 28 migrations.
+
+## 2026-12-10 - Video on for the Acceptance preview (config only)
+
+- Checked after the edge delivery deploy: signed-in catalog product images came from the media preview Worker (10 of 10), public marketplace images through the app with none broken.
+- `frontend/wrangler.jsonc` preview: `VIDEO_ENABLED`. Upload, transcode and playback are NOT yet tested. Nothing in Production changes.
