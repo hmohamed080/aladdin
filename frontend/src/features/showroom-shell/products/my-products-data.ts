@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database.types";
 import type { Locale } from "@/lib/i18n/locales";
+import { listProductOfferStates } from "@/server/queries/offers";
 import { marketplacePrivateImageUrls } from "@/server/media/marketplace-public-images";
 import { statusFilterToQuery, type MyProductsParams } from "./my-products-params";
 import type { OwnProductCard } from "./own-products-results";
@@ -52,6 +53,7 @@ export async function loadMyProductsBatch(
   const page = (data ?? null) as { total?: number; counts?: Partial<MyProductsCounts>; items?: CatalogItem[] } | null;
   const items = page?.items ?? [];
   const urls = await marketplacePrivateImageUrls(supabase, items.map((i) => i.cover_key).filter((k): k is string => Boolean(k)), "card");
+  const offerStates = await listProductOfferStates(supabase, items.map((i) => i.id));
   const ar = locale === "ar";
   const cards = items.map((r): OwnProductCard => ({
     id: r.id,
@@ -70,6 +72,7 @@ export async function loadMyProductsBatch(
     weightKg: null,
     colors: [],
     basePrice: r.from_price,
+    offerState: offerStates.get(r.id),
   }));
   const c = page?.counts ?? {};
   return {

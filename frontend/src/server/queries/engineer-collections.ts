@@ -1,4 +1,6 @@
 import "server-only";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { z } from "zod";
 import { cache } from "react";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -34,7 +36,7 @@ async function resolveCollectionBatch(entries: { type: string; id: string }[]) {
   const supabase = await getServerSupabase();
   const ids = (type: string) =>
     entries.filter((e) => e.type === type).map((e) => e.id);
-  const [profiles, organizations, products, portfolio] = await Promise.all([
+  const [profiles, organizations, products, unifiedPage, portfolio] = await Promise.all([
     ids("profile").length
       ? supabase
           .from("profile_public_directory")
@@ -50,6 +52,10 @@ async function resolveCollectionBatch(entries: { type: string; id: string }[]) {
     ids("product").length
       ? supabase.rpc("catalog_products").in("id", ids("product"))
       : null,
+    // Unified products (ADR-0042): the caller's own audience decides what is visible.
+    ids("product").length
+      ? supabase.rpc("b2b_catalog_page", { p_ids: ids("product").slice(0, 100), p_limit: 100 })
+      : null,
     ids("portfolio").length
       ? supabase
           .from("public_portfolio_items")
@@ -57,8 +63,10 @@ async function resolveCollectionBatch(entries: { type: string; id: string }[]) {
           .in("id", ids("portfolio"))
       : null,
   ]);
-  for (const result of [profiles, organizations, products, portfolio])
+  for (const result of [profiles, organizations, products, unifiedPage, portfolio])
     if (result?.error) throw result.error;
+  const unifiedProducts = ((unifiedPage?.data ?? null) as { items?: Array<{ id: string; name_ar: string; name_en: string }> } | null)?.items;
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   return entries.map((e) => ({
     ...e,
     title:
@@ -67,7 +75,8 @@ async function resolveCollectionBatch(entries: { type: string; id: string }[]) {
         : e.type === "organization"
           ? organizations?.data?.find((r) => r.id === e.id)?.name
           : e.type === "product"
-            ? products?.data?.find((r) => r.id === e.id)?.name
+            ? (products?.data?.find((r) => r.id === e.id)?.name ??
+              unifiedProducts?.find((r) => r.id === e.id)?.[locale === "en" ? "name_en" : "name_ar"])
             : portfolio?.data?.find((r) => r.id === e.id)?.title,
     href:
       e.type === "profile"

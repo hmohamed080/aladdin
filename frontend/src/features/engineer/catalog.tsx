@@ -9,10 +9,10 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { PageHeader } from "@/components/ui/workspace-layout";
 import { StatePanel } from "@/components/ui/primitives";
 import { PackageIcon, SearchIcon } from "@/components/ui/icons";
-import { CANONICAL_CATEGORY_CODES } from "@/features/commerce/constants";
+import { loadProductTypeSchemas } from "@/server/queries/marketplace-seller-catalog";
 import { PAGE_BATCH } from "@/lib/pagination/batches";
 import { parseShowroomCatalogParams } from "@/features/showroom-shell/catalog/catalog-params";
-import { CatalogResults } from "@/features/showroom-shell/catalog/catalog-results";
+import { UnifiedCatalogResults } from "@/features/showroom-shell/catalog/unified-catalog-results";
 import { loadEngineerCatalogBatch } from "./catalog-data";
 import { loadEngineerCatalogBatchAction } from "@/server/actions/engineer-catalog-feed";
 
@@ -40,11 +40,12 @@ export async function EngineerCatalog({
   const t = createTranslator(locale);
   const params = parseShowroomCatalogParams(searchParams);
   const view = resolveCatalogView((await cookies()).get(CATALOG_VIEW_COOKIE)?.value);
-  const batch = await loadEngineerCatalogBatch(supabase, params, 0, PAGE_BATCH);
+  const [batch, schemas] = await Promise.all([loadEngineerCatalogBatch(supabase, params, 0, PAGE_BATCH, locale), loadProductTypeSchemas(supabase)]);
   const { products } = batch;
+  const categories = [...new Map(schemas.map((s) => [s.categoryKey, locale === "ar" ? s.categoryNameAr : s.categoryNameEn])).entries()];
 
   const filtered = Boolean(params.q || params.category || params.supplier);
-  const supplierName = params.supplier ? (products[0]?.supplier_name ?? null) : null;
+  const supplierName = params.supplier ? (products[0]?.supplierName ?? null) : null;
   const filterKey = JSON.stringify([params.q ?? "", params.category ?? "", params.supplier ?? ""]);
 
   return (
@@ -65,7 +66,7 @@ export async function EngineerCatalog({
             label: m.commerce.fields.category,
             value: params.category ?? "",
             anyLabel: m.commerce.catalog.allCategories,
-            options: CANONICAL_CATEGORY_CODES.map((c) => ({ value: c, label: m.commerce.canonicalCategories[c] })),
+            options: categories.map(([value, label]) => ({ value, label })),
           },
         ]}
         clearLabel={t("showroomCatalog.clearFilters")}
@@ -90,7 +91,7 @@ export async function EngineerCatalog({
           }
         />
       ) : (
-        <CatalogResults
+        <UnifiedCatalogResults
           key={filterKey}
           mode="engineer"
           loadMore={loadEngineerCatalogBatchAction}

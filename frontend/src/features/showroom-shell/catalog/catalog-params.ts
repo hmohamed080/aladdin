@@ -1,10 +1,9 @@
 import { normalizeSearchInput } from "@/lib/search/normalize";
-import { CANONICAL_CATEGORY_CODES, type CanonicalCategoryCode } from "@/features/commerce/constants";
 
 export type ShowroomCatalogParams = {
   q?: string;
-  /** Canonical taxonomy code. Historical, unclassified products are matched only by "all categories". */
-  category?: CanonicalCategoryCode;
+  /** A Marketplace category key (taxonomy), e.g. "walls". */
+  category?: string;
   supplier?: string;
 };
 
@@ -22,7 +21,8 @@ export function parseShowroomCatalogParams(raw: {
   supplier?: string | string[];
 }): ShowroomCatalogParams {
   const q = normalizeSearchInput(first(raw.q)) || undefined;
-  const category = CANONICAL_CATEGORY_CODES.find((c) => c === first(raw.category));
+  const categoryRaw = first(raw.category);
+  const category = categoryRaw && /^[a-z][a-z0-9_]{0,63}$/.test(categoryRaw) ? categoryRaw : undefined;
   const supplierRaw = first(raw.supplier);
   const supplier = supplierRaw && UUID.test(supplierRaw) ? supplierRaw : undefined;
   return { q, category, supplier };

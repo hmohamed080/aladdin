@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useI18n } from "@/lib/i18n/context";
-import { toggleSavedProductAction, type SaveState } from "@/server/actions/saved-products";
+import { toggleSavedProductAction, toggleSavedUnifiedProductAction, type SaveState } from "@/server/actions/saved-products";
 import { BookmarkIcon, BookmarkFilledIcon } from "@/components/ui/icons";
 import { InlineError } from "@/components/ui/primitives";
 import { cn } from "@/lib/ui/cn";
@@ -73,10 +73,13 @@ export function SaveProductButton({
   saved,
   compact = false,
   onChange,
+  unified = false,
 }: {
   orgId: string;
   productId: string;
   saved: boolean;
+  /** The product is a UNIFIED product (ADR-0042): saved in the marketplace shortlist table. */
+  unified?: boolean;
   /** Icon-only, for dense product cards. */
   compact?: boolean;
   /** Called once the save/unsave really happened, so a list can react (e.g. drop the card). */
@@ -87,7 +90,7 @@ export function SaveProductButton({
   const [current, setCurrent] = useState(saved);
   useEffect(() => setCurrent(saved), [saved]);
   const [state, action] = useActionState(async (prev: SaveState, fd: FormData) => {
-    const result = await toggleSavedProductAction(prev, fd);
+    const result = await (unified ? toggleSavedUnifiedProductAction : toggleSavedProductAction)(prev, fd);
     if (result.ok) {
       const next = fd.get("saved") !== "1";
       setCurrent(next);
