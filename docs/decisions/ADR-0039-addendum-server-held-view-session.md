@@ -60,3 +60,7 @@ Option A. It meets every accepted behaviour unchanged: same tab and Back (no nav
 ## Not verified
 
 No browser run against Acceptance in this change (needs `VIEW_AS_ORIGIN`/`VIEW_AS_TICKET_KEY` and the second host). Verified with vitest (real `@supabase/ssr` reads the synthetic cookie), `tsc`, eslint. Not exercised: Cloudflare/OpenNext behaviour of the cookie-conditioned `matcher` entry and of request-cookie override headers on the Worker (the existing middleware already relies on the latter for refreshed sessions).
+
+## Cookie size (2026-12-10)
+
+A browser drops a cookie over about 4 KB without an error. The sealed value is therefore cut into `view_as_session`, `view_as_session.1`, ... (at most five parts of 3600 characters). Unused part names are cleared on every new view; a token that does not fit is refused at `/view-as/enter`.

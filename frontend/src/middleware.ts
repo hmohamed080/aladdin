@@ -18,7 +18,7 @@ import {
   sessionIdFromAccessToken,
 } from "@/lib/auth/known-device";
 import { isViewAsHost, readViewAsOrigin, readViewAsTicketKey } from "@/lib/env/view-as";
-import { VIEW_AS_SESSION_COOKIE, isSupabaseAuthCookieName, openViewSession, syntheticSupabaseCookie } from "@/lib/admin/view-as/session-cookie";
+import { VIEW_AS_SESSION_COOKIE_NAMES, isSupabaseAuthCookieName, openViewSession, readViewSessionValue, syntheticSupabaseCookie } from "@/lib/admin/view-as/session-cookie";
 import { VIEW_AS_CLOSED_PATH, VIEW_AS_LANDING_COOKIE, viewAsDecision, viewAsRedirectTarget } from "@/lib/admin/view-as/impersonation";
 
 /**
@@ -145,7 +145,7 @@ export async function middleware(request: NextRequest) {
       url.search = "";
       const ended = redirectWithSession(url);
       for (const { name } of request.cookies.getAll()) if (isSupabaseAuthCookieName(name)) ended.cookies.delete(name);
-      ended.cookies.delete(VIEW_AS_SESSION_COOKIE);
+      for (const name of VIEW_AS_SESSION_COOKIE_NAMES) ended.cookies.delete(name);
       return ended;
     }
   }
@@ -255,7 +255,7 @@ async function translateViewSessionCookie(request: NextRequest): Promise<void> {
   for (const { name } of request.cookies.getAll()) if (isSupabaseAuthCookieName(name)) request.cookies.delete(name);
   const key = readViewAsTicketKey();
   if (!key) return;
-  const view = await openViewSession(request.cookies.get(VIEW_AS_SESSION_COOKIE)?.value, key);
+  const view = await openViewSession(readViewSessionValue((name) => request.cookies.get(name)?.value), key);
   if (!view) return;
   const synthetic = syntheticSupabaseCookie(readPublicEnv().NEXT_PUBLIC_SUPABASE_URL, view.accessToken);
   if (synthetic) request.cookies.set(synthetic.name, synthetic.value);

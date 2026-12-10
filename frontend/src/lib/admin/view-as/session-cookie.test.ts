@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createServerClient } from "@supabase/ssr";
-import { openViewSession, sealViewSession, supabaseAuthCookieName, syntheticSupabaseCookie, VIEW_AS_SESSION_TTL_MS } from "./session-cookie";
+import { openViewSession, sealViewSession, supabaseAuthCookieName, syntheticSupabaseCookie, VIEW_AS_SESSION_TTL_MS, readViewSessionValue, viewSessionCookieChunks } from "./session-cookie";
 import { sealTicket } from "./ticket";
 
 const key = Uint8Array.from({ length: 32 }, (_, i) => i + 1);
@@ -62,5 +62,20 @@ describe("synthetic Supabase cookie (in-flight request only)", () => {
   it("is refused for a token without identity claims", () => {
     expect(syntheticSupabaseCookie(URL_, "x.y.z")).toBeNull();
     expect(syntheticSupabaseCookie(URL_, `${b64({})}.${b64({ exp: 1 })}.s`)).toBeNull();
+  });
+});
+
+describe("sealed cookie parts", () => {
+  it("cuts a large value into cookies under the browser limit and puts it back together", () => {
+    const value = "a".repeat(3600) + "b".repeat(3600) + "c";
+    const chunks = viewSessionCookieChunks(value)!;
+    expect(chunks.map((c) => c.name)).toEqual(["view_as_session", "view_as_session.1", "view_as_session.2"]);
+    expect(chunks.every((c) => c.name.length + c.value.length < 4000)).toBe(true);
+    const jar = new Map(chunks.map((c) => [c.name, c.value]));
+    expect(readViewSessionValue((name) => jar.get(name))).toBe(value);
+  });
+
+  it("refuses a value that does not fit", () => {
+    expect(viewSessionCookieChunks("a".repeat(3600 * 5 + 1))).toBeNull();
   });
 });

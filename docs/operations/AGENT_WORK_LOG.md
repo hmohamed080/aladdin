@@ -9102,3 +9102,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Acceptance (`nxossqhdfltcqdwvbewi`): the migration history was repaired for View-As (12 hand-applied versions reverted, the 4 repository versions marked applied after comparing function bodies, triggers, policies and table objects), then 22 pending migrations were applied with `supabase db push --include-all` (308 recorded, equal to the repository). Production was not touched.
 - Found there: 13 B2B-visible products and none with an audience, so no buyer saw them. Owner decision: previously published products get every audience (migration `20261210150001`, data only, not yet applied to any hosted database).
+
+## 2026-12-10 — View-As server-held session (PR #389) brought onto main
+
+- Merged `main` (after #380 and #381); the base of #389 is now `main`.
+- Fixed the review finding: a large sealed session is split into several cookies.
+- Not run: browser check on Acceptance of the merged build.

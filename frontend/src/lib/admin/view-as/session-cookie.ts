@@ -14,6 +14,36 @@ export const VIEW_AS_SESSION_COOKIE = "view_as_session";
 /** The view window of the database (`admin_view_sessions.expires_at`): the cookie never outlives it. */
 export const VIEW_AS_SESSION_TTL_MS = 30 * 60_000;
 
+/**
+ * A browser silently drops a cookie over about 4 KB, and a sealed token with large metadata passes that. The value is cut into
+ * `view_as_session`, `view_as_session.1`, ... The first part keeps the plain name, which the middleware matcher looks for.
+ */
+const CHUNK_SIZE = 3600;
+const MAX_CHUNKS = 5;
+export const VIEW_AS_SESSION_COOKIE_NAMES: readonly string[] = Array.from({ length: MAX_CHUNKS }, (_, i) =>
+  i === 0 ? VIEW_AS_SESSION_COOKIE : `${VIEW_AS_SESSION_COOKIE}.${i}`,
+);
+
+/** The cookies that carry a sealed value, or null when it does not fit in the allowed number of parts. */
+export function viewSessionCookieChunks(value: string): { name: string; value: string }[] | null {
+  const chunks = VIEW_AS_SESSION_COOKIE_NAMES.slice(0, Math.ceil(value.length / CHUNK_SIZE)).map((name, i) => ({
+    name,
+    value: value.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE),
+  }));
+  return value.length <= CHUNK_SIZE * MAX_CHUNKS ? chunks : null;
+}
+
+/** The sealed value put back together from its parts. A missing or stale part makes it fail to open. */
+export function readViewSessionValue(get: (name: string) => string | undefined): string | undefined {
+  let value = "";
+  for (const name of VIEW_AS_SESSION_COOKIE_NAMES) {
+    const part = get(name);
+    if (!part) break;
+    value += part;
+  }
+  return value || undefined;
+}
+
 export type ViewSession = { accessToken: string; subject: string; exp: number };
 
 /** `exp` claim of a JWT in milliseconds, or null. Does not verify anything: Auth and the database verify the token. */

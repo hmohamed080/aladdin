@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { sealTicket } from "@/lib/admin/view-as/ticket";
-import { openViewSession, VIEW_AS_SESSION_COOKIE } from "@/lib/admin/view-as/session-cookie";
+import { openViewSession, readViewSessionValue, VIEW_AS_SESSION_COOKIE } from "@/lib/admin/view-as/session-cookie";
 
 const KEY = Uint8Array.from({ length: 32 }, (_, i) => i + 3);
 process.env.VIEW_AS_TICKET_KEY = btoa(String.fromCharCode(...KEY));
@@ -37,6 +37,17 @@ describe("POST /view-as/enter", () => {
     expect(all).not.toContain("SIGNATURE");
     // Every Supabase cookie in the response is a deletion.
     for (const c of res.headers.getSetCookie().filter((c) => c.startsWith("sb-"))) expect(c).toMatch(/^sb-[^=]+=;/);
+  });
+
+  it("splits the session of a large token into cookies and clears the parts it does not use", async () => {
+    const large = `${b64({ alg: "ES256" })}.${b64({ sub: "u-1", exp: Math.floor(Date.now() / 1000) + 3000, user_metadata: { note: "x".repeat(5000) } })}.SIGNATURE`;
+    const res = await enter(await sealTicket({ accessToken: large, subject: "u-1" }, KEY));
+    expect(res.status).toBe(303);
+    const parts = res.cookies.getAll().filter((c) => c.name.startsWith(VIEW_AS_SESSION_COOKIE));
+    expect(parts.filter((c) => c.value).length).toBeGreaterThan(1);
+    expect(parts.every((c) => c.value.length <= 3600)).toBe(true);
+    expect(await openViewSession(readViewSessionValue((name) => res.cookies.get(name)?.value), KEY)).toMatchObject({ accessToken: large });
+    expect(res.headers.getSetCookie().some((c) => c.startsWith(`${VIEW_AS_SESSION_COOKIE}.4=;`))).toBe(true);
   });
 
   it("clears Supabase cookies an older login left on this address", async () => {

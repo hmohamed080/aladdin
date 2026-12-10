@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { isViewAsHost, readViewAsOrigin, readViewAsTicketKey } from "@/lib/env/view-as";
 import { VIEW_AS_CLOSED_PATH } from "@/lib/admin/view-as/impersonation";
-import { VIEW_AS_SESSION_COOKIE, isSupabaseAuthCookieName, openViewSession } from "@/lib/admin/view-as/session-cookie";
+import { VIEW_AS_SESSION_COOKIE_NAMES, isSupabaseAuthCookieName, openViewSession, readViewSessionValue } from "@/lib/admin/view-as/session-cookie";
 import { endViewAsAuthSession } from "@/lib/supabase/admin-server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -22,7 +22,7 @@ async function end(request: NextRequest): Promise<NextResponse> {
   res.headers.set("Cache-Control", "private, no-store");
   // The token is inside the sealed cookie, opened here only to end the view; a lapsed token opens to nothing (already refused).
   const key = readViewAsTicketKey();
-  const view = key ? await openViewSession(request.cookies.get(VIEW_AS_SESSION_COOKIE)?.value, key) : null;
+  const view = key ? await openViewSession(readViewSessionValue((name) => request.cookies.get(name)?.value), key) : null;
   if (view) {
     // `view_as_end_self` is not in the generated types yet (it is only ever called here), hence the untyped client.
     await (createServerSupabaseClient(view.accessToken) as unknown as SupabaseClient).rpc("view_as_end_self");
@@ -31,7 +31,7 @@ async function end(request: NextRequest): Promise<NextResponse> {
   // The leave-the-page beacon (text/plain) leaves the cookies alone: the view is already over at the database, and a newer view
   // may be signing in on this address at that very moment.
   if (request.headers.get("content-type")?.startsWith("text/plain")) return new NextResponse(null, { status: 204 });
-  for (const { name } of request.cookies.getAll()) if (name === VIEW_AS_SESSION_COOKIE || isSupabaseAuthCookieName(name)) res.cookies.delete(name);
+  for (const { name } of request.cookies.getAll()) if (VIEW_AS_SESSION_COOKIE_NAMES.includes(name) || isSupabaseAuthCookieName(name)) res.cookies.delete(name);
   return res;
 }
 
