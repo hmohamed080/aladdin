@@ -7,10 +7,16 @@
 const ALLOWED_PREFIXES = ["/admin", "/b2b", "/home", "/onboarding", "/auth/invite/", "/auth/staff-invitation", "/settings/contact-email/"] as const;
 
 /**
- * Marketplace buyer pages a visitor is sent to sign in from (the cart, checkout, their orders). They belong to
+ * Marketplace buyer pages a visitor is sent to sign in from (the cart, checkout, their orders and returns). They belong to
  * no workspace surface, so they are kept whatever the caller's landing surface is. Exact shapes only.
  */
-const MARKETPLACE_RETURN = /^\/market\/(cart|checkout(\?[A-Za-z0-9=&%._-]{0,200})?|orders(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?)$/;
+const MARKETPLACE_RETURN = /^\/market\/(cart|checkout(\?[A-Za-z0-9=&%._-]{0,200})?|orders(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|returns(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\/new(\?[A-Za-z0-9=&%._-]{0,200})?)?)$/;
+
+/** Account pages every signed-in caller has, whatever their landing surface. */
+const ACCOUNT_PAGE = /^\/(settings|business)\//;
+
+/** The Showroom workspace: a second surface of a business caller, whose landing is /b2b. */
+const SHOWROOM_PAGE = /^\/showroom(\/|\?|$)/;
 
 export function isMarketplaceReturn(value: string): boolean {
   return MARKETPLACE_RETURN.test(value);
@@ -19,15 +25,20 @@ export function isMarketplaceReturn(value: string): boolean {
 export function sanitizeNext(value: unknown): string {
   if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
     if (ALLOWED_PREFIXES.some((p) => value === p || value.startsWith(p))) return value;
-    if (isMarketplaceReturn(value)) return value;
+    if (isMarketplaceReturn(value) || ACCOUNT_PAGE.test(value) || SHOWROOM_PAGE.test(value)) return value;
   }
   return "/b2b";
 }
 
 /**
  * Where a signed-in caller goes after the registration gate: a sanitized deep link survives when it
- * belongs to the caller's own landing surface, or is a Marketplace buyer page; otherwise the landing.
+ * belongs to the caller's own landing surface, is a Marketplace buyer page, an account page, or (for a
+ * business caller) a Showroom page; otherwise the landing. A caller who still has a mandatory
+ * onboarding step goes there first.
  */
 export function postAuthDestination(next: string, landing: string): string {
-  return next === landing || next.startsWith(`${landing}/`) || isMarketplaceReturn(next) ? next : landing;
+  if (next === landing || next.startsWith(`${landing}/`) || isMarketplaceReturn(next)) return next;
+  if (landing.startsWith("/onboarding")) return landing;
+  if (ACCOUNT_PAGE.test(next) || (landing === "/b2b" && SHOWROOM_PAGE.test(next))) return next;
+  return landing;
 }
