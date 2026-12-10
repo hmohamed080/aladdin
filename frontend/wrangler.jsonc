@@ -53,6 +53,10 @@
         // Admin picture upload for the page builder (ADR-0033): the Acceptance site bucket only.
         "R2_SITE_BUCKET": "aladdin-acceptance-site-media",
         "SITE_MEDIA_UPLOAD_ENABLED": "true",
+        // Private images through the acceptance media Worker (ADR-0018). MEDIA_EDGE_TICKET_KID / _SECRET are Worker secrets
+        // (scripts/hosted-db/media-edge-ticket-key.mjs). Rollback: remove these two lines and deploy the preview.
+        "MEDIA_EDGE_ORIGIN": "https://aladdin-media-edge-preview.bstalent9.workers.dev",
+        "MEDIA_EDGE_DELIVERY_ENABLED": "true",
         // Siteverify must report this hostname, or the CAPTCHA check fails closed.
         // Includes the feat/page-builder branch preview alias (Workers Builds serves it on its own hostname).
         "TURNSTILE_ALLOWED_HOSTNAMES": "aladdin-frontend-preview.bstalent9.workers.dev,feat-page-builder-aladdin-frontend-preview.bstalent9.workers.dev",
