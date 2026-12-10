@@ -1,3 +1,8 @@
+## 2026-12-10 - pgTAP tests for product reviews
+
+- Branch `test/marketplace-reviews-pgtap` (from `origin/main`). Added `supabase/tests/479_marketplace_product_reviews_test.sql`: privileges and RLS, pending list, delivered-buyer-only submit and validation, one editable review per buyer and product, public summary and card rating (first name only), admin hide/show. No migration or app code changed.
+- NOT run yet: no local database stack; the tests run in the `supabase-rls` check once a pull request is open.
+
 ## 2026-12-09 - Product ratings and reviews, and the feedback prompt after delivery
 
 - Branch `feat/market-product-reviews`, stacked on `style/market-cards-consistent` (merge that first). Owner request (Noon reference): ratings on the cards and on the product page, and after an order is delivered the buyer is invited to give feedback, which they can skip. Owner decisions: only a buyer whose order of the product was DELIVERED can rate; a review is published at once and an admin can hide it; stars plus an optional comment.
