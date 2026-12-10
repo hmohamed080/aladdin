@@ -129,7 +129,8 @@ describe("canViewAsUser (Admin View-As)", () => {
     expect(canViewAsUser(superAdmin, ME, craftsman(ME, 100))).toBe(false);
   });
   it("only for an account kind the view supports", () => {
-    expect(canViewAsUser(withView(80), ME, { userId: "u", staffRank: 0, accountKind: "engineer" })).toBe(false);
+    expect(canViewAsUser(withView(80), ME, { userId: "u", staffRank: 0, accountKind: "supplier" })).toBe(false);
+    expect(canViewAsUser(withView(80), ME, { userId: "u", staffRank: 0, accountKind: "engineer" })).toBe(true);
     expect(canViewAsUser(withView(80), ME, { userId: "u", staffRank: 0, accountKind: null })).toBe(false);
   });
   it("an Administrator: ordinary and lower-staff craftsmen yes; equal or higher rank no", () => {

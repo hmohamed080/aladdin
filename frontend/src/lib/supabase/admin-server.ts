@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { readPublicEnv, parseServerEnv } from "@/lib/env";
 import type { Database, Json } from "@/types/database.types";
 import { signupCreateUserPayload, type SignupGrant } from "@/server/phone-verification/signup-service";
+import { sessionIdFromAccessToken } from "@/lib/auth/known-device";
 
 /** The one authoritative security flag canonical password auth stamps into `app_metadata` — never `user_metadata`. The value keeps its historical `preview` wording: it is stored on existing accounts and must not change. */
 export const PASSWORD_SET_FLAG = "aladdin_pw_preview_password_set";
@@ -381,4 +382,53 @@ export async function resolveSignInEmail(lookup: { phoneE164: string }): Promise
   const { data: user, error: userError } = await admin.auth.admin.getUserById(userId);
   if (userError) throw new Error(`sign-in identifier lookup failed (code ${(userError as { code?: string }).code ?? "unknown"})`);
   return user.user?.email ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Admin View-As, impersonation (docs/decisions/ADR-0039-admin-view-as-impersonation.md). Two narrowly-scoped service-role
+// call sites, reachable ONLY from the view-as start/exit route handlers AFTER the database has authorised the audited view
+// (`admin_view_as_begin`). Neither ever logs a token, an email or a link.
+// ---------------------------------------------------------------------------
+
+export type IssuedViewAsSession = { accessToken: string; refreshToken: string; authSessionId: string };
+
+/**
+ * Issue a real Auth session for `subjectUserId`: a one-time magic-link token is generated (no email is sent) and verified
+ * at once on a throwaway client that persists nothing. Returns null on any failure. The caller binds the session to the
+ * audited view (`admin_view_as_attach_session`) before handing it to the browser; the database then keeps it read-only.
+ */
+/** Names the failing step and the Auth error text only (never an email, link or token) so an operator can tell why a view did not open. */
+function viewAsIssueFailed(step: string, reason: string): null {
+  console.error(`[view-as] issuing the viewed session failed at "${step}": ${reason}`);
+  return null;
+}
+
+export async function issueViewAsSession(subjectUserId: string): Promise<IssuedViewAsSession | null> {
+  const admin = getAdminClient(10_000);
+  const { data: found, error: lookupError } = await admin.auth.admin.getUserById(subjectUserId);
+  const email = found?.user?.email;
+  if (lookupError || !email) return viewAsIssueFailed("lookup", lookupError?.message ?? "no email");
+  const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  const tokenHash = link?.properties?.hashed_token;
+  if (linkError || !tokenHash) return viewAsIssueFailed("link", linkError?.message ?? "no token");
+  const env = readPublicEnv();
+  const anon = createClient<Database>(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: verified, error: verifyError } = await anon.auth.verifyOtp({ token_hash: tokenHash, type: "magiclink" });
+  const session = verified?.session;
+  if (verifyError || !session) return viewAsIssueFailed("verify", verifyError?.message ?? "no session");
+  const authSessionId = sessionIdFromAccessToken(session.access_token);
+  if (!authSessionId) return viewAsIssueFailed("claims", "no session_id claim");
+  return { accessToken: session.access_token, refreshToken: session.refresh_token, authSessionId };
+}
+
+/** End ONE Auth session (scope "local": the subject's other sessions are never touched). Best effort; never throws. */
+export async function endViewAsAuthSession(accessToken: string): Promise<boolean> {
+  try {
+    const { error } = await getAdminClient(5_000).auth.admin.signOut(accessToken, "local");
+    return !error;
+  } catch {
+    return false;
+  }
 }

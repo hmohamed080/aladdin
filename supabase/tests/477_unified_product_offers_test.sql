@@ -1,4 +1,4 @@
--- pgTAP: package offers can contain unified products (20261209230001, ADR-0042).
+-- pgTAP: package offers can contain unified products (20261210130001, ADR-0042).
 --   A. SAVE    - an offer item may name a unified product of the owner; a stranger's id is refused.
 --   B. VIEWS   - the owner views count the item and flag it invalid when the product stops being visible.
 --   C. LIVE    - a published offer with unified products reaches a buyer (detail and page search), with its photo-less item json;

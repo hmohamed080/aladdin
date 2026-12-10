@@ -1,4 +1,4 @@
--- pgTAP: the B2B catalog screens read the unified product (20261209210001, ADR-0042).
+-- pgTAP: the B2B catalog screens read the unified product (20261210110001, ADR-0042).
 --   A. PAGE    - b2b_catalog_page lists a visible product with its category and total; search and category filter;
 --                hidden / pending products are absent.
 --   B. DETAIL  - b2b_catalog_product_get returns the product, its attributes and SKUs; null for a hidden one; no price.

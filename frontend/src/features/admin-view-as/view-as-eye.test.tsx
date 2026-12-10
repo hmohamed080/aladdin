@@ -7,7 +7,7 @@ afterEach(cleanup);
 const show = (variant?: "icon" | "button") =>
   render(
     <I18nProvider locale="en" dir="ltr">
-      <ViewAsEye userId="u1" variant={variant} />
+      <ViewAsEye userId="u1" kind="craftsman" variant={variant} />
     </I18nProvider>,
   );
 
@@ -18,6 +18,7 @@ describe("ViewAsEye", () => {
     expect(form.method.toLowerCase()).toBe("post");
     expect(form.getAttribute("action")).toBe("/admin/users/u1/view/start");
     expect(container.querySelector("a")).toBeNull();
+    expect((container.querySelector("input[name=kind]") as HTMLInputElement).value).toBe("craftsman");
     expect(screen.getByRole("button", { name: "View account (read-only)" })).toBeTruthy();
   });
   it("has a labelled button variant for the detail page", () => {
