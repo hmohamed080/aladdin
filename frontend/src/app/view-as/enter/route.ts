@@ -3,6 +3,7 @@ import { readPublicEnv } from "@/lib/env";
 import { isViewAsHost, readViewAsOrigin, readViewAsTicketKey } from "@/lib/env/view-as";
 import { VIEW_AS_LANDING_COOKIE, resolveViewAsLanding } from "@/lib/admin/view-as/impersonation";
 import { openTicket } from "@/lib/admin/view-as/ticket";
+import { BRANCH_COOKIE, ORG_COOKIE } from "@/lib/workspace/model";
 import { VIEW_AS_SESSION_COOKIE_NAMES, isSupabaseAuthCookieName, sealViewSession, supabaseAuthCookieName, viewSessionCookieChunks } from "@/lib/admin/view-as/session-cookie";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,11 @@ export async function POST(request: NextRequest) {
   const res = NextResponse.redirect(new URL(landing, viewOrigin), 303);
   // Not a secret: only which of the listed landing pages the middleware sends this view back to.
   res.cookies.set(VIEW_AS_LANDING_COOKIE, landing, { path: "/", sameSite: "lax", secure });
+  // The business picked on the admin side becomes the view's active one. An earlier view of the same account may have left a
+  // pick behind, so without one the choice is cleared and the account opens as it normally would.
+  if (ticket.org) res.cookies.set(ORG_COOKIE, ticket.org, { path: "/", sameSite: "lax", secure });
+  else res.cookies.delete(ORG_COOKIE);
+  res.cookies.delete(BRANCH_COOKIE);
   res.headers.set("Cache-Control", "private, no-store");
   // The viewed account's token never reaches the browser in a usable form (ADR-0039 addendum): it is sealed into an HttpOnly,
   // host-only cookie that only this server can open. Any Supabase cookie an older view or a test sign-in left on this address is

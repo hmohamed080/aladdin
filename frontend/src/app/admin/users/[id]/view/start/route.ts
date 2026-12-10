@@ -58,6 +58,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const form = await request.formData().catch(() => null);
   const requestedKind = form?.get("kind");
   const kind: ViewAsKind = isViewAsKind(requestedKind) ? requestedKind : "craftsman";
+  // The organization whose row was clicked: only which of the account's OWN businesses the view opens on. The app honours it
+  // solely when the viewed account belongs to it, so it can not widen anything either.
+  const requestedOrg = form?.get("org");
+  const org = typeof requestedOrg === "string" && UUID.test(requestedOrg) ? requestedOrg : undefined;
   const [access] = await Promise.all([loadAdminAccess(), supabase.rpc("admin_view_as_end_all")]);
   if (!access.isStaff || !can(access, "users.view_as")) return refuse(404);
   const { data, error } = await supabase.rpc("admin_view_as_begin", { p_subject: id, p_kind: kind });
@@ -79,7 +83,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return refuse(404);
   }
 
-  const ticket = await sealTicket({ accessToken: issued.accessToken, subject: id, landing: ACCOUNT_VIEWS[kind].landing }, ticketKey);
+  const ticket = await sealTicket({ accessToken: issued.accessToken, subject: id, landing: ACCOUNT_VIEWS[kind].landing, org }, ticketKey);
   const action = new URL(VIEW_AS_ENTER_PATH, viewOrigin).toString();
   const body =
     `<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>…</title></head><body>` +

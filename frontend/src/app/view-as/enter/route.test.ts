@@ -50,6 +50,15 @@ describe("POST /view-as/enter", () => {
     expect(res.headers.getSetCookie().some((c) => c.startsWith(`${VIEW_AS_SESSION_COOKIE}.4=;`))).toBe(true);
   });
 
+  it("makes the organization the admin picked the active one, and forgets an earlier pick otherwise", async () => {
+    const org = "13700000-0000-4000-8000-000000000011";
+    const picked = await enter(await sealTicket({ accessToken: ACCESS, subject: "u-1", org }, KEY));
+    expect(picked.cookies.get("aladdin-org")).toMatchObject({ value: org, path: "/", sameSite: "lax" });
+    const plain = await enter(await sealTicket({ accessToken: ACCESS, subject: "u-1" }, KEY));
+    expect(plain.headers.getSetCookie().some((c) => c.startsWith("aladdin-org=;"))).toBe(true);
+    expect(plain.headers.getSetCookie().some((c) => c.startsWith("aladdin-branch=;"))).toBe(true);
+  });
+
   it("clears Supabase cookies an older login left on this address", async () => {
     const res = await enter(await sealTicket({ accessToken: ACCESS, subject: "u-1" }, KEY), "view.example.test", "sb-abcdefghij-auth-token=old; sb-other=old");
     const cleared = res.headers.getSetCookie().filter((c) => c.startsWith("sb-"));

@@ -11,7 +11,7 @@ export const TICKET_TTL_MS = 60_000;
 
 export type SealPurpose = "ticket" | "session";
 
-export type TicketPayload = { v: 1; at: string; subject: string; exp: number; landing?: string };
+export type TicketPayload = { v: 1; at: string; subject: string; exp: number; landing?: string; org?: string };
 
 const b64url = (bytes: Uint8Array): string => {
   let s = "";
@@ -28,13 +28,13 @@ const aad = (purpose: SealPurpose): BufferSource => new TextEncoder().encode(`vi
 
 /** Seals a payload for one purpose; `lifetimeMs` is how long it stays valid. */
 export async function sealPayload(
-  input: { accessToken: string; subject: string; landing?: string },
+  input: { accessToken: string; subject: string; landing?: string; org?: string },
   key: Uint8Array,
   purpose: SealPurpose,
   lifetimeMs: number,
   now = Date.now(),
 ): Promise<string> {
-  const payload: TicketPayload = { v: 1, at: input.accessToken, subject: input.subject, exp: now + lifetimeMs, ...(input.landing ? { landing: input.landing } : {}) };
+  const payload: TicketPayload = { v: 1, at: input.accessToken, subject: input.subject, exp: now + lifetimeMs, ...(input.landing ? { landing: input.landing } : {}), ...(input.org ? { org: input.org } : {}) };
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad(purpose) }, await importKey(key), new TextEncoder().encode(JSON.stringify(payload))));
   const out = new Uint8Array(iv.length + cipher.length);
@@ -43,7 +43,7 @@ export async function sealPayload(
   return b64url(out);
 }
 
-export const sealTicket = (input: { accessToken: string; subject: string; landing?: string }, key: Uint8Array, now = Date.now()) =>
+export const sealTicket = (input: { accessToken: string; subject: string; landing?: string; org?: string }, key: Uint8Array, now = Date.now()) =>
   sealPayload(input, key, "ticket", TICKET_TTL_MS, now);
 
 /** The payload, or null for anything that is not a valid, unexpired seal of this purpose made with this key. Never throws. */

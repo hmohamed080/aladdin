@@ -1,7 +1,13 @@
 import { cookies } from "next/headers";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { describeLocation } from "@/lib/location/describe-location";
-import { loadOrganizationsDirectory, loadPendingOrganizationVerifications } from "@/server/queries/admin-directory";
+import { loadOrganizationsDirectory, loadPendingOrganizationVerifications, loadUserDetail } from "@/server/queries/admin-directory";
+import { loadStaffRanks } from "@/server/queries/admin-rbac";
+import { getCurrentUser } from "@/server/auth/session";
+import { canViewAsUser, staffRankOf } from "@/features/admin/rbac/eligibility";
+import { ViewAsEye } from "@/features/admin-view-as/view-as-eye";
+import { viewKindForAccountType, type ViewAsKind } from "@/lib/admin/view-as/registry";
+import { isViewAsEnabled } from "@/lib/env/view-as";
 import { parseOrgsDirectoryParams, pageWindow } from "@/features/admin/preview/directory-params";
 import { localizedName, type AdminDirectoryOrg } from "@/features/admin/preview/directory-mappers";
 import { getMessages } from "@/lib/i18n/translate";
@@ -25,6 +31,9 @@ export const dynamic = "force-dynamic";
 
 type Row = AdminDirectoryOrg;
 
+/** The organization types that have an account view, and the kind their owner must have for it. */
+const ORG_VIEW_KINDS: Readonly<Record<string, ViewAsKind>> = { showroom_dealer: "showroom", design_office: "engineer" };
+
 /**
  * Organizations Directory — Admin Core Phase 1B-A. The approved Phase 0D table
  * over REAL data: `admin_organizations_list` (platform `organizations.read`)
@@ -36,7 +45,8 @@ type Row = AdminDirectoryOrg;
  * completion formula; ADMIN_USERS_ORGS_READ_AUDIT.md §2). The City filter and
  * the Completion sort are therefore not offered, and no flags are shown —
  * the duplicate signal belongs to the Phase 1B-B duplicate workflow. There is
- * no public organization page, so View on Platform stays disabled.
+ * no public organization page: the eye of a showroom or engineering office opens
+ * its OWNER'S account read-only (View-As, ADR-0039), and stays disabled otherwise.
  */
 export default async function PreviewOrganizationsPage({
   searchParams,
@@ -56,6 +66,23 @@ export default async function PreviewOrganizationsPage({
   const canVerify = can(access, "organizations.verify");
   const pendingByOrg =
     result.ok && canVerify ? await loadPendingOrganizationVerifications(supabase, result.data.rows.map((o) => o.id)) : new Map();
+
+  // The eye opens the owner's account, so only an owner whose account is of the organization's kind gets one. Their account
+  // type is not in the organizations read: one bounded read per eligible owner on this page, only for a holder of the permission.
+  const viewOwners = new Map<string, ViewAsKind>();
+  if (result.ok && isViewAsEnabled() && can(access, "users.view_as")) {
+    const [caller, staffRanks] = await Promise.all([getCurrentUser(), loadStaffRanks(supabase, access)]);
+    await Promise.all(
+      result.data.rows.map(async (o) => {
+        const kind = ORG_VIEW_KINDS[o.orgType];
+        if (!kind || !o.owner) return;
+        const detail = await loadUserDetail(supabase, o.owner.userId);
+        if (!detail.ok || !detail.data || viewKindForAccountType(detail.data.accountType) !== kind) return;
+        const target = { userId: o.owner.userId, staffRank: staffRankOf(staffRanks, o.owner.userId), accountKind: kind };
+        if (canViewAsUser(access, caller?.id ?? "", target)) viewOwners.set(o.id, kind);
+      }),
+    );
+  }
 
   const d = m.admin.preview.directory;
   const t = m.admin.preview.organizations;
@@ -168,7 +195,11 @@ export default async function PreviewOrganizationsPage({
         return (
           <span className="flex items-center justify-end gap-0.5">
             {/* No public organization route exists on Aladdin — a made-up URL would 404. */}
-            <RowIconDisabled label={platform.viewOnPlatform} reason={platform.orgNotAvailable} Icon={EyeIcon} />
+            {viewOwners.has(o.id) ? (
+              <ViewAsEye userId={o.owner!.userId} kind={viewOwners.get(o.id)!} orgId={o.id} />
+            ) : (
+              <RowIconDisabled label={platform.viewOnPlatform} reason={platform.orgNotAvailable} Icon={EyeIcon} />
+            )}
             <RowIconLink href={`/admin/organizations/${o.id}`} label={platform.manage} Icon={SettingsIcon} />
             {/* Real decisions: the same actions as the Verifications queue (permission, state machine, audit). */}
             {canVerify && (o.status === "pending_verification" || pendingByOrg.has(o.id)) ? (

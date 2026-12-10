@@ -13,6 +13,8 @@ import type { AdminDirectoryOrg } from "@/features/admin/preview/directory-mappe
 const loadOrganizationsDirectory = vi.fn();
 const loadPendingOrganizationVerifications = vi.fn();
 const requireAdminRoute = vi.fn();
+const loadUserDetail = vi.fn();
+const isViewAsEnabled = vi.fn();
 
 const ALL = [...ADMIN_PERMISSIONS];
 const administrator: AdminAccess = { isStaff: true, rank: 80, permissions: ALL.filter((p) => p !== "roles.manage"), roles: [] };
@@ -23,7 +25,11 @@ vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ val
 vi.mock("@/server/queries/admin-directory", () => ({
   loadOrganizationsDirectory: (...a: unknown[]) => loadOrganizationsDirectory(...a),
   loadPendingOrganizationVerifications: (...a: unknown[]) => loadPendingOrganizationVerifications(...a),
+  loadUserDetail: (...a: unknown[]) => loadUserDetail(...a),
 }));
+vi.mock("@/lib/env/view-as", () => ({ isViewAsEnabled: () => isViewAsEnabled() }));
+vi.mock("@/server/queries/admin-rbac", () => ({ loadStaffRanks: vi.fn(async () => new Map()) }));
+vi.mock("@/server/auth/session", () => ({ getCurrentUser: vi.fn(async () => ({ id: "admin-1" })) }));
 vi.mock("@/server/actions/admin-forms", () => ({ approveVerificationAction: vi.fn(), rejectVerificationAction: vi.fn(), adminInitiateVerificationAction: vi.fn() }));
 vi.mock("@/features/admin/ops/suspension", () => ({ SuspensionAction: () => null }));
 vi.mock("next/navigation", () => ({
@@ -97,6 +103,9 @@ beforeEach(() => {
   loadPendingOrganizationVerifications.mockResolvedValue(new Map());
   requireAdminRoute.mockReset();
   requireAdminRoute.mockResolvedValue(administrator);
+  loadUserDetail.mockReset();
+  isViewAsEnabled.mockReset();
+  isViewAsEnabled.mockReturnValue(true);
 });
 afterEach(cleanup);
 
@@ -140,5 +149,47 @@ describe("Organizations directory - approval vs lifecycle", () => {
     await renderPage({ status: "suspended" });
     expect(screen.queryByText("Rejected Org")).toBeNull();
     expect(screen.getByText(/No organizations/i)).toBeTruthy();
+  });
+});
+
+describe("Organizations directory - view the owner's account", () => {
+  const SHOWROOM = org({ id: "13700000-0000-4000-8000-000000000011", name: "Showroom Org", orgType: "showroom_dealer", owner: { userId: "owner-s", displayName: "S" } });
+  const OFFICE = org({ id: "13700000-0000-4000-8000-000000000012", name: "Office Org", orgType: "design_office", owner: { userId: "owner-e", displayName: "E" } });
+  const SUPPLIER = org({ id: "13700000-0000-4000-8000-000000000013", name: "Supplier Org", orgType: "supplier", owner: { userId: "owner-x", displayName: "X" } });
+  const types: Record<string, string> = { "owner-s": "showroom_dealer", "owner-e": "engineer", "owner-x": "supplier" };
+  const eyeOf = (name: string) => rowOf(name).querySelector<HTMLFormElement>('form[action$="/view/start"]');
+  const show = async (rows: AdminDirectoryOrg[]) => {
+    loadOrganizationsDirectory.mockResolvedValue(okPage(rows, { all: rows.length, pending: 0, verified: rows.length, suspended: 0, rejected: 0 }));
+    loadUserDetail.mockImplementation(async (_s: unknown, id: string) => ({ ok: true, data: { accountType: types[id] ?? null } }));
+    await renderPage();
+  };
+
+  it("opens the owner's showroom or engineer view, and nothing for another type", async () => {
+    await show([SHOWROOM, OFFICE, SUPPLIER]);
+    expect(eyeOf("Showroom Org")?.getAttribute("action")).toBe("/admin/users/owner-s/view/start");
+    expect(eyeOf("Showroom Org")?.querySelector<HTMLInputElement>('input[name="kind"]')?.value).toBe("showroom");
+    // One owner can hold several organizations: the view must open the one on this row.
+    expect(eyeOf("Showroom Org")?.querySelector<HTMLInputElement>('input[name="org"]')?.value).toBe(SHOWROOM.id);
+    expect(eyeOf("Office Org")?.querySelector<HTMLInputElement>('input[name="kind"]')?.value).toBe("engineer");
+    expect(eyeOf("Supplier Org")).toBeNull();
+    expect(loadUserDetail.mock.calls.map((c) => c[1]).sort()).toEqual(["owner-e", "owner-s"]);
+  });
+
+  it("stays off when the owner's account is of another kind than the organization", async () => {
+    types["owner-s"] = "engineer";
+    await show([SHOWROOM]);
+    expect(eyeOf("Showroom Org")).toBeNull();
+    types["owner-s"] = "showroom_dealer";
+  });
+
+  it("stays off without the permission or the feature", async () => {
+    requireAdminRoute.mockResolvedValue({ ...administrator, permissions: administrator.permissions.filter((p) => p !== "users.view_as") });
+    await show([SHOWROOM]);
+    expect(eyeOf("Showroom Org")).toBeNull();
+    cleanup();
+    requireAdminRoute.mockResolvedValue(administrator);
+    isViewAsEnabled.mockReturnValue(false);
+    await show([SHOWROOM]);
+    expect(eyeOf("Showroom Org")).toBeNull();
   });
 });
