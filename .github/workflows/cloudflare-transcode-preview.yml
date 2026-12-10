@@ -1,0 +1,68 @@
+# Aladdin - video transcode Worker PREVIEW on Cloudflare Containers (ADR-0020), acceptance only.
+#
+# Deploys backend/cloudflare/transcode's `preview` environment: Worker `aladdin-video-transcode-preview`, no route and no
+# workers.dev address, run by its cron every 10 minutes. It talks to the acceptance Supabase project and the acceptance
+# private R2 bucket only.
+#
+# A pull request only builds the container image (no secrets). Deploying needs a manual run AND the `cloudflare-preview`
+# environment variable CLOUDFLARE_TRANSCODE_PREVIEW_ENABLED = "true". The token needs Workers Scripts:Edit and
+# Containers:Edit. The owner sets the three Worker secrets after the first deploy (docs/guides/video-acceptance-setup.md).
+#
+# Rollback: `wrangler delete --env preview` with this config (no data changes; uploads stay "processing").
+
+name: Cloudflare transcode preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["backend/cloudflare/**", ".github/workflows/cloudflare-transcode-preview.yml"]
+
+concurrency:
+  group: cloudflare-transcode-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: transcode-image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: docker build -f backend/cloudflare/transcode/Dockerfile -t aladdin-video-transcode backend
+      - name: The image has ffmpeg and the worker starts
+        run: |
+          docker run --rm aladdin-video-transcode ffmpeg -version | head -1
+          docker run --rm aladdin-video-transcode python -m app.workers.video_transcode --help
+
+  deploy:
+    name: transcode-preview-deploy
+    needs: image
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: cloudflare-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cloudflare account preflight (fail closed on a missing or different account)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/r2-account-preflight.mjs
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+      # wrangler comes from edge/backend-worker, where it is pinned.
+      - run: pnpm install --frozen-lockfile --filter @aladdin/backend-worker
+      - name: Deploy aladdin-video-transcode-preview
+        if: vars.CLOUDFLARE_TRANSCODE_PREVIEW_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node edge/backend-worker/node_modules/wrangler/bin/wrangler.js deploy \
+            -c backend/cloudflare/transcode/wrangler.jsonc --env preview
