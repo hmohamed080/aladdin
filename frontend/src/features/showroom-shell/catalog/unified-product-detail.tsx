@@ -18,7 +18,12 @@ type Detail = {
   variants: { id: string; sku: string; selling_unit: string }[];
 };
 
-const show = (v: unknown): string => (Array.isArray(v) ? v.map(show).join(", ") : typeof v === "boolean" ? (v ? "✓" : "—") : v == null ? "" : String(v));
+/** The reader returns option KEYS; `names` maps this attribute's keys to their label. Free text and numbers pass through. */
+const show = (v: unknown, names?: Map<string, string>): string =>
+  Array.isArray(v) ? v.map((x) => show(x, names)).join(", ")
+  : typeof v === "boolean" ? (v ? "✓" : "—")
+  : v == null ? ""
+  : (names?.get(String(v)) ?? String(v));
 
 /**
  * Product detail over the UNIFIED product (ADR-0042), shared by every B2B surface: what a buyer may see (names, supplier, type,
@@ -43,10 +48,21 @@ export async function UnifiedProductDetail({
   const product = (data ?? null) as Detail | null;
   if (!product) notFound();
 
-  const [{ data: imgs }, { data: savedRows }] = await Promise.all([
+  const [{ data: imgs }, { data: savedRows }, { data: definitions }] = await Promise.all([
     supabase.rpc("b2b_product_images", { p_product_ids: [product.id] }),
     supabase.rpc("saved_marketplace_products_for", { p_organization_id: orgId }),
+    supabase
+      .from("marketplace_attribute_definitions")
+      .select("key, marketplace_attribute_options(key, name_ar, name_en)")
+      .in("key", product.attributes.map((a) => a.key)),
   ]);
+  const optionNames = new Map(
+    (definitions ?? []).flatMap((d) =>
+      d.marketplace_attribute_options.length
+        ? [[d.key, new Map(d.marketplace_attribute_options.map((o) => [o.key, ar ? o.name_ar : o.name_en]))] as const]
+        : [],
+    ),
+  );
   const rows = ((imgs ?? []) as { object_key: string; is_primary: boolean; sort_order: number; variant_id: string | null }[])
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
   const urls = await marketplacePrivateImageUrls(supabase, rows.map((r) => r.object_key), "full");
@@ -101,7 +117,7 @@ export async function UnifiedProductDetail({
           {product.attributes.map((a) => (
             <div key={a.key} className="flex gap-2 text-label">
               <dt className="text-fg-muted">{ar ? a.name_ar : a.name_en}:</dt>
-              <dd className="text-fg" dir="auto">{show(a.value)}</dd>
+              <dd className="text-fg" dir="auto">{show(a.value, optionNames.get(a.key))}</dd>
             </div>
           ))}
         </dl>

@@ -614,6 +614,7 @@ export function ProductForm({
         <Section title={t("showroomProducts.audience.title")} hint={t("showroomProducts.audience.hint")}>
           <Req invalid={bad("audiences")}>
             <ProductAudiencePicker
+              titledByParent
               initial={audiences}
               disabled={pending}
               onChange={setAudiences}
