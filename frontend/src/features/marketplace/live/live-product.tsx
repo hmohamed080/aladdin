@@ -24,7 +24,6 @@ import { Stars } from "./rating";
 import { ratingCopy } from "./rating-copy";
 import { ReviewsSection } from "./reviews-section";
 import ratingStyles from "./rating.module.css";
-import { VideoPlayer } from "@/features/video/video-player";
 import type { VideoPlayback } from "@/server/video/playback";
 
 const copy = {
@@ -54,8 +53,8 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
 }
 
 /**
- * Live product page, in Noon's order of information: gallery (approved images only) · brand, name, price, key facts,
- * choices, description and specifications · showroom and buy box (returns, warranty, free delivery and pickup rows); then video,
+ * Live product page, in Noon's order of information: gallery (approved images and video) · brand, name, price, key facts,
+ * choices, description and specifications · showroom and buy box (returns, warranty, free delivery and pickup rows); then
  * files and other products.
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
@@ -160,7 +159,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       <div className={styles.grid}>
         <div className={styles.galleryCell}>
           <div className={styles.pinned}>
-            <ProductGallery images={images} index={index} onSelect={setIndex} title={title} />
+            <ProductGallery images={images} index={index} onSelect={setIndex} title={title} video={video}
+              videoLabels={{ name: p.video, play: video ? p.playVideo(video.title) : "", unavailable: p.videoUnavailable }} />
           </div>
         </div>
 
@@ -338,15 +338,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         </aside>
 
         <div className={styles.sections}>
-          {video ? (
-            <section id="pdp-video" className={styles.column}>
-              <h2>{p.video}</h2>
-              <div className={`${styles.video} relative w-full overflow-hidden rounded-md bg-black aspect-video`} data-testid="product-video">
-                <VideoPlayer fill source={video} title={video.title} width={video.width} height={video.height}
-                  labels={{ play: p.playVideo(video.title), unavailable: p.videoUnavailable }} />
-              </div>
-            </section>
-          ) : null}
           {pdfUrl ? (
             <section id="pdp-files" className={styles.column}>
               <h2>{p.files}</h2>
