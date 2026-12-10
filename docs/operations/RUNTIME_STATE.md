@@ -1,3 +1,7 @@
+## Market cart page and product card changes: committed on `style/market-task1210`, NOT pushed or deployed - 2026-12-10
+
+- Repository state: frontend only; no migration, no hosted change. Details in `AGENT_WORK_LOG.md`.
+
 ## Unified product on Acceptance (history 309, latest `20261210150001`); Production untouched at `20261206120001` - 2026-12-10
 
 This entry supersedes the "NOT applied to any hosted database" lines of the unified product, gallery, PDF, video, link and delivery entries below, for **Acceptance only**.

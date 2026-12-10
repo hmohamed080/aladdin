@@ -27,6 +27,7 @@ type LiveCartCopy = {
   pickupDesc: string;
   chooseGovernorate: string;
   chooseArea: string;
+  chooseGovernorateFirst: string;
   cartFull: string;
   addToCart: string;
   chooseOptions: string;
@@ -73,6 +74,7 @@ export const liveCartCopy = {
     pickupDesc: "استلم طلبك بنفسك من المعرض دون رسوم توصيل",
     chooseGovernorate: "اختر المحافظة",
     chooseArea: "اختر المنطقة",
+    chooseGovernorateFirst: "اختر المحافظة أولًا",
     cartFull: "السلة وصلت للحد الأقصى من المنتجات.",
     addToCart: "أضف إلى السلة",
     chooseOptions: "اختر المواصفات",
@@ -118,6 +120,7 @@ export const liveCartCopy = {
     pickupDesc: "Collect your order yourself, with no delivery fee",
     chooseGovernorate: "Choose governorate",
     chooseArea: "Choose area",
+    chooseGovernorateFirst: "Choose governorate first",
     cartFull: "The cart has reached its maximum number of products.",
     addToCart: "Add to cart",
     chooseOptions: "Choose options",

@@ -124,3 +124,25 @@ a.official:hover { text-decoration: underline; }
 .cartCount { position: absolute; inset-block-start: 5px; inset-inline-start: 15px; min-width: 14px; font-size: .9375rem; line-height: 1; text-align: center; }
 @keyframes countRoll { from { opacity: 0; transform: translateY(var(--roll, 55%)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .morph, .face, .stepCount, .cartCount { transition: none; animation: none; } }
+
+/* the cart's shelf, four in a row: the photo fills a tall box so the "+" sits on it, and the words stack without gaps */
+.card.compact.shelf .flip, .card.compact.shelf .media:only-child { aspect-ratio: 5 / 6; }
+.card.compact.shelf .media { aspect-ratio: auto; width: 100%; height: 100%; }
+.card.compact.shelf .media:only-child { aspect-ratio: 5 / 6; height: auto; }
+/* the words sit close, one line under the other; whatever height is left stays at the bottom of the card */
+.card.compact.shelf .body { gap: 4px; padding: var(--space-2) 4px 4px; }
+.card.compact.shelf .title { order: 1; min-height: 2.6em; -webkit-line-clamp: 2; font-size: .9375rem; font-weight: 600; line-height: 1.3; }
+.card.compact.shelf .ratingRow { order: 2; min-height: 0; line-height: 1.3; }
+/* on the shelf the free-delivery mark joins the store mark on the photo, on a solid ground so it reads over any picture */
+.card.compact.shelf .officialTag { display: grid; justify-items: start; gap: 4px; }
+.card.compact.shelf .officialTag .freeBadge { background: color-mix(in srgb, var(--success) 14%, var(--landing-raised)); font-size: .8125rem; }
+.unrated { display: inline-flex; align-items: center; gap: 4px; font-size: .8125rem; color: var(--stone); }
+.card.compact.shelf .price { order: 3; margin: 0; line-height: 1.25; color: var(--ink); }
+.card.compact.shelf .price strong { color: var(--ink); font-size: 1.375rem; }
+.card.compact.shelf .price small { font-size: .875rem; color: var(--ink); }
+.card.compact.shelf .meta { order: 4; font-size: .8125rem; font-weight: 500; border-radius: 6px; }
+.card.compact.shelf .dotsRow { display: none; }
+.card.compact.shelf .body > :is(.freeBadge, .estimate, .pickup, .lowStock) { order: 5; font-size: .8125rem; }
+.card.compact.shelf .estimate { white-space: nowrap; overflow: hidden; }
+.card.compact.shelf .quick { width: 38px; height: 38px; }
+.card.compact.shelf .morph[data-face="plus"], .card.compact.shelf .morph[data-face="mark"] { width: 40px; height: 40px; }

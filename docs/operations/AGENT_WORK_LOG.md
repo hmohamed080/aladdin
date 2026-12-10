@@ -1,3 +1,10 @@
+## 2026-12-10 - Cart page like Noon, recommendation shelf, clickable product cards
+
+- Branch `style/market-task1210` (from `main`). Owner requests with Noon references. Removed the "Offers" link from the market category bar. Cart page: empty state with a brand-palette illustration (`public/landing-brand/empty-cart.webp`) and "Recently viewed"; new filled layout with delivery choice and details; "Recommended for you" shelf (4 per view, arrows disabled at the ends, up to 44 products so at most 10 presses). Selected text is visible again in the inner market frame.
+- Product cards: a click anywhere on a card opens the product, with a spinner inside the card (`live/card-opening.tsx`, `useLinkStatus`); this applies to every `ProductCard`, not only the cart. On the shelf, free delivery sits on the photo and each card shows one status line (low stock, then not delivered, then ETA, then pickup) so the cards stay equal.
+- Checks: `tsc` clean, ESLint 0 errors (6 warnings, unchanged), Vitest `src/features/marketplace` + `src/app/market` 431 passed; browser run in Arabic on desktop. NOT checked: English LTR, phones, arrow hover.
+- Open: the product page logs a React `key` warning from `MarketplaceShell` (not investigated).
+
 ## 2026-12-10 - pgTAP tests for product reviews
 
 - Branch `test/marketplace-reviews-pgtap` (from `origin/main`). Added `supabase/tests/479_marketplace_product_reviews_test.sql`: privileges and RLS, pending list, delivered-buyer-only submit and validation, one editable review per buyer and product, public summary and card rating (first name only), admin hide/show. No migration or app code changed.
