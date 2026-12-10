@@ -1435,8 +1435,8 @@ export const en = {
         settings: "Settings",
       },
       dashboard: {
-        title: "Admin — planned overview",
-        subtitle: "The same live counts the real dashboard shows, arranged for the planned Phase 2 experience.",
+        title: "Dashboard",
+        subtitle: "Current user and organization counts.",
         operationalTitle: "Needs attention",
         cards: {
           totalUsers: "Total users",
@@ -1586,7 +1586,7 @@ export const en = {
           n50: "50",
           n100: "100",
         },
-        previewTotalNote: "Preview fetch, capped at ~200 rows — not the real total. Phase 2 replaces this with real server-side search, filter, sort and pagination.",
+        previewTotalNote: "This page shows the latest 200 actions only.",
         followUpDialog: {
           title: "Log a new action",
           actionType: "Action type",
@@ -1695,7 +1695,7 @@ export const en = {
       },
       review: {
         title: "Review Center",
-        subtitle: "One queue across verifications and referrals — the same coherent review surface Aladdin already uses, previewed with its planned decision controls.",
+        subtitle: "One queue across verifications and referrals.",
         detailTitle: "Review details",
         empty: "Nothing pending review.",
         submittedBy: "Submitted by",
@@ -1756,7 +1756,7 @@ export const en = {
       },
       points: {
         title: "Points",
-        subtitle: "Real ledger history, read through the same RLS platform-read policy the admin console already has — adjustment and reversal are previewed, not wired.",
+        subtitle: "Points ledger per user.",
         pickUser: "Choose a user from the Users directory to view their ledger.",
         ledgerEmpty: "No ledger entries yet.",
         balance: "Current balance",
@@ -1822,11 +1822,11 @@ export const en = {
         debit: "Debit",
         fixtureLedgerNotice: "Preview fixture — this environment has no Points ledger, so the sample account and every transaction below are illustrative only. Nothing here is a real balance, and Adjust / Reverse never change anything.",
         fixtureUserName: "Sample account (fixture)",
-        realDataNote: "Real ledger data — read-only. Adjust and Reverse are Preview dialogs and change nothing.",
+        realDataNote: "Adjust and Reverse are not enabled yet.",
       },
       audit: {
         title: "Audit Explorer",
-        subtitle: "Real audit_log entries, with the planned filters (BL-011) previewed over the fetched set.",
+        subtitle: "Recorded admin and system actions.",
         filterActor: "Actor",
         filterAction: "Action",
         filterSubjectType: "Entity type",

@@ -59,23 +59,38 @@ export type PointsLedgerEntry = {
   createdAt: string;
 };
 
+/**
+ * One user's whole ledger and balance. The page adds up these rows (earned, spent, count, running balance), so it reads every
+ * page. Each page continues AFTER the last row read, not from an offset: an award landing meanwhile can not shift the pages.
+ * The balance is the sum of the same rows (`points_balance` is defined as exactly that sum), so the figures always agree.
+ */
 export async function previewUserPointsLedger(
   supabase: Client,
   userId: string,
 ): Promise<{ entries: PointsLedgerEntry[]; balance: number }> {
-  const [{ data: rows, error }, { data: balanceData, error: balanceError }] = await Promise.all([
-    supabase
+  const PAGE = 1000; // PostgREST never returns more in one response
+  const page = async (after?: { created_at: string; id: string }) => {
+    const query = supabase
       .from("points_ledger")
       .select("id, event_type, points_delta, source_type, source_id, reason_code, awarded_by_user_id, reverses_entry_id, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .limit(50),
-    supabase.rpc("points_balance", { p_user_id: userId }),
-  ]);
-  if (error) throw error;
-  if (balanceError) throw balanceError;
+      .order("id", { ascending: false })
+      .limit(PAGE);
+    const { data, error } = await (after
+      ? query.or(`created_at.lt."${after.created_at}",and(created_at.eq."${after.created_at}",id.lt."${after.id}")`)
+      : query);
+    if (error) throw error;
+    return data ?? [];
+  };
+  let batch = await page();
+  const rows = [...batch];
+  while (batch.length === PAGE) {
+    batch = await page(batch[batch.length - 1]);
+    rows.push(...batch);
+  }
   return {
-    entries: (rows ?? []).map((r) => ({
+    entries: rows.map((r) => ({
       id: r.id,
       eventType: r.event_type,
       pointsDelta: r.points_delta,
@@ -86,7 +101,7 @@ export async function previewUserPointsLedger(
       reversesEntryId: r.reverses_entry_id,
       createdAt: r.created_at,
     })),
-    balance: Number(balanceData ?? 0),
+    balance: rows.reduce((sum, r) => sum + r.points_delta, 0),
   };
 }
 
