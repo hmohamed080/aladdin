@@ -9169,3 +9169,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Checked after the edge delivery deploy: signed-in catalog product images came from the media preview Worker (10 of 10), public marketplace images through the app with none broken.
 - `frontend/wrangler.jsonc` preview: `VIDEO_ENABLED`. Upload, transcode and playback are NOT yet tested. Nothing in Production changes.
+
+## 2026-12-10 - Product video inside the gallery
+
+- Owner request: on the Marketplace product page the video is the last thumbnail of the picture gallery and plays in the same frame; the separate "Product video" section below the page is gone. No schema change.
+- Tests, typecheck and lint ran locally. Visual check on the preview is still to do after deploy.

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import type { VideoPlayback } from "@/server/video/playback";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { LiveProduct } from "./live-product";
@@ -53,6 +54,31 @@ describe("LiveProduct gallery layout", () => {
   it("with several images the thumbnail strip stays beside the preview", () => {
     const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} /></I18nProvider>);
     expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
+  });
+
+  it("puts the product video last in the strip and plays it inside the gallery frame", () => {
+    const video = { id: "v1", title: "Demo", width: 1280, height: 720, src: "https://media.test/v/master.m3u8", poster: null, access: "public" } as unknown as VideoPlayback;
+    const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={one} video={video} /></I18nProvider>);
+    expect(container.querySelector("[data-gallery]")?.getAttribute("data-gallery")).toBe("strip");
+    expect(screen.queryByTestId("product-video")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Product video" }));
+    expect(container.querySelector("[data-gallery]")?.contains(screen.getByTestId("product-video"))).toBe(true);
+    expect(screen.queryByRole("button", { name: "Enlarge image" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "1 / 2" }));
+    expect(screen.queryByTestId("product-video")).toBeNull();
+  });
+
+  it("keeps the enlarged viewer on the pictures when the product has a video", () => {
+    const video = { id: "v1", title: "Demo", width: 1280, height: 720, src: "https://media.test/v/master.m3u8", poster: null, access: "public" } as unknown as VideoPlayback;
+    const { container } = render(<I18nProvider locale="en" dir="ltr"><LiveProduct product={two} video={video} /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Enlarge image" }));
+    const viewer = container.querySelector("dialog")!;
+    const next = within(viewer).getByRole("button", { name: "Next image", hidden: true });
+    fireEvent.click(next);
+    fireEvent.click(next); // past the last picture: back to the first, not onto the video
+    expect(container.querySelector("dialog")).not.toBeNull();
+    expect(screen.queryByTestId("product-video")).toBeNull();
+    expect(screen.getByRole("button", { name: "1 / 3" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("never advances on its own; the thumbnails and the arrows change the image", () => {
