@@ -21,7 +21,7 @@ export async function NoOrgNotice({ theme }: { theme: "light" | "dark" }) {
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="sticky top-0 z-header flex items-center gap-sm border-b bg-surface/85 px-md py-2 backdrop-blur" style={{ zIndex: 200 }}>
-        <Brand name={m.common.appName} size="sm" />
+        <Link href="/"><Brand name={m.common.appName} size="sm" /></Link>
         <div className="ms-auto flex items-center gap-sm">
           <LanguageSwitch />
           <ThemeSwitch current={theme} />
