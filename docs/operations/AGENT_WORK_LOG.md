@@ -9050,6 +9050,10 @@ Next: offers on the unified product; then the frontend (B2B catalog, RFQ and sav
 
 Branch `claude/view-as-session-hardening-4b2251`. Migration `20261209220001_admin_view_as_session_hardening.sql` (renumbered after main's latest, `20261209210001` product reviews): ending a view deletes its Auth session and refresh tokens; `app.view_as_sweep_expired()` ends views that outlived their expiry or whose admin lost authority; triggers block password, e-mail, phone, MFA and identity changes on a viewed account and deletion of its other sessions (time-bounded); restrictive Storage policies refuse leftover tokens. Applied to Acceptance only (rolled-back SQL checks); pgTAP `474_admin_view_as_session_hardening_test` and the changed assertion in `469` run only in CI. pg_cron is not installed on Acceptance, so the sweep is unscheduled (call `select app.view_as_sweep_expired();` from a trusted job). Contract `20261209220001.json` is main's `20261209210001` plus the seven new functions. Residual risks and the delete-lock exception are in ADR-0043 (supersedes ADR-0039 in part).
 
+## 2026-12-09 - Admin View-As: server-held view session (branch claude/view-as-server-held-tokens-d8ee97, cut from #381)
+- Root fix: the viewed account's tokens no longer reach the browser. HttpOnly sealed `view_as_session` cookie (AES-GCM, purpose-bound), opened by the middleware into a synthetic Supabase cookie on the in-flight request only; refresh token dropped at issue; media routes re-enter the matcher only with that cookie. No migration. ADR: `docs/decisions/ADR-0039-addendum-server-held-view-session.md`.
+- Verified: vitest (new session-cookie, middleware view-as, enter/end route tests), tsc, eslint. NOT verified: browser run on Acceptance; OpenNext behaviour of the cookie-conditioned matcher entry; hosted JWT expiry.
+
 ## 2026-12-09 - Unified product catalog, step 4 (database for the unified form)
 
 Branch `feat/unified-product-form` (based on the step 3 branch, #383 not yet merged). Owner decisions: the B2B audience stays in the form (it is a B2B classification); the price is optional and required only to list in the Marketplace. Done: migration `20261209190001` relaxes the catalog writes from `seller_is_enabled` to an active organization (guarded text patches of the existing functions, listed in the migration), makes `price_egp` nullable with a published-product guard, adds `marketplace_product_audiences` + `marketplace_seller_product_audiences_set`, and makes the catalog reader, RFQ item, shortlist and image door honour the audience. Contract, pgTAP 474. pgTAP NOT run locally; nothing applied to any database.
@@ -9105,3 +9109,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Checked as a showroom on Acceptance: My products, product edit, offer product picker, B2B catalog and detail. Two display fixes merged (PR #393). Not checked: save, quote request, engineer request.
 - Legacy counts on Acceptance (read-only): 3 organization products (none published, 2 organizations), 2 images, 3 prices, 8 audience rows, 0 saved, 0 offers, 0 RFQ references, 0 independent products. Production not counted yet.
 - `legacy-product-counts.sql` named a table that does not exist (`saved_marketplace_products`); fixed to `marketplace_saved_products`.
+
+## 2026-12-10 — View-As server-held session (PR #389) brought onto main
+
+- Merged `main` (after #380 and #381); the base of #389 is now `main`.
+- Fixed the review finding: a large sealed session is split into several cookies.
+- Not run: browser check on Acceptance of the merged build.

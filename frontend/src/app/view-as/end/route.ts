@@ -1,9 +1,10 @@
-import { createServerClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { readPublicEnv } from "@/lib/env";
-import { isViewAsHost, readViewAsOrigin } from "@/lib/env/view-as";
+import { isViewAsHost, readViewAsOrigin, readViewAsTicketKey } from "@/lib/env/view-as";
 import { VIEW_AS_CLOSED_PATH } from "@/lib/admin/view-as/impersonation";
+import { VIEW_AS_SESSION_COOKIE_NAMES, isSupabaseAuthCookieName, openViewSession, readViewSessionValue } from "@/lib/admin/view-as/session-cookie";
 import { endViewAsAuthSession } from "@/lib/supabase/admin-server";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,23 +16,22 @@ export const dynamic = "force-dynamic";
  */
 async function end(request: NextRequest): Promise<NextResponse> {
   if (!isViewAsHost(request.headers.get("host"))) return new NextResponse(null, { status: 404 });
-  const env = readPublicEnv();
   const viewOrigin = readViewAsOrigin();
   if (!viewOrigin) return new NextResponse(null, { status: 404 });
   const res = NextResponse.redirect(new URL(VIEW_AS_CLOSED_PATH, viewOrigin), 303);
   res.headers.set("Cache-Control", "private, no-store");
-  const client = createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
-    cookies: { getAll: () => request.cookies.getAll(), setAll: () => undefined },
-  });
-  const accessToken = (await client.auth.getSession()).data.session?.access_token ?? null;
-  if (accessToken) {
-    await client.rpc("view_as_end_self");
-    await endViewAsAuthSession(accessToken);
+  // The token is inside the sealed cookie, opened here only to end the view; a lapsed token opens to nothing (already refused).
+  const key = readViewAsTicketKey();
+  const view = key ? await openViewSession(readViewSessionValue((name) => request.cookies.get(name)?.value), key) : null;
+  if (view) {
+    // `view_as_end_self` is not in the generated types yet (it is only ever called here), hence the untyped client.
+    await (createServerSupabaseClient(view.accessToken) as unknown as SupabaseClient).rpc("view_as_end_self");
+    await endViewAsAuthSession(view.accessToken);
   }
   // The leave-the-page beacon (text/plain) leaves the cookies alone: the view is already over at the database, and a newer view
   // may be signing in on this address at that very moment.
   if (request.headers.get("content-type")?.startsWith("text/plain")) return new NextResponse(null, { status: 204 });
-  for (const { name } of request.cookies.getAll()) res.cookies.delete(name);
+  for (const { name } of request.cookies.getAll()) if (VIEW_AS_SESSION_COOKIE_NAMES.includes(name) || isSupabaseAuthCookieName(name)) res.cookies.delete(name);
   return res;
 }
 
