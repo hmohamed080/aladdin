@@ -9138,3 +9138,8 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Done on Acceptance before this change: media and transcode preview Workers deployed from `main`, transcode secrets set by the owner, ticket key installed on both Workers (after a fresh preview deploy: Cloudflare refuses a secret change while the newest version is not the deployed one).
 - `frontend/wrangler.jsonc` preview: `MEDIA_EDGE_ORIGIN` and `MEDIA_EDGE_DELIVERY_ENABLED`. `VIDEO_ENABLED` is a later change, after images are checked. Nothing in Production changes.
+
+## 2026-12-10 - Video on for the Acceptance preview (config only)
+
+- Checked after the edge delivery deploy: signed-in catalog product images came from the media preview Worker (10 of 10), public marketplace images through the app with none broken.
+- `frontend/wrangler.jsonc` preview: `VIDEO_ENABLED`. Upload, transcode and playback are NOT yet tested. Nothing in Production changes.
