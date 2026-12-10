@@ -12,6 +12,9 @@ const toneClass = {
 const baseClass =
   "grid h-8 w-8 shrink-0 place-items-center rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 focus-visible:ring-offset-surface";
 
+/** The row icon's look, for controls that must match it but are not links (a form submit). */
+export const rowIconClass = (tone: keyof typeof toneClass = "neutral") => cn(baseClass, toneClass[tone]);
+
 /**
  * Phase 0C — "do not hide all important actions behind a three-dot menu."
  * A compact, ALWAYS-VISIBLE icon button for a row's core actions (View,

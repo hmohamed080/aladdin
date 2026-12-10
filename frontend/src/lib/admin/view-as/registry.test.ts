@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { ACCOUNT_VIEWS, viewAsBasePath, viewKindForAccountType } from "./registry";
 
 describe("account view registry", () => {
-  it("registers Craftsman only (Showroom is a later entry, not a framework change)", () => {
-    expect(Object.keys(ACCOUNT_VIEWS)).toEqual(["craftsman"]);
+  it("registers craftsman, engineer and showroom (each a registry entry, not a framework change)", () => {
+    expect(Object.keys(ACCOUNT_VIEWS)).toEqual(["craftsman", "engineer", "showroom"]);
   });
-  it("maps the installer persona to the craftsman view and nothing else", () => {
+  it("maps each registered account type to its view and nothing else", () => {
     expect(viewKindForAccountType("installer_technician")).toBe("craftsman");
-    for (const t of ["end_consumer", "engineer", "contractor", "sales", "showroom_dealer", "", null, undefined]) {
+    expect(viewKindForAccountType("engineer")).toBe("engineer");
+    expect(viewKindForAccountType("showroom_dealer")).toBe("showroom");
+    for (const t of ["end_consumer", "contractor", "sales", "supplier", "", null, undefined]) {
       expect(viewKindForAccountType(t)).toBeNull();
     }
   });

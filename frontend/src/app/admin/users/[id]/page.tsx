@@ -164,7 +164,7 @@ export default async function PreviewUserDetailPage({
         </div>
         <div className="flex flex-wrap items-center gap-sm">
           {isViewAsEnabled() && canViewAsUser(access, caller?.id ?? "", { userId: user.id, staffRank: staffRankOf(staffRanks, user.id), accountKind: viewKindForAccountType(user.accountType) }) ? (
-            <ViewAsEye userId={user.id} variant="button" />
+            <ViewAsEye userId={user.id} kind={viewKindForAccountType(user.accountType)!} variant="button" />
           ) : null}
           {platformHref ? (
             <a

@@ -10585,6 +10585,10 @@ export type Database = {
         Args: { p_kind?: string; p_subject: string }
         Returns: boolean
       }
+      admin_view_as_attach_session: {
+        Args: { p_kind?: string; p_subject: string; p_subject_auth_session: string }
+        Returns: boolean
+      }
       admin_view_as_end_all: { Args: never; Returns: number }
       admin_view_craftsman_dashboard: { Args: { p_subject: string }; Returns: Json }
       admin_view_craftsman_points: { Args: { p_limit?: number; p_subject: string }; Returns: Json }
@@ -11735,6 +11739,10 @@ export type Database = {
       }
       marketplace_public_facets: { Args: { p_type?: string }; Returns: Json }
       marketplace_public_seller: { Args: { p_slug: string }; Returns: Json }
+      marketplace_public_reviews: { Args: { p_slug: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      marketplace_review_pending: { Args: { p_order_id?: string }; Returns: Json }
+      marketplace_review_submit: { Args: { p_slug: string; p_rating: number; p_title?: string; p_body?: string }; Returns: Json }
+      admin_marketplace_review_set_hidden: { Args: { p_review_id: string; p_hidden: boolean; p_reason?: string }; Returns: Json }
       marketplace_public_status: { Args: never; Returns: Json }
       marketplace_public_image_ref: {
         Args: { p_image_id: string }
@@ -13500,6 +13508,7 @@ export type Database = {
         Args: { p_id: string; p_size: number }
         Returns: undefined
       }
+      view_as_context: { Args: never; Returns: Json }
       video_upload_resolve: { Args: { p_id: string }; Returns: Json }
     }
     Enums: {

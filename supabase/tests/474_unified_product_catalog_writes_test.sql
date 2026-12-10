@@ -1,4 +1,4 @@
--- pgTAP: one product form for every business (20261209190002, ADR-0042).
+-- pgTAP: one product form for every business (20261210090001, ADR-0042).
 --
 --   A. WRITES   - a business with NO Marketplace seller account can save a unified product, without a price.
 --   B. PRICE    - the Marketplace still needs a price: publication is blocked, and a published product keeps its price.

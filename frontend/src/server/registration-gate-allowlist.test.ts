@@ -43,6 +43,7 @@ const NOT_GATED = new Map<string, string>([
   ["admin_staff_invite", "staff action: only an already-registered Administrator reaches it"],
   ["admin_staff_invitation_revoke", "staff action: only an already-registered Administrator reaches it"],
   ["admin_view_as_end_all", "sign-out hook: only an already-registered admin ever holds a View-As session; best effort and a no-op otherwise"],
+  ["admin_view_as_attach_session", "View-As: binds the session the server issued for the subject to the admin's own live audited view; only an already-registered admin holds one"],
 ]);
 
 describe("registration gate allowlist covers every registration step", () => {
