@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ProductGallery } from "./product-gallery";
 import { ProductCard } from "./product-card";
 import { Shelf } from "./product-shelf";
-import { ChevronLeftIcon, ChevronRightIcon, MinusIcon, PlusIcon, TrashIcon, ShoppingBagIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, CartCheckIcon, MinusIcon, PlusIcon, TrashIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
 import { dateRangeText, estimateText, feeText, termsForPrice } from "./delivery-model";
@@ -58,18 +58,6 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
  */
-/** a cart with a tick in it, the mark Noon puts on an item that is already in the cart */
-function CartCheckIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.5 3.5h2.2l2.2 11h10.4l2-8H6" />
-      <circle cx="9" cy="19.5" r="1.2" />
-      <circle cx="16.5" cy="19.5" r="1.2" />
-      <path d="m9.6 9.8 2 2 3.6-3.8" />
-    </svg>
-  );
-}
-
 export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null }: { reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
@@ -146,10 +134,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         <button type="button" aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
       </div>
     ) : (
-      <button type="button" className={styles.primary} disabled={!v.purchasable} onClick={addToCart}>
-        <ShoppingBagIcon size={20} aria-hidden="true" />
-        {addLabel}
-      </button>
+      <button type="button" className={styles.primary} disabled={!v.purchasable} onClick={addToCart}>{addLabel}</button>
     );
   const addLabel = variant ? (variant.purchasable ? (cart.has(product.slug, variant.sku) ? c.inCart : c.addToCart) : t.outOfStock) : "";
 
@@ -206,12 +191,15 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         </div>
 
         <div className={styles.info}>
-          {inCartQty > 0 ? (
-            <Link href="/market/cart" className={styles.inCartTag}>
-              <CartCheckIcon />
-              {c.inCart}
-            </Link>
-          ) : null}
+          {/* appears, with a transition, the moment the item goes into the cart */}
+          <div className={styles.tagWrap} data-on={inCartQty > 0}>
+            <div>
+              <Link href="/market/cart" className={styles.inCartTag} tabIndex={inCartQty > 0 ? 0 : -1} aria-hidden={inCartQty > 0 ? undefined : true}>
+                <CartCheckIcon size={18} />
+                {c.inCart}
+              </Link>
+            </div>
+          </div>
           <Link href={product.brand ? `/market?q=${encodeURIComponent(product.brand)}` : typeHref} className={styles.brandLink}>
             {product.brand || typeName}
             <Sep size={16} aria-hidden="true" />

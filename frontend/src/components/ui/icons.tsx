@@ -365,6 +365,16 @@ export const UserIcon = (p: IconProps) => (
 
 // --- Sprint 14: showroom buyer surfaces -------------------------------------
 
+/** a cart with a tick in it: the mark for an item that is already in the cart */
+export const CartCheckIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 3.5h2.2l2.2 11h10.4l2-8H6" />
+    <circle cx="9" cy="19.5" r="1.2" />
+    <circle cx="16.5" cy="19.5" r="1.2" />
+    <path d="m9.6 9.8 2 2 3.6-3.8" />
+  </Svg>
+);
+
 export const ShoppingBagIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M6 2 4 6v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4H6Z" />
