@@ -33,12 +33,18 @@ values ('aaaaaaaa-0000-4000-8000-000000000001', current_setting('t.a')::uuid,
 update public.organizations set logo_media_id = 'aaaaaaaa-0000-4000-8000-000000000001' where id = current_setting('t.a')::uuid;
 select is((select count(*)::int from public.marketplace_public_seller_logo_ref('logo-showroom-a')), 0, 'B2. a pending image is never public');
 
+-- synthetic media receipt: app.require_verified_media refuses a 'ready' object without one
+insert into public.media_storage_locations (namespace, object_key, owner_user_id, organization_id, provider, content_type, size_bytes, sha256, verified_at)
+values ('organization', current_setting('t.a') || '/aaaaaaaa-0000-4000-8000-0000000000a1.png', '70000001-0000-4000-8000-000000000001', current_setting('t.a')::uuid, 'supabase', 'image/png', 100, repeat('a', 64), now());
 update public.organization_images set state = 'ready' where id = 'aaaaaaaa-0000-4000-8000-000000000001';
 select is((select content_type from public.marketplace_public_seller_logo_ref('logo-showroom-a')), 'image/png', 'B3. a ready logo of an enabled seller is returned');
 
 select is((select count(*)::int from public.marketplace_public_seller_logo_ref('no-such-showroom')), 0, 'B4. an unknown slug returns nothing');
 select is((select count(*)::int from public.marketplace_public_seller_logo_ref('Bad Slug!')), 0, 'B5. a malformed slug returns nothing');
 
+-- synthetic media receipt: app.require_verified_media refuses a 'ready' object without one
+insert into public.media_storage_locations (namespace, object_key, owner_user_id, organization_id, provider, content_type, size_bytes, sha256, verified_at)
+values ('organization', current_setting('t.b') || '/bbbbbbbb-0000-4000-8000-0000000000b1.png', '71000005-0000-4000-8000-000000000005', current_setting('t.b')::uuid, 'supabase', 'image/png', 100, repeat('a', 64), now());
 insert into public.organization_images (id, organization_id, object_key, content_type, state, created_by)
 values ('bbbbbbbb-0000-4000-8000-000000000001', current_setting('t.b')::uuid,
         current_setting('t.b') || '/bbbbbbbb-0000-4000-8000-0000000000b1.png', 'image/png', 'ready', '71000005-0000-4000-8000-000000000005');

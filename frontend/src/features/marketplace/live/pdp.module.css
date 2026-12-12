@@ -61,8 +61,8 @@
 
 /* the sticky tab bar between the top block and the sections below it */
 /* Noon's two pills, held under the pinned header while the sections scroll */
-.tabs { position: sticky; inset-block-start: 80px; z-index: 6; display: flex; gap: 10px; margin-block-start: var(--space-3); padding-block: 10px; border-block-end: 1px solid var(--pdp-line); background: var(--pdp-surface); }
-.tabs a { padding: 8px 18px; border: 1px solid var(--pdp-line); border-radius: 999px; color: var(--pdp-muted); font-size: 1rem; font-weight: 600; }
+.tabs { position: sticky; inset-block-start: 80px; z-index: var(--z-raised); display: flex; gap: var(--space-2); margin-block-start: var(--space-3); padding-block: var(--space-2); border-block-end: 1px solid var(--pdp-line); background: var(--pdp-surface); }
+.tabs a { padding: var(--space-2) var(--space-4); border: 1px solid var(--pdp-line); border-radius: 999px; color: var(--pdp-muted); font-size: 1rem; font-weight: 600; }
 .tabs a:hover { border-color: var(--pdp-muted); color: var(--landing-navy); }
 .tabs a[aria-current] { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
 .box { padding-block-start: 8px; }
