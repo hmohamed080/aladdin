@@ -437,8 +437,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       </div>
 
       <div className={styles.sections}>
-          {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
-            <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
+          {([["pdp-related", p.related, related], ["pdp-also", p.also, also]] as const).map(([id, heading, items]) => (
+            <Shelf key={id} id={id} title={heading} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
       </div>
 
