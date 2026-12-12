@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ClosedState } from "@/features/marketplace/live/closed-state";
 import { placeFromParams } from "@/features/marketplace/live/delivery-model";
+import { publicSellerLogoSrc } from "@/server/media/seller-logo";
 import { LiveProduct } from "@/features/marketplace/live/live-product";
 import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
@@ -48,14 +49,14 @@ export async function ProductView({ params, searchParams }: { params: Promise<{ 
     loadMarketFrame(locale, { activeType: product.product_type_key, contained: true }),
   ]);
   const similar = (related?.items ?? []).filter((item) => item.slug !== product.slug);
-  const [hasPdf, video, warrantyMonths, units, reviews] = await Promise.all([publicMarketplacePdfExists(slug), loadPublicMarketplaceVideo(slug), loadPublicWarranty(slug), loadPublicUnits(slug), loadPublicReviews(slug)]);
+  const [hasPdf, video, warrantyMonths, units, reviews, sellerLogo] = await Promise.all([publicMarketplacePdfExists(slug), loadPublicMarketplaceVideo(slug), loadPublicWarranty(slug), loadPublicUnits(slug), loadPublicReviews(slug), publicSellerLogoSrc(product.seller_slug)]);
   const images = await marketplacePublicImageUrls(await getServerSupabase(), [...product.images.map((image) => image.image_id), ...similar.flatMap((item) => item.image_ids ?? [item.image_id])]);
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell {...frame}>
         <MarketplaceImagesProvider images={images}>
           {/* keyed: moving to another product must restart the gallery and the variant choice */}
-          <LiveProduct key={product.slug} reviews={reviews} product={withUnits(product, units)} terms={terms} warrantyMonths={warrantyMonths} similar={similar} pdfUrl={hasPdf ? `/market/pdf/${slug}` : null} video={video} />
+          <LiveProduct key={product.slug} reviews={reviews} product={withUnits(product, units)} terms={terms} warrantyMonths={warrantyMonths} similar={similar} pdfUrl={hasPdf ? `/market/pdf/${slug}` : null} video={video} sellerLogo={sellerLogo} />
         </MarketplaceImagesProvider>
       </MarketplaceShell>
     </I18nProvider>

@@ -6,10 +6,11 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ProductGallery } from "./product-gallery";
 import { ProductCard } from "./product-card";
 import { Shelf } from "./product-shelf";
-import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, CartCheckIcon, MinusIcon, PlusIcon, TrashIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
-import { termsForPrice } from "./delivery-model";
+import { dateRangeText, estimateText, feeText, termsForPrice } from "./delivery-model";
+import { useMarketplaceImageSrc } from "./image-urls";
 import { RETURNABILITY_COPY } from "@/features/marketplace/returns/copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { OfficialBadge } from "./product-card";
@@ -21,6 +22,7 @@ import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import type { Locale } from "../marketplace-types";
 import { attributeSwatch, attributeText as valueText, labelOf as label, warrantyText } from "./live-format";
 import styles from "./pdp.module.css";
+import { formatCount } from "@/lib/ui/format";
 import { Stars } from "./rating";
 import { ratingCopy } from "./rating-copy";
 import { ReviewsSection } from "./reviews-section";
@@ -28,12 +30,9 @@ import ratingStyles from "./rating.module.css";
 import type { VideoPlayback } from "@/server/video/playback";
 
 const copy = {
-  ar: { know: "اعرف قبل", knowRest: "أن تشتري", returns: "إرجاع سهل خلال 14 يومًا", returnsHow: "اطلب الإرجاع من صفحة طلباتك خلال 14 يومًا من الاستلام.", address: "عنوان المعرض", noAddress: "لم يضف المعرض عنوانه بعد.", allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "توصيل مجاني", freeFrom: (v: string) => `توصيل مجاني للطلبات من ${v}`, pickup: "استلام من المعرض", official: "متجر رسمي موثّق" },
-  en: { know: "Know before", knowRest: "you buy", returns: "Easy returns within 14 days", returnsHow: "Ask for a return from My orders within 14 days of receiving it.", address: "Showroom address", noAddress: "The showroom has not added its address yet.", allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free delivery", freeFrom: (v: string) => `Free delivery on orders from ${v}`, pickup: "Pickup from the showroom", official: "Verified official store" },
+  ar: { know: "اعرف قبل", knowRest: "أن تشتري", returns: "إرجاع سهل خلال 14 يومًا", returnsHow: "اطلب الإرجاع من صفحة طلباتك خلال 14 يومًا من الاستلام.", address: "عنوان المعرض", noAddress: "لم يضف المعرض عنوانه بعد.", allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "توصيل مجاني", freeFrom: (v: string) => `توصيل مجاني للطلبات من ${v}`, pickup: "استلام من المعرض", official: "متجر رسمي موثّق", overview: "نظرة عامة على المنتج", ratingsTab: "التقييمات والمراجعات", tabs: "أقسام الصفحة", deliveryInfo: "معلومات التوصيل", fee: "رسوم التوصيل", choosePlace: "اختر منطقتك في السلة لتعرف موعد الوصول.", chosen: "المختار" },
+  en: { know: "Know before", knowRest: "you buy", returns: "Easy returns within 14 days", returnsHow: "Ask for a return from My orders within 14 days of receiving it.", address: "Showroom address", noAddress: "The showroom has not added its address yet.", allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free delivery", freeFrom: (v: string) => `Free delivery on orders from ${v}`, pickup: "Pickup from the showroom", official: "Verified official store", overview: "Product overview", ratingsTab: "Ratings & reviews", tabs: "Page sections", deliveryInfo: "Delivery information", fee: "Delivery fee", choosePlace: "Choose your area at checkout to see the arrival date.", chosen: "Selected" },
 } as const;
-
-/** Specification rows shown before "show all", so delivery stays close to the price. */
-const SPEC_PREVIEW = 5;
 
 /** Large price: accent currency label, navy figure, raised piastres. */
 function Price({ value, locale, className = "" }: { value: number; locale: Locale; className?: string }) {
@@ -60,7 +59,7 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
  */
-export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null }: { reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
+export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null, sellerLogo = null }: { sellerLogo?: string | null; reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
@@ -70,6 +69,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   // a showroom's own people cannot buy from it: no add-to-cart on its products (the database refuses it too)
   const ownShowroom = useIsOwnShowroom(product.seller_slug);
   const [added, setAdded] = useState<"added" | "cart_full" | null>(null);
+  const imageSrc = useMarketplaceImageSrc();
   const [sku, setSku] = useState(product.variants[0]?.sku ?? "");
   const variant = product.variants.find((v) => v.sku === sku) ?? product.variants[0];
 
@@ -98,7 +98,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const specs = [...product.attributes, ...(variant?.attributes ?? [])];
   // measurements stay in the table: a bare number on a chip says nothing
   const chips = specs.filter((a) => a.data_type !== "measurement" && a.value !== false).slice(0, 3);
-  const [allSpecs, setAllSpecs] = useState(false);
   // one row of "know before you buy" is open at a time
   const [openRow, setOpenRow] = useState<"returns" | "pickup" | null>(null);
   // same type first; the rest of the category fills "you may also like"
@@ -117,10 +116,50 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
   const typeHref = `/market/${product.product_type_key}`;
+  // Noon's "Delivery information": when it arrives, what it costs, and whether it is free; kept in the information column
+  const arrival = terms && terms.status !== "not_available" ? (estimateText(terms, locale) ?? (terms.earliest ? d.getBy(dateRangeText(terms.earliest, terms.latest, locale)) : null)) : null;
+  const fee = terms && !shipsFree ? feeText(terms, locale) : null;
 
   const addToCart = () => {
     if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
   };
+  const inCartQty = variant && cart.ready ? (cart.lines.find((l) => l.slug === product.slug && l.sku === variant.sku)?.qty ?? 0) : 0;
+  // Noon: once the item is in the cart the button becomes a stepper (bin or minus, count, plus), and a green "In your cart" tag leads to the cart
+  // Noon: Add to cart (and the bin, going back) turns into three dots for a moment, then into the stepper (bin or minus, count, plus); one box holds the faces so they cross-fade
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const id = window.setTimeout(() => setBusy(false), 350);
+    return () => window.clearTimeout(id);
+  }, [busy]);
+  const face = busy ? "busy" : inCartQty > 0 ? "steps" : "add";
+  // the faces that are not shown are inert, so focus would be lost on a swap: it follows to the face that appears
+  const focusBack = useRef<Element | null>(null);
+  useEffect(() => {
+    const control = focusBack.current;
+    if (!control || face === "busy") return;
+    focusBack.current = null;
+    if (document.activeElement && document.activeElement !== document.body && !control.contains(document.activeElement)) return;
+    control.querySelector<HTMLButtonElement>(face === "add" ? "[data-face-add]" : "[data-face-steps] button:last-of-type")?.focus();
+  }, [face]);
+  const buyControl = (v: { sku: string; purchasable: boolean }) =>
+    !v.purchasable ? (
+      <button type="button" className={styles.primary} disabled>{addLabel}</button>
+    ) : (
+      <div className={styles.cartCtl} data-face={face}>
+        <button type="button" className={`${styles.face} ${styles.faceAdd}`} data-face-add inert={face !== "add"} onClick={(e) => { focusBack.current = e.currentTarget.parentElement; if (cart.add(product.slug, v.sku, 1) === "added") setBusy(true); else setAdded("cart_full"); }}>{c.addToCart}</button>
+        <div className={`${styles.face} ${styles.faceBusy}`} role="status" aria-label={c.addedToCart} inert={face !== "busy"}>
+          <i /><i /><i />
+        </div>
+        <div className={`${styles.face} ${styles.faceSteps}`} role="group" aria-label={c.inCart} data-face-steps inert={face !== "steps"}>
+          <button type="button" aria-label={inCartQty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={(e) => { if (inCartQty <= 1) { focusBack.current = e.currentTarget.closest("[data-face]"); setBusy(true); cart.remove(product.slug, v.sku); } else cart.setQty(product.slug, v.sku, inCartQty - 1); }}>
+            {inCartQty <= 1 ? <TrashIcon size={22} aria-hidden="true" /> : <MinusIcon size={22} aria-hidden="true" />}
+          </button>
+          <output aria-live="polite">{formatCount(inCartQty, locale)}</output>
+          <button type="button" aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
+        </div>
+      </div>
+    );
   const addLabel = variant ? (variant.purchasable ? (cart.has(product.slug, variant.sku) ? c.inCart : c.addToCart) : t.outOfStock) : "";
 
   const returnsLabel = product.non_returnable ? RETURNABILITY_COPY[locale].label : p.returns;
@@ -134,6 +173,18 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       <div id={`pdp-${key}`} className={styles.panel} hidden={openRow !== key}>{body}</div>
     </li>
   );
+
+  // the sticky tab bar marks the section in view
+  const [tab, setTab] = useState<"overview" | "reviews">("overview");
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sections = (["overview", "reviews"] as const).map((k) => [k, document.getElementById(`pdp-${k}`)] as const);
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setTab(e.target.id === "pdp-reviews" ? "reviews" : "overview");
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    for (const [, node] of sections) if (node) observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // phones: a bottom purchase bar while the real button is off screen
   const actions = useRef<HTMLDivElement>(null);
@@ -164,6 +215,15 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         </div>
 
         <div className={styles.info}>
+          {/* appears, with a transition, the moment the item goes into the cart */}
+          <div className={styles.tagWrap} data-on={inCartQty > 0 && !busy}>
+            <div>
+              <span className={styles.inCartTag} aria-hidden={inCartQty > 0 && !busy ? undefined : true}>
+                <CartCheckIcon size={18} />
+                {c.inYourCart}
+              </span>
+            </div>
+          </div>
           <Link href={product.brand ? `/market?q=${encodeURIComponent(product.brand)}` : typeHref} className={styles.brandLink}>
             {product.brand || typeName}
             <Sep size={16} aria-hidden="true" />
@@ -197,13 +257,30 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               ) : null}
             </ul>
           ) : null}
+          {(terms && terms.configured) || freeDelivery ? (
+            <section className={styles.delivery} aria-label={p.deliveryInfo}>
+              <h2 data-plain>{p.deliveryInfo}</h2>
+              <ul>
+                {terms?.status === "not_available" ? (
+                  <li className={styles.stockWarn}><TruckIcon size={20} aria-hidden="true" /><span>{d.notDelivered}</span></li>
+                ) : arrival ? (
+                  <li><TruckIcon size={20} aria-hidden="true" /><span>{arrival}</span></li>
+                ) : terms?.configured ? (
+                  <li><TruckIcon size={20} aria-hidden="true" /><span>{p.choosePlace}</span></li>
+                ) : null}
+                {fee ? <li><PackageIcon size={20} aria-hidden="true" /><span>{p.fee}: <strong>{fee}</strong></span></li> : null}
+                {freeDelivery ? <li><BadgeCheckIcon size={20} aria-hidden="true" /><span>{freeDelivery}</span></li> : null}
+              </ul>
+            </section>
+          ) : null}
           {product.variants.length > 1 ? (
             <fieldset className={styles.variants}>
-              <legend>{t.choose}</legend>
+              <legend>{t.choose}: <strong>{variant ? product.variants.find((v) => v.sku === variant.sku)?.attributes.filter((a) => distinguishing.has(a.key)).map((a) => valueText(a, locale)).join(" · ") || variant.sku : ""}</strong></legend>
               <ul>
                 {product.variants.map((v) => {
                   const own = v.attributes.filter((a) => distinguishing.has(a.key));
                   const swatch = own.map(attributeSwatch).find(Boolean);
+                  const photo = product.images.find((i) => i.variant_sku === v.sku);
                   return (
                     <li key={v.sku}>
                       <button
@@ -215,7 +292,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
                           setAdded(null);
                         }}
                       >
-                        {swatch ? <span className={styles.swatch} style={{ background: swatch }} aria-hidden="true" /> : null}
+                        {photo ? (
+                                <img src={imageSrc(photo.image_id, "thumb")} alt="" className={styles.variantPhoto} loading="lazy" decoding="async" />
+                        ) : swatch ? <span className={styles.swatch} style={{ background: swatch }} aria-hidden="true" /> : null}
                         {own.map((a) => valueText(a, locale)).join(" · ") || v.sku}
                       </button>
                     </li>
@@ -230,47 +309,34 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </span>
             <Sep size={18} aria-hidden="true" />
           </Link>
-          <section id="pdp-description" className={styles.about}>
-            <h2>{p.details}</h2>
-            <p className={description ? styles.description : styles.meta}>{description || p.noDescription}</p>
-          </section>
-          <section id="pdp-specs" className={styles.about}>
-            <h2>{p.specsTab}</h2>
-            <dl id="pdp-spec-rows" className={styles.specs} aria-label={t.specs}>
-              {rows.map((r, i) => (
-                <div key={r.key} hidden={!allSpecs && i >= SPEC_PREVIEW}>
-                  <dt>{r.name}</dt>
-                  <dd>{r.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {rows.length > SPEC_PREVIEW ? (
-              <button type="button" className={styles.specsToggle} aria-expanded={allSpecs} aria-controls="pdp-spec-rows" onClick={() => setAllSpecs((v) => !v)}>
-                {allSpecs ? p.lessSpecs : p.allSpecs}
-              </button>
-            ) : null}
-          </section>
         </div>
 
         <aside className={styles.buy}>
-          <div className={styles.card}>
-            <div className={styles.seller}>
-              <span className={styles.sellerIcon}>
-                <StorefrontIcon size={24} aria-hidden="true" />
-              </span>
-              <p>
-                {p.soldBy} {sellerHref ? <Link href={sellerHref}>{product.seller_name}</Link> : <strong>{product.seller_name}</strong>}
-                {product.seller_official ? <OfficialBadge locale={locale} href={sellerHref ?? undefined} /> : null}
-              </p>
-            </div>
-            {sellerHref ? (
-              <Link href={sellerHref} className={styles.sellerMore}>
-                <PackageIcon size={18} aria-hidden="true" />
-                <span>{p.fromSeller}</span>
-                <Sep size={18} aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
+          {/* Noon's seller row: logo, "Sold by", the name, and the whole row leads to the seller's page; the logo slot shows the shop mark until a public logo exists */}
+          {(() => {
+            const body = (
+              <>
+                <span className={styles.sellerIcon}>
+                  {sellerLogo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- a private-bucket image proxied by the app route; the shop never uses next/image for media
+                    <img src={sellerLogo} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                  ) : (
+                    <StorefrontIcon size={26} aria-hidden="true" />
+                  )}
+                </span>
+                <p>
+                  {p.soldBy} <strong>{product.seller_name}</strong>
+                  {product.seller_official ? <OfficialBadge locale={locale} /> : null}
+                </p>
+                {sellerHref ? <Sep size={20} aria-hidden="true" /> : null}
+              </>
+            );
+            return sellerHref ? (
+              <Link href={sellerHref} className={`${styles.card} ${styles.seller}`} aria-label={`${p.soldBy} ${product.seller_name}`}>{body}</Link>
+            ) : (
+              <div className={`${styles.card} ${styles.seller}`}>{body}</div>
+            );
+          })()}
 
           <div className={`${styles.card} ${styles.knowCard}`}>
             <div className={styles.know}>
@@ -285,12 +351,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
                 <li className={styles.fact}>
                   <ShieldIcon size={20} aria-hidden="true" />
                   <span>{warrantyText(warrantyMonths, locale)}</span>
-                </li>
-              ) : null}
-              {freeDelivery ? (
-                <li className={styles.fact}>
-                  <TruckIcon size={20} aria-hidden="true" />
-                  <span>{freeDelivery}</span>
                 </li>
               ) : null}
               {terms?.pickup_available
@@ -321,22 +381,34 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             {variant && !variant.purchasable && !canOrder ? <p className={styles.stockWarn}>{t.outOfStock}</p> : null}
             {variant && canOrder ? (
               <div className={styles.actions} ref={actions}>
-                <button type="button" className={styles.primary} disabled={!variant.purchasable} onClick={addToCart}>
-                  <ShoppingBagIcon size={20} aria-hidden="true" />
-                  {addLabel}
-                </button>
+                {buyControl(variant)}
                 {added === "cart_full" ? <p className={styles.note} role="status">{c.cartFull}</p> : null}
-                {added === "added" && cart.has(product.slug, variant.sku) ? (
-                  <p className={styles.note} role="status">
-                    {c.addedToCart} · <Link href="/market/cart">{c.viewCart}</Link>
-                  </p>
-                ) : null}
               </div>
             ) : null}
           </div>
         </aside>
 
-        <div className={styles.sections}>
+      </div>
+
+      <nav className={styles.tabs} aria-label={p.tabs}>
+        <a href="#pdp-overview" aria-current={tab === "overview" ? "true" : undefined}>{p.overview}</a>
+        <a href="#pdp-reviews" aria-current={tab === "reviews" ? "true" : undefined}>{p.ratingsTab}</a>
+      </nav>
+
+      <div className={styles.sections}>
+        <section id="pdp-overview" className={`${styles.column} ${styles.box}`}>
+          <h2>{p.overview}</h2>
+          <p className={description ? styles.description : styles.meta}>{description || p.noDescription}</p>
+          <h3 className={styles.subhead}>{p.specsTab}</h3>
+          <dl id="pdp-spec-rows" className={styles.specs} aria-label={t.specs}>
+            {rows.map((r) => (
+              <div key={r.key}>
+                <dt>{r.name}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
           {pdfUrl ? (
             <section id="pdp-files" className={styles.column}>
               <h2>{p.files}</h2>
@@ -345,17 +417,16 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </a>
             </section>
           ) : null}
-          <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
+          <ReviewsSection id="pdp-reviews" className={`${styles.column} ${styles.box}`} reviews={reviews} locale={locale} />
           {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
             <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
-        </div>
       </div>
 
       {scrolledPast && variant && canOrder ? (
         <div className={styles.stickyBar}>
           <Price value={Number(variant.price_egp)} locale={locale} />
-          <button type="button" className={styles.primary} disabled={!variant.purchasable} onClick={addToCart}>{addLabel}</button>
+          {buyControl(variant)}
         </div>
       ) : null}
     </div>

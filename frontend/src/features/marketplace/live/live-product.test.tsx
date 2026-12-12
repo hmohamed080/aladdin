@@ -177,7 +177,7 @@ describe("LiveProduct v2 header", () => {
 
 
 describe("LiveProduct information order", () => {
-  it("lists name, description, specifications, the showroom, then the free delivery", () => {
+  it("lists name, the free delivery, the showroom, then the description and specifications", () => {
     const full: PublicProduct = { ...product, description_en: "A fine trim", ships_free: true };
     render(
       <I18nProvider locale="en" dir="ltr">
@@ -186,11 +186,11 @@ describe("LiveProduct information order", () => {
     );
     const inOrder = [
       screen.getByRole("heading", { level: 1, name: "Corner trim" }),
-      screen.getByRole("heading", { name: "Product description" }),
+      screen.getByText("Free delivery"),
+      screen.getByText("Sold by"),
+      screen.getByRole("heading", { name: "Product overview" }),
       screen.getByText("A fine trim"),
       screen.getByRole("heading", { name: "Specifications" }),
-      screen.getByText("Sold by"),
-      screen.getByText("Free delivery"),
     ];
     inOrder.slice(1).forEach((node, i) => {
       expect(inOrder[i]!.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -198,18 +198,17 @@ describe("LiveProduct information order", () => {
   });
 });
 
-describe("LiveProduct specification preview", () => {
-  it("shows five rows and the rest on request", () => {
+describe("LiveProduct specification table", () => {
+  it("lists every row at once, with no show-all toggle", () => {
     const many: PublicProduct = { ...product, attributes: [1, 2, 3, 4, 5, 6].map((n) => length(n * 100)) };
     const { container } = render(
       <I18nProvider locale="en" dir="ltr">
         <LiveProduct product={many} />
       </I18nProvider>,
     );
-    const hidden = () => container.querySelectorAll("#pdp-spec-rows > div[hidden]").length;
-    expect(hidden()).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Show all specifications" }));
-    expect(hidden()).toBe(0);
+    expect(container.querySelectorAll("#pdp-spec-rows > div").length).toBeGreaterThan(6);
+    expect(container.querySelectorAll("#pdp-spec-rows > div[hidden]").length).toBe(0);
+    expect(screen.queryByRole("button", { name: "Show all specifications" })).toBeNull();
   });
 });
 

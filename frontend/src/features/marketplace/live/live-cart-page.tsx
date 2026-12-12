@@ -1,6 +1,5 @@
 "use client";
 
-import { productPagePath } from "@/lib/marketplace/product-link";
 import { marketplaceImageSrc } from "@/lib/storage/marketplace-images";
 import { useMarketplaceImageSrc } from "./image-urls";
 import Image from "next/image";

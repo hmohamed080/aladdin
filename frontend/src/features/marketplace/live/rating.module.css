@@ -14,7 +14,11 @@
 .line a, a.line { color: inherit; }
 a.line:hover span:last-child { text-decoration: underline; }
 
-/* reviews section */
+/* reviews section: the summary on one side, the reviews on the other (stacked on narrow screens) */
+.split { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.split .summary { grid-template-columns: minmax(0, 1fr); position: sticky; inset-block-start: 150px; }
+.split .list { margin: 0; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); gap: 16px; } .split .summary { position: static; } }
 .summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px; border: 1px solid var(--landing-sand); border-radius: 12px; background: var(--landing-raised); }
 .big { display: grid; justify-items: center; gap: 6px; }
 .big strong { font-size: 2.5rem; line-height: 1; color: var(--landing-navy); }
