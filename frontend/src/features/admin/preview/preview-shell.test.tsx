@@ -1,18 +1,15 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
 import { I18nProvider } from "@/lib/i18n/provider";
-import { en } from "@/lib/i18n/messages/en";
-import { ar } from "@/lib/i18n/messages/ar";
 
 /**
- * Only Admin pages that still show demo data carry the Preview banner; real pages show none.
+ * Every Admin page is real: none carries a Preview banner.
  */
 const pathname = { value: "/admin" };
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.value, useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/features/admin/preview/command-palette", () => ({ CommandPalette: () => null }));
 
 const { PreviewShell } = await import("./preview-shell");
-const P = en.admin.preview;
 
 function titleAt(path: string, locale: "en" | "ar" = "en"): string {
   pathname.value = path;
@@ -30,17 +27,11 @@ function titleAt(path: string, locale: "en" | "ar" = "en"): string {
 }
 afterEach(cleanup);
 
-describe("PreviewShell banners", () => {
-  it("pages that still show demo data keep the Preview banner", () => {
-    for (const path of ["/admin/settings"]) {
-      expect(titleAt(path)).toBe(P.bannerTitle);
-      expect(titleAt(path, "ar")).toBe(ar.admin.preview.bannerTitle);
-    }
-  });
-
+describe("PreviewShell", () => {
   it.each([
     "/admin",
     "/admin/analytics",
+    "/admin/settings",
     "/admin/review",
     "/admin/users",
     "/admin/organizations/abc",
@@ -49,7 +40,7 @@ describe("PreviewShell banners", () => {
     "/admin/marketplace",
     "/admin/marketplace/media",
     "/admin/verifications",
-  ])("%s is real data and carries no banner", (path) => {
+  ])("%s carries no Preview banner", (path) => {
     expect(titleAt(path)).toBe("");
   });
 });
