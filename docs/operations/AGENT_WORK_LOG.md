@@ -9210,3 +9210,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Migration `20261212090001_marketplace_public_seller_logo.sql`: `public.marketplace_public_seller_logo_ref(text)`, SECURITY DEFINER, service role only; answers only while the Marketplace is open, the slug is an enabled public seller and the current image is `ready`. The bucket stays private, no storage policy changed. Permission contract `20261212090001.json` derived by hand; pgTAP `480`. NOT applied to any hosted database; pgTAP not run locally (no Docker), CI `supabase-rls` is the authority. `database.types.ts` not regenerated (the helper calls the RPC untyped).
 - App: `server/media/seller-logo.ts` + route `/market/sellers/<slug>/logo` (bytes proxy, browser cache 5 minutes, same hardening headers as `/market/media`); the product page asks for the logo and falls back to the shop mark when there is none. Route unit test added.
 - Also this session: product page restyled after Noon (flat sheet, pill tabs, delivery information), cart control (Add to cart, three dots, stepper) with an "In Your Cart" tag, seller panel as one linked row.
+
+## 2026-12-12 - Admin Settings saves for real
+
+- Branch `feat/admin-settings-save`. `/admin/settings` was a preview: nothing saved. It now uses the shared actions every account uses: photo (`AvatarField`), name (`profile_set_display_name`), contact phone (`profile_set_phone`; locked when the phone is the sign-in key) and password change (`ChangePasswordForm`; an account with no password gets a link to set one). No database change.
+- Removed: the Admin Preview banner (no admin page shows demo data any more) and the preview password form.
+- Not verified on a hosted page yet: needs an admin sign-in on the preview after merge.
