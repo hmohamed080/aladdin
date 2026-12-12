@@ -1,14 +1,14 @@
 import { canonicalBrands } from "@/lib/marketplace/brand-slug";
 
 /**
- * A product's public address is `/market/<slug>/p`, and the link a seller shares is `/market/<code>/p`: the code
+ * A product's public address is `/market/<type>/<slug>/p`, and the link a seller shares is `/market/<code>/p`: the code
  * (`AL-7K3Q9`) alone identifies the product, and the page moves a code to the slug address.
  */
 export const PRODUCT_CODE_RE = /^AL-[2-9A-HJ-NP-Z]{5}$/i;
 
-/** A product's own page: `/market/<slug>/p`. */
-export function productPagePath(slug: string): string {
-  return `/market/${encodeURIComponent(slug)}/p`;
+/** A product's own page: `/market/<type>/<slug>/p`. Without a type it is `/market/<slug>/p`, which moves there. */
+export function productPagePath(slug: string, typeKey?: string | null): string {
+  return `/market${typeKey ? `/${encodeURIComponent(typeKey)}` : ""}/${encodeURIComponent(slug)}/p`;
 }
 
 /** The shareable link by code, built on the origin the seller is looking at (the site's own address). */

@@ -37,7 +37,7 @@ export const label = (o: Localized, locale: Locale) => o[locale] || o.ar;
 
 export const toHomeCard = (card: PublicCard): HomeCard => ({
   key: card.slug,
-  href: productPagePath(card.slug),
+  href: productPagePath(card.slug, card.product_type_key),
   title: { ar: card.name_ar || card.name_en, en: card.name_en || card.name_ar },
   imageId: card.image_id,
   priceEgp: card.from_price_egp === null ? null : Number(card.from_price_egp),

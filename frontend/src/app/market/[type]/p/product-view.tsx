@@ -11,6 +11,7 @@ import { LiveProduct } from "@/features/marketplace/live/live-product";
 import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
 import { isMarketplacePreviewEnabled } from "@/lib/env";
+import { productPagePath, withQuery } from "@/lib/marketplace/product-link";
 import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { publicMarketplacePdfExists } from "@/server/media/marketplace-pdf-bytes";
@@ -23,7 +24,7 @@ import { loadPublicCatalogPage, loadPublicDelivery, loadPublicOpen, loadPublicPr
  * platform team has the Marketplace closed the page shows the closed state. The buyer's place for the delivery block
  * comes from `?gov=&area=`.
  */
-export async function ProductView({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+export async function ProductView({ params, searchParams, typeKey }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>>; typeKey?: string }) {
   // Closed release flag: every deep link lands on the "coming soon" page.
   if (!isMarketplacePreviewEnabled()) redirect("/market");
   const { slug } = await params;
@@ -44,6 +45,8 @@ export async function ProductView({ params, searchParams }: { params: Promise<{ 
   const place = placeFromParams(sp.gov, sp.area);
   const [product, terms] = await Promise.all([loadPublicProduct(slug), loadPublicDelivery(slug, place)]);
   if (!product) notFound();
+  // One address per product: a missing or wrong type moves to the right one, keeping the query.
+  if (product.product_type_key !== typeKey) redirect(withQuery(productPagePath(product.slug, product.product_type_key), sp));
   const [related, frame] = await Promise.all([
     loadPublicCatalogPage({ category: product.category_key, sort: "newest", page: 1, place }),
     loadMarketFrame(locale, { activeType: product.product_type_key, contained: true }),

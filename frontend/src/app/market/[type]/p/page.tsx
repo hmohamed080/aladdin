@@ -13,9 +13,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The product page, `/market/<slug>/p`. The segment (named `type` only because the folder shares its level with the
- * type, seller and brand pages) is the product's slug, or the code a seller shares (`/market/AL-7K3Q9/p`), which moves
- * on to the slug address. A draft, unpublished or unknown product is a plain 404 (the product view decides).
+ * The short addresses of a product: the code a seller shares (`/market/AL-7K3Q9/p`) and the slug alone
+ * (`/market/<slug>/p`). The segment is named `type` only because the folder shares its level with the type, seller and
+ * brand pages. Both move to `/market/<type>/<slug>/p` (the product view decides, and answers 404 for a draft,
+ * unpublished or unknown product).
  */
 export default async function MarketplaceProductPage({ params, searchParams }: { params: Promise<{ type: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { type: ref } = await params;

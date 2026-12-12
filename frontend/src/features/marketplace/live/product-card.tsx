@@ -154,7 +154,7 @@ export function ProductCard({ item, locale, place }: { item: PublicCard; locale:
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
   const title = labelOf(item, locale);
-  const href = `${productPagePath(item.slug)}${placeQuery(place)}`;
+  const href = `${productPagePath(item.slug, item.product_type_key)}${placeQuery(place)}`;
   const eta = estimateText(item.delivery, locale);
   const notDelivered = item.delivery?.status === "not_available";
   const { link: openingLink, ...opening } = useCardOpening(locale);

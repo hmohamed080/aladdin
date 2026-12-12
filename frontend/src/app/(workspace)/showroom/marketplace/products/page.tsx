@@ -370,7 +370,7 @@ export default async function MarketplaceProductsPage({
                             </Link>
                             {published ? (
                               <Link
-                                href={productPagePath(p.slug)}
+                                href={productPagePath(p.slug, p.typeKey)}
                                 aria-label={t.action.preview}
                                 title={t.action.preview}
                                 className="grid h-9 w-9 place-items-center rounded-sm border text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"

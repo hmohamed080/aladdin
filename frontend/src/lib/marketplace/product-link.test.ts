@@ -7,7 +7,8 @@ describe("product link", () => {
     expect(productLinkUrl("https://example.test/", "AL-4M8XD")).toBe("https://example.test/market/AL-4M8XD/p");
   });
 
-  it("gives a product its own page at /market/<slug>/p", () => {
+  it("gives a product its own page at /market/<type>/<slug>/p", () => {
+    expect(productPagePath("oak-panel", "wall_panel")).toBe("/market/wall_panel/oak-panel/p");
     expect(productPagePath("oak-panel")).toBe("/market/oak-panel/p");
   });
 
