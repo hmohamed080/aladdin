@@ -23,6 +23,7 @@ export function ReviewsSection({ id, className, reviews, locale }: { id: string;
   return (
     <section id={id} className={className} style={{ scrollMarginBlockStart: 96 }} aria-label={c.reviews}>
       {heading}
+      <div className={styles.split}>
       <div className={styles.summary}>
         <div className={styles.big}>
           <strong>{fmtNum(reviews.average, locale)}</strong>
@@ -56,6 +57,7 @@ export function ReviewsSection({ id, className, reviews, locale }: { id: string;
           </li>
         ))}
       </ul>
+      </div>
     </section>
   );
 }

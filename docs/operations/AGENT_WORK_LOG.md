@@ -9197,3 +9197,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 ## 2026-12-12 - Video frame uses the page surface
 
 - Owner request: the area around the video in the product gallery is the same surface as the pictures, not black. CSS only; not yet seen in a browser.
+
+## 2026-12-12 - Product page restyled to match the Noon layout
+
+- Owner request: the whole product page body should look like Noon. Flat page sheet (no framed cards), pill tabs (Product overview / Ratings & reviews) that scroll to their sections, delivery information block, variant photo tiles, one overview section with description and a two-column spec table, reviews as summary plus list side by side, uppercase muted sub-headings, hairline dividers. No schema change.
+- Not copied on purpose: old price / discount badge (no such data exists).
+- Tests (438), typecheck and lint ran locally; Arabic and English seen in a browser at 1440px, mobile not checked.

@@ -9,7 +9,8 @@ import { Shelf } from "./product-shelf";
 import { ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { useI18n } from "@/lib/i18n/context";
-import { termsForPrice } from "./delivery-model";
+import { dateRangeText, estimateText, feeText, termsForPrice } from "./delivery-model";
+import { useMarketplaceImageSrc } from "./image-urls";
 import { RETURNABILITY_COPY } from "@/features/marketplace/returns/copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { OfficialBadge } from "./product-card";
@@ -28,12 +29,9 @@ import ratingStyles from "./rating.module.css";
 import type { VideoPlayback } from "@/server/video/playback";
 
 const copy = {
-  ar: { know: "اعرف قبل", knowRest: "أن تشتري", returns: "إرجاع سهل خلال 14 يومًا", returnsHow: "اطلب الإرجاع من صفحة طلباتك خلال 14 يومًا من الاستلام.", address: "عنوان المعرض", noAddress: "لم يضف المعرض عنوانه بعد.", allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "توصيل مجاني", freeFrom: (v: string) => `توصيل مجاني للطلبات من ${v}`, pickup: "استلام من المعرض", official: "متجر رسمي موثّق" },
-  en: { know: "Know before", knowRest: "you buy", returns: "Easy returns within 14 days", returnsHow: "Ask for a return from My orders within 14 days of receiving it.", address: "Showroom address", noAddress: "The showroom has not added its address yet.", allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free delivery", freeFrom: (v: string) => `Free delivery on orders from ${v}`, pickup: "Pickup from the showroom", official: "Verified official store" },
+  ar: { know: "اعرف قبل", knowRest: "أن تشتري", returns: "إرجاع سهل خلال 14 يومًا", returnsHow: "اطلب الإرجاع من صفحة طلباتك خلال 14 يومًا من الاستلام.", address: "عنوان المعرض", noAddress: "لم يضف المعرض عنوانه بعد.", allSpecs: "عرض كل المواصفات", lessSpecs: "عرض أقل", explore: "استكشف المزيد من", knowSub: "ما يخص هذا المنتج", video: "فيديو المنتج", playVideo: (v: string) => `تشغيل ${v}`, videoUnavailable: "تعذّر تشغيل الفيديو", files: "ملفات المنتج", openPdf: "افتح ملف PDF للمنتج", home: "الرئيسية", soldBy: "البائع", details: "وصف المنتج", specsTab: "المواصفات", related: "منتجات ذات صلة", also: "قد يعجبك أيضًا", noDescription: "لم يضف المعرض وصفًا لهذا المنتج بعد.", fromSeller: "المزيد من هذا المعرض", type: "النوع", category: "القسم", currency: "ج.م", freeShip: "توصيل مجاني", freeFrom: (v: string) => `توصيل مجاني للطلبات من ${v}`, pickup: "استلام من المعرض", official: "متجر رسمي موثّق", overview: "نظرة عامة على المنتج", ratingsTab: "التقييمات والمراجعات", tabs: "أقسام الصفحة", deliveryInfo: "معلومات التوصيل", fee: "رسوم التوصيل", choosePlace: "اختر منطقتك في السلة لتعرف موعد الوصول.", chosen: "المختار" },
+  en: { know: "Know before", knowRest: "you buy", returns: "Easy returns within 14 days", returnsHow: "Ask for a return from My orders within 14 days of receiving it.", address: "Showroom address", noAddress: "The showroom has not added its address yet.", allSpecs: "Show all specifications", lessSpecs: "Show fewer", explore: "Explore more in", knowSub: "What applies to this item", video: "Product video", playVideo: (v: string) => `Play ${v}`, videoUnavailable: "The video could not be played", files: "Product files", openPdf: "Open the product PDF", home: "Home", soldBy: "Sold by", details: "Product description", specsTab: "Specifications", related: "Related products", also: "You may also like", noDescription: "The showroom has not added a description yet.", fromSeller: "View more from this seller", type: "Type", category: "Category", currency: "EGP", freeShip: "Free delivery", freeFrom: (v: string) => `Free delivery on orders from ${v}`, pickup: "Pickup from the showroom", official: "Verified official store", overview: "Product overview", ratingsTab: "Ratings & reviews", tabs: "Page sections", deliveryInfo: "Delivery information", fee: "Delivery fee", choosePlace: "Choose your area at checkout to see the arrival date.", chosen: "Selected" },
 } as const;
-
-/** Specification rows shown before "show all", so delivery stays close to the price. */
-const SPEC_PREVIEW = 5;
 
 /** Large price: accent currency label, navy figure, raised piastres. */
 function Price({ value, locale, className = "" }: { value: number; locale: Locale; className?: string }) {
@@ -70,6 +68,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   // a showroom's own people cannot buy from it: no add-to-cart on its products (the database refuses it too)
   const ownShowroom = useIsOwnShowroom(product.seller_slug);
   const [added, setAdded] = useState<"added" | "cart_full" | null>(null);
+  const imageSrc = useMarketplaceImageSrc();
   const [sku, setSku] = useState(product.variants[0]?.sku ?? "");
   const variant = product.variants.find((v) => v.sku === sku) ?? product.variants[0];
 
@@ -98,7 +97,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const specs = [...product.attributes, ...(variant?.attributes ?? [])];
   // measurements stay in the table: a bare number on a chip says nothing
   const chips = specs.filter((a) => a.data_type !== "measurement" && a.value !== false).slice(0, 3);
-  const [allSpecs, setAllSpecs] = useState(false);
   // one row of "know before you buy" is open at a time
   const [openRow, setOpenRow] = useState<"returns" | "pickup" | null>(null);
   // same type first; the rest of the category fills "you may also like"
@@ -117,6 +115,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
   const typeHref = `/market/${product.product_type_key}`;
+  // Noon's "Delivery information": when it arrives, what it costs, and whether it is free; kept in the information column
+  const arrival = terms && terms.status !== "not_available" ? (estimateText(terms, locale) ?? (terms.earliest ? d.getBy(dateRangeText(terms.earliest, terms.latest, locale)) : null)) : null;
+  const fee = terms && !shipsFree ? feeText(terms, locale) : null;
 
   const addToCart = () => {
     if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
@@ -134,6 +135,18 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       <div id={`pdp-${key}`} className={styles.panel} hidden={openRow !== key}>{body}</div>
     </li>
   );
+
+  // the sticky tab bar marks the section in view
+  const [tab, setTab] = useState<"overview" | "reviews">("overview");
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const sections = (["overview", "reviews"] as const).map((k) => [k, document.getElementById(`pdp-${k}`)] as const);
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setTab(e.target.id === "pdp-reviews" ? "reviews" : "overview");
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    for (const [, node] of sections) if (node) observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   // phones: a bottom purchase bar while the real button is off screen
   const actions = useRef<HTMLDivElement>(null);
@@ -197,13 +210,30 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               ) : null}
             </ul>
           ) : null}
+          {(terms && terms.configured) || freeDelivery ? (
+            <section className={styles.delivery} aria-label={p.deliveryInfo}>
+              <h2 data-plain>{p.deliveryInfo}</h2>
+              <ul>
+                {terms?.status === "not_available" ? (
+                  <li className={styles.stockWarn}><TruckIcon size={20} aria-hidden="true" /><span>{d.notDelivered}</span></li>
+                ) : arrival ? (
+                  <li><TruckIcon size={20} aria-hidden="true" /><span>{arrival}</span></li>
+                ) : terms?.configured ? (
+                  <li><TruckIcon size={20} aria-hidden="true" /><span>{p.choosePlace}</span></li>
+                ) : null}
+                {fee ? <li><PackageIcon size={20} aria-hidden="true" /><span>{p.fee}: <strong>{fee}</strong></span></li> : null}
+                {freeDelivery ? <li><BadgeCheckIcon size={20} aria-hidden="true" /><span>{freeDelivery}</span></li> : null}
+              </ul>
+            </section>
+          ) : null}
           {product.variants.length > 1 ? (
             <fieldset className={styles.variants}>
-              <legend>{t.choose}</legend>
+              <legend>{t.choose}: <strong>{variant ? product.variants.find((v) => v.sku === variant.sku)?.attributes.filter((a) => distinguishing.has(a.key)).map((a) => valueText(a, locale)).join(" · ") || variant.sku : ""}</strong></legend>
               <ul>
                 {product.variants.map((v) => {
                   const own = v.attributes.filter((a) => distinguishing.has(a.key));
                   const swatch = own.map(attributeSwatch).find(Boolean);
+                  const photo = product.images.find((i) => i.variant_sku === v.sku);
                   return (
                     <li key={v.sku}>
                       <button
@@ -215,7 +245,10 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
                           setAdded(null);
                         }}
                       >
-                        {swatch ? <span className={styles.swatch} style={{ background: swatch }} aria-hidden="true" /> : null}
+                        {photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- no-store proxy
+                          <img src={imageSrc(photo.image_id, "thumb")} alt="" className={styles.variantPhoto} loading="lazy" decoding="async" />
+                        ) : swatch ? <span className={styles.swatch} style={{ background: swatch }} aria-hidden="true" /> : null}
                         {own.map((a) => valueText(a, locale)).join(" · ") || v.sku}
                       </button>
                     </li>
@@ -230,26 +263,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </span>
             <Sep size={18} aria-hidden="true" />
           </Link>
-          <section id="pdp-description" className={styles.about}>
-            <h2>{p.details}</h2>
-            <p className={description ? styles.description : styles.meta}>{description || p.noDescription}</p>
-          </section>
-          <section id="pdp-specs" className={styles.about}>
-            <h2>{p.specsTab}</h2>
-            <dl id="pdp-spec-rows" className={styles.specs} aria-label={t.specs}>
-              {rows.map((r, i) => (
-                <div key={r.key} hidden={!allSpecs && i >= SPEC_PREVIEW}>
-                  <dt>{r.name}</dt>
-                  <dd>{r.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {rows.length > SPEC_PREVIEW ? (
-              <button type="button" className={styles.specsToggle} aria-expanded={allSpecs} aria-controls="pdp-spec-rows" onClick={() => setAllSpecs((v) => !v)}>
-                {allSpecs ? p.lessSpecs : p.allSpecs}
-              </button>
-            ) : null}
-          </section>
         </div>
 
         <aside className={styles.buy}>
@@ -285,12 +298,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
                 <li className={styles.fact}>
                   <ShieldIcon size={20} aria-hidden="true" />
                   <span>{warrantyText(warrantyMonths, locale)}</span>
-                </li>
-              ) : null}
-              {freeDelivery ? (
-                <li className={styles.fact}>
-                  <TruckIcon size={20} aria-hidden="true" />
-                  <span>{freeDelivery}</span>
                 </li>
               ) : null}
               {terms?.pickup_available
@@ -336,7 +343,27 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
           </div>
         </aside>
 
-        <div className={styles.sections}>
+      </div>
+
+      <nav className={styles.tabs} aria-label={p.tabs}>
+        <a href="#pdp-overview" aria-current={tab === "overview" ? "true" : undefined}>{p.overview}</a>
+        <a href="#pdp-reviews" aria-current={tab === "reviews" ? "true" : undefined}>{p.ratingsTab}</a>
+      </nav>
+
+      <div className={styles.sections}>
+        <section id="pdp-overview" className={`${styles.column} ${styles.box}`}>
+          <h2>{p.overview}</h2>
+          <p className={description ? styles.description : styles.meta}>{description || p.noDescription}</p>
+          <h3 className={styles.subhead}>{p.specsTab}</h3>
+          <dl id="pdp-spec-rows" className={styles.specs} aria-label={t.specs}>
+            {rows.map((r) => (
+              <div key={r.key}>
+                <dt>{r.name}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
           {pdfUrl ? (
             <section id="pdp-files" className={styles.column}>
               <h2>{p.files}</h2>
@@ -345,11 +372,10 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </a>
             </section>
           ) : null}
-          <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
+          <ReviewsSection id="pdp-reviews" className={`${styles.column} ${styles.box}`} reviews={reviews} locale={locale} />
           {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
             <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
-        </div>
       </div>
 
       {scrolledPast && variant && canOrder ? (

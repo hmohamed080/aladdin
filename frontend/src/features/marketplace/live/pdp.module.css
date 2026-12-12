@@ -4,7 +4,8 @@
   --pdp-line: color-mix(in srgb, var(--landing-sand) 70%, transparent);
   --pdp-tint: color-mix(in srgb, var(--landing-sand) 42%, var(--landing-raised));
   --pdp-muted: var(--stone);
-  display: grid; gap: var(--space-5); padding-block: var(--space-3) var(--space-6); color: var(--landing-navy);
+  /* Noon's look: one flat white sheet, sections divided by hairlines instead of framed cards */
+  display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-6); border: 1px solid var(--pdp-line); border-radius: 16px; background: var(--pdp-surface); color: var(--landing-navy);
 }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9375rem; }
 .crumbs a { color: var(--pdp-muted); }
@@ -12,27 +13,27 @@
 .crumbs svg { color: var(--pdp-muted); }
 .crumbs a[aria-current] { color: var(--landing-navy); font-weight: 700; }
 
-.grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 36fr) minmax(290px, 23fr); grid-template-areas: "gallery info buy" "more more more"; column-gap: 32px; row-gap: 20px; align-items: start; }
+/* Noon's order: one white block with picture, facts and buy box; then a sticky tab bar; then overview, reviews and other products, each in its own block */
+.grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 36fr) minmax(290px, 23fr); grid-template-areas: "gallery info buy"; column-gap: 32px; row-gap: 20px; align-items: start; }
 /* the picture stays in view until the information column (it ends with the specifications) has passed */
 /* the cell is as tall as its row, so the picture inside it is released where the specifications end */
 .galleryCell { grid-area: gallery; align-self: stretch; min-width: 0; }
 /* 96px = the pinned header (about 80px once its category row has folded) + 16px */
-.pinned { position: sticky; inset-block-start: 96px; }
+.pinned { position: static; }
 /* the picture is released 96px before the information column ends (about the last specification rows) instead of at its very end */
-@media (min-width: 768px) { .galleryCell { margin-block-end: 96px; } }
 .info { grid-area: info; display: grid; gap: 14px; min-width: 0; }
 .buy { grid-area: buy; display: grid; gap: 16px; min-width: 0; }
-.card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--pdp-line); border-radius: 16px; background: var(--pdp-surface); }
+.card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--pdp-line); border-radius: 12px; background: var(--pdp-surface); }
 .knowCard { background: linear-gradient(color-mix(in srgb, var(--landing-sand) 45%, var(--landing-raised)), var(--pdp-surface) 130px); }
 
 /* information column */
 .brandLink { justify-self: start; display: inline-flex; align-items: center; gap: 4px; color: var(--landing-accent-text); font-size: 1.0625rem; font-weight: 700; }
 .brandLink:hover { text-decoration: underline; }
-.title { margin: -6px 0 0; font-size: clamp(1.375rem, 1.6vw, 1.625rem); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.title { margin: -6px 0 0; font-size: 1.4rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .priceRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .price { display: flex; align-items: baseline; gap: 6px; margin: 0; font-weight: 700; line-height: 1.2; }
 .price small { color: var(--landing-accent-text); font-size: 1.0625rem; font-weight: 700; }
-.price strong { font-size: clamp(1.75rem, 2vw, 2rem); }
+.price strong { font-size: 1.75rem; }
 .price sup { font-size: .5em; margin-inline-start: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .chips li { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 6px; background: var(--pdp-tint); font-size: .9375rem; }
@@ -40,26 +41,41 @@
 .explore { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 8px; background: var(--pdp-tint); color: inherit; font-size: 1rem; }
 .explore:hover strong { text-decoration: underline; }
 .meta { margin: 0; font-size: 1rem; color: var(--pdp-muted); }
-.variants { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
-.variants legend { padding: 0; margin-block-end: 8px; font-weight: 700; font-size: 1rem; }
+.variants { margin: 0; padding: 16px 0 0; border: 0; border-block-start: 1px solid var(--pdp-line); display: grid; gap: 8px; }
+.variants legend { float: none; padding: 0; margin-block-end: 8px; font-weight: 400; font-size: 1rem; color: var(--pdp-muted); text-transform: uppercase; letter-spacing: .02em; }
+.variants legend strong { color: var(--landing-navy); text-transform: none; }
 .variants ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .variants button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 1px solid var(--pdp-line); border-radius: 8px; background: var(--pdp-surface); color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
 .variants button:hover { border-color: var(--pdp-muted); }
 .variants button[aria-pressed="true"] { border-color: var(--landing-navy); box-shadow: inset 0 0 0 1px var(--landing-navy); font-weight: 700; }
 .swatch { width: 20px; height: 20px; border: 1px solid var(--pdp-line); border-radius: 50%; }
 
-.about { display: grid; gap: 10px; padding-block-start: 18px; border-block-start: 1px solid var(--pdp-line); scroll-margin-block-start: 16px; }
-.about h2 { margin: 0; font-size: 1.125rem; font-weight: 700; }
-.description { margin: 0; color: var(--pdp-muted); font-size: 1.0625rem; line-height: 1.9; white-space: pre-line; }
-.specs { margin: 0; border-radius: 8px; overflow: hidden; font-size: 1rem; }
-.specs > div { display: grid; grid-template-columns: minmax(90px, 40%) minmax(0, 1fr); }
-.specs > div[hidden] { display: none; }
-.specs > div:nth-child(odd) { background: var(--pdp-tint); }
-.specs dt, .specs dd { margin: 0; padding: 8px 14px; }
+/* Noon's "Delivery information": icon rows under the price */
+.delivery { display: grid; gap: 10px; padding-block-start: 16px; border-block-start: 1px solid var(--pdp-line); }
+.delivery h2 { margin: 0; font-size: .9375rem; font-weight: 700; color: var(--pdp-muted); text-transform: uppercase; letter-spacing: .02em; }
+.delivery ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.delivery li { display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+.delivery li svg { flex: none; color: var(--landing-accent-text); }
+.delivery li.stockWarn svg { color: var(--landing-warning); }
+.variantPhoto { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; }
+
+/* the sticky tab bar between the top block and the sections below it */
+/* Noon's two pills, held under the pinned header while the sections scroll */
+.tabs { position: sticky; inset-block-start: 80px; z-index: 6; display: flex; gap: 10px; margin-block-start: var(--space-3); padding-block: 10px; border-block-end: 1px solid var(--pdp-line); background: var(--pdp-surface); }
+.tabs a { padding: 8px 18px; border: 1px solid var(--pdp-line); border-radius: 999px; color: var(--pdp-muted); font-size: 1rem; font-weight: 600; }
+.tabs a:hover { border-color: var(--pdp-muted); color: var(--landing-navy); }
+.tabs a[aria-current] { border-color: var(--landing-navy); background: var(--landing-navy); color: var(--landing-cream); }
+.box { padding-block-start: 8px; }
+.box ~ .box { padding-block-start: 24px; border-block-start: 1px solid var(--pdp-line); }
+.description { margin: 0; color: var(--landing-navy); font-size: 1.0625rem; line-height: 1.9; white-space: pre-line; }
+.subhead { margin: 12px 0 0; color: var(--pdp-muted); font-size: .9375rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+/* the specification table runs in two columns, the way Noon sets it */
+.specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin: 0; font-size: 1rem; }
+.specs > div { display: grid; grid-template-columns: minmax(90px, 40%) minmax(0, 1fr); border-radius: 6px; }
+.specs > div:nth-child(4n + 1), .specs > div:nth-child(4n + 2) { background: var(--pdp-tint); }
+.specs dt, .specs dd { margin: 0; padding: 10px 14px; }
 .specs dt { color: var(--pdp-muted); }
 .specs dd { font-weight: 700; }
-.specsToggle { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--landing-accent-text); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
-.specsToggle:hover { text-decoration: underline; }
 
 /* showroom and buy box */
 .seller { display: flex; align-items: center; gap: 12px; }
@@ -90,18 +106,18 @@
 .stockWarn { margin: 0; color: var(--landing-warning); font-weight: 700; }
 .note { margin: 0; font-size: .9375rem; line-height: 1.6; }
 .actions { display: grid; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--pdp-line); }
-.primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding-inline: 16px; border: 1px solid var(--landing-navy); border-radius: 12px; font: inherit; font-size: 1.1875rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+.primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding-inline: 16px; border: 1px solid var(--landing-navy); border-radius: 14px; font: inherit; font-size: 1rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
 .primary { background: var(--landing-navy); color: var(--landing-cream); }
 .primary:hover:not(:disabled) { background: var(--landing-navy-raised); }
 .primary:disabled { border-color: var(--pdp-line); background: var(--pdp-tint); color: var(--pdp-muted); cursor: not-allowed; }
 .primary:focus-visible, .variants button:focus-visible, .round:focus-visible, .thumbs button:focus-visible, .zoom:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 
 /* gallery */
-.gallery { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }
+.gallery { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; }
 .single { grid-template-columns: minmax(0, 1fr); }
 .thumbs { display: flex; flex-direction: column; gap: 10px; max-height: 600px; margin: 0; padding: 2px; overflow: auto; list-style: none; scrollbar-width: thin; }
-.thumbs li { flex: none; width: 68px; }
-.thumbs button { display: block; width: 68px; height: 68px; padding: 0; border: 1px solid var(--pdp-line); border-radius: 8px; overflow: hidden; background: var(--pdp-surface); cursor: pointer; }
+.thumbs li { flex: none; width: 60px; }
+.thumbs button { display: block; width: 60px; height: 60px; padding: 0; border: 1px solid var(--pdp-line); border-radius: 8px; overflow: hidden; background: var(--pdp-surface); cursor: pointer; }
 .thumbs button[aria-pressed="true"] { border: 2px solid var(--landing-navy); }
 .thumbs img { width: 100%; height: 100%; object-fit: cover; }
 .thumbs .videoThumb { position: relative; background: var(--landing-navy); color: var(--landing-cream); }
@@ -110,7 +126,7 @@
 /* the video sits on the same surface as the pictures: the player's own black frame and dimming are cleared here */
 .videoStage { position: absolute; inset: 0; background: var(--pdp-surface); }
 .videoStage > div, .videoStage > div > button { background: transparent; }
-.main { position: relative; aspect-ratio: 1; border: 1px solid var(--pdp-line); border-radius: 16px; overflow: hidden; background: var(--pdp-surface); }
+.main { position: relative; aspect-ratio: 5 / 4; border-radius: 8px; overflow: hidden; background: var(--pdp-surface); }
 /* all images are stacked and only the active one is opaque, which makes the dissolve */
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.22, .61, .36, 1); }
 /* flipping: the image leaves and arrives along the thumbnail strip (down for a later thumbnail, up for an earlier one) while it fades */
@@ -141,8 +157,9 @@
 .viewerBar button { position: static; }
 
 /* below the fold: video, files and other products */
-.sections { grid-area: more; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
-.sections:not(:empty) { padding-block-start: var(--space-5); border-block-start: 1px solid var(--pdp-line); }
+.sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
+/* the shelves lose their frame here, like the other sections */
+.sections > section[aria-labelledby] { padding: 24px 0 0; border: 0; border-block-start: 1px solid var(--pdp-line); border-radius: 0; background: none; }
 .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; scroll-margin-block-start: 16px; }
 .column h2 { margin: 0; font-size: 1.375rem; font-weight: 700; }
 .video { max-width: 760px; }
@@ -156,12 +173,17 @@
   .thumbs { order: 2; flex-direction: row; max-height: none; }
 }
 @media (max-width: 1023px) {
-  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "gallery info" "gallery buy" "more more"; column-gap: 24px; }
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "gallery info" "gallery buy"; column-gap: 24px; }
+  .specs { grid-template-columns: minmax(0, 1fr); }
+  .specs > div:nth-child(4n + 1), .specs > div:nth-child(4n + 2) { background: none; }
+  .specs > div:nth-child(odd) { background: var(--pdp-tint); }
   .gallery { grid-template-columns: minmax(0, 1fr); }
   .thumbs { order: 2; flex-direction: row; max-height: none; }
 }
 @media (max-width: 767px) {
-  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gallery" "info" "buy" "more"; }
+  .pdp { padding-inline: var(--space-3); }
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gallery" "info" "buy"; }
+  .tabs { inset-block-start: 60px; }
   .pinned { position: static; }
   .thumbs li, .thumbs button { width: 60px; }
   .thumbs button { height: 60px; }
