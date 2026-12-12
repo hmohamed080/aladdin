@@ -229,11 +229,17 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </span>
             </div>
           </div>
-          {/* above the title: the brand (its page, /market/<brand>) when the seller typed one that has an address, else the product type */}
-          <Link href={brandHref ?? typeHref} className={styles.brandLink}>
-            {brandHref ? product.brand : typeName}
-            <Sep size={16} aria-hidden="true" />
-          </Link>
+          {/* above the title, on every product page: the brand the seller typed, leading to its page (/market/<brand>), as Noon does */}
+          {product.brand ? (
+            brandHref ? (
+              <Link href={brandHref} className={styles.brandLink}>
+                {product.brand}
+                <Sep size={16} aria-hidden="true" />
+              </Link>
+            ) : (
+              <span className={styles.brandLink}>{product.brand}</span>
+            )
+          ) : null}
           <h1 className={styles.title} data-plain>{title}</h1>
           <WishlistButton key={product.slug} slug={product.slug} title={title} locale={locale} wide />
           {reviews && reviews.count > 0 && reviews.average !== null ? (

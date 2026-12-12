@@ -176,6 +176,29 @@ describe("LiveProduct v2 header", () => {
 });
 
 
+describe("LiveProduct brand line", () => {
+  const view = (brand: string | null) =>
+    render(
+      <I18nProvider locale="en" dir="ltr">
+        <LiveProduct product={{ ...product, brand, seller_slug: "nile" }} />
+      </I18nProvider>,
+    );
+
+  it("shows the brand above the name and leads to its page", () => {
+    view("Mark Pro");
+    expect(screen.getByRole("link", { name: "Mark Pro" })).toHaveAttribute("href", "/market/mark-pro");
+  });
+
+  it("shows an Arabic-only brand as plain text and says nothing when there is no brand", () => {
+    const { unmount } = view("الشركة");
+    expect(screen.getAllByText("الشركة").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: "الشركة" })).toBeNull();
+    unmount();
+    view(null);
+    expect(screen.queryByRole("link", { name: /Trim/ })).toBeNull();
+  });
+});
+
 describe("LiveProduct information order", () => {
   it("lists name, the free delivery, the showroom, then the description and specifications", () => {
     const full: PublicProduct = { ...product, description_en: "A fine trim", ships_free: true };
