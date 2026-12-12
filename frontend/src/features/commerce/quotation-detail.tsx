@@ -175,12 +175,16 @@ function ReadOnlyLines({
           {items.map((it) => (
             <tr key={it.id} className="border-b last:border-0">
               <td className="px-2 py-2.5 font-medium text-fg">{it.product_name}</td>
-              <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">
-                {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+              <td className="px-2 py-2.5 text-end tabular-nums">
+                <bdi dir="ltr">
+                  {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+                </bdi>
               </td>
-              <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">{formatMoney(it.unit_price, locale)}</td>
-              <td className="px-2 py-2.5 text-end font-medium tabular-nums" dir="ltr">
-                {formatMoney(it.line_total, locale)}
+              <td className="px-2 py-2.5 text-end tabular-nums"><bdi dir="ltr">{formatMoney(it.unit_price, locale)}</bdi></td>
+              <td className="px-2 py-2.5 text-end font-medium tabular-nums">
+                <bdi dir="ltr">
+                  {formatMoney(it.line_total, locale)}
+                </bdi>
               </td>
             </tr>
           ))}
@@ -190,8 +194,10 @@ function ReadOnlyLines({
             <td colSpan={3} className="px-2 py-2.5 text-end text-label text-fg-muted">
               {t("commerce.quotation.total")}
             </td>
-            <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg" dir="ltr">
-              {formatMoney(total, locale)}
+            <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg">
+              <bdi dir="ltr">
+                {formatMoney(total, locale)}
+              </bdi>
             </td>
           </tr>
         </tfoot>
@@ -230,8 +236,10 @@ function PricingForm({
             {items.map((it) => (
               <tr key={it.id} className="border-b last:border-0">
                 <td className="px-2 py-2.5 font-medium text-fg">{it.product_name}</td>
-                <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">
-                  {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+                <td className="px-2 py-2.5 text-end tabular-nums">
+                  <bdi dir="ltr">
+                    {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+                  </bdi>
                 </td>
                 <td className="px-2 py-2.5 text-end">
                   <Input
@@ -247,8 +255,10 @@ function PricingForm({
                     aria-invalid={fe[`price_${it.id}`] ? true : undefined}
                   />
                 </td>
-                <td className="px-2 py-2.5 text-end tabular-nums text-fg-secondary" dir="ltr">
-                  {formatMoney(it.line_total, locale)}
+                <td className="px-2 py-2.5 text-end tabular-nums text-fg-secondary">
+                  <bdi dir="ltr">
+                    {formatMoney(it.line_total, locale)}
+                  </bdi>
                 </td>
               </tr>
             ))}
@@ -258,8 +268,10 @@ function PricingForm({
               <td colSpan={3} className="px-2 py-2.5 text-end text-label text-fg-muted">
                 {t("commerce.quotation.currentTotal")}
               </td>
-              <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg" dir="ltr">
-                {formatMoney(quotation.total, locale)}
+              <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg">
+                <bdi dir="ltr">
+                  {formatMoney(quotation.total, locale)}
+                </bdi>
               </td>
             </tr>
           </tfoot>

@@ -112,8 +112,10 @@ export function RfqDetail({
                       {it.product_name}
                       {it.note ? <span className="ms-2 text-label text-fg-muted">{it.note}</span> : null}
                     </td>
-                    <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">
-                      {formatQuantity(it.quantity, locale)}
+                    <td className="px-2 py-2.5 text-end tabular-nums">
+                      <bdi dir="ltr">
+                        {formatQuantity(it.quantity, locale)}
+                      </bdi>
                     </td>
                     <td className="px-2 py-2.5 text-fg-secondary">{t(`commerce.units.${it.unit}`)}</td>
                     {editable ? (
