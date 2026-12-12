@@ -4305,6 +4305,7 @@ export const ar: Messages = {
     chipAll: "الكل",
     manageImages: "إدارة الصور",
     activeSwitch: "ظاهر في تصفح المنتجات",
+    switchBlocked: { pending: "سيظهر بعد موافقة الإدارة", rejected: "لم توافق الإدارة على المنتج" },
     tipsTitle: "نصائح لإضافة منتج",
     statusTitle: "حالة المنتج",
     offerActive: "عرض نشط",
