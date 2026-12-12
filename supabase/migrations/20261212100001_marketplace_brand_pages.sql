@@ -1,3 +1,4 @@
+-- migration-policy: destructive-reviewed - the application calls marketplace_public_browse by argument name and the new p_brands argument defaults to null, so the already promoted build resolves to the new signature
 -- Marketplace: brand pages, /market/<brand>[/<brand>...] (Noon style).
 --
 -- A brand is the free-text `brand` a seller typed on the product. Its address is its slug: lower case, every run of

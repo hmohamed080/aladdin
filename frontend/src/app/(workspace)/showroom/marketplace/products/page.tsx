@@ -27,6 +27,7 @@ import {
   ChevronRightIcon,
 } from "@/components/ui/icons";
 import { formatCount } from "@/lib/ui/format";
+import { productPagePath } from "@/lib/marketplace/product-link";
 import { fmtEgp } from "@/features/marketplace/live/live-copy";
 import { cn } from "@/lib/ui/cn";
 import { sellerPageAccess } from "@/features/marketplace/seller/access";
@@ -369,7 +370,7 @@ export default async function MarketplaceProductsPage({
                             </Link>
                             {published ? (
                               <Link
-                                href={`/market/products/${p.slug}`}
+                                href={productPagePath(p.slug)}
                                 aria-label={t.action.preview}
                                 title={t.action.preview}
                                 className="grid h-9 w-9 place-items-center rounded-sm border text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
