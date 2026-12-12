@@ -89,7 +89,7 @@ test("recovery: the pinned snapshot records the audited coverage", () => {
   assert.deepEqual(RESTORE_VERIFIED_SNAPSHOTS[SNAP], { backupRun: "42468447400", restoreRun: "42469078723", tables: 167, rows: 2584, migrations: 203 });
 });
 test("recovery: every plan declares forward-fix recovery with pinned fixes", () => {
-  for (const n of Object.keys(PLANS)) { assert.equal(plan(n).recovery, "forward-fix"); for (const fx of plan(n).fixes) assert.ok(FORWARD_FIX[fx], fx); }
+  for (const n of Object.keys(PLANS)) { if (n === "prod-unified-product") { assert.deepEqual([plan(n).recovery, plan(n).fixes, plan(n).freshBackup], ["snapshot-restore", [], true], "no forward-fix: snapshot only"); continue; } assert.equal(plan(n).recovery, "forward-fix"); for (const fx of plan(n).fixes) assert.ok(FORWARD_FIX[fx], fx); }
 });
 // The media forward-fix is also included byte for byte in the pgTAP helper, and its guard block is embedded verbatim in the test.
 test("media forward-fix: the pgTAP helper copy is byte-identical", () => {

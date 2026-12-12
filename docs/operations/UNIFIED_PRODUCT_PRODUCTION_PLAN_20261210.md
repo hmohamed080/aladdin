@@ -1,23 +1,25 @@
-# Gallery, Marketplace additions, View-As and the unified product: PRODUCTION plan (282 -> 309) - 2026-12-10
+# Gallery, Marketplace additions, View-As and the unified product: PRODUCTION plan (282 -> 312) - 2026-12-10, updated 2026-12-12
 
-Status: **draft, not applied, and not yet runnable.** Nothing on Production has changed. The apply script has no plan for these
-migrations (see "Blockers"). Every step that writes needs the owner's own GO.
+Status: **not applied.** Nothing on Production has changed. The release scripts have the plan `prod-unified-product`; a restore-tested
+snapshot is still missing (see "Blockers"). Every step that writes needs the owner's own GO.
 
 ## Where things stand
 
 | | Production (`kkpkgjrweysgvhvkhzun`) | Acceptance (`nxossqhdfltcqdwvbewi`) |
 | --- | --- | --- |
-| Latest migration | `20261206120001` | `20261210150001` (same as `main`) |
+| Latest migration | `20261206120001` (282) | `20261212100001` (312, same as `main`) |
 | Frontend | last recorded promotion: `main` `5b2691fb` (2026-12-07) | current `main` on preview / local |
 
 The backend and `edge/` have no change between `5b2691fb` and `main`.
 
-## What the push contains (27 migrations)
+## What the push contains (30 migrations)
 
 - Gallery, PDF, video, gallery size, product code, delivery areas per type, pickup address, warranty, units, card images, reviews:
   `20261207100001`, `20261208100001`-`150001`, `20261209100001`-`140001`, `20261209190001`, `20261209210001`.
 - View-As (four): `20261208160001`, `20261208160002`, `20261209200001`, `20261209220001`.
 - Unified product (ADR-0042): `20261209150001`-`180001`, `20261210090001`-`150001`.
+- View-As sweep schedule, which installs `pg_cron`: `20261210160001`.
+- Seller logo and brand pages: `20261212090001`, `20261212100001`.
 
 All sort after Production's latest, so one plain `db push` with **no `--include-all`**.
 
@@ -52,25 +54,28 @@ upload on.
 
 ## Blockers (work before any apply)
 
-- **No gate plan.** `scripts/hosted-db/acceptance-gate.mjs` has no `prod-*` plan for 282 -> 309, so `production-apply.sh` refuses.
-  The plan needs: the 27 pending versions, pre contract `20261206120001`, post contract `20261210150001`, the expected catalog
-  changes measured on a scratch database, a smoke check and tests.
-- **Three plan tests fail on `main`** (80 run, 77 pass): "no migration newer than the plan is unplanned" and two like it.
+- **No Production snapshot** is pinned for 282. Take one, restore-test it, pin it in `PRODUCTION_RESTORE_VERIFIED_SNAPSHOTS`.
 - **No forward-fix** exists for these migrations. They create tables and change data, so recovery after the push is a snapshot
   restore, which **loses everything written after the snapshot**.
-- **No Production snapshot** is pinned for 282. Take one, restore-test it, pin it.
+- **Video** must be tested end to end on Acceptance, and its Production setup is not written yet.
+
+## The plan in the scripts
+
+`prod-unified-product` in [`acceptance-gate.mjs`](../../scripts/hosted-db/acceptance-gate.mjs): 282 applied before, the 30 versions,
+pre contract `20261206120001`, post contract `20261212100001`, no forward-fix. The list of changed catalog objects is measured by the
+CI workflow `unified-product-apply-proof` on a throwaway database.
 
 ## Order of the release
 
-1. Build the gate plan and its tests (PR, CI green).
+1. Merge the gate plan (CI green).
 2. Back up Production and restore-test the backup; pin the label.
 3. Preflight, read-only:
    ```powershell
-   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-preflight.sh <plan>
+   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-preflight.sh prod-unified-product
    ```
 4. Apply, on an explicit GO, from a clean checkout equal to `origin/main`:
    ```powershell
-   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-apply.sh --plan <plan> --sha (git rev-parse origin/main) --backup-label <label>
+   & "C:\Program Files\Git\bin\bash.exe" scripts/hosted-db/production-apply.sh --plan prod-unified-product --sha (git rev-parse origin/main) --backup-label <label>
    ```
 5. Right after the push, upload the frontend: workflow `cloudflare-production.yml`, `stage = frontend-upload`,
    `media_mode = match-live`. Read the live version, add the new one at 0%, check it, then promote by hand.

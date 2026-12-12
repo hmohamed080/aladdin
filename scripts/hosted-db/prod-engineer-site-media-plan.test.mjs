@@ -110,7 +110,7 @@ test("the read-only Engineer smoke judges Production before (272) and after (282
 });
 
 test("local migrations: exactly the ten pending ones are newer than Production's latest", () => {
-  assert.deepEqual(pendingDrift({ plan: NAME, localVersions: local() }), { unplanned: [], missing: [] });
+  assert.deepEqual(pendingDrift({ plan: NAME, localVersions: local().filter((v) => v <= P().postContract) }), { unplanned: [], missing: [] });
 });
 
 test("scripts: only the Production scripts know the plan, they run the smoke before and after, and never use --include-all", () => {

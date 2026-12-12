@@ -1,0 +1,47 @@
+# Temporary: measures what the thirty migrations of the prod-unified-product plan change, on a throwaway runner database, for
+# docs/operations/UNIFIED_PRODUCT_PRODUCTION_PLAN_20261210.md. No secrets and no hosted project. Remove it after the release.
+name: unified-product-apply-proof
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/202612*.sql"
+      - "scripts/hosted-db/unified-product-scratch-proof.mjs"
+      - "scripts/hosted-db/acceptance-gate.mjs"
+      - ".github/workflows/unified-product-apply-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unified-product-apply-proof:
+    name: unified-product-apply-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Enable pnpm (corepack, pinned to packageManager)
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start a database at the Production migration state
+        run: |
+          pnpm exec supabase db start
+          pnpm exec supabase db reset --version 20261206120001 --no-seed
+
+      - name: Measure the changes
+        run: node scripts/hosted-db/unified-product-scratch-proof.mjs
+
+      - name: Stop the database
+        if: always()
+        run: pnpm exec supabase stop --no-backup || true
