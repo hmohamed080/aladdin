@@ -78,8 +78,6 @@
 .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .block h2 { display: flex; align-items: center; gap: var(--space-3); font-size: 28px; line-height: 36px; font-weight: 600; }
 .block h2::before { content: ""; width: 5px; height: 26px; border-radius: 3px; background: var(--landing-terra); }
-.seeAll { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 36px; padding: 0 var(--space-5); border: 1px solid var(--landing-terra); border-radius: 999px; background: var(--landing-raised); color: var(--landing-accent-text); font-size: 16px; font-weight: 700; text-decoration: none; }
-.seeAll:hover { background: var(--landing-accent-text); color: var(--landing-cream); }
 
 /* Compact product card. The whole card follows the title link. */
 .card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; padding: 6px; border: 1px solid var(--landing-sand); border-radius: var(--brand-radius-lg); background: var(--landing-raised); color: var(--landing-navy); }
