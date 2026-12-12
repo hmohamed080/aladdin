@@ -107,7 +107,9 @@
 .thumbs .videoThumb { position: relative; background: var(--landing-navy); color: var(--landing-cream); }
 /* a navy disc keeps the play mark readable on any poster */
 .videoThumb svg { position: absolute; inset: 0; margin: auto; box-sizing: content-box; padding: 4px; border-radius: 50%; background: color-mix(in srgb, var(--landing-navy) 70%, transparent); }
-.videoStage { position: absolute; inset: 0; background: var(--landing-navy); }
+/* the video sits on the same surface as the pictures: the player's own black frame and dimming are cleared here */
+.videoStage { position: absolute; inset: 0; background: var(--pdp-surface); }
+.videoStage > div, .videoStage > div > button { background: transparent; }
 .main { position: relative; aspect-ratio: 1; border: 1px solid var(--pdp-line); border-radius: 16px; overflow: hidden; background: var(--pdp-surface); }
 /* all images are stacked and only the active one is opaque, which makes the dissolve */
 .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.22, .61, .36, 1); }

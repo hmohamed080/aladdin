@@ -9174,3 +9174,7 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 
 - Owner request: on the Marketplace product page the video is the last thumbnail of the picture gallery and plays in the same frame; the separate "Product video" section below the page is gone. No schema change.
 - Tests, typecheck and lint ran locally. Visual check on the preview is still to do after deploy.
+
+## 2026-12-12 - Video frame uses the page surface
+
+- Owner request: the area around the video in the product gallery is the same surface as the pictures, not black. CSS only; not yet seen in a browser.
