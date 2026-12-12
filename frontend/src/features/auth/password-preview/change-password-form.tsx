@@ -11,6 +11,18 @@ import { PasswordStrengthMeter } from "./password-strength-meter";
 
 const initial: PasswordAuthState = { ok: false };
 
+// Declared outside the form: a frame defined inside it is a new component type on every render, which remounts
+// every field on each keystroke (focus lost, the typed current password wiped).
+function Frame({ embedded, children }: { embedded: boolean; children: React.ReactNode }) {
+  const { t } = useI18n();
+  if (embedded) return <div className="engineer-password-embed">{children}</div>;
+  return (
+    <AuthCard title={t("authPasswordPreview.changePassword.title")} subtitle={t("authPasswordPreview.changePassword.subtitle")}>
+      {children}
+    </AuthCard>
+  );
+}
+
 /**
  * Authenticated Change Password (docs/frontend/auth-password-preview.md
  * §Authenticated Change Password) — distinct from Forgot Password. Requires
@@ -34,13 +46,8 @@ export function ChangePasswordForm({ email, embedded = false }: { email: string;
     );
   }
 
-  const Frame = embedded
-    ? ({ children }: { children: React.ReactNode }) => <div className="engineer-password-embed">{children}</div>
-    : ({ children }: { children: React.ReactNode }) => (
-        <AuthCard title={t("authPasswordPreview.changePassword.title")} subtitle={t("authPasswordPreview.changePassword.subtitle")}>{children}</AuthCard>
-      );
   return (
-    <Frame>
+    <Frame embedded={embedded}>
       <form action={dispatch} className="flex flex-col gap-md" noValidate>
         <LabeledField
           label={t("authPasswordPreview.changePassword.currentPasswordLabel")}
