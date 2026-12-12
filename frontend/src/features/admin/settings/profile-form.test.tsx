@@ -49,6 +49,15 @@ describe("AdminProfileForm", () => {
     expect(screen.queryByText(S.saved)).toBeNull();
   });
 
+  it("refuses an emptied phone instead of reporting it saved", () => {
+    mount();
+    fireEvent.change(screen.getByDisplayValue("1012345678"), { target: { value: "" } });
+    save();
+    expect(screen.getByText(en.profileIdentity.phone.error)).toBeTruthy();
+    expect(setName).not.toHaveBeenCalled();
+    expect(screen.queryByText(S.saved)).toBeNull();
+  });
+
   it("refuses an empty name without calling the server", () => {
     mount();
     fireEvent.change(screen.getByLabelText(S.fullName), { target: { value: "  " } });

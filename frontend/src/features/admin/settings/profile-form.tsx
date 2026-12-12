@@ -32,6 +32,7 @@ export function AdminProfileForm({
   const [name, setName] = useState(displayName);
   const [phone, setPhone] = useState<CanonicalPhone | null>(null);
   const phoneInvalid = useRef(false);
+  const phoneEdited = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -41,7 +42,9 @@ export function AdminProfileForm({
     setError(null);
     setSaved(false);
     if (!name.trim()) return setError("profileIdentity.displayName.error");
-    if (phoneInvalid.current) return setError("profileIdentity.phone.error");
+    // A saved number cannot be removed here, so an emptied field is refused instead of being reported as saved.
+    const emptied = Boolean(phoneNational) && phoneEdited.current && !phone;
+    if (phoneInvalid.current || emptied) return setError("profileIdentity.phone.error");
     startTransition(async () => {
       const nameData = new FormData();
       nameData.set("displayName", name);
@@ -75,7 +78,10 @@ export function AdminProfileForm({
               id="settings-phone"
               defaultCountryIso2={phoneCountryIso2}
               defaultNational={phoneNational}
-              onChange={setPhone}
+              onChange={(value) => {
+                phoneEdited.current = true;
+                setPhone(value);
+              }}
               onInvalidChange={(invalid) => (phoneInvalid.current = invalid)}
             />
           )}
