@@ -3,6 +3,7 @@ import { MarketplaceImagesProvider } from "@/features/marketplace/live/image-url
 import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-images";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { canonicalBrands } from "@/lib/marketplace/brand-slug";
 import { LiveCatalog, type CatalogParams } from "@/features/marketplace/live/live-catalog";
 import { loadMarketFrame } from "@/features/marketplace/home/market-frame";
 import { MarketplaceShell } from "@/features/marketplace/marketplace-shell";
@@ -79,6 +80,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     maxDays: days(sp.days),
     place: placeFromParams(sp.gov, sp.area),
     attrs: attrs(sp),
+    brands: canonicalBrands((sp.brand ?? "").split(",")),
   };
   const [page, facets] = await Promise.all([
     loadPublicCatalogPage({ ...params, query: params.q }),
@@ -88,7 +90,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const locale = resolveLocale(store.get(LOCALE_COOKIE)?.value);
   const dir = directionFor(locale);
   // The storefront home is the unfiltered first page; any search, filter, sort or page change is the catalog.
-  const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
+  const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0 && params.brands.length === 0;
   const demo = isMarketplaceDemoEnabled();
   // On the market home the logo leads out to the landing page; everywhere else in the market it leads back here.
   const logoHref = isHome ? "/" : "/market";

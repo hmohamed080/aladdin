@@ -19,7 +19,7 @@ export function SellerStorefront({ locale, seller, page, pageNo }: { locale: Loc
   const d = deliveryCopy[locale];
   const total = page ? Number(page.total) : 0;
   const pages = Math.max(1, Math.ceil(total / PUBLIC_PAGE_SIZE));
-  const href = (n: number) => (n > 1 ? `/market/sellers/${seller.slug}?page=${n}` : `/market/sellers/${seller.slug}`);
+  const href = (n: number) => (n > 1 ? `/market/${seller.slug}?page=${n}` : `/market/${seller.slug}`);
   return (
     <div className={base.browser}>
       <header className={styles.storeHead}>

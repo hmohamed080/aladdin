@@ -31,6 +31,8 @@ export async function loadPublicCatalogPage(params: {
   place?: BuyerPlace | null;
   /** public slug of one showroom (its storefront) */
   seller?: string | null;
+  /** brand slugs: a product matches when its brand is any of them */
+  brands?: string[];
   limit?: number;
 }): Promise<PublicPage | null> {
   const supabase = await getServerSupabase();
@@ -50,6 +52,7 @@ export async function loadPublicCatalogPage(params: {
     p_governorate: params.place?.gov || undefined,
     p_area: params.place?.area || undefined,
     p_seller: params.seller || undefined,
+    p_brands: params.brands?.length ? params.brands : undefined,
   });
   if (error || !data) return null;
   return data as unknown as PublicPage;
@@ -127,7 +130,7 @@ export async function loadPublicFacets(type?: string | null): Promise<Facets> {
 async function readPublicFacets(type?: string | null): Promise<Facets> {
   const supabase = await getServerSupabase();
   const { data, error } = await supabase.rpc("marketplace_public_facets", { p_type: type || undefined });
-  const empty: Facets = { categories: [], price: { min: null, max: null }, filters: [] };
+  const empty: Facets = { categories: [], brands: [], price: { min: null, max: null }, filters: [] };
   if (error || !data) return empty;
   const raw = data as unknown as Facets;
   return {
@@ -136,6 +139,7 @@ async function readPublicFacets(type?: string | null): Promise<Facets> {
       count: Number(c.count),
       types: (c.types ?? []).map((t) => ({ ...t, count: Number(t.count) })),
     })),
+    brands: (raw.brands ?? []).map((b) => ({ ...b, count: Number(b.count) })),
     price: {
       min: raw.price?.min === null || raw.price?.min === undefined ? null : Number(raw.price.min),
       max: raw.price?.max === null || raw.price?.max === undefined ? null : Number(raw.price.max),

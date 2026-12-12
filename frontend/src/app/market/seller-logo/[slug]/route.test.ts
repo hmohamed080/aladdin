@@ -6,7 +6,7 @@ vi.mock("@/server/auth/client-rate-limit", () => ({ clientRateLimit: async () =>
 
 import { GET } from "./route";
 
-const call = (slug: string) => GET(new Request(`http://x/market/sellers/${slug}/logo`), { params: Promise.resolve({ slug }) });
+const call = (slug: string) => GET(new Request(`http://x/market/seller-logo/${slug}`), { params: Promise.resolve({ slug }) });
 
 describe("seller logo route", () => {
   beforeEach(() => loadPublicSellerLogo.mockReset());

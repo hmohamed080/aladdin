@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "@/components/ui/icons";
 import { VideoPlayer } from "@/features/video/video-player";
 import { useI18n } from "@/lib/i18n/context";
 import type { VideoPlayback } from "@/server/video/playback";
@@ -123,12 +123,8 @@ export function ProductGallery({ images, index, onSelect, title, video = null, v
               labels={{ play: videoLabels.play, unavailable: videoLabels.unavailable }} />
           </div>
         ) : usable ? (
-          <>
-            <button type="button" className={styles.zoom} tabIndex={-1} aria-hidden="true" onClick={() => setOpen(true)} />
-            <button type="button" className={`${styles.round} ${styles.expand}`} aria-label={t.expand} title={t.expand} onClick={() => setOpen(true)}>
-              <ArrowUpRightIcon size={20} aria-hidden="true" />
-            </button>
-          </>
+          // the whole picture opens the enlarged viewer (no separate corner button); it stays reachable from the keyboard
+          <button type="button" className={styles.zoom} aria-label={t.expand} onClick={() => setOpen(true)} />
         ) : (
           placeholder
         )}

@@ -35,6 +35,8 @@ export type CatalogParams = {
   place: BuyerPlace | null;
   /** attribute key → option keys */
   attrs: Record<string, string[]>;
+  /** brand slugs (alphabetical); they are part of the address, `/market/<type>/<brand>/<brand>` */
+  brands: string[];
 };
 
 export function catalogHref(p: CatalogParams, patch: Partial<CatalogParams> = {}) {
@@ -42,6 +44,7 @@ export function catalogHref(p: CatalogParams, patch: Partial<CatalogParams> = {}
   const sp = new URLSearchParams();
   if (n.category) sp.set("category", n.category);
   if (n.type) sp.set("type", n.type);
+  if (n.brands.length) sp.set("brand", n.brands.join(","));
   if (n.q) sp.set("q", n.q);
   if (n.sort !== "newest") sp.set("sort", n.sort);
   if (n.priceMin !== null) sp.set("pmin", String(n.priceMin));
@@ -68,6 +71,27 @@ function Section({ title, open, count, children }: { title: string; open: boolea
       </summary>
       <div className={store.sectionBody}>{children}</div>
     </details>
+  );
+}
+
+/** The brand filter: a checkbox per brand with its product count, and a small search box once the list is long (Noon's brand filter). */
+function BrandList({ brands, selected, onToggle, label, searchLabel, count }: { brands: { key: string; name: string; count: number }[]; selected: string[]; onToggle: (key: string) => void; label: string; searchLabel: string; count: (n: number) => string }) {
+  const [term, setTerm] = useState("");
+  const shown = brands.filter((b) => b.name.toLowerCase().includes(term.trim().toLowerCase()));
+  return (
+    <div className={store.typeList}>
+      {brands.length > 8 ? <input type="search" className={styles.checkRow} aria-label={searchLabel} placeholder={searchLabel} value={term} onChange={(e) => setTerm(e.target.value)} /> : null}
+      <div role="group" aria-label={label}>
+        {shown.map((b) => (
+          <label key={b.key} className={styles.checkRow}>
+            <input type="checkbox" checked={selected.includes(b.key)} onChange={() => onToggle(b.key)} />
+            <span>
+              {b.name} ({count(b.count)})
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -110,7 +134,7 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
   const activeType = types.find((ty) => ty.key === params.type);
   const anyPublished = facets.categories.some((c) => c.count > 0);
   const filtered = Boolean(
-    params.type || params.category || params.q || params.freeShipping || params.maxDays !== null || params.place !== null || params.priceMin !== null || params.priceMax !== null || Object.values(params.attrs).some((v) => v.length),
+    params.type || params.category || params.q || params.brands.length > 0 || params.freeShipping || params.maxDays !== null || params.place !== null || params.priceMin !== null || params.priceMax !== null || Object.values(params.attrs).some((v) => v.length),
   );
   const num = (v: string) => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Math.max(0, Number(v)));
   const applyPrice = () => {
@@ -129,6 +153,9 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
         patch: { attrs: { ...params.attrs, [f.key]: (params.attrs[f.key] ?? []).filter((x) => x !== key) } },
       });
     }
+  }
+  for (const b of params.brands) {
+    chips.push({ id: `brand:${b}`, label: `${t.brand}: ${facets.brands.find((x) => x.key === b)?.name ?? b}`, patch: { brands: params.brands.filter((x) => x !== b) } });
   }
   if (params.priceMin !== null || params.priceMax !== null) {
     chips.push({ id: "price", label: `${t.price}: ${params.priceMin ?? "…"}–${params.priceMax ?? "…"}`, patch: { priceMin: null, priceMax: null } });
@@ -250,6 +277,19 @@ export function LiveCatalog({ locale, dir, params, page, facets, bare = false }:
                 ))}
               </div>
             </Section>
+
+            {facets.brands.length > 0 || params.brands.length > 0 ? (
+              <Section title={t.brand} open count={params.brands.length}>
+                <BrandList
+                  brands={facets.brands}
+                  selected={params.brands}
+                  label={t.brand}
+                  searchLabel={t.searchButton}
+                  onToggle={(key) => go({ brands: params.brands.includes(key) ? params.brands.filter((b) => b !== key) : [...params.brands, key].sort() })}
+                  count={(n) => fmtNum(n, locale)}
+                />
+              </Section>
+            ) : null}
 
             {facets.filters.map((f) => {
               const selected = params.attrs[f.key] ?? [];

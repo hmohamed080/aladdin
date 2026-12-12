@@ -177,6 +177,7 @@ a.seller:focus-visible { outline: 2px solid var(--landing-accent-text); outline-
 .viewerBar button { position: static; }
 
 /* below the fold: video, files and other products */
+.tabbed { display: grid; gap: var(--space-6); min-width: 0; margin-block-end: var(--space-6); }
 .sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
 /* the shelves lose their frame here, like the other sections */
 .sections > section[aria-labelledby] { padding: 24px 0 0; border: 0; border-block-start: 1px solid var(--pdp-line); border-radius: 0; background: none; }

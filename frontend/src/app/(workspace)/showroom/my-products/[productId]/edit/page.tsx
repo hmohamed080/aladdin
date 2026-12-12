@@ -82,7 +82,7 @@ export default async function ShowroomEditProductPage({
       {sp.audiencesFailed ? (
         <p role="alert" className="rounded-sm border border-warning/40 bg-warning/10 px-md py-2 text-body text-warning">{t("showroomProducts.audience.saveFailed")}</p>
       ) : null}
-      {link ? <ProductLinkField path={link.path} code={link.code} /> : null}
+      {link ? <ProductLinkField code={link.code} /> : null}
       <ProductForm
         unified
         key={product.id}

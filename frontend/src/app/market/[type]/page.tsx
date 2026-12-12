@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { loadPublicFacets } from "@/server/queries/marketplace-public";
+import { BRAND_SLUG_RE } from "@/lib/marketplace/brand-slug";
+import { loadPublicFacets, loadPublicSeller } from "@/server/queries/marketplace-public";
+import { renderSellerStorefront } from "@/features/marketplace/live/seller-page";
 import MarketplacePage from "../page";
 
 export const dynamic = "force-dynamic";
@@ -10,11 +12,28 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** One product type of the catalogue, `/market/<type>`; the other filters stay in the query. Categories have no page. */
+/**
+ * `/market/<x>` is, in this order: a category (no page: back to the market), a product type (the catalogue for that
+ * type), a seller storefront, or a brand (the catalogue for that brand). The first that matches wins, so a brand never
+ * hides a type or a seller. The folders with a page of their own (`cart`, `checkout`, `orders`, ...) never reach this file.
+ * A name that is none of these shows the storefront's "not found" state.
+ */
 export default async function MarketplaceTypePage({ params, searchParams }: { params: Promise<{ type: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { type } = await params;
-  // `products` and `sellers` are folders with no page of their own.
-  if (!/^[a-z0-9_]{1,64}$/.test(type) || type === "products" || type === "sellers") notFound();
-  if ((await loadPublicFacets(null)).categories.some((c) => c.key === type)) redirect("/market");
-  return MarketplacePage({ searchParams: Promise.resolve({ ...(await searchParams), type }) });
+  // `/market/sellers` and `/market/products` no longer exist.
+  if (type === "products" || type === "sellers") notFound();
+  const isTypeKey = /^[a-z0-9_]{1,64}$/.test(type);
+  if (!isTypeKey && !BRAND_SLUG_RE.test(type)) notFound();
+  const facets = await loadPublicFacets(null);
+  if (facets.categories.some((c) => c.key === type)) redirect("/market");
+  if (isTypeKey && facets.categories.some((c) => c.types.some((t) => t.key === type))) {
+    return MarketplacePage({ searchParams: Promise.resolve({ ...(await searchParams), type }) });
+  }
+  // an underscore never appears in a seller or brand slug, so an unknown underscored key is simply not found
+  if (type.includes("_")) notFound();
+  if (await loadPublicSeller(type)) return renderSellerStorefront({ params: Promise.resolve({ slug: type }), searchParams });
+  if (facets.brands.some((b) => b.key === type)) {
+    return MarketplacePage({ searchParams: Promise.resolve({ ...(await searchParams), brand: type }) });
+  }
+  return renderSellerStorefront({ params: Promise.resolve({ slug: type }), searchParams });
 }

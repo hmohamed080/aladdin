@@ -44,7 +44,7 @@ function Suggestion({ card, locale }: { card: ShelfCard; locale: Locale }) {
   return (
     <article className={`${styles.sugg} ${opening.className}`} onClick={opening.onClick}>
       {opening.overlay}
-      <Link href={`/market/products/${card.slug}`} className={styles.suggMedia} aria-label={name}>
+      <Link href={`/market/${card.slug}/p`} className={styles.suggMedia} aria-label={name}>
         {card.imageId ? (
           // eslint-disable-next-line @next/next/no-img-element -- no-store media proxy
           <img src={imageSrc(card.imageId, "card")} alt="" loading="lazy" decoding="async" className={styles.cover} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -52,12 +52,12 @@ function Suggestion({ card, locale }: { card: ShelfCard; locale: Locale }) {
         {opening.probe}
       </Link>
       <div className={styles.suggBody}>
-        <h3><Link href={`/market/products/${card.slug}`} ref={openingLink}>{name}{opening.probe}</Link></h3>
+        <h3><Link href={`/market/${card.slug}/p`} ref={openingLink}>{name}{opening.probe}</Link></h3>
         <div className={styles.suggFoot}>
           <span className={styles.suggPrice}>
             {price === null ? <strong>—</strong> : <PriceParts value={price} locale={locale} />}
           </span>
-          <Link href={`/market/products/${card.slug}`} className={styles.suggCart} aria-label={`${t.viewProduct}: ${name}`}>
+          <Link href={`/market/${card.slug}/p`} className={styles.suggCart} aria-label={`${t.viewProduct}: ${name}`}>
             {opening.probe}
             {locale === "ar" ? <ChevronLeftIcon size={16} aria-hidden="true" /> : <ChevronRightIcon size={16} aria-hidden="true" />}
           </Link>
@@ -80,7 +80,7 @@ function LineRow({ line, locale, images, onQty, onRemove }: {
   const t = cartCopy[locale];
   const l = liveCartCopy[locale];
   const name = locale === "ar" ? line.name_ar || line.name_en : line.name_en || line.name_ar;
-  const href = `/market/products/${line.slug}`;
+  const href = `/market/${line.slug}/p`;
   const max = Math.max(1, line.available);
   const trash = <TrashIcon size={18} aria-hidden="true" />;
   return (

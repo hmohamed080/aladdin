@@ -82,7 +82,7 @@ describe("homepage: one canonical Landing", () => {
     state.items = [{ slug: "oak-panel", name_ar: "لوح بلوط", name_en: "Oak panel", seller_name: "معرض النيل", image_id: null, from_price_egp: "1200", variant_count: 1, in_stock: true, cart_sku: "OAK-1", product_type_key: "panels" }];
     const { container } = render(await RootPage({ searchParams: Promise.resolve({}) }));
     expect(container.querySelector('a[href="/market/cart"]')).toBeNull();
-    expect(container.querySelector('a[href="/market/panels/oak-panel"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/market/panels/oak-panel/p"]')).not.toBeNull();
     state.open = false;
     state.items = [];
   });
@@ -93,7 +93,7 @@ describe("homepage: one canonical Landing", () => {
     state.items = [{ slug: "oak-panel", name_ar: "لوح بلوط", name_en: "Oak panel", seller_name: "معرض النيل", image_id: null, from_price_egp: "1200", variant_count: 1, in_stock: true, cart_sku: "OAK-1", product_type_key: "panels" }];
     const { container } = render(await RootPage({ searchParams: Promise.resolve({}) }));
     expect(container.querySelector('a[href="/market/cart"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/market/panels/oak-panel"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/market/panels/oak-panel/p"]')).not.toBeNull();
     expect(container.textContent).toContain("لوح بلوط");
     state.open = false;
     state.ordering = false;

@@ -63,7 +63,7 @@ export default async function EditMarketplaceProductPage({
           {t.form.unitsFailed}
         </p>
       ) : null}
-      {link ? <ProductLinkField path={link.path} code={link.code} /> : null}
+      {link ? <ProductLinkField code={link.code} /> : null}
       <ProductForm
         key={product.id}
         organizationId={org.organizationId}

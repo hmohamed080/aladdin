@@ -1,5 +1,7 @@
 "use client";
 
+import { brandSlug } from "@/lib/marketplace/brand-slug";
+import { catalogPath } from "@/lib/marketplace/product-link";
 import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -95,7 +97,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const p = copy[locale];
   const price = variant ? Number(variant.price_egp) : null;
   const canOrder = Boolean(variant) && isMarketplaceOrderingEnabled() && !ownShowroom;
-  const sellerHref = product.seller_slug ? `/market/sellers/${product.seller_slug}` : null;
+  const sellerHref = product.seller_slug ? `/market/${product.seller_slug}` : null;
   const specs = [...product.attributes, ...(variant?.attributes ?? [])];
   // measurements stay in the table: a bare number on a chip says nothing
   const chips = specs.filter((a) => a.data_type !== "measurement" && a.value !== false).slice(0, 3);
@@ -117,6 +119,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
   const typeHref = `/market/${product.product_type_key}`;
+  const brandSlugOf = brandSlug(product.brand);
+  const brandHref = brandSlugOf ? catalogPath(`brand=${brandSlugOf}`) : null;
   // Noon's "Delivery information": when it arrives, what it costs, and whether it is free; kept in the information column
   const arrival = terms && terms.status !== "not_available" ? (estimateText(terms, locale) ?? (terms.earliest ? d.getBy(dateRangeText(terms.earliest, terms.latest, locale)) : null)) : null;
   const fee = terms && !shipsFree ? feeText(terms, locale) : null;
@@ -225,10 +229,17 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </span>
             </div>
           </div>
-          <Link href={product.brand ? `/market?q=${encodeURIComponent(product.brand)}` : typeHref} className={styles.brandLink}>
-            {product.brand || typeName}
-            <Sep size={16} aria-hidden="true" />
-          </Link>
+          {/* above the title, on every product page: the brand the seller typed, leading to its page (/market/<brand>), as Noon does */}
+          {product.brand ? (
+            brandHref ? (
+              <Link href={brandHref} className={styles.brandLink}>
+                {product.brand}
+                <Sep size={16} aria-hidden="true" />
+              </Link>
+            ) : (
+              <span className={styles.brandLink}>{product.brand}</span>
+            )
+          ) : null}
           <h1 className={styles.title} data-plain>{title}</h1>
           <WishlistButton key={product.slug} slug={product.slug} title={title} locale={locale} wide />
           {reviews && reviews.count > 0 && reviews.average !== null ? (
@@ -392,6 +403,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
 
       </div>
 
+      {/* the tab bar sticks only while its own sections are in view, so it leaves once the ratings are passed */}
+      <div className={styles.tabbed}>
       <nav className={styles.tabs} aria-label={p.tabs}>
         <a href="#pdp-overview" aria-current={tab === "overview" ? "true" : undefined}>{p.overview}</a>
         <a href="#pdp-reviews" aria-current={tab === "reviews" ? "true" : undefined}>{p.ratingsTab}</a>
@@ -420,8 +433,12 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </section>
           ) : null}
           <ReviewsSection id="pdp-reviews" className={`${styles.column} ${styles.box}`} reviews={reviews} locale={locale} />
-          {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
-            <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
+      </div>
+      </div>
+
+      <div className={styles.sections}>
+          {([["pdp-related", p.related, related], ["pdp-also", p.also, also]] as const).map(([id, heading, items]) => (
+            <Shelf key={id} id={id} title={heading} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
       </div>
 

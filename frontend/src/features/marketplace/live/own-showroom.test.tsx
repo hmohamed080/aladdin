@@ -101,7 +101,7 @@ describe("the quick add (+) on a compact card", () => {
 
   it("opens the product page when there are several variants, and is disabled when out of stock", () => {
     const { rerender } = render(wrap(guest, <CartAddButton slug="p-a" sku={null} inStock quick />));
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/market/products/p-a");
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/market/p-a/p");
     rerender(wrap(guest, <CartAddButton slug="p-a" sku="A" inStock={false} quick />));
     expect(screen.getByRole("button")).toBeDisabled();
   });
