@@ -224,9 +224,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </span>
             </div>
           </div>
-          {/* the line above the title is the seller (it leads to the storefront); the brand is one of the specifications below */}
-          <Link href={sellerHref ?? typeHref} className={styles.brandLink}>
-            {sellerHref ? product.seller_name : typeName}
+          {/* the line above the title is the product type the seller chose (its catalogue page, /market/<type>); the brand is only a specification below */}
+          <Link href={typeHref} className={styles.brandLink}>
+            {typeName}
             <Sep size={16} aria-hidden="true" />
           </Link>
           <h1 className={styles.title} data-plain>{title}</h1>
