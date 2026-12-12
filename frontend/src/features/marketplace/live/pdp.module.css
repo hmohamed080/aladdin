@@ -145,18 +145,7 @@
 .sections:not(:empty) { padding-block-start: var(--space-5); border-block-start: 1px solid var(--pdp-line); }
 .column { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0; scroll-margin-block-start: 16px; }
 .column h2 { margin: 0; font-size: 1.375rem; font-weight: 700; }
-.columnHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.columnHead a { color: var(--landing-accent-text); font-size: 1rem; font-weight: 700; }
-/* a shelf: one row that scrolls sideways */
-.cards { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 14px; margin: 0; padding: 0 0 8px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; }
-.cards li { scroll-snap-align: start; }
-.cards a { display: grid; gap: 8px; height: 100%; align-content: start; padding: 8px 8px 12px; border: 1px solid var(--pdp-line); border-radius: 12px; background: var(--pdp-surface); color: inherit; transition: box-shadow .2s ease; }
-.cards a:hover { box-shadow: 0 6px 20px color-mix(in srgb, var(--landing-navy) 10%, transparent); }
-.cards a > img, .cards a > span { width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; background: var(--pdp-tint); }
-.cards a > span { display: grid; place-items: center; }
-.cards a > span img { width: 40%; height: auto; opacity: .3; }
-.cards strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .9375rem; line-height: 1.6; }
-.cards em { color: var(--landing-accent-text); font-style: normal; font-weight: 700; font-size: 1.125rem; }
+.video { max-width: 760px; }
 
 .stickyBar { display: none; }
 
@@ -176,7 +165,6 @@
   .pinned { position: static; }
   .thumbs li, .thumbs button { width: 60px; }
   .thumbs button { height: 60px; }
-  .cards { grid-auto-columns: 44%; }
   .pdp { padding-block-end: 88px; }
   .stickyBar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 30; display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-block-start: 1px solid var(--pdp-line); background: var(--pdp-surface); }
   .stickyBar .price strong { font-size: 1.375rem; }

@@ -140,4 +140,6 @@ div.contained.contained { --landing-preview-container-max: var(--market-containe
   --accent-solid: var(--landing-navy); --accent: var(--landing-accent-text); --on-accent: var(--landing-cream);
   --accent-edge: var(--landing-navy); --focus: var(--landing-accent-text);
 }
+/* here --lumen is navy, so the app-wide highlight (dark text on --lumen) would hide the selected words */
+.inner.inner ::selection { background: var(--landing-sand); color: var(--landing-navy); }
 .inner.inner > main { max-width: var(--market-container); padding-inline: var(--market-gutter); padding-block: var(--space-3) var(--space-5); color: var(--landing-navy); }

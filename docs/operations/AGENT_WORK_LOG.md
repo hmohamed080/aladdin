@@ -5,6 +5,18 @@
 - New uploads only: WebP sizes encode at quality 88 (was 80); video transcodes use CRF 20 (was 22), after the backend is deployed. Existing files are not re-encoded.
 - Not changed: the built-in artwork under `public/` is 900 px and heavily compressed; it needs higher-resolution originals.
 
+## 2026-12-10 - One product card and one arrow behaviour across the market
+
+- Branch `style/market-task1210`. Owner request: apply the cart's "Recommended for you" card to every place like it. `ProductCard` now has one look (the `compact` and `shelf` props are gone) on the home rails, search and category grid, showroom page, cart shelf and product page. The product page's two related rows use the cart's `Shelf` (`live/product-shelf.tsx`) with "View all"; `related-column.tsx` is removed. Home rails and the shelf share `live/use-row-ends.ts`: arrows off at the first and last card, hidden when everything fits, one full row per press.
+- Behaviour changes to review: colour dots no longer show on cards (the owner had asked to keep them on the home rails on 2026-12-09); one status line per card (low stock, then not delivered, then ETA, then pickup); the quick "+" replaces the full-width add button on search and showroom pages; the home rails' price is no longer red. The offers and recently viewed cards keep their design and gain the small currency and the opening spinner.
+- Checks: `tsc` clean, ESLint 0 errors (6 warnings, unchanged), Vitest `src/features/marketplace` + `src/app/market` 432 passed; browser run in Arabic on desktop (home, category, product, showroom). NOT checked: English LTR, phones. One product's main photo answers 404 locally.
+
+## 2026-12-10 - Cart page like Noon, recommendation shelf, clickable product cards
+
+- Branch `style/market-task1210` (from `main`). Owner requests with Noon references. Removed the "Offers" link from the market category bar. Cart page: empty state with a brand-palette illustration (`public/landing-brand/empty-cart.webp`) and "Recently viewed"; new filled layout with delivery choice and details; "Recommended for you" shelf (4 per view, arrows disabled at the ends, up to 44 products so at most 10 presses). Selected text is visible again in the inner market frame.
+- Product cards: a click anywhere on a card opens the product, with a spinner inside the card (`live/card-opening.tsx`, `useLinkStatus`); this applies to every `ProductCard`, not only the cart. On the shelf, free delivery sits on the photo and each card shows one status line (low stock, then not delivered, then ETA, then pickup) so the cards stay equal.
+- Checks: `tsc` clean, ESLint 0 errors (6 warnings, unchanged), Vitest `src/features/marketplace` + `src/app/market` 431 passed; browser run in Arabic on desktop. NOT checked: English LTR, phones, arrow hover.
+- Open: the product page logs a React `key` warning from `MarketplaceShell` (not investigated).
 ## 2026-12-10 - Shorter Marketplace addresses
 
 - Branch `feat/product-url-by-type`. Owner request: the product page is `/market/<type>/<slug>`, a product type is `/market/<type>` (no `?type=`), and categories have no page of their own (the category crumb is removed from the product page; category row headings on the market home are no longer links).

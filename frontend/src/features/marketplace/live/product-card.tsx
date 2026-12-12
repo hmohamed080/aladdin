@@ -2,20 +2,20 @@
 
 import { productPagePath } from "@/lib/marketplace/product-link";
 import Link from "next/link";
-import { useEffect, useState, type PointerEvent } from "react";
+import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
-import { BadgeCheckFilledIcon, ChevronLeftIcon, ChevronRightIcon, PackageIcon, TruckIcon } from "@/components/ui/icons";
+import { BadgeCheckFilledIcon, ChevronLeftIcon, ChevronRightIcon, PackageIcon, StarIcon, TruckIcon } from "@/components/ui/icons";
 import type { Locale } from "../marketplace-types";
+import { useCardOpening } from "./card-opening";
 import { CartAddButton } from "./cart-add-button";
 import { estimateText } from "./delivery-model";
 import { useMarketplaceImageSrc, useMarketplaceImageSrcSet } from "./image-urls";
-import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
+import { fmtNum, liveCopy } from "./live-copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { labelOf } from "./live-format";
 import { RatingChip, compactCount } from "./rating";
 import { ratingCopy } from "./rating-copy";
 import type { BuyerPlace, PublicCard } from "./public-contract";
-import cart from "../marketplace.module.css";
 import styles from "../marketplace-v2.module.css";
 
 /** `?gov=&area=` of the buyer's place, carried to the product page so its delivery block opens on the same place. */
@@ -44,6 +44,13 @@ export function OfficialBadge({ locale, href }: { locale: Locale; href?: string 
   );
 }
 
+/** A card's price: the currency small beside a large amount. */
+export function PriceParts({ value, locale }: { value: number; locale: Locale }) {
+  const currency = <small>{locale === "ar" ? "ج.م" : "EGP"}</small>;
+  const amount = <strong>{fmtNum(value, locale)}</strong>;
+  return locale === "ar" ? <>{amount} {currency}</> : <>{currency} {amount}</>;
+}
+
 /** How long each photo stays while the pointer rests on a card. */
 const FLIP_MS = 1200;
 
@@ -52,7 +59,7 @@ const FLIP_MS = 1200;
  * (automatic, a fade) and has Noon-style grey arrows and dots to pick one by hand; leaving the card shows the cover again.
  * The other photos load on the first hover, never with the grid.
  */
-function CardMedia({ item, locale, href, title }: { item: PublicCard; locale: Locale; href: string; title: string }) {
+function CardMedia({ item, locale, href, title, probe }: { item: PublicCard; locale: Locale; href: string; title: string; probe: ReactNode }) {
   const t = liveCopy[locale];
   const imageSrc = useMarketplaceImageSrc();
   const imageSrcSet = useMarketplaceImageSrcSet();
@@ -115,6 +122,7 @@ function CardMedia({ item, locale, href, title }: { item: PublicCard; locale: Lo
             <PackageIcon size={40} />
           </span>
         )}
+        {probe}
       </Link>
       {several ? (
         <>
@@ -136,49 +144,46 @@ function CardMedia({ item, locale, href, title }: { item: PublicCard; locale: Lo
 }
 
 /**
- * Amazon-sized product card (browse-only): image (with the official-store mark of a verified showroom), name, price, free-shipping
- * mark, the delivery estimate and «Only N left» from 3 units or fewer. No «in stock» label (a product with no units is
- * withdrawn from the catalog), no «sold by» sentence, no rating (ratings come later). Everything shown is database output.
+ * The one product card of the Marketplace (rails, shelves, search, showroom page): tall photo with the official-store and
+ * free-delivery marks and the quick add on it, then name, rating, price, type and ONE status line («only N left», else
+ * not delivered, else the estimate, else pickup), so every card in a row has the same height. The product page has the
+ * rest. Everything shown is database output.
  */
-export function ProductCard({ item, locale, place, compact = false }: { item: PublicCard; locale: Locale; place?: BuyerPlace | null; /** the home rails: same details, dressed like the offers cards (framed photo, bold name, red price) */ compact?: boolean }) {
+export function ProductCard({ item, locale, place }: { item: PublicCard; locale: Locale; place?: BuyerPlace | null }) {
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
   const title = labelOf(item, locale);
   const href = `${productPagePath(item.slug, item.product_type_key)}${placeQuery(place)}`;
   const eta = estimateText(item.delivery, locale);
   const notDelivered = item.delivery?.status === "not_available";
+  const { link: openingLink, ...opening } = useCardOpening(locale);
   return (
-    <article className={compact ? `${styles.card} ${styles.compact}` : styles.card} data-product-type={item.product_type_key}>
+    <article className={`${styles.card} ${opening.className}`} data-product-type={item.product_type_key} onClick={opening.onClick}>
+      {opening.overlay}
       <div className={styles.mediaBox}>
-        <CardMedia item={item} locale={locale} href={href} title={title} />
-        {item.seller_official ? (
+        <CardMedia item={item} locale={locale} href={href} title={title} probe={opening.probe} />
+        {item.seller_official || item.free_shipping ? (
           <span className={styles.officialTag}>
-            <OfficialBadge locale={locale} />
+            {item.seller_official ? <OfficialBadge locale={locale} /> : null}
+            {item.free_shipping ? (
+              <span className={styles.freeBadge}>
+                <TruckIcon size={14} aria-hidden="true" />
+                {d.freeShipping}
+              </span>
+            ) : null}
           </span>
         ) : null}
-      {compact && isMarketplaceOrderingEnabled() ? (
-        <div className={styles.quickAdd}>
-          <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={styles.quick} doneClassName={styles.quickDone} quick />
-        </div>
-      ) : null}
+        {isMarketplaceOrderingEnabled() ? (
+          <div className={styles.quickAdd}>
+            <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={styles.quick} doneClassName={styles.quickDone} quick />
+          </div>
+        ) : null}
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <Link href={href}>{title}</Link>
+          <Link href={href} ref={openingLink}>{title}{opening.probe}</Link>
         </h3>
-        <p className={styles.meta}>
-          {labelOf({ name_ar: item.product_type_name_ar, name_en: item.product_type_name_en }, locale)}
-          {item.variant_count > 1 ? ` · ${t.variants(fmtNum(item.variant_count, locale))}` : ""}
-        </p>
-        <div className={styles.dotsRow}>
-          {item.colors?.length ? (
-            <ul className={cart.dots} aria-hidden="true">
-              {item.colors.slice(0, 8).map((hex) => (
-                <li key={hex} className={cart.dot} style={{ background: hex }} />
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        {/* an unrated product says so, so the prices stay level across a row */}
         <div className={styles.ratingRow}>
           <RatingChip
             average={item.rating_avg}
@@ -186,32 +191,31 @@ export function ProductCard({ item, locale, place, compact = false }: { item: Pu
             locale={locale}
             label={ratingCopy[locale].chipLabel(fmtNum(item.rating_avg ?? 0, locale), compactCount(item.rating_count ?? 0, locale))}
           />
+          {!item.rating_count ? (
+            <span className={styles.unrated}><StarIcon size={14} aria-hidden="true" />{ratingCopy[locale].none}</span>
+          ) : null}
         </div>
         {item.from_price_egp !== null ? (
           <p className={styles.price}>
             {item.variant_count > 1 ? <span className={styles.from}>{t.from}</span> : null}
-            <strong>{fmtEgp(Number(item.from_price_egp), locale)}</strong>
+            <PriceParts value={Number(item.from_price_egp)} locale={locale} />
           </p>
         ) : null}
-        {item.free_shipping ? (
-          <span className={styles.freeBadge}>
-            <TruckIcon size={14} aria-hidden="true" />
-            {d.freeShipping}
-          </span>
-        ) : null}
-        {eta ? (
+        <p className={styles.meta}>
+          {labelOf({ name_ar: item.product_type_name_ar, name_en: item.product_type_name_en }, locale)}
+          {item.variant_count > 1 ? ` · ${t.variants(fmtNum(item.variant_count, locale))}` : ""}
+        </p>
+        {item.stock_left ? (
+          <p className={styles.lowStock}>{d.onlyLeft(fmtNum(item.stock_left, locale))}</p>
+        ) : notDelivered ? (
+          <p className={styles.pickup}>{d.notDelivered}</p>
+        ) : eta ? (
           <p className={styles.estimate}>
             <TruckIcon size={14} aria-hidden="true" />
             {eta}
           </p>
-        ) : null}
-        {notDelivered ? <p className={styles.pickup}>{d.notDelivered}</p> : null}
-        {item.delivery?.pickup_available ? <p className={styles.pickup}>{d.pickup}</p> : null}
-        {item.stock_left ? <p className={styles.lowStock}>{d.onlyLeft(fmtNum(item.stock_left, locale))}</p> : null}
-        {!compact && isMarketplaceOrderingEnabled() ? (
-          <div className={styles.cardAction}>
-            <CartAddButton slug={item.slug} sku={item.cart_sku} inStock={item.in_stock} sellerSlug={item.seller_slug} className={cart.cardCart} doneClassName={cart.cardCartDone} />
-          </div>
+        ) : item.delivery?.pickup_available ? (
+          <p className={styles.pickup}>{d.pickup}</p>
         ) : null}
       </div>
     </article>

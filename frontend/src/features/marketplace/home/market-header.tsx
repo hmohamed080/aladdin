@@ -20,8 +20,8 @@ import { useNow } from "./use-now";
 import styles from "./market-frame.module.css";
 
 const copy = {
-  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", account: "حسابي", signIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", categories: "الأقسام", offers: "العروض", myAccount: "حسابي", signOut: "تسجيل الخروج", register: "إنشاء حساب", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", prev: "أقسام سابقة", next: "أقسام تانية" },
-  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", account: "Account", signIn: "Sign in", help: "Help", cart: "Cart", categories: "Categories", offers: "Offers", myAccount: "My account", signOut: "Sign out", register: "Create account", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms", prev: "Previous categories", next: "More categories" },
+  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", account: "حسابي", signIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", categories: "الأقسام", myAccount: "حسابي", signOut: "تسجيل الخروج", register: "إنشاء حساب", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", prev: "أقسام سابقة", next: "أقسام تانية" },
+  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", account: "Account", signIn: "Sign in", help: "Help", cart: "Cart", categories: "Categories", myAccount: "My account", signOut: "Sign out", register: "Create account", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms", prev: "Previous categories", next: "More categories" },
 } as const;
 
 /** One glyph per product type; a type without one shows the package. */
@@ -74,7 +74,7 @@ function Menu({ icon: Glyph, title, links, signOutLabel }: { icon: Icon; title: 
 }
 
 /** The Marketplace storefront header: deals strip (only while published), logo, search, account, help, cart, categories. */
-export function MarketHeader({ locale, q, categories, activeType, hasOffers, dealsBar, dealsBarStyle, dealsBarId = "deals-bar", selected, menus, drawer = false, logoHref = "/market" }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; hasOffers: boolean; dealsBar: DealsBar | null; dealsBarStyle?: BlockStyle; /** builder preview only */ dealsBarId?: string; selected?: string | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean; /** the market home itself points the logo at the landing page */ logoHref?: string }) {
+export function MarketHeader({ locale, q, categories, activeType, dealsBar, dealsBarStyle, dealsBarId = "deals-bar", selected, menus, drawer = false, logoHref = "/market" }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; dealsBar: DealsBar | null; dealsBarStyle?: BlockStyle; /** builder preview only */ dealsBarId?: string; selected?: string | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean; /** the market home itself points the logo at the landing page */ logoHref?: string }) {
   const t = copy[locale];
   const now = useNow();
   const cart = useLiveCart();
@@ -189,7 +189,6 @@ export function MarketHeader({ locale, q, categories, activeType, hasOffers, dea
             </div>
           );
         })}
-        {hasOffers ? <Link href="/market#offers" className={styles.category}><TagIcon className={styles.twoTone} size={24} weight="duotone" aria-hidden="true" />{t.offers}</Link> : null}
       </nav>
       <button type="button" className={styles.barArrow} aria-label={t.next} onClick={() => slide(true)}><CaretRightIcon size={16} className={styles.flip} aria-hidden="true" /></button>
       </div></div></div>}

@@ -49,7 +49,7 @@ export async function ProductView({ params, searchParams }: { params: Promise<{ 
   ]);
   const similar = (related?.items ?? []).filter((item) => item.slug !== product.slug);
   const [hasPdf, video, warrantyMonths, units, reviews] = await Promise.all([publicMarketplacePdfExists(slug), loadPublicMarketplaceVideo(slug), loadPublicWarranty(slug), loadPublicUnits(slug), loadPublicReviews(slug)]);
-  const images = await marketplacePublicImageUrls(await getServerSupabase(), [...product.images, ...similar].map((image) => image.image_id));
+  const images = await marketplacePublicImageUrls(await getServerSupabase(), [...product.images.map((image) => image.image_id), ...similar.flatMap((item) => item.image_ids ?? [item.image_id])]);
   return (
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell {...frame}>

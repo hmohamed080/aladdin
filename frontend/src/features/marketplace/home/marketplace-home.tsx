@@ -23,8 +23,8 @@ import styles from "./marketplace-home.module.css";
 export type MarketplaceHomeProps = MarketplaceHomeData & { locale: Locale; /** builder preview only: the picked block */ selected?: string | null };
 
 const copy = {
-  ar: { prev: "السابق", next: "التالي", recent: "شاهدتها مؤخرًا", categories: "تسوق حسب القسم", newest: "وصل حديثًا", showrooms: "معارض موثّقة", all: "عرض الكل", ends: "ينتهي خلال", d: "يوم", h: "ساعة", m: "دقيقة", ended: "انتهى العرض", shortcuts: "اختصارات", title: "الماركت", email: "اكتب بريدك الإلكتروني", subscribe: "اشترك", demo: "ده محتوى تجريبي: الاشتراك لسه مش متاح.", empty: "القسم ده فاضي دلوقتي" },
-  en: { prev: "Previous", next: "Next", recent: "Recently viewed", categories: "Shop by category", newest: "New arrivals", showrooms: "Verified showrooms", all: "See all", ends: "Ends in", d: "d", h: "h", m: "m", ended: "Offer ended", shortcuts: "Shortcuts", title: "Marketplace", email: "Enter your email", subscribe: "Subscribe", demo: "Sample content: subscribing is not available yet.", empty: "Nothing to show in this section yet" },
+  ar: { prev: "السابق", next: "التالي", recent: "شاهدتها مؤخرًا", categories: "تسوق حسب القسم", newest: "وصل حديثًا", showrooms: "معارض موثّقة", ends: "ينتهي خلال", d: "يوم", h: "ساعة", m: "دقيقة", ended: "انتهى العرض", shortcuts: "اختصارات", title: "الماركت", email: "اكتب بريدك الإلكتروني", subscribe: "اشترك", demo: "ده محتوى تجريبي: الاشتراك لسه مش متاح.", empty: "القسم ده فاضي دلوقتي" },
+  en: { prev: "Previous", next: "Next", recent: "Recently viewed", categories: "Shop by category", newest: "New arrivals", showrooms: "Verified showrooms", ends: "Ends in", d: "d", h: "h", m: "m", ended: "Offer ended", shortcuts: "Shortcuts", title: "Marketplace", email: "Enter your email", subscribe: "Subscribe", demo: "Sample content: subscribing is not available yet.", empty: "Nothing to show in this section yet" },
 } as const;
 
 const SHORTCUT_ICONS: Record<ShortcutIcon, ComponentType<{ size?: number; weight?: "duotone"; "aria-hidden"?: "true" }>> = {
@@ -127,16 +127,15 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
       {cards.map((card) => <li key={card.key}><HomeProductCard card={card} locale={locale} wishlist={demo} /></li>)}
     </Rail>
   );
-  // the live catalog rails keep every detail of the catalog card, dressed like the offers cards
+  // the live catalog rails use the catalog card
   const catalogRail = (items: PublicCard[], name: string) => (
     <Rail label={name} prev={t.prev} next={t.next} dir={dir}>
-      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} compact /></li>)}
+      {items.map((item) => <li key={item.slug}><ProductCard item={item} locale={locale} /></li>)}
     </Rail>
   );
-  const head = (id: string, title: string, href?: string) => (
+  const head = (id: string, title: string) => (
     <div className={styles.head}>
       <h2 id={id}>{title}</h2>
-      {href ? <Link href={href} className={styles.seeAll}>{t.all}<Arrow size={16} /></Link> : null}
     </div>
   );
 

@@ -3,12 +3,8 @@ import type { Locale } from "./marketplace-types";
 type CartCopy = {
   title: string;
   subtitle: string;
-  breadcrumbCart: string;
   itemsTitle: (n: number) => string;
-  colProduct: string;
   colUnitPrice: string;
-  colQty: string;
-  colTotal: string;
   seller: string;
   sku: string;
   color: string;
@@ -22,15 +18,14 @@ type CartCopy = {
   bestSellers: string;
   offers: string;
   offerBadge: string;
-  viewAll: string;
   prev: string;
   next: string;
   summary: string;
-  itemsTotal: (n: number) => string;
+  subtotal: string;
+  countItems: (n: number) => string;
   deliveryFee: string;
   deliveryFeeHint: string;
   orderTotal: string;
-  orderTotalNote: string;
   method: string;
   delivery: string;
   deliveryDesc: string;
@@ -42,12 +37,12 @@ type CartCopy = {
   chooseGovernorate: string;
   chooseArea: string;
   notAvailable: string;
-  needArea: string;
   checkout: string;
   checkoutNext: string;
   continueShopping: string;
   emptyTitle: string;
-  emptyText: string;
+  startShopping: string;
+  recentlyViewed: string;
   currency: string;
   previewNote: string;
   added: string;
@@ -63,12 +58,8 @@ export const cartCopy = {
   ar: {
     title: "السلة",
     subtitle: "راجع منتجاتك قبل إتمام الطلب",
-    breadcrumbCart: "السلة",
     itemsTitle: (n) => `المنتجات في السلة (${n})`,
-    colProduct: "المنتج",
     colUnitPrice: "السعر (للوحدة)",
-    colQty: "الكمية",
-    colTotal: "الإجمالي",
     seller: "البائع",
     sku: "SKU",
     color: "اللون",
@@ -83,19 +74,18 @@ export const cartCopy = {
       ["ضمان الجودة", "منتجات أصلية ومعتمدة"],
       ["دعم فني متخصص", "مساعدة في اختيار المنتجات"],
     ],
-    alsoLike: "قد تعجبك أيضًا",
+    alsoLike: "مقترحة لك",
     bestSellers: "الأكثر مبيعًا",
     offers: "عروض وخصومات",
     offerBadge: "عرض",
-    viewAll: "عرض الكل",
     prev: "السابق",
     next: "التالي",
     summary: "ملخص الطلب",
-    itemsTotal: (n) => `إجمالي المنتجات (${n})`,
+    subtotal: "إجمالي المنتجات",
+    countItems: (n) => `عدد المنتجات: ${n}`,
     deliveryFee: "رسوم التوصيل",
     deliveryFeeHint: "تُحسب حسب المنطقة التي تختارها",
     orderTotal: "إجمالي الطلب",
-    orderTotalNote: "المنتجات + رسوم التوصيل",
     method: "طريقة الاستلام",
     delivery: "التوصيل",
     deliveryDesc: "توصيل إلى عنوانك في جميع المحافظات",
@@ -107,12 +97,12 @@ export const cartCopy = {
     chooseGovernorate: "اختر المحافظة",
     chooseArea: "اختر المنطقة",
     notAvailable: "التوصيل غير متاح لهذه المنطقة حاليًا",
-    needArea: "اختر المحافظة والمنطقة لتظهر رسوم التوصيل",
     checkout: "إتمام الطلب",
     checkoutNext: "خطوة إتمام الطلب قيد الإعداد — لم يتم إرسال أي طلب.",
     continueShopping: "متابعة التسوق",
-    emptyTitle: "السلة فارغة",
-    emptyText: "لم تضف أي منتجات بعد. تصفح السوق وأضف ما يناسبك.",
+    emptyTitle: "سلة التسوق فارغة حاليًا.",
+    startShopping: "ابدأ التسوق",
+    recentlyViewed: "شوهدت مؤخرًا",
     currency: "ج.م",
     previewNote: "معاينة — المنتجات والأسعار ورسوم التوصيل بيانات تجريبية، ولا يتم إرسال أي طلب.",
     added: "تمت الإضافة إلى السلة",
@@ -126,12 +116,8 @@ export const cartCopy = {
   en: {
     title: "Cart",
     subtitle: "Review your products before placing the order",
-    breadcrumbCart: "Cart",
     itemsTitle: (n) => `Items in cart (${n})`,
-    colProduct: "Product",
     colUnitPrice: "Unit price",
-    colQty: "Quantity",
-    colTotal: "Total",
     seller: "Seller",
     sku: "SKU",
     color: "Color",
@@ -146,19 +132,18 @@ export const cartCopy = {
       ["Quality assurance", "Original, certified products"],
       ["Specialist support", "Help choosing products"],
     ],
-    alsoLike: "You may also like",
+    alsoLike: "Recommended for you",
     bestSellers: "Best sellers",
     offers: "Deals and offers",
     offerBadge: "Offer",
-    viewAll: "View all",
     prev: "Previous",
     next: "Next",
     summary: "Order summary",
-    itemsTotal: (n) => `Products total (${n})`,
+    subtotal: "Subtotal",
+    countItems: (n) => (n === 1 ? "1 item" : `${n} items`),
     deliveryFee: "Delivery fee",
     deliveryFeeHint: "Calculated by the area you choose",
     orderTotal: "Order total",
-    orderTotalNote: "Products + delivery fee",
     method: "Receiving method",
     delivery: "Delivery",
     deliveryDesc: "Delivered to your address in all governorates",
@@ -170,12 +155,12 @@ export const cartCopy = {
     chooseGovernorate: "Choose governorate",
     chooseArea: "Choose area",
     notAvailable: "Delivery is not available to this area right now",
-    needArea: "Choose a governorate and area to see the delivery fee",
     checkout: "Place order",
     checkoutNext: "The checkout step is being prepared — no order was sent.",
     continueShopping: "Continue shopping",
-    emptyTitle: "Your cart is empty",
-    emptyText: "You have not added any products yet. Browse the marketplace and add what you need.",
+    emptyTitle: "Your shopping cart is empty, for now.",
+    startShopping: "Start shopping",
+    recentlyViewed: "Recently Viewed",
     currency: "EGP",
     previewNote: "Preview — products, prices and delivery fees are sample data, and no order is sent.",
     added: "Added to cart",
