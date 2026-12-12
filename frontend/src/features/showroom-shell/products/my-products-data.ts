@@ -16,6 +16,7 @@ type CatalogItem = {
   name_en: string;
   status: string;
   visible_to_b2b: boolean;
+  review_status: "pending" | "approved" | "rejected";
   code: string | null;
   from_price: number | null;
   type_name_ar: string;
@@ -67,6 +68,7 @@ export async function loadMyProductsBatch(
     status: r.visible_to_b2b ? "published" : "draft",
     archivedAt: r.status === "archived" ? "archived" : null,
     version: 0,
+    reviewStatus: r.review_status,
     imageUrl: r.cover_key ? (urls.get(r.cover_key) ?? null) : null,
     sizeLabel: null,
     weightKg: null,

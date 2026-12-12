@@ -128,6 +128,25 @@ describe("OwnProductsResults", () => {
     expect(archived!.getAttribute("data-status")).toBe("archived");
   });
 
+  it("disables the switch and says why until the product is approved", () => {
+    wrap(
+      <OwnProductsResults
+        products={[card({ id: "p", status: "draft", reviewStatus: "pending" }), card({ id: "r", status: "draft", reviewStatus: "rejected" }), card({ id: "h", status: "draft", reviewStatus: "approved" })]}
+        total={3}
+        filters={{}}
+        initialView="grid"
+        canWrite
+        canPublish
+      />,
+    );
+    const [pending, rejected, hidden] = screen.getAllByTestId("my-products-card");
+    expect((within(pending!).getByRole("switch") as HTMLButtonElement).disabled).toBe(true);
+    expect(within(pending!).getByText("Shows after admin approval")).toBeTruthy();
+    expect(within(rejected!).getByText("Not approved by the admin")).toBeTruthy();
+    expect((within(hidden!).getByRole("switch") as HTMLButtonElement).disabled).toBe(false);
+    expect(within(hidden!).queryByTestId("active-switch-hint")).toBeNull();
+  });
+
   it("the switch submits the matching transition with the version", async () => {
     results();
     const [active, inactive] = screen.getAllByTestId("my-products-card");

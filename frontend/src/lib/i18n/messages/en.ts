@@ -4444,6 +4444,7 @@ export const en = {
     chipAll: "All",
     manageImages: "Manage photos",
     activeSwitch: "Visible in Browse products",
+    switchBlocked: { pending: "Shows after admin approval", rejected: "Not approved by the admin" },
     tipsTitle: "Tips for adding a product",
     statusTitle: "Product status",
     offerActive: "Active offer",
