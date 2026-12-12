@@ -9203,3 +9203,10 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Owner request: the whole product page body should look like Noon. Flat page sheet (no framed cards), pill tabs (Product overview / Ratings & reviews) that scroll to their sections, delivery information block, variant photo tiles, one overview section with description and a two-column spec table, reviews as summary plus list side by side, uppercase muted sub-headings, hairline dividers. No schema change.
 - Not copied on purpose: old price / discount badge (no such data exists).
 - Tests (438), typecheck and lint ran locally; Arabic and English seen in a browser at 1440px, mobile not checked.
+
+## 2026-12-12 - Seller row on the product page shows the seller's logo
+
+- Owner decision (this session): a seller's business logo may be shown publicly, in the seller row of the product page. It is the "later, separately approved decision" left open in `20261015090043`.
+- Migration `20261212090001_marketplace_public_seller_logo.sql`: `public.marketplace_public_seller_logo_ref(text)`, SECURITY DEFINER, service role only; answers only while the Marketplace is open, the slug is an enabled public seller and the current image is `ready`. The bucket stays private, no storage policy changed. Permission contract `20261212090001.json` derived by hand; pgTAP `480`. NOT applied to any hosted database; pgTAP not run locally (no Docker), CI `supabase-rls` is the authority. `database.types.ts` not regenerated (the helper calls the RPC untyped).
+- App: `server/media/seller-logo.ts` + route `/market/sellers/<slug>/logo` (bytes proxy, browser cache 5 minutes, same hardening headers as `/market/media`); the product page asks for the logo and falls back to the shop mark when there is none. Route unit test added.
+- Also this session: product page restyled after Noon (flat sheet, pill tabs, delivery information), cart control (Add to cart, three dots, stepper) with an "In Your Cart" tag, seller panel as one linked row.

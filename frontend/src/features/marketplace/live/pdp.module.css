@@ -82,6 +82,7 @@
 a.seller:hover { background: var(--pdp-tint); }
 a.seller:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 .sellerIcon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 1px solid var(--pdp-line); border-radius: 12px; background: var(--landing-raised); color: var(--landing-navy); }
+.sellerIcon img { width: 100%; height: 100%; object-fit: cover; }
 .seller p { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; margin: 0; font-size: 1.0625rem; }
 .seller p strong { font-weight: 700; }
 .know { display: grid; }

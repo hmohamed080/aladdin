@@ -58,7 +58,7 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
  */
-export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null }: { reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
+export function LiveProduct({ product, terms = null, warrantyMonths = null, similar = [], pdfUrl = null, video = null, reviews = null, sellerLogo = null }: { sellerLogo?: string | null; reviews?: PublicReviews | null; product: PublicProduct; terms?: DeliveryTerms | null; warrantyMonths?: number | null; similar?: PublicCard[]; pdfUrl?: string | null; video?: VideoPlayback | null }) {
   const { locale, t: tr } = useI18n();
   const t = liveCopy[locale];
   const d = deliveryCopy[locale];
@@ -283,8 +283,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
                         }}
                       >
                         {photo ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- no-store proxy
-                          <img src={imageSrc(photo.image_id, "thumb")} alt="" className={styles.variantPhoto} loading="lazy" decoding="async" />
+                                <img src={imageSrc(photo.image_id, "thumb")} alt="" className={styles.variantPhoto} loading="lazy" decoding="async" />
                         ) : swatch ? <span className={styles.swatch} style={{ background: swatch }} aria-hidden="true" /> : null}
                         {own.map((a) => valueText(a, locale)).join(" · ") || v.sku}
                       </button>
@@ -308,7 +307,12 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             const body = (
               <>
                 <span className={styles.sellerIcon}>
-                  <StorefrontIcon size={26} aria-hidden="true" />
+                  {sellerLogo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- a private-bucket image proxied by the app route; the shop never uses next/image for media
+                    <img src={sellerLogo} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                  ) : (
+                    <StorefrontIcon size={26} aria-hidden="true" />
+                  )}
                 </span>
                 <p>
                   {p.soldBy} <strong>{product.seller_name}</strong>
