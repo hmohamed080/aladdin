@@ -880,7 +880,7 @@ def test_h264_uses_constant_quality_under_the_rendition_max_rate():
     args = vt.transcode_command(
         Path("/s"), "video/mp4", Path("/o"), info, vt.plan_renditions(1920, 1080)
     )
-    assert args.count("-crf:v:0") == 1 and args[args.index("-crf:v:0") + 1] == "22"
+    assert args.count("-crf:v:0") == 1 and args[args.index("-crf:v:0") + 1] == "20"
     assert "-b:v:0" not in args and "-maxrate:v:0" in args
     assert [r[0] for r in vt.plan_renditions(1920, 1080)] == ["360p", "720p", "1080p"]
 

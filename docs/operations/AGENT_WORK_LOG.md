@@ -1,3 +1,10 @@
+## 2026-12-12 - Sharper pictures and video
+
+- Branch `feat/media-quality`. Owner request: picture and video quality on the site looked weak.
+- Live at once: product cards ask for the 768 px size (the `sizes` hint made many screens stretch the 320 px one); the enlarged product viewer shows the stored original (up to 2560 px) instead of the 1600 px size; videos start at a high rendition (hls.js assumed 500 kbps and opened on 360p).
+- New uploads only: WebP sizes encode at quality 88 (was 80); video transcodes use CRF 20 (was 22), after the backend is deployed. Existing files are not re-encoded.
+- Not changed: the built-in artwork under `public/` is 900 px and heavily compressed; it needs higher-resolution originals.
+
 ## 2026-12-10 - One product card and one arrow behaviour across the market
 
 - Branch `style/market-task1210`. Owner request: apply the cart's "Recommended for you" card to every place like it. `ProductCard` now has one look (the `compact` and `shelf` props are gone) on the home rails, search and category grid, showroom page, cart shelf and product page. The product page's two related rows use the cart's `Shelf` (`live/product-shelf.tsx`) with "View all"; `related-column.tsx` is removed. Home rails and the shelf share `live/use-row-ends.ts`: arrows off at the first and last card, hidden when everything fits, one full row per press.

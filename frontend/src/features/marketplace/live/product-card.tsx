@@ -108,7 +108,7 @@ function CardMedia({ item, locale, href, title, probe }: { item: PublicCard; loc
                 key={id}
                 src={imageSrc(id, "card")}
                 srcSet={imageSrcSet(id)}
-                sizes="(max-width: 767px) 50vw, 240px"
+                sizes="(max-width: 767px) 60vw, 384px"
                 alt=""
                 loading="lazy"
                 decoding="async"

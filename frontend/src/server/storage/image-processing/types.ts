@@ -4,7 +4,7 @@ import type { MediaVariant } from "@/lib/media/image-variants";
 export const IMAGE_PIXEL_LIMIT = 25_000_000;
 /** A variant over this size steps its quality down; grids should never pull more. */
 export const VARIANT_MAX_BYTES = 600 * 1024;
-export const VARIANT_QUALITY_STEPS = [80, 72, 64, 56] as const;
+export const VARIANT_QUALITY_STEPS = [88, 80, 72, 64] as const;
 export const VERIFIABLE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export type ImageVariant = {

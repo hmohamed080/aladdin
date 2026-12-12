@@ -32,6 +32,7 @@ export const MEDIA_LIBRARY: readonly string[] = [
   "/landing-brand/aud-showrooms.jpg",
   "/landing-brand/cta.jpg",
   "/landing-brand/devices.jpg",
+  "/landing-brand/empty-cart.webp",
   "/landing-brand/faqimg.jpg",
   "/landing-brand/hero.jpg",
   "/landing-brand/mark-cream.png",

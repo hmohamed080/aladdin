@@ -146,7 +146,7 @@ export function ProductGallery({ images, index, onSelect, title, video = null, v
       {open && current ? (
         <dialog ref={viewer} className={styles.viewer} aria-label={title} onClose={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- no-store proxy */}
-          <img src={imageSrc(current.image_id, "full")} alt={alt} />
+          <img src={imageSrc(current.image_id, "original")} alt={alt} />
           <div className={styles.viewerBar}>
             {images.length > 1 ? (
               <button type="button" className={styles.round} aria-label={t.prev} onClick={() => stepImage(-1)}>

@@ -86,8 +86,8 @@ UPLOAD_EVERY_SECONDS = 2.0
 URL_SLACK_SECONDS = 300
 URL_MAX_SECONDS = 7 * 24 * 3600
 SEGMENT_SECONDS = 4
-# Quality: constant-quality H.264 (CRF 22) bounded by each rendition's max rate, and at most 30 fps.
-H264_CRF = "22"
+# Quality: constant-quality H.264 (CRF 20) bounded by each rendition's max rate, and at most 30 fps.
+H264_CRF = "20"
 MAX_FPS = 30
 # What the published output must decode as ("vp9" exists only for local tests).
 EXPECTED_CODECS = {"h264": ("h264", "aac"), "vp9": ("vp9", "opus")}
@@ -494,7 +494,7 @@ def transcode_command(
             f"[o{i}]",
             f"-c:v:{i}",
             "libx264" if codec == "h264" else "libvpx-vp9",
-            # H.264: constant quality (CRF 22) under the rendition's max rate, so a weak
+            # H.264: constant quality (CRF 20) under the rendition's max rate, so a weak
             # connection can follow the ladder. The test codec keeps a bitrate target.
             *([f"-crf:v:{i}", H264_CRF] if codec == "h264" else [f"-b:v:{i}", rate]),
             f"-maxrate:v:{i}",
