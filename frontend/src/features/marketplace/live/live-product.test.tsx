@@ -194,8 +194,8 @@ describe("LiveProduct brand line", () => {
     expect(screen.getAllByText("الشركة").length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "الشركة" })).toBeNull();
     unmount();
-    view(null);
-    expect(screen.queryByRole("link", { name: /Trim/ })).toBeNull();
+    const { container } = view(null);
+    expect(container.querySelector('[class*="brandLink"]')).toBeNull();
   });
 });
 
