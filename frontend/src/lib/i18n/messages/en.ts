@@ -3673,6 +3673,7 @@ export const en = {
       save: "Save phone",
       saving: "Saving…",
       saved: "Phone saved",
+      error: "We could not save that phone number. Check it and try again.",
       unavailable: "That phone number is unavailable. Please use a different one.",
       passwordLabel: "Current password",
       loginKeyHint: "This phone number is also how you sign in. Enter your current password to confirm the change; from then on you sign in with the new number.",
