@@ -109,7 +109,7 @@ describe("Cloudflare Images processor (Workers)", () => {
     const { binding, calls } = fakeImagesBinding();
     const engine = createCloudflareImageProcessor(binding);
     await engine.verify(f.jpeg, "image/jpeg");
-    expect(calls.transforms).toEqual([{ width: 320, quality: 80 }]);
+    expect(calls.transforms).toEqual([{ width: 320, quality: 88 }]);
     await engine.variants(f.jpeg);
     expect(calls.transforms.map((t) => t.width)).toEqual([320, 768, 1600]);
     expect(imageProcessingMetrics()).toMatchObject({ transforms: 3, quotaExceeded: 0, failures: 0 });
@@ -158,9 +158,9 @@ describe("Cloudflare Images processor (Workers)", () => {
     const noise = await sharp(randomBytes(1700 * 1100 * 3), { raw: { width: 1700, height: 1100, channels: 3 } }).png().toBuffer();
     const { binding, calls } = fakeImagesBinding();
     const variants = await createCloudflareImageProcessor(binding).variants(noise);
-    expect(calls.transforms.filter((t) => t.width === 1600).map((t) => t.quality)[1]).toBe(72);
+    expect(calls.transforms.filter((t) => t.width === 1600).map((t) => t.quality)[1]).toBe(80);
     expect(variants.find((v) => v.variant === "full")!.size).toBeLessThan(
-      (await sharp(noise).resize({ width: 1600 }).webp({ quality: 80 }).toBuffer()).byteLength);
+      (await sharp(noise).resize({ width: 1600 }).webp({ quality: 88 }).toBuffer()).byteLength);
   });
 });
 

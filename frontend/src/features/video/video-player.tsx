@@ -24,7 +24,7 @@ export type VideoSource = {
  * NOTHING PLAYS OR DOWNLOADS ON ITS OWN. The poster is the only request a page
  * makes; there is no autoplay on load or on scroll.
  *   * Desktop (a fine pointer that can hover): resting the pointer on the video
- *     starts a MUTED preview at the lowest quality with a short buffer, and
+ *     starts a MUTED preview with a short buffer, and
  *     leaving it stops the preview and releases the stream. Clicking starts the
  *     full player, with sound and controls, from the beginning.
  *   * Touch: the poster stays until the viewer taps play.
@@ -77,7 +77,8 @@ export function VideoPlayer({ source, title, width, height, className, labels, f
     const { default: Hls } = (await import("hls.js/light")) as unknown as HlsModule;
     if (!Hls.isSupported()) { setFailed(true); return false; }
     // Capped to the frame size so a phone does not download 1080p.
-    const hls = new Hls({ capLevelToPlayerSize: true, maxBufferLength: preview ? 6 : 30, startLevel: preview ? 0 : -1 });
+    // hls.js assumes a 500 kbps link until it has measured one, which opens every video on the blurry 360p rendition.
+    const hls = new Hls({ capLevelToPlayerSize: true, maxBufferLength: preview ? 6 : 30, startLevel: -1, abrEwmaDefaultEstimate: 5_000_000 });
     hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) setFailed(true); });
     hls.loadSource(src);
     hls.attachMedia(video);
