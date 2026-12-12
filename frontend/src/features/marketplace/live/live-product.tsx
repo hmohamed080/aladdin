@@ -3,6 +3,7 @@
 import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ShoppingCartIcon } from "@phosphor-icons/react";
 import { ProductGallery } from "./product-gallery";
 import { ProductCard } from "./product-card";
 import { Shelf } from "./product-shelf";
@@ -122,6 +123,20 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const addToCart = () => {
     if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
   };
+  const inCartQty = variant && cart.ready ? (cart.lines.find((l) => l.slug === product.slug && l.sku === variant.sku)?.qty ?? 0) : 0;
+  // Noon: once the item is in the cart the button turns green, reads "In your cart" and leads to the cart
+  const buyControl = (v: { sku: string; purchasable: boolean }) =>
+    inCartQty > 0 && v.purchasable ? (
+      <Link href="/market/cart" className={`${styles.primary} ${styles.inCart}`}>
+        <ShoppingCartIcon size={20} aria-hidden="true" />
+        {c.inCart}
+      </Link>
+    ) : (
+      <button type="button" className={styles.primary} disabled={!v.purchasable} onClick={addToCart}>
+        <ShoppingBagIcon size={20} aria-hidden="true" />
+        {addLabel}
+      </button>
+    );
   const addLabel = variant ? (variant.purchasable ? (cart.has(product.slug, variant.sku) ? c.inCart : c.addToCart) : t.outOfStock) : "";
 
   const returnsLabel = product.non_returnable ? RETURNABILITY_COPY[locale].label : p.returns;
@@ -328,16 +343,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             {variant && !variant.purchasable && !canOrder ? <p className={styles.stockWarn}>{t.outOfStock}</p> : null}
             {variant && canOrder ? (
               <div className={styles.actions} ref={actions}>
-                <button type="button" className={styles.primary} disabled={!variant.purchasable} onClick={addToCart}>
-                  <ShoppingBagIcon size={20} aria-hidden="true" />
-                  {addLabel}
-                </button>
+                {buyControl(variant)}
                 {added === "cart_full" ? <p className={styles.note} role="status">{c.cartFull}</p> : null}
-                {added === "added" && cart.has(product.slug, variant.sku) ? (
-                  <p className={styles.note} role="status">
-                    {c.addedToCart} · <Link href="/market/cart">{c.viewCart}</Link>
-                  </p>
-                ) : null}
               </div>
             ) : null}
           </div>
@@ -381,7 +388,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       {scrolledPast && variant && canOrder ? (
         <div className={styles.stickyBar}>
           <Price value={Number(variant.price_egp)} locale={locale} />
-          <button type="button" className={styles.primary} disabled={!variant.purchasable} onClick={addToCart}>{addLabel}</button>
+          {buyControl(variant)}
         </div>
       ) : null}
     </div>

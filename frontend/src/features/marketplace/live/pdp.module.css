@@ -109,6 +109,7 @@
 .primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding-inline: 16px; border: 1px solid var(--landing-navy); border-radius: 14px; font: inherit; font-size: 1rem; font-weight: 700; text-transform: uppercase; cursor: pointer; }
 .primary { background: var(--landing-navy); color: var(--landing-cream); }
 .primary:hover:not(:disabled) { background: var(--landing-navy-raised); }
+.primary.inCart, .primary.inCart:hover { border-color: var(--success); background: var(--success); color: var(--landing-cream); text-decoration: none; }
 .primary:disabled { border-color: var(--pdp-line); background: var(--pdp-tint); color: var(--pdp-muted); cursor: not-allowed; }
 .primary:focus-visible, .variants button:focus-visible, .round:focus-visible, .thumbs button:focus-visible, .zoom:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 
