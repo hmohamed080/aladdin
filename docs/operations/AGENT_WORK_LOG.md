@@ -9218,3 +9218,7 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Not verified on a hosted page yet: needs an admin sign-in on the preview after merge.
 
 - Seller storefront moved from `/market/sellers/<slug>` to `/market/<slug>` (owner request); `/market/sellers` and `/market/sellers/<slug>` answer 404. The `[type]` route serves a product type first and any other well-formed slug as the storefront. The logo route is now `/market/seller-logo/<slug>`. Known limit: a seller whose slug equals a product type key or a static folder (`cart`, `checkout`, `orders`, `returns`, `pdf`, `media`, `products`, `seller-logo`) cannot be reached at that address.
+
+## 2026-12-12 - Change-password fields reset on every keystroke
+
+- Branch `fix/password-form-focus`. Owner report on `/admin/settings`: typing in the new password field lost focus and wiped the current password. `ChangePasswordForm` declared its frame component inside itself, so every render remounted the form (also affected `/home/settings/password`). The frame is now declared outside; a test covers both modes.
