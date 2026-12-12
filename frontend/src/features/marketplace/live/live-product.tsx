@@ -224,8 +224,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </span>
             </div>
           </div>
-          <Link href={product.brand ? `/market?q=${encodeURIComponent(product.brand)}` : typeHref} className={styles.brandLink}>
-            {product.brand || typeName}
+          {/* the line above the title is the seller (it leads to the storefront); the brand is one of the specifications below */}
+          <Link href={sellerHref ?? typeHref} className={styles.brandLink}>
+            {sellerHref ? product.seller_name : typeName}
             <Sep size={16} aria-hidden="true" />
           </Link>
           <h1 className={styles.title} data-plain>{title}</h1>
@@ -390,6 +391,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
 
       </div>
 
+      {/* the tab bar sticks only while its own sections are in view, so it leaves once the ratings are passed */}
+      <div className={styles.tabbed}>
       <nav className={styles.tabs} aria-label={p.tabs}>
         <a href="#pdp-overview" aria-current={tab === "overview" ? "true" : undefined}>{p.overview}</a>
         <a href="#pdp-reviews" aria-current={tab === "reviews" ? "true" : undefined}>{p.ratingsTab}</a>
@@ -418,6 +421,10 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </section>
           ) : null}
           <ReviewsSection id="pdp-reviews" className={`${styles.column} ${styles.box}`} reviews={reviews} locale={locale} />
+      </div>
+      </div>
+
+      <div className={styles.sections}>
           {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
             <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
