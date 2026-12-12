@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useId } from "react";
 import { cn } from "@/lib/ui/cn";
 import { useI18n } from "@/lib/i18n/context";
 import { SubmitButton } from "@/components/ui/controls";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { InboxIcon } from "@/components/ui/icons";
+import { ClockIcon, InboxIcon } from "@/components/ui/icons";
 import { unifiedProductLifecycleAction as ownProductLifecycleAction, type OwnProductFormState } from "@/server/actions/own-products";
 import { availableLifecycleActions, type OwnProductLifecycleAction, type OwnProductStatus } from "./product-input";
 
@@ -88,9 +88,25 @@ export function LifecycleControls({
  * The reference's on/off switch: "visible in Browse products". It is the same
  * activate / deactivate transition as the buttons (publish rights required, the
  * database decides), presented as a switch with its state exposed to assistive tech.
+ * A product the platform has not approved cannot be visible, so there the switch is
+ * disabled and says why instead of accepting a click that changes nothing.
  */
-export function ActiveSwitch({ productId, version, active, labelled = false }: { productId: string; version: number; active: boolean; labelled?: boolean }) {
+export function ActiveSwitch({
+  productId,
+  version,
+  active,
+  reviewStatus,
+  labelled = false,
+}: {
+  productId: string;
+  version: number;
+  active: boolean;
+  reviewStatus?: "pending" | "approved" | "rejected";
+  labelled?: boolean;
+}) {
   const { t } = useI18n();
+  const hintId = useId();
+  const blocked = reviewStatus === "pending" || reviewStatus === "rejected" ? reviewStatus : null;
   const [state, dispatch] = useActionState(ownProductLifecycleAction, initial);
   return (
     <form action={dispatch} className="inline-flex flex-col gap-1">
@@ -103,15 +119,24 @@ export function ActiveSwitch({ productId, version, active, labelled = false }: {
         aria-label={t("showroomProducts.activeSwitch")}
         title={t("showroomProducts.activeSwitch")}
         data-testid="active-switch"
+        disabled={blocked !== null}
+        aria-describedby={blocked ? hintId : undefined}
         className={cn(
           "relative inline-flex h-6 w-11 shrink-0 items-center rounded-pill border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas",
           active ? "border-transparent bg-accent-solid" : "border-strong bg-surface-2",
+          "disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60",
         )}
       >
         <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition-all", active ? "end-0.5" : "start-0.5")} />
       </button>
       {labelled ? <span className="text-caption text-fg-secondary" aria-hidden="true">{t("showroomProducts.activeSwitch")}</span> : null}
       </span>
+      {blocked ? (
+        <span id={hintId} className="inline-flex items-center gap-1 text-label text-warning" data-testid="active-switch-hint">
+          <ClockIcon size={12} />
+          {t(`showroomProducts.switchBlocked.${blocked}`)}
+        </span>
+      ) : null}
       {state.code && !state.ok ? <span role="alert" className="text-label text-danger">{t(state.code)}</span> : null}
     </form>
   );

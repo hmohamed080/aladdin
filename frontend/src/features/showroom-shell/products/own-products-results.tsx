@@ -31,6 +31,8 @@ export type OwnProductCard = {
   typeLabel?: string;
   unit: string;
   status: string;
+  /** Platform approval of the product. Until it is approved, the visibility switch cannot turn on. */
+  reviewStatus?: "pending" | "approved" | "rejected";
   archivedAt: string | null;
   version: number;
   imageUrl: string | null;
@@ -210,7 +212,7 @@ function GridCard({ product, canWrite, canPublish }: { product: OwnProductCard; 
         <OfferChip state={product.offerState} />
       </div>
       <div className="flex items-center justify-between gap-2 border-t pt-2">
-        {canPublish && status !== "archived" ? <ActiveSwitch productId={product.id} version={product.version} active={status === "active"} labelled /> : <span />}
+        {canPublish && status !== "archived" ? <ActiveSwitch productId={product.id} version={product.version} active={status === "active"} reviewStatus={product.reviewStatus} labelled /> : <span />}
       </div>
       <CardActions product={product} status={status} canWrite={canWrite} />
     </div>
@@ -240,7 +242,7 @@ function ListRow({ product, canWrite, canPublish }: { product: OwnProductCard; c
         <SwatchRow colors={product.colors} max={4} />
       </span>
       <div className="flex flex-wrap items-center gap-2">
-        {canPublish && status !== "archived" ? <ActiveSwitch productId={product.id} version={product.version} active={status === "active"} /> : null}
+        {canPublish && status !== "archived" ? <ActiveSwitch productId={product.id} version={product.version} active={status === "active"} reviewStatus={product.reviewStatus} /> : null}
         <CardActions product={product} status={status} canWrite={canWrite} />
       </div>
     </div>
