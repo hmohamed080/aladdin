@@ -1,3 +1,10 @@
+## 2026-12-12 - Sharper pictures and video
+
+- Branch `feat/media-quality`. Owner request: picture and video quality on the site looked weak.
+- Live at once: product cards ask for the 768 px size (the `sizes` hint made many screens stretch the 320 px one); the enlarged product viewer shows the stored original (up to 2560 px) instead of the 1600 px size; videos start at a high rendition (hls.js assumed 500 kbps and opened on 360p).
+- New uploads only: WebP sizes encode at quality 88 (was 80); video transcodes use CRF 20 (was 22), after the backend is deployed. Existing files are not re-encoded.
+- Not changed: the built-in artwork under `public/` is 900 px and heavily compressed; it needs higher-resolution originals.
+
 ## 2026-12-10 - Shorter Marketplace addresses
 
 - Branch `feat/product-url-by-type`. Owner request: the product page is `/market/<type>/<slug>`, a product type is `/market/<type>` (no `?type=`), and categories have no page of their own (the category crumb is removed from the product page; category row headings on the market home are no longer links).

@@ -75,7 +75,7 @@ describe("VideoPlayer", () => {
     expect(frame.getAttribute("data-mode")).toBe("idle");
     await flush();
     expect(frame.getAttribute("data-mode")).toBe("preview");
-    expect(hls.instances[0]!.config).toMatchObject({ startLevel: 0, maxBufferLength: 6 });
+    expect(hls.instances[0]!.config).toMatchObject({ startLevel: -1, abrEwmaDefaultEstimate: 5_000_000, maxBufferLength: 6 });
     expect((frame.querySelector("video") as HTMLVideoElement).muted).toBe(true);
     expect(play).toHaveBeenCalledTimes(1);
 

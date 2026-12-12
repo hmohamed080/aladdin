@@ -17,7 +17,7 @@ export function MarketplaceImagesProvider({ images, children }: { images: Market
 
 export function useMarketplaceImageSrc() {
   const images = useContext(ImageUrls);
-  return (imageId: string, size: "thumb" | "card" | "full") => marketplaceImageSrc(images, imageId, size);
+  return (imageId: string, size: "thumb" | "card" | "full" | "original") => marketplaceImageSrc(images, imageId, size);
 }
 
 /** `srcset` for a grid image (see `marketplaceImageSrcSet`); undefined when the sizes are not recorded. */
