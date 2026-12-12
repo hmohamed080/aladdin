@@ -13,7 +13,7 @@ import Page from "./page";
 const call = (first: string, ...rest: string[]) => Page({ params: Promise.resolve({ type: first, brands: rest }), searchParams: Promise.resolve({ pmin: "10" }) });
 
 describe("/market/<brand>/<brand> and /market/<type>/<brand>/<brand>", () => {
-  beforeEach(() => facets.mockResolvedValue({ categories: [{ key: "finishes", types: [{ key: "sheeboard" }] }], brands: [] }));
+  beforeEach(() => facets.mockResolvedValue({ categories: [{ key: "finishes", types: [{ key: "sheeboard" }] }], brands: [{ key: "apple" }, { key: "samsung" }] }));
 
   it("filters by two brands", async () => {
     await expect(call("apple", "samsung")).resolves.toBe('CATALOGUE:{"pmin":"10","brand":"apple,samsung"}');
@@ -26,6 +26,11 @@ describe("/market/<brand>/<brand> and /market/<type>/<brand>/<brand>", () => {
   it("moves another order to the one alphabetical address, keeping the query, and refuses a repeated brand", async () => {
     await expect(call("samsung", "apple")).rejects.toThrow("REDIRECT:/market/apple/samsung?pmin=10");
     await expect(call("sheeboard", "samsung", "apple", "apple")).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("refuses a brand no product has, such as an old product address", async () => {
+    await expect(call("products", "oak-panel-8c57")).rejects.toThrow("NOT_FOUND");
+    await expect(call("sheeboard", "oak-panel-8c57")).rejects.toThrow("NOT_FOUND");
   });
 
   it("refuses a segment that is not a brand slug", async () => {
