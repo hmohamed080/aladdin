@@ -9216,3 +9216,5 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 - Branch `feat/admin-settings-save`. `/admin/settings` was a preview: nothing saved. It now uses the shared actions every account uses: photo (`AvatarField`), name (`profile_set_display_name`), contact phone (`profile_set_phone`; locked when the phone is the sign-in key) and password change (`ChangePasswordForm`; an account with no password gets a link to set one). No database change.
 - Removed: the Admin Preview banner (no admin page shows demo data any more) and the preview password form.
 - Not verified on a hosted page yet: needs an admin sign-in on the preview after merge.
+
+- Seller storefront moved from `/market/sellers/<slug>` to `/market/<slug>` (owner request); `/market/sellers` and `/market/sellers/<slug>` answer 404. The `[type]` route serves a product type first and any other well-formed slug as the storefront. The logo route is now `/market/seller-logo/<slug>`. Known limit: a seller whose slug equals a product type key or a static folder (`cart`, `checkout`, `orders`, `returns`, `pdf`, `media`, `products`, `seller-logo`) cannot be reached at that address.

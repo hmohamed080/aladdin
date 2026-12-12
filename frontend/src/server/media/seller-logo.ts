@@ -8,7 +8,7 @@ import { mediaProvider, privilegedStorageClient } from "@/server/storage/media";
  * The business logo of a PUBLIC seller. The organization image is a members-only object; the shop shows it only
  * through this reference, which `marketplace_public_seller_logo_ref` (service role only) returns while the seller is
  * an enabled public seller and the image is the current, ready one. The browser gets bytes from
- * `/market/sellers/<slug>/logo`, never a bucket, key or signed URL.
+ * `/market/seller-logo/<slug>`, never a bucket, key or signed URL.
  */
 type LogoRef = { object_key: string; content_type: string; provider: string };
 
@@ -26,7 +26,7 @@ async function logoRef(slug: string): Promise<LogoRef | null> {
 /** The route the page may point an <img> at, or null while the seller has no public logo. */
 export async function publicSellerLogoSrc(slug: string | null | undefined): Promise<string | null> {
   if (!slug) return null;
-  return (await logoRef(slug)) ? `/market/sellers/${slug}/logo` : null;
+  return (await logoRef(slug)) ? `/market/seller-logo/${slug}` : null;
 }
 
 export async function loadPublicSellerLogo(slug: string): Promise<{ bytes: ArrayBuffer; mimeType: string } | null> {

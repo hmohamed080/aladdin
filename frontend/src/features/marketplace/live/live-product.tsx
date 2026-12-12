@@ -93,7 +93,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const p = copy[locale];
   const price = variant ? Number(variant.price_egp) : null;
   const canOrder = Boolean(variant) && isMarketplaceOrderingEnabled() && !ownShowroom;
-  const sellerHref = product.seller_slug ? `/market/sellers/${product.seller_slug}` : null;
+  const sellerHref = product.seller_slug ? `/market/${product.seller_slug}` : null;
   const specs = [...product.attributes, ...(variant?.attributes ?? [])];
   // measurements stay in the table: a bare number on a chip says nothing
   const chips = specs.filter((a) => a.data_type !== "measurement" && a.value !== false).slice(0, 3);

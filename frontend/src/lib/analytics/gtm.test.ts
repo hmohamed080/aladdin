@@ -55,7 +55,7 @@ function boot(path: string, opts: { referrer?: string; cookie?: string } = {}) {
 }
 
 describe("gtmBootstrap", () => {
-  it.each(["/", "/market", "/market/products/oak-door", "/market/interior_door", "/market/interior_door/oak-door", "/market/sellers/acme", "/legal/privacy"])(
+  it.each(["/", "/market", "/market/products/oak-door", "/market/interior_door", "/market/interior_door/oak-door", "/market/acme", "/legal/privacy"])(
     "loads GTM once on the public page %s when consent was granted",
     (path) => {
       const page = boot(path);

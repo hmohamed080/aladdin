@@ -1,7 +1,6 @@
 import { getServerSupabase } from "@/lib/supabase/server";
 import { MarketplaceImagesProvider } from "@/features/marketplace/live/image-urls";
 import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-images";
-import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ClosedState } from "@/features/marketplace/live/closed-state";
@@ -13,15 +12,8 @@ import { LOCALE_COOKIE, directionFor, resolveLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { loadPublicCatalogPage, loadPublicOpen, loadPublicSeller } from "@/server/queries/marketplace-public";
 
-export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "Marketplace showroom | Aladdin",
-  robots: { index: false, follow: false },
-};
-
-/** Seller storefront: the showroom's name, its Official Store mark and every product it has on the shelf. */
-export default async function MarketplaceSellerPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
+/** Seller storefront at `/market/<slug>`: the showroom's name, its Official Store mark and every product it has on the shelf. Rendered by the `[type]` route when the segment is not a product type. */
+export async function renderSellerStorefront({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   if (!isMarketplacePreviewEnabled()) redirect("/market");
   const { slug } = await params;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 120) notFound();

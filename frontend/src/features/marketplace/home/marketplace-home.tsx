@@ -187,7 +187,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
         return showrooms.length > 0 ? (
           <section className={styles.block} aria-labelledby="mh-showrooms" data-surface="">
             {head("mh-showrooms", t.showrooms)}
-            <ul className={styles.chips}>{showrooms.map((s) => <li key={s.slug}><Link href={`/market/sellers/${s.slug}`}>{s.name}</Link></li>)}</ul>
+            <ul className={styles.chips}>{showrooms.map((s) => <li key={s.slug}><Link href={`/market/${s.slug}`}>{s.name}</Link></li>)}</ul>
           </section>
         ) : null;
     }

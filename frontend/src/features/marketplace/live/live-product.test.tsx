@@ -140,7 +140,7 @@ describe("LiveProduct v2 header", () => {
       </I18nProvider>,
     );
     const links = screen.getAllByRole("link", { name: /Nile Interiors|Official Store/ });
-    expect(links.every((l) => l.getAttribute("href") === "/market/sellers/nile")).toBe(true);
+    expect(links.every((l) => l.getAttribute("href") === "/market/nile")).toBe(true);
     expect(screen.getByText("Official Store")).toBeInTheDocument();
     expect(screen.getByText("Only 2 left in stock – order soon")).toBeInTheDocument();
     expect(screen.queryByText(/call|whatsapp|contact/i)).toBeNull();

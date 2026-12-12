@@ -5,7 +5,7 @@ import { loadPublicSellerLogo } from "@/server/media/seller-logo";
 export const dynamic = "force-dynamic";
 
 /**
- * `/market/sellers/<slug>/logo` — a public seller's business logo as bytes. The database decides on every request
+ * `/market/seller-logo/<slug>` — a public seller's business logo as bytes. The database decides on every request
  * (`marketplace_public_seller_logo_ref`: Marketplace open, enabled public seller, current ready image); anything
  * else is the same 404. The browser may keep it for a few minutes only, so a removed or withdrawn logo disappears
  * quickly; no bucket, key or signed URL ever leaves the server.
