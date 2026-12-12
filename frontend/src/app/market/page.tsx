@@ -90,6 +90,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   // The storefront home is the unfiltered first page; any search, filter, sort or page change is the catalog.
   const isHome = !params.q && !params.type && !params.category && !params.freeShipping && params.maxDays === null && params.place === null && params.priceMin === null && params.priceMax === null && params.page === 1 && params.sort === "newest" && Object.keys(params.attrs).length === 0;
   const demo = isMarketplaceDemoEnabled();
+  // On the market home the logo leads out to the landing page; everywhere else in the market it leads back here.
+  const logoHref = isHome ? "/" : "/market";
   const anyPublished = facets.categories.some((c) => c.count > 0);
   // `?draft=1` previews the saved Admin draft; anyone without the permission sees the normal page.
   const wantsBuilder = sp.builder === "1";
@@ -102,7 +104,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   if (page?.open === false) {
     return (
       <I18nProvider locale={locale} dir={dir}>
-        <MarketplaceShell {...(await loadMarketFrame(locale))}>
+        <MarketplaceShell {...(await loadMarketFrame(locale, { logoHref }))}>
           <ClosedState locale={locale} />
         </MarketplaceShell>
       </I18nProvider>
@@ -120,8 +122,8 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
     <I18nProvider locale={locale} dir={dir}>
       <MarketplaceShell
         className={`${frame.ds} ${results ? frame.inner : ""} ${hurme.variable} ${bukra.variable}`}
-        header={<Header locale={locale} q={params.q} categories={categories} activeType={params.type} dealsBar={dealsBar} dealsBarStyle={site.content.dealsBarStyle} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
-        footer={<MarketFooter locale={locale} categories={categories} />}
+        header={<Header logoHref={logoHref} locale={locale} q={params.q} categories={categories} activeType={params.type} dealsBar={dealsBar} dealsBarStyle={site.content.dealsBarStyle} menus={demo ? demoMenus : undefined} drawer={Boolean(demoCategory)} />}
+        footer={<MarketFooter locale={locale} categories={categories} logoHref={logoHref} />}
       >
         <MarketplaceImagesProvider images={images}>
           <div id="catalog">

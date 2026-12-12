@@ -1,5 +1,6 @@
 "use client";
 
+import { catalogPath } from "@/lib/marketplace/product-link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -53,8 +54,7 @@ export function catalogHref(p: CatalogParams, patch: Partial<CatalogParams> = {}
   }
   for (const [k, v] of Object.entries(n.attrs)) if (v.length) sp.set(`f.${k}`, v.join(","));
   if (n.page > 1) sp.set("page", String(n.page));
-  const s = sp.toString();
-  return s ? `/market?${s}` : "/market";
+  return catalogPath(sp);
 }
 
 const name = (o: { name_ar: string; name_en: string }, locale: Locale) => (locale === "ar" ? o.name_ar : o.name_en) || o.name_ar || o.name_en;

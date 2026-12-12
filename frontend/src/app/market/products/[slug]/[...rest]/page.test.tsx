@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => true }));
 vi.mock("@/server/storage/media", () => ({ privilegedStorageClient: () => ({ rpc }) }));
-vi.mock("../page", () => ({ default: vi.fn(async ({ params }: { params: Promise<{ slug: string }> }) => `PAGE:${(await params).slug}`) }));
+vi.mock("../product-view", () => ({ ProductView: vi.fn(async ({ params }: { params: Promise<{ slug: string }> }) => `PAGE:${(await params).slug}`) }));
 
 import Page from "./page";
 

@@ -36,7 +36,7 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
           {NAV.map((n) => <Link key={n.slug} href={`/for/${n.slug}`} aria-current={n.slug === slug ? "page" : undefined}>{n.label}</Link>)}
         </nav>
         <nav aria-label="التنقل" className={styles.barNav}>
-          <a href="/market">المتجر</a>
+          <Link href="/market">المتجر</Link>
           {signedIn ? <a href="/home" className={styles.barCta}>حسابي</a> : <a href="/auth/sign-in" className={styles.barCta}>دخول</a>}
         </nav>
       </header>
@@ -137,7 +137,7 @@ export function AudiencePage({ slug, signedIn = false, content = AUDIENCE_PAGES[
             {comingSoon || signedIn ? null : openAccounts.length > 1
               ? openAccounts.map((a) => <a key={a.choiceKey} className={styles.btnLight} href={signUpHref(a.choiceKey)}>{`${content.cta}: ${a.title}`}</a>)
               : <a className={styles.btnLight} href={signUpHref(open?.choiceKey)}>{content.cta}</a>}
-            <a className={comingSoon || signedIn ? styles.btnLight : styles.btnGhost} href="/market">تصفح المنصة</a>
+            <Link className={comingSoon || signedIn ? styles.btnLight : styles.btnGhost} href="/market">تصفح المنصة</Link>
           </div>
         </Reveal>
       </main>

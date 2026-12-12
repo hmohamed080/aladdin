@@ -74,7 +74,7 @@ function Menu({ icon: Glyph, title, links, signOutLabel }: { icon: Icon; title: 
 }
 
 /** The Marketplace storefront header: deals strip (only while published), logo, search, account, help, cart, categories. */
-export function MarketHeader({ locale, q, categories, activeType, dealsBar, dealsBarStyle, dealsBarId = "deals-bar", selected, menus, drawer = false }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; dealsBar: DealsBar | null; dealsBarStyle?: BlockStyle; /** builder preview only */ dealsBarId?: string; selected?: string | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean }) {
+export function MarketHeader({ locale, q, categories, activeType, dealsBar, dealsBarStyle, dealsBarId = "deals-bar", selected, menus, drawer = false, logoHref = "/market" }: { locale: Locale; q: string; categories: HomeCategory[]; activeType: string; dealsBar: DealsBar | null; dealsBarStyle?: BlockStyle; /** builder preview only */ dealsBarId?: string; selected?: string | null; /** hover panel per category key */ menus?: Record<string, MenuColumn[]>; /** category pages: the categories fold into a menu button beside the logo */ drawer?: boolean; /** the market home itself points the logo at the landing page */ logoHref?: string }) {
   const t = copy[locale];
   const now = useNow();
   const cart = useLiveCart();
@@ -138,7 +138,7 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
               </ul>
             </details>
           ) : null}
-          <Link href="/" className={styles.logo} aria-label={t.home}>
+          <Link href={logoHref} className={styles.logo} aria-label={t.home}>
             <Image src="/landing-brand/mark-navy.png" alt="" width={56} height={56} />
             <span>ALADDIN</span>
           </Link>

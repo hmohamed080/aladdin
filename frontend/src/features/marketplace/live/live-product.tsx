@@ -25,7 +25,6 @@ import { Stars } from "./rating";
 import { ratingCopy } from "./rating-copy";
 import { ReviewsSection } from "./reviews-section";
 import ratingStyles from "./rating.module.css";
-import { VideoPlayer } from "@/features/video/video-player";
 import type { VideoPlayback } from "@/server/video/playback";
 
 const copy = {
@@ -55,8 +54,8 @@ function Price({ value, locale, className = "" }: { value: number; locale: Local
 }
 
 /**
- * Live product page, in Noon's order of information: gallery (approved images only) · brand, name, price, key facts,
- * choices, description and specifications · showroom and buy box (returns, warranty, free delivery and pickup rows); then video,
+ * Live product page, in Noon's order of information: gallery (approved images and video) · brand, name, price, key facts,
+ * choices, description and specifications · showroom and buy box (returns, warranty, free delivery and pickup rows); then
  * files and other products.
  * Every offer and benefit shown comes from the product, its delivery terms or its stated warranty; there are no ratings,
  * instalments or bank offers to show.
@@ -117,7 +116,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const shipsFree = Boolean(product.ships_free || (terms && termsForPrice(terms, price).free_shipping));
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
-  const typeHref = `/market?category=${product.category_key}&type=${product.product_type_key}`;
+  const typeHref = `/market/${product.product_type_key}`;
 
   const addToCart = () => {
     if (variant) setAdded(cart.add(product.slug, variant.sku, 1));
@@ -153,15 +152,14 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
       <nav className={styles.crumbs} aria-label={t.back}>
         <Link href="/market">{p.home}</Link>
         <Sep size={14} aria-hidden="true" />
-        <Link href={`/market?category=${product.category_key}`}>{categoryName}</Link>
-        <Sep size={14} aria-hidden="true" />
         <Link href={typeHref} aria-current="true">{typeName}</Link>
       </nav>
 
       <div className={styles.grid}>
         <div className={styles.galleryCell}>
           <div className={styles.pinned}>
-            <ProductGallery images={images} index={index} onSelect={setIndex} title={title} />
+            <ProductGallery images={images} index={index} onSelect={setIndex} title={title} video={video}
+              videoLabels={{ name: p.video, play: video ? p.playVideo(video.title) : "", unavailable: p.videoUnavailable }} />
           </div>
         </div>
 
@@ -339,15 +337,6 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         </aside>
 
         <div className={styles.sections}>
-          {video ? (
-            <section id="pdp-video" className={styles.column}>
-              <h2>{p.video}</h2>
-              <div className={`${styles.video} relative w-full overflow-hidden rounded-md bg-black aspect-video`} data-testid="product-video">
-                <VideoPlayer fill source={video} title={video.title} width={video.width} height={video.height}
-                  labels={{ play: p.playVideo(video.title), unavailable: p.videoUnavailable }} />
-              </div>
-            </section>
-          ) : null}
           {pdfUrl ? (
             <section id="pdp-files" className={styles.column}>
               <h2>{p.files}</h2>
@@ -357,7 +346,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             </section>
           ) : null}
           <ReviewsSection id="pdp-reviews" className={styles.column} reviews={reviews} locale={locale} />
-          {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, `/market?category=${product.category_key}`, also]] as const).map(([id, heading, href, items]) => (
+          {([["pdp-related", p.related, typeHref, related], ["pdp-also", p.also, "/market", also]] as const).map(([id, heading, href, items]) => (
             <Shelf key={id} id={id} title={heading} more={{ href, label: locale === "ar" ? "عرض الكل" : "View all" }} locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} items={items.map((item) => ({ key: item.slug, node: <ProductCard item={item} locale={locale} /> }))} />
           ))}
         </div>

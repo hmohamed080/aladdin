@@ -60,6 +60,16 @@ export function isAuthRequiredPath(path: string): boolean {
   );
 }
 
+/**
+ * Surfaces whose own page guards require a session but cannot know the requested address. The
+ * middleware sends a signed-out visitor to sign-in from here, so they come back to the same page.
+ * The retired /showroom/sign-in|sign-up addresses stay a plain 404 (ADR-0025).
+ */
+export function isSignInReturnPath(path: string): boolean {
+  if (/^\/showroom\/sign-(in|up)\/?$/.test(path)) return false;
+  return /^\/(showroom|settings|business)(\/|$)/.test(path);
+}
+
 /** Surfaces a suspended account (PD-010) is routed away from. */
 export function isProductSurfacePath(path: string): boolean {
   return isAuthRequiredPath(path) || path.startsWith("/settings") || path.startsWith("/business");

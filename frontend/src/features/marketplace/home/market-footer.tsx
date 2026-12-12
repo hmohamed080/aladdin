@@ -23,7 +23,7 @@ const SOCIAL = [
 ];
 
 /** The Marketplace storefront footer. Every link is a page that exists. */
-export function MarketFooter({ locale, categories }: { locale: Locale; categories: HomeCategory[] }) {
+export function MarketFooter({ locale, categories, logoHref = "/market" }: { locale: Locale; categories: HomeCategory[]; logoHref?: string }) {
   const t = copy[locale];
   const { signedIn } = useCartViewer();
   const account: [string, string][] = signedIn ? [[t.myAccount, "/home"]] : [[t.signIn, "/auth/sign-in"], [t.register, "/auth/sign-up"]];
@@ -38,7 +38,7 @@ export function MarketFooter({ locale, categories }: { locale: Locale; categorie
     <footer className={styles.footer}>
       <div className={styles.footerPanel}>
         <div className={styles.footerBrand}>
-          <p className={styles.logo}><Image src="/landing-brand/mark-cream.png" alt="" width={56} height={56} /><span>ALADDIN</span></p>
+          <Link href={logoHref} className={styles.logo} style={{ justifySelf: "start" }}><Image src="/landing-brand/mark-cream.png" alt="" width={56} height={56} /><span>ALADDIN</span></Link>
           <p>{t.about}</p>
           <div className={styles.social}>
             {SOCIAL.map(({ name, href, Glyph }) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><Glyph size={26} weight="fill" aria-hidden="true" /></a>)}

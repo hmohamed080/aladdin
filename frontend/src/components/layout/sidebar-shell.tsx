@@ -674,7 +674,7 @@ export function SidebarShell({
                 exit={reduced ? undefined : { opacity: 0 }}
                 transition={{ duration: 0.15 }}
               >
-                <Brand name={appName} size="sm" tone="shell" wordmark />
+                <Link href="/"><Brand name={appName} size="sm" tone="shell" wordmark /></Link>
               </motion.div>
             ) : null}
           </AnimatePresence>

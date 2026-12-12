@@ -10,6 +10,22 @@
 - Product cards: a click anywhere on a card opens the product, with a spinner inside the card (`live/card-opening.tsx`, `useLinkStatus`); this applies to every `ProductCard`, not only the cart. On the shelf, free delivery sits on the photo and each card shows one status line (low stock, then not delivered, then ETA, then pickup) so the cards stay equal.
 - Checks: `tsc` clean, ESLint 0 errors (6 warnings, unchanged), Vitest `src/features/marketplace` + `src/app/market` 431 passed; browser run in Arabic on desktop. NOT checked: English LTR, phones, arrow hover.
 - Open: the product page logs a React `key` warning from `MarketplaceShell` (not investigated).
+## 2026-12-10 - Shorter Marketplace addresses
+
+- Branch `feat/product-url-by-type`. Owner request: the product page is `/market/<type>/<slug>`, a product type is `/market/<type>` (no `?type=`), and categories have no page of their own (the category crumb is removed from the product page; category row headings on the market home are no longer links).
+- Old addresses redirect: `/market/products/<slug>` to the new product address, `/market?type=x` to `/market/x` (middleware), `?category=` and `/market/<category>` to `/market`. The seller share link `/market/products/<type>/<code>` is unchanged. The analytics page allowlist covers the new addresses.
+- Checks: `tsc --noEmit` clean; Vitest marketplace, landing, app/market, home page, lib/marketplace, analytics, middleware and server queries (114 files) passed; redirects checked on the dev server.
+
+## 2026-12-10 - Come back to the same page after sign-in
+
+- Branch `fix/return-after-sign-in`. Signed-out visits to `/showroom/*`, `/settings/*` and `/business/*` now redirect from the middleware with `next=` (the retired `/showroom/sign-in|sign-up` stay 404). `sanitizeNext` / `postAuthDestination` now keep the Marketplace returns pages, account pages (any landing surface) and Showroom pages (business callers).
+- Checks: `tsc --noEmit` clean; Vitest `src/server`, middleware, `src/features/showroom-shell`, `src/app` passed (three ImageManager tests timed out in the full run under low memory and passed alone); redirects verified signed out on the dev server. Not checked: the return itself with a real sign-in.
+
+## 2026-12-10 - Logo links
+
+- Branch `fix/logo-links`. Owner request: on the market home (`/market`, unfiltered) the logo goes to the landing page; on every other market page (category, search, product, cart, orders) it goes to `/market`; outside the market it goes to `/`.
+- Market header and footer take a `logoHref` (default `/market`); the footer logo is now a link. The previously unlinked logos in the business and onboarding headers, the no-organization notice and the two sidebars now link to `/`.
+- Checks: `tsc --noEmit` clean, Vitest `src/features/marketplace` + `src/app/market` 424 passed; the header link verified on the dev server on `/market`, a category page and a product page.
 
 ## 2026-12-10 - pgTAP tests for product reviews
 
@@ -9160,3 +9176,17 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 ## 2026-12-10 - Schedule the View-As session sweep
 
 - Migration `20261210160001`: installs pg_cron, runs `app.view_as_sweep_expired()` every minute and purges run history after 7 days; contract and pgTAP 479. NOT applied to any hosted database. The Production push becomes 28 migrations.
+
+## 2026-12-10 - Video on for the Acceptance preview (config only)
+
+- Checked after the edge delivery deploy: signed-in catalog product images came from the media preview Worker (10 of 10), public marketplace images through the app with none broken.
+- `frontend/wrangler.jsonc` preview: `VIDEO_ENABLED`. Upload, transcode and playback are NOT yet tested. Nothing in Production changes.
+
+## 2026-12-10 - Product video inside the gallery
+
+- Owner request: on the Marketplace product page the video is the last thumbnail of the picture gallery and plays in the same frame; the separate "Product video" section below the page is gone. No schema change.
+- Tests, typecheck and lint ran locally. Visual check on the preview is still to do after deploy.
+
+## 2026-12-12 - Video frame uses the page surface
+
+- Owner request: the area around the video in the product gallery is the same surface as the pictures, not black. CSS only; not yet seen in a browser.

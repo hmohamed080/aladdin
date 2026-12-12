@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/ui/icons";
+import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, PlayIcon, XIcon } from "@/components/ui/icons";
+import { VideoPlayer } from "@/features/video/video-player";
 import { useI18n } from "@/lib/i18n/context";
+import type { VideoPlayback } from "@/server/video/playback";
 import { catchEarlyFailure } from "./early-image-failure";
 import { useMarketplaceImageSrc } from "./image-urls";
 import type { PublicProduct } from "./public-contract";
@@ -17,9 +19,13 @@ const copy = {
 /**
  * Thumbnails beside a large preview, as on Noon. The visitor changes the image themselves (thumbnail or the
  * enlarged viewer) or the arrows on the picture; nothing advances on its own. A mouse over the preview zooms it around the pointer. An image that fails to load
- * gives way to the branded placeholder.
+ * gives way to the branded placeholder. The product's one video is the last thumbnail and plays in the same frame, only
+ * when the visitor presses play; it has no zoom and no enlarged viewer.
  */
-export function ProductGallery({ images, index, onSelect, title }: { images: PublicProduct["images"]; index: number; onSelect: (index: number) => void; title: string }) {
+export function ProductGallery({ images, index, onSelect, title, video = null, videoLabels }: {
+  images: PublicProduct["images"]; index: number; onSelect: (index: number) => void; title: string;
+  video?: VideoPlayback | null; videoLabels: { name: string; play: string; unavailable: string };
+}) {
   const imageSrc = useMarketplaceImageSrc();
   const { locale } = useI18n();
   const t = copy[locale];
@@ -27,19 +33,23 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const viewer = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const several = images.length > 1;
-  const active = Math.max(0, Math.min(index, images.length - 1));
-  const current = images[active];
+  const total = images.length + (video ? 1 : 0);
+  const several = total > 1;
+  const active = Math.max(0, Math.min(index, total - 1));
+  const playing = video !== null && active === images.length;
+  const current = playing ? undefined : images[active];
   const usable = current && !broken.has(current.image_id);
   const alt = current ? (locale === "ar" ? current.alt_text_ar : current.alt_text_en) || title : title;
-  const step = (by: number) => onSelect((active + by + images.length) % images.length);
+  const step = (by: number) => onSelect((active + by + total) % total);
+  // the enlarged viewer is for pictures only: it never moves onto the video
+  const stepImage = (by: number) => onSelect((active + by + images.length) % images.length);
   const fail = (id: string) => setBroken((s) => new Set(s).add(id));
 
   // Hover zoom for a mouse only: the stage gets the pointer position as CSS variables, written straight to the element so
   // a mouse move never re-renders the gallery. Touch and pen keep the tap-to-enlarge viewer.
   const aim = (e: React.PointerEvent<HTMLDivElement>) => {
     const box = stage.current;
-    if (!box || e.pointerType !== "mouse") return;
+    if (!box || playing || e.pointerType !== "mouse") return;
     const rect = box.getBoundingClientRect();
     box.style.setProperty("--zoom-x", `${((e.clientX - rect.left) / rect.width) * 100}%`);
     box.style.setProperty("--zoom-y", `${((e.clientY - rect.top) / rect.height) * 100}%`);
@@ -69,7 +79,7 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
         <ul className={styles.thumbs} aria-label={t.list}>
           {images.map((img, i) => (
             <li key={img.image_id}>
-              <button type="button" aria-label={`${i + 1} / ${images.length}`} aria-pressed={i === active} onClick={() => onSelect(i)}>
+              <button type="button" aria-label={`${i + 1} / ${total}`} aria-pressed={i === active} onClick={() => onSelect(i)}>
                 {broken.has(img.image_id) ? null : (
                   // eslint-disable-next-line @next/next/no-img-element -- no-store proxy
                   <img src={imageSrc(img.image_id, "thumb")} alt="" loading="lazy" decoding="async" onError={() => fail(img.image_id)} />
@@ -77,6 +87,17 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
               </button>
             </li>
           ))}
+          {video ? (
+            <li>
+              <button type="button" className={styles.videoThumb} aria-label={videoLabels.name} aria-pressed={playing} onClick={() => onSelect(images.length)}>
+                {video.poster ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- media Worker URL
+                  <img src={video.poster} alt="" loading="lazy" decoding="async" />
+                ) : null}
+                <PlayIcon size={22} aria-hidden="true" />
+              </button>
+            </li>
+          ) : null}
         </ul>
       ) : null}
       <div ref={stage} className={styles.main} onPointerEnter={aim} onPointerMove={aim} onPointerLeave={rest}>
@@ -96,7 +117,12 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
             />
           ),
         )}
-        {usable ? (
+        {playing ? (
+          <div className={styles.videoStage} data-testid="product-video">
+            <VideoPlayer fill source={video} title={video.title} width={video.width} height={video.height}
+              labels={{ play: videoLabels.play, unavailable: videoLabels.unavailable }} />
+          </div>
+        ) : usable ? (
           <>
             <button type="button" className={styles.zoom} tabIndex={-1} aria-hidden="true" onClick={() => setOpen(true)} />
             <button type="button" className={`${styles.round} ${styles.expand}`} aria-label={t.expand} title={t.expand} onClick={() => setOpen(true)}>
@@ -122,16 +148,16 @@ export function ProductGallery({ images, index, onSelect, title }: { images: Pub
           {/* eslint-disable-next-line @next/next/no-img-element -- no-store proxy */}
           <img src={imageSrc(current.image_id, "full")} alt={alt} />
           <div className={styles.viewerBar}>
-            {several ? (
-              <button type="button" className={styles.round} aria-label={t.prev} onClick={() => step(-1)}>
+            {images.length > 1 ? (
+              <button type="button" className={styles.round} aria-label={t.prev} onClick={() => stepImage(-1)}>
                 {locale === "ar" ? <ChevronRightIcon size={20} aria-hidden="true" /> : <ChevronLeftIcon size={20} aria-hidden="true" />}
               </button>
             ) : null}
             <button type="button" className={styles.round} aria-label={t.close} onClick={() => setOpen(false)}>
               <XIcon size={20} aria-hidden="true" />
             </button>
-            {several ? (
-              <button type="button" className={styles.round} aria-label={t.next} onClick={() => step(1)}>
+            {images.length > 1 ? (
+              <button type="button" className={styles.round} aria-label={t.next} onClick={() => stepImage(1)}>
                 {locale === "ar" ? <ChevronLeftIcon size={20} aria-hidden="true" /> : <ChevronRightIcon size={20} aria-hidden="true" />}
               </button>
             ) : null}
