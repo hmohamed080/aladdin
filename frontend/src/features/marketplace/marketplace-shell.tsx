@@ -12,7 +12,7 @@ import styles from "./marketplace.module.css";
 export function MarketplaceShell({ children, header, footer, className }: { children: ReactNode; header: ReactNode; footer: ReactNode; className: string }) {
   const { dir } = useI18n();
   return (
-    <div className={`${brand.brand} ${styles.page} ${className}`} dir={dir} data-light-surface="">
+    <div className={`${brand.brand} ${styles.page} ${className}`} dir={dir} data-light-surface="" data-market-root="">
       {header}
       <main className={styles.container}>{children}</main>
       {footer}

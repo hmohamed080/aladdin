@@ -12,6 +12,9 @@ const ALLOWED_PREFIXES = ["/admin", "/b2b", "/home", "/onboarding", "/auth/invit
  */
 const MARKETPLACE_RETURN = /^\/market\/(cart|checkout(\?[A-Za-z0-9=&%._-]{0,200})?|orders(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?|returns(\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\/new(\?[A-Za-z0-9=&%._-]{0,200})?)?)$/;
 
+/** The browsing pages a visitor was on when asked to sign in: the market, a type, a product, a showroom, the wishlist. */
+const MARKETPLACE_PAGE = /^\/market(\/(sellers\/[a-z0-9-]{1,120}|(?!cart|checkout|orders|returns|sellers|products|media|pdf)[a-z0-9_]{1,64}(\/[a-z0-9-]{1,120})?))?(\?[A-Za-z0-9=&%._,+-]{0,400})?$/;
+
 /** Account pages every signed-in caller has, whatever their landing surface. */
 const ACCOUNT_PAGE = /^\/(settings|business)\//;
 
@@ -19,7 +22,7 @@ const ACCOUNT_PAGE = /^\/(settings|business)\//;
 const SHOWROOM_PAGE = /^\/showroom(\/|\?|$)/;
 
 export function isMarketplaceReturn(value: string): boolean {
-  return MARKETPLACE_RETURN.test(value);
+  return MARKETPLACE_RETURN.test(value) || MARKETPLACE_PAGE.test(value);
 }
 
 export function sanitizeNext(value: unknown): string {
@@ -37,8 +40,8 @@ export function sanitizeNext(value: unknown): string {
  * onboarding step goes there first.
  */
 export function postAuthDestination(next: string, landing: string): string {
+  if (landing.startsWith("/onboarding")) return next === landing || next.startsWith(`${landing}/`) ? next : landing;
   if (next === landing || next.startsWith(`${landing}/`) || isMarketplaceReturn(next)) return next;
-  if (landing.startsWith("/onboarding")) return landing;
   if (ACCOUNT_PAGE.test(next) || (landing === "/b2b" && SHOWROOM_PAGE.test(next))) return next;
   return landing;
 }

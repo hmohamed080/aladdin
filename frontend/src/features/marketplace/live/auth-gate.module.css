@@ -1,0 +1,39 @@
+.gate { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: auto; padding: 0; border: 0; border-radius: 20px; background: var(--landing-raised); color: var(--landing-navy); box-shadow: 0 24px 60px color-mix(in srgb, var(--landing-navy) 35%, transparent); overflow: auto; }
+.gate::backdrop { background: color-mix(in srgb, var(--landing-navy) 55%, transparent); }
+.gate[open] { animation: rise .28s ease; }
+.panel { position: relative; }
+.collage { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 16px 16px 4px; }
+.collage img { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 4px solid var(--landing-sand); object-fit: cover; }
+.collage img:nth-child(even) { transform: translateY(14px) scale(.86); }
+.collage img:nth-child(3n) { border-color: var(--landing-terra); }
+.close { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--landing-raised); color: var(--landing-navy); box-shadow: 0 2px 8px color-mix(in srgb, var(--landing-navy) 22%, transparent); cursor: pointer; }
+.form { display: grid; gap: 12px; padding: 20px clamp(20px, 8vw, 72px) 28px; text-align: center; }
+.form h2 { margin: 0; font-size: 26px; }
+.form p { margin: 0; font-size: 14px; line-height: 1.7; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 14px; background: var(--landing-navy); }
+.tabs button { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--landing-cream); font: inherit; font-weight: 700; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.tabs button[aria-selected="true"] { background: var(--landing-cream); color: var(--landing-navy); }
+.field { width: 100%; min-height: 56px; padding-inline: 16px; border: 1px solid var(--landing-sand); border-radius: 12px; background: var(--landing-cream); color: inherit; font: inherit; font-size: 16px; }
+.primary, .secondary { width: 100%; min-height: 54px; border: 0; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.primary { background: var(--landing-navy); color: var(--landing-cream); }
+.primary:disabled { background: var(--landing-sand); color: color-mix(in srgb, var(--landing-navy) 55%, transparent); cursor: not-allowed; }
+.secondary { border: 1px solid var(--landing-navy); background: transparent; color: var(--landing-navy); }
+.secondary:disabled { opacity: .6; cursor: progress; }
+.short { padding-block-start: 64px; }
+.stack { display: grid; gap: 10px; }
+.signUp { text-align: start; }
+/* the dialog has its own heading: the form's logo, title and card frame would repeat it */
+.signUp header { display: none; }
+.signUp [data-auth-centered] { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.code > div:first-of-type { justify-self: center; }
+.who { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 17px !important; font-weight: 700; }
+.change { border: 0; border-radius: 999px; padding: 4px 14px; background: var(--landing-cream); color: var(--landing-accent-text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.link { justify-self: center; border: 0; background: none; color: var(--landing-accent-text); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.link:disabled { color: var(--landing-muted); text-decoration: none; cursor: default; }
+.tip { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--landing-cream); text-align: start; }
+.tip svg { flex: none; color: var(--landing-terra); }
+.error { color: var(--landing-accent-text); font-weight: 700; }
+.gate button:focus-visible, .field:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) { .collage { gap: 8px; padding: 12px 12px 0; } .collage img { border-width: 3px; } .form h2 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .gate[open] { animation: none; } }

@@ -10,6 +10,7 @@ import { useCardOpening } from "./card-opening";
 import { CartAddButton } from "./cart-add-button";
 import { estimateText } from "./delivery-model";
 import { useMarketplaceImageSrc, useMarketplaceImageSrcSet } from "./image-urls";
+import { WishlistButton } from "./wishlist-button";
 import { fmtNum, liveCopy } from "./live-copy";
 import { deliveryCopy } from "./live-delivery-copy";
 import { labelOf } from "./live-format";
@@ -162,6 +163,7 @@ export function ProductCard({ item, locale, place }: { item: PublicCard; locale:
       {opening.overlay}
       <div className={styles.mediaBox}>
         <CardMedia item={item} locale={locale} href={href} title={title} probe={opening.probe} />
+        <WishlistButton slug={item.slug} title={title} locale={locale} />
         {item.seller_official || item.free_shipping ? (
           <span className={styles.officialTag}>
             {item.seller_official ? <OfficialBadge locale={locale} /> : null}

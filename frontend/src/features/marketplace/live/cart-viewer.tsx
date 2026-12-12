@@ -78,7 +78,7 @@ export function ForgetAccountCart() {
 
 export function CartViewerProvider({ ownerTag, ownSellers, children }: { ownerTag: string | null; ownSellers: string[]; children: ReactNode }) {
   return (
-    <ViewerContext.Provider value={{ signedIn: ownerTag !== null, ownSellers }}>
+    <ViewerContext.Provider value={{ signedIn: ownerTag !== null, ownSellers, account: ownerTag ?? undefined }}>
       <AccountCartSync ownerTag={ownerTag} />
       {children}
     </ViewerContext.Provider>

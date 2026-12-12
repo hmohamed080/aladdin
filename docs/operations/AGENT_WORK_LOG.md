@@ -1,3 +1,13 @@
+## 2026-12-12 - Marketplace wishlist for account holders
+
+- Branch `feat/market-wishlist`. Owner request: a wishlist in the market; a visitor without an account cannot save and is asked (Noon-style dialog) to sign in or create one.
+- Heart on every product card and on the product page, header link with count, `/market/wishlist`. A guest gets an in-page dialog: sign in with the password or with a 6-digit email code (`requestEmailOtp` / `verifyEmailOtp`; owner request, PRODUCT_DIRECTION_GUIDE updated), or create an account with the `/auth/sign-up` form itself inside the dialog. Same server actions and CAPTCHA as the auth pages. The product they wanted is added once they are signed in (this tab).
+- After sign-in or sign-up from the dialog the buyer returns to the same market page (with its filters) and scroll position (`live/return-to-place.tsx`). `sanitizeNext` now keeps the market's browsing pages; `verifyPasswordSignUp` honours a market `next`. A mandatory onboarding step (first business) now comes before any return, including the cart and orders; a registrant with such extra steps is brought back once they reach their workspace (`ResumeAfterSignUp`, root layout, this tab, 30 minutes, not if the dialog was closed).
+- The "Sign in" / "Create account" links of the market header and footer open the same dialog (they stay real links for a new-tab click). The cart's own sign-in modal still leads to the `/auth` pages.
+- The dropdowns of the sign-up form opened behind the modal dialog: `FloatingMenu` now mounts inside an enclosing `<dialog>`.
+- The list is stored in the browser, one per account. It does NOT follow the account to another device: that needs a database table and a migration (not done). No migration, no database change.
+- Checks: `tsc --noEmit` clean apart from the untracked local `flip-demo` page; Vitest features/marketplace, features/auth, app (95 files) passed; dialog steps opened as a guest in a browser (Arabic). Not checked: a real sign-in, code or sign-up round trip, English, phones.
+
 ## 2026-12-12 - Sharper pictures and video
 
 - Branch `feat/media-quality`. Owner request: picture and video quality on the site looked weak.

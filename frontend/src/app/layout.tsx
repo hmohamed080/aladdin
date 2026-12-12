@@ -12,6 +12,7 @@ import { GA_MEASUREMENT_ID, gtmBootstrap } from "@/lib/analytics/gtm";
 import { readGtmContainerId } from "@/lib/env";
 import { AnalyticsConsentBanner } from "@/features/analytics-consent/analytics-consent-banner";
 import { bukra, hurme } from "@/features/landing/brand/landing-brand-fonts";
+import { ResumeAfterSignUp } from "@/features/marketplace/live/return-to-place";
 import "./globals.css";
 import "@/styles/engineer-palette.css";
 
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-dvh bg-canvas text-fg" suppressHydrationWarning>
         <ThemeSync />
         {children}
+        <ResumeAfterSignUp />
         <ImpersonationBannerGate />
         {/* The one toast region (transient confirmations that outlive the dialog or control that raised them). */}
         <Toaster dismissLabel={createTranslator(locale)("common.close")} />

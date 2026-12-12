@@ -123,7 +123,7 @@ function FieldError({ code, contact }: { code?: string; contact?: string }) {
  * server-side routing cookie) reopens straight on the code step after a refresh
  * or a closed tab; there is no separate "continue registration" page.
  *
- * `next` is set only when the person arrived from an employee invitation
+ * `next` is set when the person arrived from an employee invitation or registers from the Marketplace dialog
  * (`/auth/invite/...`); it rides the email verify step so a brand-new user
  * returns to the invitation after the code.
  */
@@ -132,7 +132,8 @@ export function PasswordSignUpForm({
   next,
   providers = NO_PROVIDERS,
   pendingEmail = null,
-}: { initialAccountType?: string; next?: string; providers?: OAuthAvailability; pendingEmail?: string | null } = {}) {
+  defaultContact = "",
+}: { initialAccountType?: string; next?: string; providers?: OAuthAvailability; pendingEmail?: string | null; /** typed in the Marketplace dialog */ defaultContact?: string } = {}) {
   const { t } = useI18n();
   const [sendState, dispatchSend] = useActionState(requestSignUp, initial);
   const [emailResendState, dispatchEmailResend] = useActionState(resendPasswordSignUpCode, initialEmail);
@@ -142,7 +143,7 @@ export function PasswordSignUpForm({
 
   const [editing, setEditing] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [values, setValues] = useState({ contact: "", displayName: "", accountType: initialAccountType });
+  const [values, setValues] = useState({ contact: defaultContact, displayName: "", accountType: initialAccountType });
   const [password, setPassword] = useState("");
   const [restartCode, setRestartCode] = useState<string | undefined>();
 
