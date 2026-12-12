@@ -57,7 +57,7 @@ export function CartAddButton({
   }
   if (!sku) {
     return (
-      <Link href={`/market/products/${slug}`} className={className}>
+      <Link href={`/market/${slug}/p`} className={className}>
         {quick ? <PlusIcon size={22} aria-hidden="true" /> : <ShoppingBagIcon size={18} aria-hidden="true" />}
         {quick ? <span className="sr-only">{c.chooseOptions}</span> : c.chooseOptions}
       </Link>

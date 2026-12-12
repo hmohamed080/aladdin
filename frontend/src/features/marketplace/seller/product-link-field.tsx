@@ -6,12 +6,12 @@ import { Button, Input } from "@/components/ui/controls";
 import { productLinkUrl } from "@/lib/marketplace/product-link";
 
 /** The product's public link, built on the site address the seller is on, with a copy button. Read only. */
-export function ProductLinkField({ path, code }: { path: readonly string[]; code: string }) {
+export function ProductLinkField({ code }: { code: string }) {
   const { t } = useI18n();
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
   useEffect(() => setOrigin(window.location.origin), []);
-  const url = origin ? productLinkUrl(origin, path, code) : "";
+  const url = origin ? productLinkUrl(origin, code) : "";
 
   const copy = async () => {
     try {

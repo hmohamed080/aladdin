@@ -120,7 +120,7 @@ export function MarketplaceHome({ locale, content, categories, recentSample, new
   const firstPercent = blocks.find((b) => b.type === "percent_banner" && live(b.data))?.id;
   const dir = locale === "ar" ? "rtl" : "ltr";
   const recent: HomeCard[] = viewed.length > 0
-    ? viewed.map((i) => ({ key: i.slug, href: `/market/products/${i.slug}`, title: { ar: i.name, en: i.name }, imageId: i.imageId, priceEgp: i.priceEgp ?? null }))
+    ? viewed.map((i) => ({ key: i.slug, href: `/market/${i.slug}/p`, title: { ar: i.name, en: i.name }, imageId: i.imageId, priceEgp: i.priceEgp ?? null }))
     : recentSample;
   const rail = (cards: HomeCard[], name: string) => (
     <Rail label={name} prev={t.prev} next={t.next} dir={dir}>

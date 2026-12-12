@@ -3,9 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/market" }));
 import { catalogHref, type CatalogParams } from "./live-catalog";
 
-const base: CatalogParams = { category: "", type: "", q: "", sort: "newest", page: 1, priceMin: null, priceMax: null, freeShipping: false, maxDays: null, place: null, attrs: {} };
+const base: CatalogParams = { category: "", type: "", q: "", sort: "newest", page: 1, priceMin: null, priceMax: null, freeShipping: false, maxDays: null, place: null, attrs: {}, brands: [] };
 
 describe("catalogHref", () => {
+  it("puts the type and the brands in the path, brands alphabetical", () => {
+    expect(catalogHref(base, { type: "sheeboard", brands: ["apple", "samsung"] })).toBe("/market/sheeboard/apple/samsung");
+    expect(catalogHref(base, { brands: ["mark"] })).toBe("/market/mark");
+  });
+
   it("is the bare route with no filters", () => {
     expect(catalogHref(base)).toBe("/market");
   });

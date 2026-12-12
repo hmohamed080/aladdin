@@ -1,5 +1,7 @@
 "use client";
 
+import { brandSlug } from "@/lib/marketplace/brand-slug";
+import { catalogPath } from "@/lib/marketplace/product-link";
 import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -116,6 +118,8 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   const freeDelivery = shipsFree ? p.freeShip : terms && terms.free_min_egp !== null ? p.freeFrom(fmtEgp(Number(terms.free_min_egp), locale)) : null;
 
   const typeHref = `/market/${product.product_type_key}`;
+  const brandSlugOf = brandSlug(product.brand);
+  const brandHref = brandSlugOf ? catalogPath(`brand=${brandSlugOf}`) : null;
   // Noon's "Delivery information": when it arrives, what it costs, and whether it is free; kept in the information column
   const arrival = terms && terms.status !== "not_available" ? (estimateText(terms, locale) ?? (terms.earliest ? d.getBy(dateRangeText(terms.earliest, terms.latest, locale)) : null)) : null;
   const fee = terms && !shipsFree ? feeText(terms, locale) : null;
@@ -224,9 +228,9 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
               </span>
             </div>
           </div>
-          {/* the line above the title is the product type the seller chose (its catalogue page, /market/<type>); the brand is only a specification below */}
-          <Link href={typeHref} className={styles.brandLink}>
-            {typeName}
+          {/* above the title: the brand (its page, /market/<brand>) when the seller typed one that has an address, else the product type */}
+          <Link href={brandHref ?? typeHref} className={styles.brandLink}>
+            {brandHref ? product.brand : typeName}
             <Sep size={16} aria-hidden="true" />
           </Link>
           <h1 className={styles.title} data-plain>{title}</h1>

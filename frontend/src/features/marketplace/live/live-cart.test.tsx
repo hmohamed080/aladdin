@@ -92,7 +92,7 @@ describe("live cart page", () => {
     window.localStorage.setItem("aladdin.market.recent.v1", JSON.stringify([{ slug: "p-seen", name: "Seen product", priceEgp: 250 }]));
     render(wrap(<LiveCartPage suggestions={suggestions} />));
     expect(await screen.findByRole("heading", { name: "Recently Viewed" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Seen product" })[0]).toHaveAttribute("href", "/market/products/p-seen");
+    expect(screen.getAllByRole("link", { name: "Seen product" })[0]).toHaveAttribute("href", "/market/p-seen/p");
     expect(screen.queryByText("Recommended for you")).not.toBeInTheDocument();
   });
 

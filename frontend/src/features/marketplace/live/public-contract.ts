@@ -90,7 +90,8 @@ export type FacetType = { key: string; name_ar: string; name_en: string; count: 
 export type FacetCategory = FacetType & { types: FacetType[] };
 export type FacetOption = { key: string; name_ar: string; name_en: string; swatch_hex: string | null; count: number };
 export type FacetFilter = { key: string; name_ar: string; name_en: string; options: FacetOption[] };
-export type Facets = { categories: FacetCategory[]; price: { min: number | null; max: number | null }; filters: FacetFilter[] };
+export type FacetBrand = { key: string; name: string; count: number };
+export type Facets = { categories: FacetCategory[]; brands: FacetBrand[]; price: { min: number | null; max: number | null }; filters: FacetFilter[] };
 
 export type AttrValue =
   | { key: string; name_ar: string; name_en: string; swatch_hex: string | null }

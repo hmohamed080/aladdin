@@ -19,7 +19,7 @@ const product: PublicProduct = {
   images: [],
 };
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), usePathname: () => "/market/products/demo-corner-trim-1" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), usePathname: () => "/market/demo-corner-trim-1/p" }));
 
 afterEach(() => vi.restoreAllMocks());
 

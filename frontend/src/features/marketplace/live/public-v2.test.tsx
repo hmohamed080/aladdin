@@ -8,7 +8,7 @@ import { SellerStorefront } from "./seller-storefront";
 import type { DeliveryTerms, PublicCard } from "./public-contract";
 
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh }), usePathname: () => "/market/products/p" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh }), usePathname: () => "/market/p/p" }));
 
 const card = (patch: Partial<PublicCard> = {}): PublicCard => ({
   slug: "p", name_ar: "ورق حائط", name_en: "Wallpaper", brand: null, product_type_key: "wallpaper", product_type_name_ar: "ورق", product_type_name_en: "Wallpaper type",
@@ -61,7 +61,7 @@ describe("ProductCard", () => {
   it("says the showroom does not deliver there, and links the product with the chosen place", () => {
     en(<ProductCard item={card({ stock_left: null, delivery: { status: "not_available", configured: true, min_days: null, max_days: null, fee_egp: null, pickup_available: false } })} locale="en" place={{ gov: "cairo", area: "nasr-city" }} />);
     expect(screen.getByText("This showroom does not deliver to your area")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Wallpaper" })[0]).toHaveAttribute("href", "/market/wallpaper/p?gov=cairo&area=nasr-city");
+    expect(screen.getAllByRole("link", { name: "Wallpaper" })[0]).toHaveAttribute("href", "/market/p/p?gov=cairo&area=nasr-city");
   });
 
   it("renders in Arabic", () => {

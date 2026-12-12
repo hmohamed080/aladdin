@@ -9222,3 +9222,9 @@ Update (same day, step 5 part 2): migration `20261209200001` adds `marketplace_s
 ## 2026-12-12 - Change-password fields reset on every keystroke
 
 - Branch `fix/password-form-focus`. Owner report on `/admin/settings`: typing in the new password field lost focus and wiped the current password. `ChangePasswordForm` declared its frame component inside itself, so every render remounted the form (also affected `/home/settings/password`). The frame is now declared outside; a test covers both modes.
+
+## 2026-12-12 - Brand pages and new product address
+
+- Owner request: Noon-style brand pages, no `brand/` prefix, and no `/market/products/...` at all. Addresses: `/market/<type>`, `/market/<brand>[/<brand>...]`, `/market/<type>/<brand>[/<brand>...]` (brands alphabetical, others redirect or 404), `/market/<seller>`, product `/market/<slug>/p`, shared link `/market/<CODE>/p` (moves to the slug address). `/market/products/...` and `/market/<type>/<slug>` are gone (404). First segment resolves in this order: static page, category (back to /market), type, seller, brand; a brand named like an earlier kind never opens.
+- Migration `20261212100001_marketplace_brand_pages.sql`: `app.marketplace_brand_slug`, `marketplace_public_browse` gains `p_brands text[]` (the 14-argument form is dropped, not overloaded), `marketplace_public_facets` gains `brands`. Permission contract `20261212100001.json` derived by hand; pgTAP `481`. NOT applied to any hosted database and not run locally (no Docker): until it is applied the catalogue brand filter returns nothing and the product pages work as before. CI `supabase-rls` is the authority.
+- Brand slug is ASCII only (mirrored in `lib/marketplace/brand-slug.ts`); an Arabic-only brand shows as text with no page. A shared product link made before this change (`/market/products/<type>/<code>`) stops working. The brand filter in the side filters writes the brands into the address.

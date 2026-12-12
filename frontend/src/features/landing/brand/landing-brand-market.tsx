@@ -29,7 +29,7 @@ function LiveCard({ item, locale }: { item: PublicCard; locale: Locale }) {
   const imageSrc = useMarketplaceImageSrc();
   const t = liveCopy[locale];
   const title = locale === "en" ? item.name_en || item.name_ar : item.name_ar || item.name_en;
-  const href = productPagePath(item.slug, item.product_type_key);
+  const href = productPagePath(item.slug);
   return (
     <li className={`${styles.card} ${styles.cardLive}`}>
       <a href={href} className={styles.cardImg} aria-label={title}>
