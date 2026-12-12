@@ -14,11 +14,20 @@ describe("Marketplace return after sign-in", () => {
   });
 
   it("does not open any other Marketplace or look-alike path", () => {
-    for (const path of ["/market", "/market/cart/x", "/market/cart?next=//evil.example", "/market/cartx", "/market/checkoutx", "/market/orders/not-a-uuid",
+    for (const path of ["/market/cart/x", "/market/cart?next=//evil.example", "/market/cartx", "/market/checkoutx", "/market/orders/not-a-uuid",
       "/market/orders/../admin", "/market/checkout?next=//evil.example", "//market/checkout", "https://x.test/market/checkout"]) {
       expect(isMarketplaceReturn(path)).toBe(false);
       expect(sanitizeNext(path)).toBe("/b2b");
     }
+  });
+
+  it("returns to whichever browsing page the buyer was on, with its filters", () => {
+    for (const path of ["/market", "/market?q=%D9%88%D8%B1%D9%82&page=2", "/market/wishlist", "/market/corner_trim?sort=price_asc", "/market/wood_alternative/natural-oak-1", "/market/sellers/acme"]) {
+      expect(sanitizeNext(path)).toBe(path);
+      expect(postAuthDestination(path, "/home")).toBe(path);
+    }
+    expect(sanitizeNext("/market?next=//evil.example")).toBe("/b2b");
+    expect(postAuthDestination("/market/corner_trim", "/onboarding/business")).toBe("/onboarding/business");
   });
 
   it("keeps the buyer's returns pages", () => {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CartViewerProvider } from "@/features/marketplace/live/cart-viewer";
+import { ReturnToPlace } from "@/features/marketplace/live/return-to-place";
 import { SignedInViewer } from "@/features/marketplace/live/viewer-context";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import { getServerSupabase } from "@/lib/supabase/server";
@@ -18,11 +19,12 @@ async function ownerTagOf(userId: string): Promise<string> {
  */
 export default async function MarketplaceLayout({ children }: { children: ReactNode }) {
   if (!isMarketplaceOrderingEnabled()) {
-    return (await getSessionIdentity()) ? <SignedInViewer>{children}</SignedInViewer> : children;
+    const identity = await getSessionIdentity();
+    return identity ? <SignedInViewer account={await ownerTagOf(identity.id)}><ReturnToPlace />{children}</SignedInViewer> : children;
   }
   const user = await getCurrentUser();
   if (!user) return <CartViewerProvider ownerTag={null} ownSellers={[]}>{children}</CartViewerProvider>;
   const { data } = await (await getServerSupabase()).rpc("marketplace_cart_own_sellers");
   const ownSellers = Array.isArray(data) ? data.filter((s): s is string => typeof s === "string") : [];
-  return <CartViewerProvider ownerTag={await ownerTagOf(user.id)} ownSellers={ownSellers}>{children}</CartViewerProvider>;
+  return <CartViewerProvider ownerTag={await ownerTagOf(user.id)} ownSellers={ownSellers}><ReturnToPlace />{children}</CartViewerProvider>;
 }

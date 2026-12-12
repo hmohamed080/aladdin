@@ -25,7 +25,8 @@ import { menuSurfaceClass } from "./menu";
  * page at a time.
  *
  * WHAT IT DOES.
- *   - renders into ONE overlay root on <body> (a portal), so no ancestor can clip it;
+ *   - renders into ONE overlay root on <body> (a portal), so no ancestor can clip it (into the enclosing native
+ *     <dialog> when there is one);
  *   - positions it with Floating UI: `position: fixed`, flipped above/below when there is no room, shifted
  *     back inside the viewport (12px gutter), height-capped to the room left and scrolling inside, never
  *     narrower than the trigger when asked to match it, re-computed on scroll of ANY ancestor and on resize;
@@ -184,6 +185,8 @@ export function FloatingMenu({
       if (event.key !== "Escape") return;
       // Only when focus is on the trigger or inside the menu (or nowhere): a menu inside a dialog must not close the dialog's own handler.
       event.stopPropagation();
+      // inside a native dialog, Escape would otherwise close the dialog along with the menu
+      event.preventDefault();
       close(true);
     };
     document.addEventListener("mousedown", onPointer);
@@ -259,6 +262,7 @@ export function FloatingMenu({
         {children}
       </div>
     </div>,
-    overlayRoot(),
+    // A modal <dialog> sits above everything on <body> and makes it inert, so a menu opened from one mounts inside it.
+    anchorRef.current?.closest("dialog") ?? overlayRoot(),
   );
 }

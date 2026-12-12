@@ -71,6 +71,7 @@ describe("gtmBootstrap", () => {
     "/showroom/verification",
     "/market/orders/123",
     "/market/returns/new",
+    "/market/wishlist",
     "/market/checkout/confirmed",
     "/market/checkout",
     "/p/some-profile",

@@ -21,7 +21,7 @@ import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_MAX_AGE_SECONDS } from "./c
  * Analytics off and removes its `_ga*` cookies).
  */
 // The second market branch is a product type or product page, `/market/<type>[/<slug>]`; the buyer's private sections stay out.
-const PUBLIC_PATH = String.raw`^/(market(/(products|sellers)/[^/]+|/(?!(?:cart|checkout|orders|returns|media|pdf)(?:/|$))[a-z0-9_]+(/[a-z0-9-]+)?)?|legal/(privacy|terms|data-deletion))?/?$`;
+const PUBLIC_PATH = String.raw`^/(market(/(products|sellers)/[^/]+|/(?!(?:cart|checkout|orders|returns|wishlist|media|pdf)(?:/|$))[a-z0-9_]+(/[a-z0-9-]+)?)?|legal/(privacy|terms|data-deletion))?/?$`;
 
 /** GA4 property configured inside the GTM container. */
 export const GA_MEASUREMENT_ID = "G-BD7DJVNLPN";
