@@ -1238,6 +1238,21 @@ PLANS["prod-engineer-site-media"] = { target: "production", fixes: [...PLANS["en
   pending: [...ENGINEER_PENDING, ...SITE_CONTENT_PENDING, ...SITE_MEDIA_PENDING], preContract: BACKUP_CONSOLE_PENDING[0], postContract: SITE_MEDIA_PENDING[0],
   changed: [...new Set([...PLANS["engineer-account"].changed, ...PROD_SITE_CONTENT_MEDIA_CHANGED])].sort() };
 
+// prod-unified-product: PRODUCTION, 282 -> 312 in ONE plain push (docs/operations/UNIFIED_PRODUCT_PRODUCTION_PLAN_20261210.md): gallery, PDF, video, product code,
+// warranty, units, reviews, View-As (with pg_cron), the unified product (ADR-0042), the seller logo and the brand pages. There is NO forward-fix: recovery is a
+// restore of a restore-verified snapshot taken at 282 (none is pinned yet, so the recovery gate refuses until the owner takes one).
+export const UNIFIED_PRODUCT_PENDING = [
+  "20261207100001", "20261208100001", "20261208120001", "20261208140001", "20261208150001", "20261208160001",
+  "20261208160002", "20261209100001", "20261209110001", "20261209120001", "20261209130001", "20261209140001",
+  "20261209150001", "20261209160001", "20261209170001", "20261209180001", "20261209190001", "20261209200001",
+  "20261209210001", "20261209220001", "20261210090001", "20261210100001", "20261210110001", "20261210120001",
+  "20261210130001", "20261210140001", "20261210150001", "20261210160001", "20261212090001", "20261212100001",
+];
+// "changed" is MEASURED by unified-product-scratch-proof.mjs on a throwaway CI database (workflow unified-product-apply-proof) and pinned here.
+const UNIFIED_PRODUCT_CHANGED = [];
+PLANS["prod-unified-product"] = { target: "production", fixes: [], recovery: "snapshot-restore", freshBackup: true, applied: 282, latest: SITE_MEDIA_PENDING[0],
+  pending: UNIFIED_PRODUCT_PENDING, preContract: SITE_MEDIA_PENDING[0], postContract: UNIFIED_PRODUCT_PENDING.at(-1), changed: UNIFIED_PRODUCT_CHANGED };
+
 /**
  * Recovery evidence (re-pinned 2026-11-11). Every plan's migrations replace or add functions only: CREATE OR REPLACE FUNCTION /
  * CREATE FUNCTION plus REVOKE/GRANT, no table DDL and no top-level DML. Applying them rewrites no stored row (proven for the media
