@@ -18,7 +18,7 @@ import {
   RECOVERY_GRANT_TTL_SECONDS,
 } from "@/lib/supabase/recovery-grant";
 import { LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
-import { sanitizeNext, postAuthDestination } from "@/server/auth/next";
+import { sanitizeNext, postAuthDestination, isMarketplaceReturn } from "@/server/auth/next";
 import { captchaTokenFrom, isCaptchaFailure } from "@/server/auth/captcha";
 import { type GoTrueError, isAccountExistsError, isRateLimitError, padToRegistrationFloor } from "@/server/auth/signup-guards";
 import { resolveActiveLanding } from "@/server/queries/landing";
@@ -563,11 +563,11 @@ export async function verifyPasswordSignUp(
     if (accountTypeError) redirect(FINISH_REGISTRATION_PATH);
   }
 
-  // A new user who arrived from an employee invitation returns to it; every
-  // other `next` is ignored here (only the invitation entry is honored, and
-  // `sanitizeNext` has already confined it to a same-origin path).
+  // A new user who arrived from an employee invitation returns to it, and one who registered from the Marketplace
+  // dialog returns to the page they were on; every other `next` is ignored here (`sanitizeNext` has already confined
+  // it to a same-origin path). The registration gate still applies to the Marketplace return.
   const requestedNext = sanitizeNext(formData.get("next"));
-  return postSessionRedirect(supabase, requestedNext.startsWith("/auth/invite/") ? requestedNext : "/onboarding");
+  return postSessionRedirect(supabase, requestedNext.startsWith("/auth/invite/") || isMarketplaceReturn(requestedNext) ? requestedNext : "/onboarding");
 }
 
 /**

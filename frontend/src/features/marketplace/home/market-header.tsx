@@ -1,14 +1,16 @@
 "use client";
 
-import { AngleIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, DoorIcon, GridFourIcon, HeadsetIcon, ImageIcon, ListIcon, LockKeyIcon, MagnifyingGlassIcon, PackageIcon, PaintRollerIcon, RowsIcon, RulerIcon, ScrollIcon, ShoppingCartSimpleIcon, SignOutIcon, StackIcon, TagIcon, UserIcon, WallIcon, type Icon } from "@phosphor-icons/react";
+import { AngleIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, DoorIcon, GridFourIcon, HeadsetIcon, HeartIcon, ImageIcon, ListIcon, LockKeyIcon, MagnifyingGlassIcon, PackageIcon, PaintRollerIcon, RowsIcon, RulerIcon, ScrollIcon, ShoppingCartSimpleIcon, SignOutIcon, StackIcon, TagIcon, UserIcon, WallIcon, type Icon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
 import { LanguageSwitch } from "@/components/layout/switchers";
 import { signOut } from "@/server/actions/auth";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
+import { useAuthGateLinks } from "../live/auth-gate-links";
 import { useLiveCart } from "../live/live-cart-store";
 import { useCartViewer } from "../live/viewer-context";
+import { useWishlist } from "../live/wishlist-store";
 import type { Locale } from "../marketplace-types";
 import type { MenuColumn } from "./demo-catalog";
 import { label, type HomeCategory } from "./home-types";
@@ -20,8 +22,8 @@ import { useNow } from "./use-now";
 import styles from "./market-frame.module.css";
 
 const copy = {
-  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", account: "حسابي", signIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", categories: "الأقسام", myAccount: "حسابي", signOut: "تسجيل الخروج", register: "إنشاء حساب", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", prev: "أقسام سابقة", next: "أقسام تانية" },
-  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", account: "Account", signIn: "Sign in", help: "Help", cart: "Cart", categories: "Categories", myAccount: "My account", signOut: "Sign out", register: "Create account", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms", prev: "Previous categories", next: "More categories" },
+  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", account: "حسابي", signIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", wishlist: "المفضلة", categories: "الأقسام", myAccount: "حسابي", signOut: "تسجيل الخروج", register: "إنشاء حساب", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", prev: "أقسام سابقة", next: "أقسام تانية" },
+  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", account: "Account", signIn: "Sign in", help: "Help", cart: "Cart", wishlist: "Wishlist", categories: "Categories", myAccount: "My account", signOut: "Sign out", register: "Create account", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms", prev: "Previous categories", next: "More categories" },
 } as const;
 
 /** One glyph per product type; a type without one shows the package. */
@@ -52,7 +54,7 @@ function DealsText({ text }: { text: string }) {
 }
 
 /** A disclosure menu of page links; it closes on Escape and when focus leaves it. */
-function Menu({ icon: Glyph, title, links, signOutLabel }: { icon: Icon; title: string; links: [string, string][]; /** a signed-in viewer ends the session from the same menu */ signOutLabel?: string }) {
+function Menu({ icon: Glyph, title, links, signOutLabel, onPick }: { icon: Icon; title: string; links: [string, string][]; /** a signed-in viewer ends the session from the same menu */ signOutLabel?: string; /** takes over a link (returns true when it did) */ onPick?: (href: string, event: MouseEvent) => boolean }) {
   const close = (el: HTMLDetailsElement) => { el.open = false; };
   return (
     <details
@@ -66,7 +68,7 @@ function Menu({ icon: Glyph, title, links, signOutLabel }: { icon: Icon; title: 
         <Glyph size={28} aria-hidden="true" /><span>{title}</span><CaretDownIcon size={16} aria-hidden="true" />
       </summary>
       <ul>
-        {links.map(([text, href]) => <li key={href}><Link href={href}>{text}</Link></li>)}
+        {links.map(([text, href]) => <li key={href}><Link href={href} onClick={(e) => { if (onPick?.(href, e)) close(e.currentTarget.closest("details")!); }}>{text}</Link></li>)}
         {signOutLabel ? <li><form action={signOut}><button type="submit"><SignOutIcon size={16} aria-hidden="true" />{signOutLabel}</button></form></li> : null}
       </ul>
     </details>
@@ -78,6 +80,8 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
   const t = copy[locale];
   const now = useNow();
   const cart = useLiveCart();
+  const wishlist = useWishlist();
+  const auth = useAuthGateLinks(locale);
   const { signedIn } = useCartViewer();
   const ordering = isMarketplaceOrderingEnabled();
   const bar = useRef<HTMLElement>(null);
@@ -150,8 +154,13 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
           <button type="submit">{t.searchButton}</button>
         </form>
         <div className={styles.actions}>
-          <Menu icon={UserIcon} title={signedIn ? t.myAccount : t.account} links={accountLinks} signOutLabel={signedIn ? t.signOut : undefined} />
+          <Menu icon={UserIcon} title={signedIn ? t.myAccount : t.account} links={accountLinks} signOutLabel={signedIn ? t.signOut : undefined} onPick={auth.open} />
+          {auth.gate}
           <Menu icon={HeadsetIcon} title={t.help} links={helpLinks} />
+          <Link href="/market/wishlist" className={styles.cart} aria-label={wishlist.count > 0 ? `${t.wishlist} (${wishlist.count})` : t.wishlist} title={t.wishlist}>
+            <HeartIcon size={30} aria-hidden="true" />
+            {wishlist.count > 0 ? <span aria-hidden="true">{wishlist.count}</span> : null}
+          </Link>
           {ordering ? (
             <Link href="/market/cart" className={styles.cart} aria-label={cart.count > 0 ? `${t.cart} (${cart.count})` : t.cart}>
               <ShoppingCartSimpleIcon size={30} aria-hidden="true" />

@@ -22,7 +22,7 @@ import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_MAX_AGE_SECONDS } from "./c
  */
 // Under /market: a product type, a seller, brands (`/market/<type>/<brand>/<brand>`) or a product page (`/market/<slug>/p`);
 // the buyer's private sections and the byte routes stay out.
-const PUBLIC_PATH = String.raw`^/(market(/(?!(?:cart|checkout|orders|returns|media|pdf|seller-logo)(?:/|$))[a-z0-9_-]+(/[a-z0-9-]+){0,12})?|legal/(privacy|terms|data-deletion))?/?$`;
+const PUBLIC_PATH = String.raw`^/(market(/(?!(?:cart|checkout|orders|returns|wishlist|media|pdf|seller-logo)(?:/|$))[a-z0-9_-]+(/[a-z0-9-]+){0,12})?|legal/(privacy|terms|data-deletion))?/?$`;
 
 /** GA4 property configured inside the GTM container. */
 export const GA_MEASUREMENT_ID = "G-BD7DJVNLPN";

@@ -6,6 +6,7 @@ import { RecentlyViewedTracker } from "../home/recently-viewed";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ProductGallery } from "./product-gallery";
+import { WishlistButton } from "./wishlist-button";
 import { ProductCard } from "./product-card";
 import { Shelf } from "./product-shelf";
 import { ChevronLeftIcon, ChevronRightIcon, CartCheckIcon, MinusIcon, PlusIcon, TrashIcon, ChevronDownIcon, StorefrontIcon, TruckIcon, PackageIcon, BadgeCheckIcon, RefreshIcon, ShieldIcon } from "@/components/ui/icons";
@@ -234,6 +235,7 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
             <Sep size={16} aria-hidden="true" />
           </Link>
           <h1 className={styles.title} data-plain>{title}</h1>
+          <WishlistButton key={product.slug} slug={product.slug} title={title} locale={locale} wide />
           {reviews && reviews.count > 0 && reviews.average !== null ? (
             <a href="#pdp-reviews" className={ratingStyles.line} aria-label={ratingCopy[locale].chipLabel(fmtNum(reviews.average, locale), fmtNum(reviews.count, locale))}>
               <strong>{fmtNum(reviews.average, locale)}</strong>

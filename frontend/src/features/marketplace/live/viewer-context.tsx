@@ -8,7 +8,7 @@ import { createContext, useContext, useSyncExternalStore, type ReactNode } from 
  * guest, the default is "nobody special". Kept apart from the cart provider so that the add-to-cart button does not pull
  * the server action into its module graph.
  */
-export type Viewer = { signedIn: boolean; ownSellers: readonly string[] };
+export type Viewer = { signedIn: boolean; ownSellers: readonly string[]; /** opaque tag of the signed-in account (never its id) */ account?: string };
 export const GUEST: Viewer = { signedIn: false, ownSellers: [] };
 export const ViewerContext = createContext<Viewer>(GUEST);
 
@@ -17,8 +17,8 @@ export function useCartViewer(): Viewer {
 }
 
 /** A signed-in caller while ordering is off: the header shows their account; no cart and no cart sync. */
-export function SignedInViewer({ children }: { children: ReactNode }) {
-  return <ViewerContext.Provider value={{ signedIn: true, ownSellers: [] }}>{children}</ViewerContext.Provider>;
+export function SignedInViewer({ account, children }: { account?: string; children: ReactNode }) {
+  return <ViewerContext.Provider value={{ signedIn: true, ownSellers: [], account }}>{children}</ViewerContext.Provider>;
 }
 
 /** True when the signed-in viewer works for this showroom (so cannot buy from it). */
