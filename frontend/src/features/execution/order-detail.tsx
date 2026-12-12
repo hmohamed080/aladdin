@@ -107,14 +107,20 @@ export function OrderDetail({
               {items.map((it) => (
                 <tr key={it.id} className="border-b last:border-0">
                   <td className="px-2 py-2.5 font-medium text-fg">{it.product_name}</td>
-                  <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">
-                    {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+                  <td className="px-2 py-2.5 text-end tabular-nums">
+                    <bdi dir="ltr">
+                      {formatQuantity(it.quantity, locale)} {t(`commerce.units.${it.unit}`)}
+                    </bdi>
                   </td>
-                  <td className="px-2 py-2.5 text-end tabular-nums" dir="ltr">
-                    {formatMoney(it.unit_price, locale)}
+                  <td className="px-2 py-2.5 text-end tabular-nums">
+                    <bdi dir="ltr">
+                      {formatMoney(it.unit_price, locale)}
+                    </bdi>
                   </td>
-                  <td className="px-2 py-2.5 text-end font-medium tabular-nums" dir="ltr">
-                    {formatMoney(it.line_total, locale)}
+                  <td className="px-2 py-2.5 text-end font-medium tabular-nums">
+                    <bdi dir="ltr">
+                      {formatMoney(it.line_total, locale)}
+                    </bdi>
                   </td>
                 </tr>
               ))}
@@ -124,8 +130,10 @@ export function OrderDetail({
                 <td colSpan={3} className="px-2 py-2.5 text-end text-label text-fg-muted">
                   {t("execution.order.total")}
                 </td>
-                <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg" dir="ltr">
-                  {formatMoney(order.total, locale)}
+                <td className="px-2 py-2.5 text-end text-title font-semibold tabular-nums text-fg">
+                  <bdi dir="ltr">
+                    {formatMoney(order.total, locale)}
+                  </bdi>
                 </td>
               </tr>
             </tfoot>
