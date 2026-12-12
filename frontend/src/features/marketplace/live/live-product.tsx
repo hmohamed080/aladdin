@@ -124,17 +124,31 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
   };
   const inCartQty = variant && cart.ready ? (cart.lines.find((l) => l.slug === product.slug && l.sku === variant.sku)?.qty ?? 0) : 0;
   // Noon: once the item is in the cart the button becomes a stepper (bin or minus, count, plus), and a green "In your cart" tag leads to the cart
+  // Noon: Add to cart (and the bin, going back) turns into three dots for a moment, then into the stepper (bin or minus, count, plus); one box holds the faces so they cross-fade
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const id = window.setTimeout(() => setBusy(false), 350);
+    return () => window.clearTimeout(id);
+  }, [busy]);
+  const face = busy ? "busy" : inCartQty > 0 ? "steps" : "add";
   const buyControl = (v: { sku: string; purchasable: boolean }) =>
-    inCartQty > 0 && v.purchasable ? (
-      <div className={styles.stepper} role="group" aria-label={c.inCart}>
-        <button type="button" aria-label={inCartQty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={() => (inCartQty <= 1 ? cart.remove(product.slug, v.sku) : cart.setQty(product.slug, v.sku, inCartQty - 1))}>
-          {inCartQty <= 1 ? <TrashIcon size={22} aria-hidden="true" /> : <MinusIcon size={22} aria-hidden="true" />}
-        </button>
-        <output aria-live="polite">{inCartQty}</output>
-        <button type="button" aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
-      </div>
+    !v.purchasable ? (
+      <button type="button" className={styles.primary} disabled>{addLabel}</button>
     ) : (
-      <button type="button" className={styles.primary} disabled={!v.purchasable} onClick={addToCart}>{addLabel}</button>
+      <div className={styles.cartCtl} data-face={face}>
+        <button type="button" className={`${styles.face} ${styles.faceAdd}`} tabIndex={face === "add" ? 0 : -1} onClick={() => { if (cart.add(product.slug, v.sku, 1) === "added") setBusy(true); else setAdded("cart_full"); }}>{c.addToCart}</button>
+        <div className={`${styles.face} ${styles.faceBusy}`} role="status" aria-label={c.addedToCart}>
+          <i /><i /><i />
+        </div>
+        <div className={`${styles.face} ${styles.faceSteps}`} role="group" aria-label={c.inCart}>
+          <button type="button" tabIndex={face === "steps" ? 0 : -1} aria-label={inCartQty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { if (inCartQty <= 1) { setBusy(true); cart.remove(product.slug, v.sku); } else cart.setQty(product.slug, v.sku, inCartQty - 1); }}>
+            {inCartQty <= 1 ? <TrashIcon size={22} aria-hidden="true" /> : <MinusIcon size={22} aria-hidden="true" />}
+          </button>
+          <output aria-live="polite">{inCartQty}</output>
+          <button type="button" tabIndex={face === "steps" ? 0 : -1} aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
+        </div>
+      </div>
     );
   const addLabel = variant ? (variant.purchasable ? (cart.has(product.slug, variant.sku) ? c.inCart : c.addToCart) : t.outOfStock) : "";
 
@@ -192,12 +206,12 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
 
         <div className={styles.info}>
           {/* appears, with a transition, the moment the item goes into the cart */}
-          <div className={styles.tagWrap} data-on={inCartQty > 0}>
+          <div className={styles.tagWrap} data-on={inCartQty > 0 && !busy}>
             <div>
-              <Link href="/market/cart" className={styles.inCartTag} tabIndex={inCartQty > 0 ? 0 : -1} aria-hidden={inCartQty > 0 ? undefined : true}>
+              <span className={styles.inCartTag} aria-hidden={inCartQty > 0 && !busy ? undefined : true}>
                 <CartCheckIcon size={18} />
-                {c.inCart}
-              </Link>
+                {c.inYourCart}
+              </span>
             </div>
           </div>
           <Link href={product.brand ? `/market?q=${encodeURIComponent(product.brand)}` : typeHref} className={styles.brandLink}>
