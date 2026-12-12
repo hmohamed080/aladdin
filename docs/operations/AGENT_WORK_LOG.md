@@ -775,6 +775,14 @@ English/dark parity claim is made by this checkpoint.
 - Validation: pgTAP 203 46/46; existing marketplace pgTAP 120-131 unchanged (the failures they show on the long-lived local database exist identically without this migration); `125` seller RPC count updated 24 to 28; vitest marketplace-seller, marketplace-orders, i18n 138/138; `tsc --noEmit` clean except the pre-existing `postgres` module error in `edge/media-worker` (junctioned node_modules); eslint 0 errors on touched areas. UI not exercised in a browser.
 - Unfinished / needs the owner: PR 9 displays the estimate and free-shipping badge; the checkout (PR 12) must read the new payment methods (there is no order cut-off: the Marketplace runs 24h, owner decision 2026-11-23); the permission contract is built on the 20261122090002 contract and must be rebased onto whichever PR 5/6/7 contracts merge first.
 
+## 2026-11-08 - Production migrations gate for the 4 pending migrations (draft PR, nothing applied)
+
+- Added `docs/operations/PRODUCTION_MIGRATIONS_20261108_GATE.md`: pending set, review of merged PR #148, static risk review of 20261105090001 / 090004 / 090005 / 090006, backward-compatibility verdict for live frontend `a3b08a22`, apply ordering (migrations before promotion; a 0% upload is inert), owner commands for the dry run and gated push, read-only post-apply queries, rollback decision tree, abort criteria and stop points.
+- Pending set confirmed by read-only `list_migrations` on Production (203 applied, latest 20261107090003) against 207 repo files.
+- Findings on #148: the frontend rollback target is stated as `39bdf3a2` but the live version is `a3b08a22`; the OTP rollout checklist still shows 195/8; `production-post-migration-check.sh` still expects 191 and must not be used.
+- NOT done: any database connection with credentials, push, dry run, deploy, merge or comment on a PR.
+
+
 ## 2026-11-21 - Marketplace plan PR 4: notification templates (code, not applied anywhere hosted)
 
 - Scope: branch `feat/mkt-notification-templates-20261121` off `main` (82686fe8). One migration (`20261121090003_notification_templates.sql`), code and tests. Nothing applied to Acceptance or Production; applied to the local isolated Supabase stack only.
@@ -8304,6 +8312,11 @@ The owner's hosted rebuild applied 180 migrations, but `default_acl`/`table_acl`
 - Open: backup freshness decision (4 auth rows touched since the 06:08Z snapshot), merge of #153 before the apply, owner GO. No push, merge or Production change.
 
 
+## 2026-11-08 - #154 reconciled with #153 (Track 3)
+
+- Merged `origin/main` (`7d965394`, includes #153) cleanly. Re-read Production `list_migrations` (read-only): the four pending versions are still absent, latest `20261107090003`; `supabase/` on main is identical to `fc62c4b5` (207 files). No change.
+- Gate doc: linked #153's Acceptance apply scripts and plan instead of duplicating them; corrected the claim that Acceptance carries `090003` (it is at `090002`; its pending set differs from Production's); stated the RC SHA rule lives in the #145 checklist.
+- p2-gate tests pass. No Production write, merge or deployment.
 ## 2026-11-08 - #145 final review after #153 (Track 3)
 
 - Merged `origin/main` (`7d965394`, includes #153) into the #145 branch; only `AGENT_WORK_LOG.md` conflicted (kept both sides). Targeted tests pass (56).
