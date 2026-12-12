@@ -22,6 +22,7 @@ import { fmtEgp, fmtNum, liveCopy } from "./live-copy";
 import type { Locale } from "../marketplace-types";
 import { attributeSwatch, attributeText as valueText, labelOf as label, warrantyText } from "./live-format";
 import styles from "./pdp.module.css";
+import { formatCount } from "@/lib/ui/format";
 import { Stars } from "./rating";
 import { ratingCopy } from "./rating-copy";
 import { ReviewsSection } from "./reviews-section";
@@ -132,21 +133,30 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
     return () => window.clearTimeout(id);
   }, [busy]);
   const face = busy ? "busy" : inCartQty > 0 ? "steps" : "add";
+  // the faces that are not shown are inert, so focus would be lost on a swap: it follows to the face that appears
+  const focusBack = useRef<Element | null>(null);
+  useEffect(() => {
+    const control = focusBack.current;
+    if (!control || face === "busy") return;
+    focusBack.current = null;
+    if (document.activeElement && document.activeElement !== document.body && !control.contains(document.activeElement)) return;
+    control.querySelector<HTMLButtonElement>(face === "add" ? "[data-face-add]" : "[data-face-steps] button:last-of-type")?.focus();
+  }, [face]);
   const buyControl = (v: { sku: string; purchasable: boolean }) =>
     !v.purchasable ? (
       <button type="button" className={styles.primary} disabled>{addLabel}</button>
     ) : (
       <div className={styles.cartCtl} data-face={face}>
-        <button type="button" className={`${styles.face} ${styles.faceAdd}`} tabIndex={face === "add" ? 0 : -1} onClick={() => { if (cart.add(product.slug, v.sku, 1) === "added") setBusy(true); else setAdded("cart_full"); }}>{c.addToCart}</button>
-        <div className={`${styles.face} ${styles.faceBusy}`} role="status" aria-label={c.addedToCart}>
+        <button type="button" className={`${styles.face} ${styles.faceAdd}`} data-face-add inert={face !== "add"} onClick={(e) => { focusBack.current = e.currentTarget.parentElement; if (cart.add(product.slug, v.sku, 1) === "added") setBusy(true); else setAdded("cart_full"); }}>{c.addToCart}</button>
+        <div className={`${styles.face} ${styles.faceBusy}`} role="status" aria-label={c.addedToCart} inert={face !== "busy"}>
           <i /><i /><i />
         </div>
-        <div className={`${styles.face} ${styles.faceSteps}`} role="group" aria-label={c.inCart}>
-          <button type="button" tabIndex={face === "steps" ? 0 : -1} aria-label={inCartQty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={() => { if (inCartQty <= 1) { setBusy(true); cart.remove(product.slug, v.sku); } else cart.setQty(product.slug, v.sku, inCartQty - 1); }}>
+        <div className={`${styles.face} ${styles.faceSteps}`} role="group" aria-label={c.inCart} data-face-steps inert={face !== "steps"}>
+          <button type="button" aria-label={inCartQty <= 1 ? c.removeFromCart : c.decreaseQty} onClick={(e) => { if (inCartQty <= 1) { focusBack.current = e.currentTarget.closest("[data-face]"); setBusy(true); cart.remove(product.slug, v.sku); } else cart.setQty(product.slug, v.sku, inCartQty - 1); }}>
             {inCartQty <= 1 ? <TrashIcon size={22} aria-hidden="true" /> : <MinusIcon size={22} aria-hidden="true" />}
           </button>
-          <output aria-live="polite">{inCartQty}</output>
-          <button type="button" tabIndex={face === "steps" ? 0 : -1} aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
+          <output aria-live="polite">{formatCount(inCartQty, locale)}</output>
+          <button type="button" aria-label={c.increaseQty} onClick={addToCart}><PlusIcon size={22} aria-hidden="true" /></button>
         </div>
       </div>
     );
