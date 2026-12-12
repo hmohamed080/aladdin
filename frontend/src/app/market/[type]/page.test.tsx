@@ -37,10 +37,15 @@ describe("/market/<name>", () => {
     await expect(call("mark")).resolves.toBe('CATALOGUE:{"brand":"mark"}');
   });
 
-  it("anything else shows the storefront's not-found state, and the retired folders are 404", async () => {
-    await expect(call("nothing-here")).resolves.toBe("SELLER:nothing-here");
+  it("anything else is a 404, and so are the retired folders", async () => {
+    await expect(call("nothing-here")).rejects.toThrow("NOT_FOUND");
     await expect(call("sellers")).rejects.toThrow("NOT_FOUND");
     await expect(call("products")).rejects.toThrow("NOT_FOUND");
     await expect(call("unknown_type")).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("leaves a closed Marketplace to the storefront's own state", async () => {
+    facets.mockResolvedValue({ categories: [], brands: [] });
+    await expect(call("nothing-here")).resolves.toBe("SELLER:nothing-here");
   });
 });

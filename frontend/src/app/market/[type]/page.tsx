@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  * `/market/<x>` is, in this order: a category (no page: back to the market), a product type (the catalogue for that
  * type), a seller storefront, or a brand (the catalogue for that brand). The first that matches wins, so a brand never
  * hides a type or a seller. The folders with a page of their own (`cart`, `checkout`, `orders`, ...) never reach this file.
- * A name that is none of these shows the storefront's "not found" state.
+ * A name that is none of these is a 404: the Marketplace's "this page does not exist" page.
  */
 export default async function MarketplaceTypePage({ params, searchParams }: { params: Promise<{ type: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { type } = await params;
@@ -35,5 +35,7 @@ export default async function MarketplaceTypePage({ params, searchParams }: { pa
   if (facets.brands.some((b) => b.key === type)) {
     return MarketplacePage({ searchParams: Promise.resolve({ ...(await searchParams), brand: type }) });
   }
-  return renderSellerStorefront({ params: Promise.resolve({ slug: type }), searchParams });
+  // No catalogue at all means the Marketplace is closed or could not be read: the storefront says which.
+  if (facets.categories.length === 0) return renderSellerStorefront({ params: Promise.resolve({ slug: type }), searchParams });
+  notFound();
 }
