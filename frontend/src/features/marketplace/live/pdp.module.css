@@ -78,14 +78,12 @@
 .specs dd { font-weight: 700; }
 
 /* showroom and buy box */
-.seller { display: flex; align-items: center; gap: 12px; }
-.sellerIcon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--landing-navy); color: var(--landing-cream); }
-.seller p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; margin: 0; font-size: 1.0625rem; }
-.seller p a, .seller p strong { font-weight: 700; }
-.seller p a:hover { text-decoration: underline; }
-.sellerMore { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 14px; border-radius: 10px; background: var(--pdp-tint); color: inherit; font-size: 1rem; }
-.sellerMore span { flex: 1; }
-.sellerMore:hover span { text-decoration: underline; }
+.seller { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: inherit; }
+a.seller:hover { background: var(--pdp-tint); }
+a.seller:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
+.sellerIcon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 1px solid var(--pdp-line); border-radius: 12px; background: var(--landing-raised); color: var(--landing-navy); }
+.seller p { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; margin: 0; font-size: 1.0625rem; }
+.seller p strong { font-weight: 700; }
 .know { display: grid; }
 .know h2 { margin: 0; font-size: 1.3125rem; font-weight: 700; }
 .know h2 em { color: var(--landing-accent-text); font-style: normal; }

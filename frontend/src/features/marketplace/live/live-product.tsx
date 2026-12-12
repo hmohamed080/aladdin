@@ -303,24 +303,26 @@ export function LiveProduct({ product, terms = null, warrantyMonths = null, simi
         </div>
 
         <aside className={styles.buy}>
-          <div className={styles.card}>
-            <div className={styles.seller}>
-              <span className={styles.sellerIcon}>
-                <StorefrontIcon size={24} aria-hidden="true" />
-              </span>
-              <p>
-                {p.soldBy} {sellerHref ? <Link href={sellerHref}>{product.seller_name}</Link> : <strong>{product.seller_name}</strong>}
-                {product.seller_official ? <OfficialBadge locale={locale} href={sellerHref ?? undefined} /> : null}
-              </p>
-            </div>
-            {sellerHref ? (
-              <Link href={sellerHref} className={styles.sellerMore}>
-                <PackageIcon size={18} aria-hidden="true" />
-                <span>{p.fromSeller}</span>
-                <Sep size={18} aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
+          {/* Noon's seller row: logo, "Sold by", the name, and the whole row leads to the seller's page; the logo slot shows the shop mark until a public logo exists */}
+          {(() => {
+            const body = (
+              <>
+                <span className={styles.sellerIcon}>
+                  <StorefrontIcon size={26} aria-hidden="true" />
+                </span>
+                <p>
+                  {p.soldBy} <strong>{product.seller_name}</strong>
+                  {product.seller_official ? <OfficialBadge locale={locale} /> : null}
+                </p>
+                {sellerHref ? <Sep size={20} aria-hidden="true" /> : null}
+              </>
+            );
+            return sellerHref ? (
+              <Link href={sellerHref} className={`${styles.card} ${styles.seller}`} aria-label={`${p.soldBy} ${product.seller_name}`}>{body}</Link>
+            ) : (
+              <div className={`${styles.card} ${styles.seller}`}>{body}</div>
+            );
+          })()}
 
           <div className={`${styles.card} ${styles.knowCard}`}>
             <div className={styles.know}>
