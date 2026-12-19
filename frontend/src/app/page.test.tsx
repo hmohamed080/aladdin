@@ -9,7 +9,11 @@ vi.mock("@/lib/preferences/client", () => ({ setLocale: vi.fn(), setTheme: vi.fn
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth/session", () => ({ getSessionIdentity: async () => (state.signedIn ? { id: "u1" } : null) }));
 vi.mock("@/lib/env", () => ({ isMarketplacePreviewEnabled: () => state.open, isMarketplaceDemoEnabled: () => false, isMarketplaceOrderingEnabled: () => state.ordering }));
-vi.mock("@/server/queries/marketplace-public", () => ({ loadPublicCatalogPage: async () => ({ items: state.items }) }));
+vi.mock("@/server/queries/marketplace-public", () => ({ loadPublicCatalogPage: async () => ({ items: state.items }), loadPublicFacets: async () => ({ categories: [] }) }));
+vi.mock("@/server/queries/marketplace-home", () => ({ headerCategories: () => [] }));
+// the Marketplace's cart and viewer providers read the session and the database; the page only needs their children
+vi.mock("@/app/market/layout", () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), usePathname: () => "/" }));
 vi.mock("@/server/queries/site-pages", () => ({ loadLandingSite: async () => state.site }));
 vi.mock("@/server/media/marketplace-public-images", () => ({ marketplacePublicImageUrls: async () => ({}) }));
 vi.mock("@/lib/supabase/server", () => ({ getServerSupabase: async () => ({}) }));

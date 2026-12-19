@@ -66,10 +66,11 @@
 :global(html[data-theme-pref="dark"]) .themed .markDark { display: block !important; }
 .page * { box-sizing: border-box; }
 .onlyMobile { display: none; }
-.page strong { font-weight: 700; }
-.page small { font-weight: 400; }
+/* The Marketplace card keeps its own spacing and weights: these resets outrank its classes, so they skip it. */
+.page strong:not(:where([data-product-type] *)) { font-weight: 700; }
+.page small:not(:where([data-product-type] *)) { font-weight: 400; }
 :where(.page) a { color: inherit; text-decoration: none; }
-.page h1, .page h2, .page h3, .page p, .page ul, .page ol { margin: 0; padding: 0; }
+.page :is(h1, h2, h3, p, ul, ol):not(:where([data-product-type] *)) { margin: 0; padding: 0; }
 .page ul, .page ol { list-style: none; }
 .page button { font-family: inherit; cursor: pointer; }
 .page :focus-visible { outline: 3px solid var(--lb-terra); outline-offset: 2px; }
@@ -192,6 +193,7 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 .chips :is(button, a).chipOn { background: var(--lb-strong-bg); color: var(--lb-strong-fg); }
 .carousel { display: flex; align-items: center; gap: 14px; }
 .carousel .cards { flex: 1; min-width: 0; }
+.liveBar, .liveRail { min-width: 0; }
 .arrow { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--lb-sand); background: var(--lb-sand-soft); color: var(--lb-ink); display: flex; align-items: center; justify-content: center; }
 .chevPrev { transform: scaleX(1); }
 .chevNext { transform: scaleX(-1); }
@@ -377,7 +379,8 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
   .market .chips { order: 3; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 2px 16px; margin-inline: -16px; background: none; border: 0; border-radius: 0; scrollbar-width: none; }
   .market .chips :is(button, a) { flex: none; min-height: 40px; padding: 6px 14px; font-size: 13px; background: var(--lb-surface); }
   .market .chips :is(button, a).chipOn { background: var(--lb-strong-bg); color: var(--lb-strong-fg); }
-  .market .carousel { order: 4; }
+  .market .liveBar { order: 3; }
+  .market .carousel, .market .liveRail { order: 4; }
   .market .btnDark { order: 5; justify-content: center; min-height: 46px; border: 1.5px solid var(--lb-sand); background: color-mix(in srgb, var(--lb-surface) 40%, transparent); color: var(--lb-ink); font-size: 14.5px; }
   .devices { border-radius: 28px; flex-basis: 100%; }
   .cta > div:first-child { padding: 24px 20px; }
@@ -424,12 +427,6 @@ a.registerItem:hover { background: color-mix(in srgb, var(--lb-sand-soft) 70%, t
 /* Live Marketplace: header cart and real product cards (shown only while the Marketplace is open). */
 .cartLink { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--lb-hero-btn-line); color: var(--lb-hero-fg); }
 .cartBadge { position: absolute; inset-block-start: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--lb-terra); color: var(--lb-cream); font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; }
-.cardLive .cardBody { flex-direction: column; align-items: stretch; }
-.cardLive .cardBody a, .cardLive .cardBody > div > a { color: inherit; }
-.cardSeller { font-size: 12px; font-weight: 500; color: var(--lb-ink-2); }
-.cartAdd { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--lb-terra); color: var(--lb-cream); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.cartAdd:disabled { opacity: 0.55; cursor: not-allowed; }
-.cartAddDone { background: var(--lb-navy-2); }
 
 /* Sample-card image link (covers the photo; the heart sits above it). */
 .cardLink { position: absolute; inset: 0; z-index: 1; }

@@ -17,6 +17,7 @@ import { LandingBrandMarket } from "./landing-brand-market";
 import { PartnersMarquee } from "./partners-marquee";
 import { MarketplaceImagesProvider } from "../../marketplace/live/image-urls";
 import type { PublicCard } from "../../marketplace/live/public-contract";
+import type { HomeCategory } from "../../marketplace/home/home-types";
 import type { MarketplaceImageMap } from "@/lib/storage/marketplace-images";
 import { AUDIENCES } from "@/lib/taxonomy/audiences";
 import { HeroAccordion } from "./hero-accordion";
@@ -26,7 +27,7 @@ import styles from "./landing-brand.module.css";
 
 /** The public Landing page (brand identity, design-system v1.1.0). Server component; interactive parts are the header, product chips and FAQ. */
 /** `market.open` shows the cart in the header; `market.live` (newest real products) replaces the sample cards in the product section. */
-export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap };
+export type LandingMarket = { open: boolean; live: PublicCard[]; images: MarketplaceImageMap; categories?: HomeCategory[] };
 
 /** The Arabic landing's hero and audience cards, when the Admin published a version of them (English keeps its built-in copy). */
 export type LandingSite = { hero?: HeroAccordionContent | null; cards?: AudienceCardContent[] | null };
@@ -109,7 +110,7 @@ export function LandingBrand({ site = {}, market = { open: false, live: [], imag
           </div>
           <Link className={styles.btnDark} href="/market">{c.market.browse}<BrandIcon name="arrow" size={18} className={styles.flip} /></Link>
         </div>
-        <MarketplaceImagesProvider images={market.images}><LandingBrandMarket live={market.live} locale={locale} /></MarketplaceImagesProvider>
+        <MarketplaceImagesProvider images={market.images}><LandingBrandMarket live={market.live} categories={market.categories} locale={locale} /></MarketplaceImagesProvider>
       </section>
 
       <div className={styles.onlyDesktop}>

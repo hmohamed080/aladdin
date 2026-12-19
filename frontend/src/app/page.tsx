@@ -1,14 +1,17 @@
 import { cookies } from "next/headers";
+import MarketplaceProviders from "@/app/market/layout";
 import { directionFor, LOCALE_COOKIE, resolveLocale } from "@/lib/i18n/config";
 import { I18nMessagesProvider } from "@/lib/i18n/context";
 import { resolveThemePreference, THEME_COOKIE } from "@/lib/theme/config";
 import { LandingBrand } from "@/features/landing/brand/landing-brand";
 import { landingMessages } from "@/features/landing/preview/landing-messages";
-import { isMarketplacePreviewEnabled } from "@/lib/env";
+import { demoCategories } from "@/features/marketplace/home/demo-content";
+import { isMarketplaceDemoEnabled, isMarketplacePreviewEnabled } from "@/lib/env";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { getSessionIdentity } from "@/server/auth/session";
 import { marketplacePublicImageUrls } from "@/server/media/marketplace-public-images";
-import { loadPublicCatalogPage } from "@/server/queries/marketplace-public";
+import { headerCategories } from "@/server/queries/marketplace-home";
+import { loadPublicCatalogPage, loadPublicFacets } from "@/server/queries/marketplace-public";
 import { loadLandingSite } from "@/server/queries/site-pages";
 
 export const dynamic = "force-dynamic";
@@ -34,10 +37,14 @@ export default async function RootPage({ searchParams }: { searchParams: Promise
   // real products with a working "Add to cart". Closed: the sample cards and no cart, and nothing is read.
   const open = isMarketplacePreviewEnabled();
   const live = open ? ((await loadPublicCatalogPage({ sort: "newest", page: 1 }))?.items ?? []).slice(0, 8) : [];
-  const images = live.length > 0 ? await marketplacePublicImageUrls(await getServerSupabase(), live.map((item) => item.image_id)) : {};
+  const images = live.length > 0 ? await marketplacePublicImageUrls(await getServerSupabase(), live.flatMap((item) => [item.image_id, ...(item.image_ids ?? [])])) : {};
+  // the same category strip as the Marketplace header
+  const categories = live.length === 0 ? [] : isMarketplaceDemoEnabled() ? demoCategories : headerCategories(await loadPublicFacets(null));
+  const landing = <LandingBrand site={site} locale={locale} theme={theme} market={{ open, live, images, categories }} signedIn={(await getSessionIdentity()) !== null} />;
   return (
     <I18nMessagesProvider locale={locale} dir={directionFor(locale)} messages={landingMessages(locale)}>
-      <LandingBrand site={site} locale={locale} theme={theme} market={{ open, live, images }} signedIn={(await getSessionIdentity()) !== null} />
+      {/* real products use the Marketplace card, which needs its cart and viewer (wishlist) providers */}
+      {live.length > 0 ? <MarketplaceProviders>{landing}</MarketplaceProviders> : landing}
     </I18nMessagesProvider>
   );
 }

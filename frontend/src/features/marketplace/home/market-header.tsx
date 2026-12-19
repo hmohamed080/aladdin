@@ -1,10 +1,10 @@
 "use client";
 
 import { SearchBox } from "./search-box";
-import { AngleIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, DoorIcon, GridFourIcon, HeadsetIcon, HeartIcon, ImageIcon, ListIcon, LockKeyIcon, PackageIcon, PaintRollerIcon, RowsIcon, RulerIcon, ScrollIcon, ShoppingCartSimpleIcon, SignOutIcon, StackIcon, TagIcon, UserIcon, WallIcon, type Icon } from "@phosphor-icons/react";
+import { CaretDownIcon, CaretRightIcon, HeadsetIcon, HeartIcon, ListIcon, PackageIcon, ShoppingCartSimpleIcon, SignOutIcon, TagIcon, UserIcon, type Icon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LanguageSwitch } from "@/components/layout/switchers";
 import { signOut } from "@/server/actions/auth";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
@@ -15,7 +15,7 @@ import { useWishlist } from "../live/wishlist-store";
 import type { Locale } from "../marketplace-types";
 import type { MenuColumn } from "./demo-catalog";
 import { label, type HomeCategory } from "./home-types";
-import { CorniceIcon, CurtainIcon, MarbleSwatchIcon, SkirtingIcon, WoodSwatchIcon } from "./market-icons";
+import { CategoryBar, TYPE_ICONS } from "./category-bar";
 import { BlockFrame } from "./block-frame";
 import type { BlockStyle } from "./block-style";
 import { isActive, type DealsBar } from "./marketplace-sections";
@@ -24,29 +24,9 @@ import { useNow } from "./use-now";
 import styles from "./market-frame.module.css";
 
 const copy = {
-  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", clear: "مسح", recentSearches: "عمليات البحث الأخيرة", clearAll: "حذف", logIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", wishlist: "المفضلة", categories: "الأقسام", myAccount: "حسابي", signOut: "تسجيل الخروج", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط", prev: "أقسام سابقة", next: "أقسام تانية" },
-  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", clear: "Clear", recentSearches: "Recently searched", clearAll: "Remove", logIn: "Log in", help: "Help", cart: "Cart", wishlist: "Wishlist", categories: "Categories", myAccount: "My account", signOut: "Sign out", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms", prev: "Previous categories", next: "More categories" },
+  ar: { home: "الصفحة الرئيسية لعلاء الدين", search: "ابحث بالاسم أو الكود", searchButton: "بحث", clear: "مسح", recentSearches: "عمليات البحث الأخيرة", clearAll: "حذف", logIn: "تسجيل الدخول", help: "المساعدة", cart: "السلة", wishlist: "المفضلة", categories: "الأقسام", myAccount: "حسابي", signOut: "تسجيل الخروج", orders: "طلباتي", returns: "المرتجعات", support: "تواصل معنا", privacy: "الخصوصية", terms: "الشروط" },
+  en: { home: "Aladdin home", search: "Search by name or code", searchButton: "Search", clear: "Clear", recentSearches: "Recently searched", clearAll: "Remove", logIn: "Log in", help: "Help", cart: "Cart", wishlist: "Wishlist", categories: "Categories", myAccount: "My account", signOut: "Sign out", orders: "My orders", returns: "Returns", support: "Contact us", privacy: "Privacy", terms: "Terms" },
 } as const;
-
-/** One glyph per product type; a type without one shows the package. */
-const TYPE_ICONS: Record<string, ComponentType<{ size?: number; "aria-hidden"?: "true" }>> = {
-  wallpaper: ScrollIcon,
-  wood_alternative: WoodSwatchIcon,
-  marble_alternative: MarbleSwatchIcon,
-  sheeboard: StackIcon,
-  cornice: CorniceIcon,
-  corner_trim: AngleIcon,
-  wall_panel: WallIcon,
-  skirting: SkirtingIcon,
-  interior_door: DoorIcon,
-  armored_door: LockKeyIcon,
-  vinyl_flooring: GridFourIcon,
-  spc_flooring: RowsIcon,
-  hdf_flooring: RulerIcon,
-  curtain: CurtainIcon,
-  poster: ImageIcon,
-  paint: PaintRollerIcon,
-};
 
 /** "Name | message": the name carries the accent. */
 function DealsText({ text }: { text: string }) {
@@ -86,7 +66,6 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
   const auth = useAuthGateLinks(locale);
   const { signedIn } = useCartViewer();
   const ordering = isMarketplaceOrderingEnabled();
-  const bar = useRef<HTMLElement>(null);
   const head = useRef<HTMLElement>(null);
   const deals = useRef<HTMLDivElement>(null);
   const foldInner = useRef<HTMLDivElement>(null);
@@ -117,8 +96,6 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
       watch?.disconnect();
     };
   }, [pinned]);
-  // `forward` follows the reading direction, so the same call works right to left.
-  const slide = (forward: boolean) => bar.current?.scrollBy({ left: (forward ? 1 : -1) * (locale === "ar" ? -1 : 1) * bar.current.clientWidth * 0.7, behavior: "smooth" });
   const accountLinks: [string, string][] = [[t.myAccount, "/home"]];
   if (ordering) accountLinks.push([t.orders, "/market/orders"], [t.returns, "/market/returns"]);
   const helpLinks: [string, string][] = [[t.support, "/auth/support"], [t.privacy, "/legal/privacy"], [t.terms, "/legal/terms"]];
@@ -172,37 +149,7 @@ export function MarketHeader({ locale, q, categories, activeType, dealsBar, deal
           <span className={styles.language}><LanguageSwitch /></span>
         </div>
       </div>
-      {drawer ? null : <div className={styles.fold}><div ref={foldInner}><div className={styles.barRow}>
-      <button type="button" className={styles.barArrow} aria-label={t.prev} onClick={() => slide(false)}><CaretLeftIcon size={16} className={styles.flip} aria-hidden="true" /></button>
-      <nav ref={bar} className={styles.categories} aria-label={t.categories}>
-        {categories.map((c) => {
-          const TypeIcon = TYPE_ICONS[c.key] ?? PackageIcon;
-          const on = activeType === c.key;
-          return (
-            // Escape, or choosing a link, drops focus so the panel (opened by hover or focus) closes.
-            <div key={c.key} className={styles.navItem} onKeyDown={(e) => { if (e.key === "Escape") (document.activeElement as HTMLElement | null)?.blur(); }} onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>
-              <Link href={c.href} className={styles.category} aria-current={on ? "page" : undefined}>
-                <TypeIcon size={24} aria-hidden="true" />
-                {label(c.label, locale)}
-              </Link>
-              {menus?.[c.key] ? (
-                <div className={styles.mega}>
-                  <div className={styles.megaColumns}>
-                    {menus[c.key]!.map((column) => (
-                      <section key={column.title.en}>
-                        <p>{label(column.title, locale)}</p>
-                        <ul>{column.links.map((link) => <li key={link.label.en}><Link href={link.href}>{label(link.label, locale)}</Link></li>)}</ul>
-                      </section>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-      </nav>
-      <button type="button" className={styles.barArrow} aria-label={t.next} onClick={() => slide(true)}><CaretRightIcon size={16} className={styles.flip} aria-hidden="true" /></button>
-      </div></div></div>}
+      {drawer ? null : <div className={styles.fold}><div ref={foldInner}><CategoryBar locale={locale} categories={categories} activeType={activeType} menus={menus} /></div></div>}
     </header>
   );
 }

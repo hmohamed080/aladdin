@@ -105,6 +105,8 @@ div.ds.ds h1:not([data-plain]), div.ds.ds h2:not([data-plain]) { font-family: va
 @media (max-width: 900px) { .barArrow { display: none; } }
 .menu summary svg:last-child { color: var(--landing-accent-text); }
 .category:hover { background: var(--landing-sand); }
+/* the Landing page shows the strip on navy in dark mode: keep the hovered name readable on sand */
+:global(.dark) .category:hover { color: var(--landing-navy); }
 .category[aria-current="page"] { background: var(--landing-navy); color: var(--landing-cream); }
 .header a:focus-visible, .search button:focus-visible, .footer a:focus-visible { outline: 2px solid var(--landing-accent-text); outline-offset: 2px; }
 
