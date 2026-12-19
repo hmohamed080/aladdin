@@ -1,0 +1,118 @@
+# Aladdin - the six specs that moved off the removed /settings/profile page, on a runner-local Supabase stack.
+# Temporary proof job (PR #477 changed them without running them). Remove once it has passed once.
+
+name: Settings-profile specs E2E
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/settings-profile-specs-e2e.yml"
+
+concurrency:
+  group: settings-profile-specs-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  settings-profile-specs-e2e:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # One job per spec so a dead dev server cannot take the others down. "base" jobs run the same spec on main as it
+          # was BEFORE #477 (f7fae46e) to tell pre-existing failures from ones the edit caused.
+          - { name: sweep, spec: e2e/audit/sweep.spec.ts, mode: start, ref: "" }
+          - { name: pr88, spec: e2e/pr88-admin-showroom.spec.ts, mode: start, ref: "" }
+          - { name: pr89, spec: e2e/pr89-media.spec.ts, mode: start, ref: "" }
+          - { name: shared-onboarding, spec: e2e/shared-onboarding.spec.ts, mode: dev, ref: "" }
+          - { name: registration-persona, spec: e2e/registration-persona.spec.ts, mode: dev, ref: "" }
+          - { name: base-shared-onboarding, spec: e2e/shared-onboarding.spec.ts, mode: dev, ref: f7fae46e }
+          - { name: base-registration-persona, spec: e2e/registration-persona.spec.ts, mode: dev, ref: f7fae46e }
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_APP_ENV: local
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      TURNSTILE_ALLOWED_HOSTNAMES: 127.0.0.1,localhost
+      E2E_STUB_TURNSTILE: "1"
+      E2E_DB_CONTAINER: supabase_db_aladdin
+      MAILPIT_URL: http://127.0.0.1:54324
+      PHONE_VERIFICATION_ENABLED: "true"
+      PHONE_SIGNUP_VERIFICATION_ENABLED: "true"
+      PHONE_OTP_DELIVERY: outbox
+      E2E_NEXT_MODE: ${{ matrix.mode }}
+      PR88_SCREENSHOT_DIR: ${{ github.workspace }}/.shots/pr88
+      PR89_SCREENSHOT_DIR: ${{ github.workspace }}/.shots/pr89
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.ref || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.0.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm --filter frontend exec playwright install --with-deps chromium
+      - name: Start local Supabase and replay migrations + seeds
+        run: |
+          set -o pipefail
+          pnpm exec supabase start --exclude studio,postgres-meta,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/stack.log" 2>&1
+          pnpm exec supabase db reset >> "$RUNNER_TEMP/stack.log" 2>&1
+          pnpm exec supabase status -o json > "$RUNNER_TEMP/status.json"
+      - name: Point the app at the runner-local stack
+        run: |
+          status=$(jq 'if type == "array" then .[0] else . end' "$RUNNER_TEMP/status.json")
+          api_url=$(jq -r '.API_URL // empty' <<<"$status")
+          anon=$(jq -r '.ANON_KEY // empty' <<<"$status")
+          service=$(jq -r '.SERVICE_ROLE_KEY // empty' <<<"$status")
+          test "$api_url" = "http://127.0.0.1:54321" || { echo "Unexpected local API URL"; exit 1; }
+          test -n "$anon" && test -n "$service" || { echo "Local stack keys missing from supabase status"; exit 1; }
+          grant=$(openssl rand -hex 32)
+          cookie=$(openssl rand -hex 32)
+          keyring=$(node -e "process.stdout.write(JSON.stringify({current:'ci',keys:{ci:require('crypto').randomBytes(32).toString('base64')}}))")
+          for value in "$anon" "$service" "$grant" "$cookie" "$keyring"; do echo "::add-mask::$value"; done
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$api_url"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$anon"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$service"
+            echo "AUTH_PASSWORD_PREVIEW_GRANT_SECRET=$grant"
+            echo "PHONE_SIGNUP_COOKIE_SECRET=$cookie"
+            echo "PHONE_OTP_HMAC_KEYS=$keyring"
+            echo "PHONE_OTP_OUTBOX_DIR=${{ github.workspace }}/frontend/.local/phone-otp-outbox"
+          } >> "$GITHUB_ENV"
+      - name: The six specs
+        working-directory: frontend
+        run: |
+          set -o pipefail
+          mkdir -p ../.artifacts/showroom-rc2
+          pnpm exec playwright test --project=chromium-desktop --retries=0 --reporter=list --output=test-results/six \
+            ${{ matrix.spec }} \
+            2>&1 | tee ../.artifacts/showroom-rc2/playwright.log
+      - name: Print the error contexts (ARIA snapshot of each failure)
+        if: failure()
+        working-directory: frontend
+        run: |
+          find test-results -name error-context.md 2>/dev/null | sort | while read -r f; do
+            echo "::group::$f"; head -c 12000 "$f"; echo; echo "::endgroup::"
+          done
+      - name: Keep the text log and error contexts (no traces or videos)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specs-${{ matrix.name }}-${{ github.sha }}
+          path: |
+            .artifacts/showroom-rc2/
+            frontend/test-results/**/error-context.md
+          retention-days: 14
+          if-no-files-found: warn

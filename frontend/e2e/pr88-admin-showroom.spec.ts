@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { test, expect, devices, type Browser, type BrowserContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { psql } from "./global-setup";
-import { E2E_PASSWORD, IDENTITIES } from "./helpers/auth";
+import { E2E_PASSWORD, IDENTITIES, SIGN_IN_BUTTON, SIGN_IN_IDENTIFIER_LABEL } from "./helpers/auth";
 import { createConfirmedAccount } from "./helpers/fixtures";
 
 /**
@@ -99,10 +99,10 @@ async function newRoleContext(browser: Browser, info: TestInfo, locale: "en" | "
 /** Real Email + Password sign in; lands anywhere outside /auth. */
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/auth/sign-in");
-  await page.getByLabel(/^email address$|^البريد الإلكتروني$/i).fill(email);
+  await page.getByLabel(SIGN_IN_IDENTIFIER_LABEL).fill(email);
   await page.getByLabel(/^password$|^كلمة المرور$/i).fill(E2E_PASSWORD);
   await expect(page.locator('input[name="captchaToken"]')).not.toHaveValue("", { timeout: 15_000 });
-  await page.getByRole("button", { name: /^sign in$|^تسجيل الدخول$/i }).click();
+  await page.getByRole("button", { name: SIGN_IN_BUTTON }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/auth"), { waitUntil: "commit", timeout: 30_000 });
 }
 
