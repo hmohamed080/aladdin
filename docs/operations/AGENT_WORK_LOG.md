@@ -9446,3 +9446,11 @@ An automated review of #467 found that `admin_organization_approval_set` and `ad
 ## 2026-12-19 - Cleanup after the 333 release
 
 Removed the temporary CI workflows `seller-description-apply-proof` and `account-approval-apply-proof` (their header said "remove it after the release"; they ran on every change to `supabase/migrations/202612*.sql`). The scratch-proof scripts and pinned forward-fixes stay; a workflow can be brought back from git history. `RUNTIME_STATE.md` has the new top entry: Acceptance and Production at 333, frontend `814d17f8` live. Nothing else changed.
+
+## 2026-12-19 - Subscription plans page and Admin screen (branch `feat/subscription-plans`)
+
+Added the public page `/plans` (cards, comparison table with search, FAQ, call to action) and the Admin screen `/admin/plans` (plans, features, page texts, history; draft, preview, publish, restore, unpublish). Spec and plan: `docs/superpowers/specs/2026-12-19-subscription-plans-design.md`, `docs/superpowers/plans/2026-12-19-subscription-plans.md`. Data model: `docs/database/subscription-plans.md`. The plans are information only: no payment, subscription or limit enforcement.
+
+Verified: typecheck, lint (no errors), frontend tests (one upload test in `own-products-ui` failed once in the full run and passed 3 of 3 alone; the branch does not touch it), script tests 989 pass / 0 fail. `/plans` screenshots in Arabic and English, light and dark, 390px and 1440px, from the seed text through a temporary uncommitted stub. Fixed on the way: unreadable check marks in dark mode.
+
+Unfinished: the migration is applied nowhere and pgTAP 480 has not run; the Admin screen was not opened in a browser (it needs a database); no hosted apply plan yet; the copy and limits in the seed (10 and 1000 products) need the owner's review before the first publish.

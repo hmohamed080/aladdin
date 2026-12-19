@@ -63,6 +63,9 @@ export const ADMIN_PERMISSIONS = [
   // Content of the public pages: view = Administrator and higher; manage (edit + publish) = Super Admin only (by default).
   "site_content.view",
   "site_content.manage",
+  // Subscription plans (/plans): view = Administrator and higher; manage = Super Admin only (by default).
+  "plans.view",
+  "plans.manage",
   // Marketplace payment complaints (a disputed InstaPay receipt escalated by the buyer or the showroom): Super Admin by default, grantable.
   "marketplace_payment_complaints.review",
   // Marketplace returns that reached the admin queue: Super Admin by default, grantable.
@@ -137,6 +140,7 @@ export const ADMIN_ROUTE_RULES: Readonly<Record<string, AdminRequirement>> = {
   "/admin/media-limits": "media_limits.view",
   "/admin/notification-templates": "notification_templates.view",
   "/admin/site-content": "site_content.view",
+  "/admin/plans": "plans.view",
   "/admin/marketplace/payment-complaints": "marketplace_payment_complaints.review",
   "/admin/marketplace/returns": "marketplace_returns.review",
   "/admin/points": "points.read",

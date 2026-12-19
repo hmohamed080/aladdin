@@ -46,6 +46,7 @@
   --lb-raised: var(--landing-navy-raised);
   --lb-ink: var(--lb-cream);
   --lb-ink-2: color-mix(in srgb, var(--lb-cream) 76%, var(--lb-navy));
+  --lb-success: color-mix(in srgb, var(--landing-success) 40%, var(--lb-cream));
   --lb-sand-soft: color-mix(in srgb, var(--landing-navy-raised) 91%, var(--lb-sand));
   --lb-sand-line: color-mix(in srgb, var(--lb-sand) 30%, var(--landing-navy-raised));
   --lb-terra-text: color-mix(in srgb, var(--lb-terra) 60%, var(--lb-cream));

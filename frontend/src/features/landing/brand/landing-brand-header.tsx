@@ -12,6 +12,7 @@ import { LandingBrandTheme } from "./landing-brand-theme";
 import type { ThemePreference } from "@/lib/theme/config";
 import { LandingBrandCart } from "./landing-brand-cart";
 import { BrandIcon } from "./landing-brand-icons";
+import { onHome } from "./landing-brand-links";
 import styles from "./landing-brand.module.css";
 
 /**
@@ -23,7 +24,7 @@ const TYPE_ICONS: Record<string, "bag" | "layers" | "building" | "cart" | "compa
   showroom_dealer: "bag", supplier: "layers", manufacturer: "building", importer: "cart", engineer: "compass", installer_technician: "wrench", salesperson: "users", contractor: "home",
 };
 
-export function LandingBrandHeader({ showCart = false, signedIn = false, theme = "system" }: { showCart?: boolean; signedIn?: boolean; theme?: ThemePreference } = {}) {
+export function LandingBrandHeader({ showCart = false, signedIn = false, theme = "system", homeHref = "" }: { showCart?: boolean; signedIn?: boolean; theme?: ThemePreference; homeHref?: string } = {}) {
   const { dir, locale, t: tr } = useI18n();
   const copy = brandCopy(locale);
   const t = copy.nav;
@@ -52,7 +53,7 @@ export function LandingBrandHeader({ showCart = false, signedIn = false, theme =
         else setMenuOpen(false);
       }}
     >
-      <a className={styles.brand} href="#top" aria-label="Aladdin | علاء الدين">
+      <a className={styles.brand} href={onHome("#top", homeHref)} aria-label="Aladdin | علاء الدين">
         <Image className={styles.markLight} src="/landing-brand/mark-navy.png" alt="" width={34} height={52} sizes="34px" priority />
         <Image className={styles.markDark} src="/landing-brand/mark-cream.png" alt="" width={34} height={52} sizes="34px" priority />
         <span>{copy.brand}</span>
@@ -62,7 +63,7 @@ export function LandingBrandHeader({ showCart = false, signedIn = false, theme =
       </button>
       <nav id="brand-nav" className={styles.nav} data-open={menuOpen} aria-label={t.label}>
         {t.items.map(([label, href], i) => (
-          <a key={label} href={href} className={i === 0 ? styles.navActive : undefined} aria-current={i === 0 ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>
+          <a key={label} href={onHome(href, homeHref)} className={i === 0 && !homeHref ? styles.navActive : undefined} aria-current={i === 0 && !homeHref ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</a>
         ))}
       </nav>
       <div className={styles.actions}>

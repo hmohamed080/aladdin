@@ -8,6 +8,7 @@ export const FOOTER_LINKS: Record<string, string> = {
   "مزايا المنصة": "#why",
   "كيف تعمل المنصة": "#how",
   "الأسئلة الشائعة": "#faq",
+  "الباقات والاشتراكات": "/plans",
   "تواصل معنا": "/auth/support",
   "مركز المساعدة": "/auth/support",
   "سياسة الخصوصية": "/legal/privacy",
@@ -21,12 +22,16 @@ export const FOOTER_LINKS: Record<string, string> = {
   Features: "#why",
   "How it works": "#how",
   FAQ: "#faq",
+  Plans: "/plans",
   Contact: "/auth/support",
   "Help center": "/auth/support",
   "Privacy Policy": "/legal/privacy",
   "Terms of Use": "/legal/terms",
   "Data deletion": "/legal/data-deletion",
 };
+
+/** A section link from a page that is not the landing page: `homeHref` "/" turns `#why` into `/#why`. */
+export const onHome = (href: string, homeHref: string) => (href.startsWith("#") ? homeHref + href : href);
 
 export const SOCIAL_LINKS = {
   facebook: "https://www.facebook.com/Aladdin.com.eg",

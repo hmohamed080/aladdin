@@ -1,3 +1,10 @@
+## Subscription plans: built on `feat/subscription-plans`, migration applied nowhere (2026-12-19)
+
+- `20261219100001_subscription_plans.sql` (7 tables, draft seed only, `plans_published` + five `admin_plans*` RPCs, `plans.view` / `plans.manage`) is **not applied to any database**, local, Acceptance or Production. Permission contract: `supabase/permissions/20261219100001.json`, written by hand.
+- Its pgTAP file `480_subscription_plans_test.sql` has not run (no Docker on the owner's machine); it runs in CI on the pull request.
+- Until the migration is applied and an Administrator publishes the draft, `/plans` has no content to show.
+- Not prepared: the Acceptance and Production apply plans in `scripts/hosted-db`. The pinned forward-fix `account-approval-restore-previous.sql` refuses once a later migration is applied.
+
 ## Acceptance and Production at 333: seller description and account approval released (2026-12-19)
 
 This entry supersedes the history numbers of the entries below (Production 322, Acceptance 321) and the "not applied" lines of the org-type, birthday, seller-description and account-approval work.

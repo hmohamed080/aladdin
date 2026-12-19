@@ -7,6 +7,7 @@ import { LandingBrandCart } from "./landing-brand-cart";
 import type { Locale } from "@/lib/i18n/locales";
 import { brandCopy } from "./landing-brand-content";
 import { LandingBrandLanguage } from "./landing-brand-language";
+import { onHome } from "./landing-brand-links";
 import { LandingBrandTheme } from "./landing-brand-theme";
 import styles from "./landing-brand.module.css";
 import type { ThemePreference } from "@/lib/theme/config";
@@ -20,11 +21,11 @@ const menu = { position: "absolute", top: "100%", insetInline: "-1px", maxHeight
 const MOBILE_ANCHORS: Record<string, string> = { "#roles": "#m-roles", "#why": "#m-why", "#footer": "#m-footer" };
 
 /** Mobile header from the approved mockup: logo at the inline start, burger at the end, links and the account buttons in the opened menu (sign up and sign in are for a guest only). */
-export function LandingBrandMobileHeader({ showCart = false, signedIn = false, locale = "ar", theme = "system" }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference } = {}) {
+export function LandingBrandMobileHeader({ showCart = false, signedIn = false, locale = "ar", theme = "system", homeHref = "" }: { showCart?: boolean; signedIn?: boolean; locale?: Locale; theme?: ThemePreference; homeHref?: string } = {}) {
   const [open, setOpen] = useState(false);
   const copy = brandCopy(locale);
   const t = copy.nav;
-  const items: [string, string][] = t.items.map(([label, href]) => [label, MOBILE_ANCHORS[href] ?? href]);
+  const items: [string, string][] = t.items.map(([label, href]) => [label, onHome(MOBILE_ANCHORS[href] ?? href, homeHref)]);
   return (
     <>
       <header style={{ minHeight: "58px", padding: "0 6px 0 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "4px", flexDirection: "row-reverse" }}>
@@ -34,7 +35,7 @@ export function LandingBrandMobileHeader({ showCart = false, signedIn = false, l
         <LandingBrandTheme current={theme} locale={locale} small />
         <LandingBrandLanguage locale={locale} compact />
         {showCart ? <LandingBrandCart locale={locale} /> : null}
-        <a href="#top" style={{ display: "flex", alignItems: "center", gap: "6px", flex: "none", marginInlineEnd: "auto", whiteSpace: "nowrap", color: "inherit", textDecoration: "none" }}>
+        <a href={onHome("#top", homeHref)} style={{ display: "flex", alignItems: "center", gap: "6px", flex: "none", marginInlineEnd: "auto", whiteSpace: "nowrap", color: "inherit", textDecoration: "none" }}>
           <Image className={styles.markLight} src="/landing-brand/mark-navy.png" width={340} height={525} sizes="34px" priority alt="" style={{ height: "34px", width: "auto", flex: "none", display: "block" }} />
           <Image className={styles.markDark} src="/landing-brand/mark-cream.png" width={340} height={525} sizes="34px" priority alt="" style={{ height: "34px", width: "auto", flex: "none", display: "block" }} />
           <span className={styles.mBrandText} style={{ fontWeight: 800, fontSize: "18px", color: "var(--lb-hero-fg)" }}>{copy.brand}</span>

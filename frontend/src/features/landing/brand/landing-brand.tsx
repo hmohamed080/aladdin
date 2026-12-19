@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { FOOTER_LINKS, SOCIAL_LINKS } from "./landing-brand-links";
-import { LandingBrandLegalBar } from "./landing-brand-legal-bar";
+import { LandingBrandFooter } from "./landing-brand-footer";
 import { isMarketplaceOrderingEnabled } from "@/lib/env";
 import Image from "next/image";
 import { directionFor } from "@/lib/i18n/config";
@@ -11,7 +10,7 @@ import { bukra, hurme } from "./landing-brand-fonts";
 import { LandingBrandFaq } from "./landing-brand-faq";
 import { LandingBrandHeader } from "./landing-brand-header";
 import { LandingBrandMobileHeader } from "./landing-brand-mobile-header";
-import { BrandIcon, SocialIcon } from "./landing-brand-icons";
+import { BrandIcon } from "./landing-brand-icons";
 import { MobileCta, MobileExperience, MobileFooter, MobileHero, MobileHow, MobileRoles, MobileServices, MobileWhy } from "./landing-brand-mobile";
 import { LandingBrandMarket } from "./landing-brand-market";
 import { PartnersMarquee } from "./partners-marquee";
@@ -187,25 +186,7 @@ export function LandingBrand({ site = {}, market = { open: false, live: [], imag
       <div className={styles.onlyMobile}><MobileCta signedIn={signedIn} locale={locale} /></div>
 
       <div className={styles.onlyDesktop}>
-      <footer id="footer" className={styles.footer}>
-        <div className={styles.footerGrid}>
-          <div className={styles.footBrand}>
-            <a href="#top" className={styles.footLogo}><Image className={styles.markLight} src="/landing-brand/mark-navy.png" alt="" width={34} height={52} /><Image className={styles.markDark} src="/landing-brand/mark-cream.png" alt="" width={34} height={52} /><span>{c.brand}</span></a>
-            <small>{c.footer.tagline}</small>
-          </div>
-          <p>{c.footer.about}</p>
-          {([[c.footer.quick, c.footer.quickLinks], [c.footer.platform, c.footer.platformLinks], [c.footer.support, c.footer.supportLinks]] as const).map(([title, links]) => (
-            <div key={title} className={styles.footCol}><strong>{title}</strong>{links.map((l) => <a key={l} href={FOOTER_LINKS[l] ?? "#top"}>{l}</a>)}</div>
-          ))}
-          <div className={styles.footCol}>
-            <strong>{c.footer.follow}</strong>
-            <div className={styles.social}>
-              {(["facebook", "instagram", "tiktok"] as const).map((n) => <a key={n} href={SOCIAL_LINKS[n]} target="_blank" rel="noopener noreferrer" aria-label={n}><SocialIcon name={n} /></a>)}
-            </div>
-          </div>
-        </div>
-        <LandingBrandLegalBar locale={locale} />
-      </footer>
+      <LandingBrandFooter locale={locale} />
       </div>
       <div className={styles.onlyMobile}><MobileFooter locale={locale} /></div>
     </div>

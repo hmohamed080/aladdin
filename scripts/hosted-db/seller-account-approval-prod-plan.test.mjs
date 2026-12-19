@@ -12,22 +12,24 @@ const versions = readdirSync(here("../../supabase/migrations")).filter((f) => f.
 const name = "prod-seller-account-approval";
 const P = PLANS[name];
 const PENDING = ["20261218100001", "20261218110001", "20261218120001", "20261218130001", "20261218140001"];
+// the repository as it was at this release: later migrations are not part of this push
+const released = versions.filter((v) => v <= PENDING.at(-1));
 const history = (done) => [...Array.from({ length: P.applied - 1 }, (_, i) => String(20200000000000 + i)), P.latest, ...done].sort().map((v) => ({ local: v, remote: v }));
 const list = { migrations: [...history([]), ...P.pending.map((v) => ({ local: v, remote: null }))] };
 const dry = { dryRun: true, migrations: P.pending.map((x) => `${x}_x.sql`) };
 
 test("five migrations on top of 328 / 20261217100001, and the gate accepts exactly that on Production only", () => {
   assert.deepEqual([P.target, P.applied, P.latest, P.pending], ["production", 328, "20261217100001", PENDING]);
-  assert.equal(versions.filter((v) => v <= P.latest).length, P.applied);
-  assert.deepEqual(versions.filter((v) => v > P.latest).sort(), PENDING, "main carries exactly these five beyond 328");
-  assert.deepEqual(checkAcceptance({ target: "production", plan: name, list, dry, localVersions: versions }), []);
-  assert.notDeepEqual(checkAcceptance({ target: "acceptance", plan: name, list, dry, localVersions: versions }), []);
+  assert.equal(released.filter((v) => v <= P.latest).length, P.applied);
+  assert.deepEqual(released.filter((v) => v > P.latest).sort(), PENDING, "main carries exactly these five beyond 328");
+  assert.deepEqual(checkAcceptance({ target: "production", plan: name, list, dry, localVersions: released }), []);
+  assert.notDeepEqual(checkAcceptance({ target: "acceptance", plan: name, list, dry, localVersions: released }), []);
   assert.deepEqual(checkAcceptancePost({ target: "production", plan: name, list: { migrations: history(P.pending) } }), []);
 });
 
 test("a push that carries only one of the two releases is refused", () => {
   const only = (pending) => ({ migrations: [...history([]), ...pending.map((v) => ({ local: v, remote: null }))] });
-  assert.notDeepEqual(checkAcceptance({ target: "production", plan: name, list: only(PENDING.slice(0, 1)), dry: { dryRun: true, migrations: [`${PENDING[0]}_x.sql`] }, localVersions: versions }), []);
+  assert.notDeepEqual(checkAcceptance({ target: "production", plan: name, list: only(PENDING.slice(0, 1)), dry: { dryRun: true, migrations: [`${PENDING[0]}_x.sql`] }, localVersions: released }), []);
 });
 
 test("recovery is both pinned forward-fixes, account-approval FIRST", () => {

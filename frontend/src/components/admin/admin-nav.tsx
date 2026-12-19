@@ -54,6 +54,7 @@ const items: Item[] = [
   { href: "/admin/media-limits", key: "mediaLimits.title", exact: false, Icon: CameraIcon },
   { href: "/admin/notification-templates", key: "notificationTemplates.title", exact: false, Icon: BellIcon },
   { href: "/admin/site-content", key: "siteContent.title", exact: false, Icon: StorefrontIcon },
+  { href: "/admin/plans", key: "plans.title", exact: false, Icon: StorefrontIcon },
   { href: "/admin/settings", key: "admin.preview.nav.settings", exact: false, Icon: SettingsIcon },
 ];
 

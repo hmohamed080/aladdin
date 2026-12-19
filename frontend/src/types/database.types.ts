@@ -5970,6 +5970,156 @@ export type Database = {
         Update: { created_at?: string; id?: string; location?: string | null; owner_id?: string; space_type?: string; stage?: string; title?: string; updated_at?: string }
         Relationships: []
       }
+      plan_feature_groups: {
+        Row: {
+          icon: string
+          id: string
+          key: string
+          position: number
+          title: Json
+        }
+        Insert: {
+          icon: string
+          id?: string
+          key: string
+          position: number
+          title: Json
+        }
+        Update: {
+          icon?: string
+          id?: string
+          key?: string
+          position?: number
+          title?: Json
+        }
+        Relationships: []
+      }
+      plan_feature_values: {
+        Row: {
+          feature_id: string
+          included: boolean
+          limit_value: number | null
+          plan_id: string
+        }
+        Insert: {
+          feature_id: string
+          included: boolean
+          limit_value?: number | null
+          plan_id: string
+        }
+        Update: {
+          feature_id?: string
+          included?: boolean
+          limit_value?: number | null
+          plan_id?: string
+        }
+        Relationships: []
+      }
+      plan_features: {
+        Row: {
+          group_id: string
+          id: string
+          key: string
+          position: number
+          title: Json
+          type: string
+        }
+        Insert: {
+          group_id: string
+          id?: string
+          key: string
+          position: number
+          title: Json
+          type: string
+        }
+        Update: {
+          group_id?: string
+          id?: string
+          key?: string
+          position?: number
+          title?: Json
+          type?: string
+        }
+        Relationships: []
+      }
+      plan_page_drafts: {
+        Row: {
+          draft_updated_at: string | null
+          draft_updated_by: string | null
+          draft_version: number
+          id: boolean
+          page: Json
+          published_version_id: number | null
+        }
+        Insert: {
+          draft_updated_at?: string | null
+          draft_updated_by?: string | null
+          draft_version?: number
+          id?: boolean
+          page: Json
+          published_version_id?: number | null
+        }
+        Update: {
+          draft_updated_at?: string | null
+          draft_updated_by?: string | null
+          draft_version?: number
+          id?: boolean
+          page?: Json
+          published_version_id?: number | null
+        }
+        Relationships: []
+      }
+      plan_page_events: {
+        Row: {
+          action: string
+          actor_id: string
+          at: string
+          id: number
+          reason: string
+          version_number: number | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          at?: string
+          id?: number
+          reason: string
+          version_number?: number | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          at?: string
+          id?: number
+          reason?: string
+          version_number?: number | null
+        }
+        Relationships: []
+      }
+      plan_page_versions: {
+        Row: {
+          content: Json
+          id: number
+          number: number
+          published_at: string
+          published_by: string
+        }
+        Insert: {
+          content: Json
+          id?: number
+          number: number
+          published_at?: string
+          published_by: string
+        }
+        Update: {
+          content?: Json
+          id?: number
+          number?: number
+          published_at?: string
+          published_by?: string
+        }
+        Relationships: []
+      }
       platform_flags: {
         Row: {
           enabled: boolean
@@ -8216,6 +8366,36 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          bullets: Json
+          icon: string
+          id: string
+          key: string
+          name: string
+          position: number
+          status: string
+        }
+        Insert: {
+          bullets?: Json
+          icon: string
+          id?: string
+          key: string
+          name: string
+          position: number
+          status: string
+        }
+        Update: {
+          bullets?: Json
+          icon?: string
+          id?: string
+          key?: string
+          name?: string
+          position?: number
+          status?: string
+        }
+        Relationships: []
+      }
       trade_specialties: {
         Row: {
           created_at: string
@@ -10137,6 +10317,20 @@ export type Database = {
       admin_marketplace_payment_complaint_get: { Args: { p_complaint_id: string }; Returns: Json }
       admin_marketplace_payment_complaint_take: { Args: { p_complaint_id: string }; Returns: Json }
       admin_marketplace_payment_complaints: { Args: { p_limit?: number; p_offset?: number; p_state?: string }; Returns: Json }
+      admin_plans: { Args: never; Returns: Json }
+      admin_plans_publish: {
+        Args: { p_expected_draft_version: number; p_reason: string }
+        Returns: number
+      }
+      admin_plans_restore: {
+        Args: { p_expected_draft_version: number; p_number: number; p_reason: string }
+        Returns: number
+      }
+      admin_plans_save_draft: {
+        Args: { p_content: Json; p_expected_draft_version: number }
+        Returns: number
+      }
+      admin_plans_unpublish: { Args: { p_reason: string }; Returns: boolean }
       admin_site_page: { Args: { p_key: string }; Returns: Json }
       admin_site_page_discard_draft: {
         Args: { p_expected_draft_version: number; p_key: string; p_reason: string }
@@ -10512,6 +10706,7 @@ export type Database = {
           width: number
         }[]
       }
+      plans_published: { Args: never; Returns: Json }
       site_published_page: { Args: { p_key: string }; Returns: Json }
       my_active_sessions: {
         Args: Record<PropertyKey, never>

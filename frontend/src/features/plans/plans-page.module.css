@@ -1,0 +1,54 @@
+/* /plans. Colours only from the landing variables set by the surface around the page, so dark mode follows. */
+.main { max-width: 1180px; margin: 0 auto; padding: 40px 24px 24px; display: flex; flex-direction: column; gap: 48px; }
+.intro { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.intro h1 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.4; font-weight: 800; }
+.intro p { max-width: 640px; margin-inline: auto; font-size: 15px; line-height: 1.9; color: var(--lb-ink-2); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 20px 20px; border: 1px solid var(--lb-sand-line); border-radius: 22px; background: var(--lb-surface); text-align: center; box-shadow: var(--lb-shadow-sm); }
+.card[data-available="true"] { border: 2px solid var(--lb-terra); }
+.card h2 { font-size: 19px; font-weight: 800; }
+.cardIcon { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: var(--lb-sand-soft); color: var(--lb-terra-text); }
+.bullets { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.7; color: var(--lb-ink-2); }
+
+.primary, .outline, .soon { width: 100%; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 26px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 800; }
+.primary { border: 1px solid var(--lb-strong-bg); background: var(--lb-strong-bg); color: var(--lb-strong-fg); }
+.outline { border: 1px solid var(--lb-hero-btn-line); color: var(--lb-hero-fg); }
+button.soon { border: 1px dashed var(--lb-control-border); background: transparent; color: var(--lb-ink-2); cursor: default; }
+
+.tableSection { display: flex; flex-direction: column; gap: 16px; }
+.tableHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.tableHead h2, .faq h2 { font-size: clamp(22px, 2.3vw, 28px); font-weight: 800; }
+.search { flex: 0 1 300px; min-height: 44px; padding: 0 18px; border: 1px solid var(--lb-control-border); border-radius: 999px; background: var(--lb-surface); color: var(--lb-ink); font: inherit; font-size: 14px; }
+.empty { padding: 32px 16px; border: 1px dashed var(--lb-sand-line); border-radius: 18px; text-align: center; color: var(--lb-ink-2); }
+.scroll { overflow-x: auto; border: 1px solid var(--lb-sand-line); border-radius: 18px; background: var(--lb-surface); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { padding: 14px 16px; border-bottom: 1px solid var(--lb-sand-line); }
+.table tbody:last-child tr:last-child > * { border-bottom: 0; }
+.table td, .table thead th { min-width: 130px; text-align: center; }
+.table thead th { font-weight: 800; }
+.table tr > th:first-child { text-align: start; }
+.table tbody th[scope="row"] { font-weight: 400; }
+.groupRow th { background: var(--lb-sand-soft); font-weight: 800; }
+.groupRow th span { display: inline-flex; align-items: center; gap: 8px; position: sticky; inset-inline-start: 16px; }
+.yes { font-size: 18px; font-weight: 800; color: var(--lb-success); }
+.no { color: var(--lb-ink-2); }
+
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq details { border: 1px solid var(--lb-sand-line); border-radius: 14px; background: var(--lb-surface); }
+.faq summary { min-height: 48px; padding: 12px 20px; font-weight: 700; cursor: pointer; }
+.faq details p { padding: 0 20px 16px; line-height: 1.9; color: var(--lb-ink-2); }
+
+.cta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 24px; border: 1px solid var(--lb-panel-line, transparent); border-radius: 30px; background: var(--lb-cta); color: var(--lb-hero-fg); text-align: center; }
+.cta h2 { font-size: clamp(22px, 2.5vw, 30px); font-weight: 800; }
+.cta div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+.cta .primary, .cta .outline { width: auto; }
+
+@media (max-width: 900px) {
+  .main { padding: 24px 12px 0; gap: 32px; }
+  .table { font-size: 13px; }
+  .table th, .table td { padding: 12px 10px; }
+  .table td, .table thead th { min-width: 104px; }
+  /* the table scrolls inside its own box; the feature names stay in view */
+  .table tbody th[scope="row"], .table thead th:first-child { position: sticky; inset-inline-start: 0; min-width: 140px; background: var(--lb-surface); }
+}
