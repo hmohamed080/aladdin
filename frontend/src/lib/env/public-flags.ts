@@ -28,11 +28,3 @@ export function isMarketplaceDemoEnabled(): boolean {
   if (process.env.NEXT_PUBLIC_MARKETPLACE_DEMO !== "true") return false;
   return process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_APP_ENV === "staging";
 }
-
-/**
- * The refund policy says buyers pay Aladdin. Checkout still pays the seller (cash on delivery or the seller's InstaPay), so on
- * Production the page stays hidden until central collection ships; it shows in development and on the isolated preview.
- */
-export function isRefundPolicyVisible(): boolean {
-  return process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_APP_ENV === "staging";
-}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import { CookieSettingsButton } from "@/features/analytics-consent/cookie-settings-button";
 import { SUPPORT_PHONE, SUPPORT_PHONE_E164 } from "@/features/contact/details";
-import { isRefundPolicyVisible } from "@/lib/env/public-flags";
 import { useI18n } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/locales";
 import { LEGAL_UPDATED_AT, legalDocument, type LegalBlock, type LegalDocumentKey } from "./content";
@@ -75,7 +74,7 @@ export function LegalDocumentView({ documentKey }: { documentKey: LegalDocumentK
   const doc = legalDocument(documentKey, locale);
   const c = legalCopy(locale);
   const sections = useMemo(() => doc.sections.map((s) => ({ id: s.id, title: splitHeading(s.heading)[1] })), [doc]);
-  const others = (Object.keys(LEGAL_PATHS) as LegalDocumentKey[]).filter((key) => key !== documentKey && (key !== "refund" || isRefundPolicyVisible()));
+  const others = (Object.keys(LEGAL_PATHS) as LegalDocumentKey[]).filter((key) => key !== documentKey);
   const updated = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ar-EG", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${LEGAL_UPDATED_AT[documentKey]}T00:00:00Z`));
   return (
     <main className={styles.root}>

@@ -1,3 +1,10 @@
+## 2026-12-26 - Refund policy shown on Production (branch `feat/publish-refund-policy`)
+
+- **Asked:** publish `/legal/refund` with its current text; the owner knows that paying Aladdin is not live yet.
+- **Done:** the Production switch `isRefundPolicyVisible()` and its test are removed, so the page and its links (footer, "Other pages") show everywhere. The policy text is unchanged.
+- **Unfinished:** not merged or deployed. The Terms still say Aladdin does not process payments between users, which contradicts the policy. Production already runs `main` `de3b1c9f` (version `0f093022-6c4e-4ba7-86f8-d148758d5b6a`, run 51959954832, 2026-12-26), so this change releases alone if nothing else merges first. Migration `20261225090001` is not in the Production history (read back the same day), so `/admin/marketplace/payments` there has no data functions.
+- **Checks:** Vitest on legal, landing, contact, env and `page.test.tsx` 148 of 148; typecheck clean; ESLint 0 errors on the touched folders. Full suite and a browser check not run.
+
 ## 2026-12-26 - One deploy workflow and automatic preview (branch `ci/one-deploy-production`)
 
 - **Asked:** keep a single `Deploy Production` workflow (as in the owner's reference repository) and make the preview match the local app.
