@@ -5,8 +5,8 @@ import type { LegalDocument } from "./content";
 export const RETURN_WINDOWS = { damage: 2, changeOfMind: 14, defect: 30 } as const;
 
 /**
- * Refund policy. It states that buyers pay Aladdin and Aladdin refunds them (owner decision 2026-12-24), which checkout does not do yet:
- * `isRefundPolicyVisible` keeps the page off Production until it does. `**text**` marks the parts to stress.
+ * Refund policy. It states that buyers pay Aladdin and Aladdin refunds them (owner decision 2026-12-24). Checkout does not do that yet; the
+ * owner chose on 2026-12-26 to publish the text as it is. `**text**` marks the parts to stress.
  */
 export const refundAr: LegalDocument = {
   title: "سياسة الاستبدال والاسترجاع",
